@@ -1,0 +1,35 @@
+// Estimación del espacio que ocupa un documento en Firestore, con las reglas de tamaño de la documentación de Firebase
+// ("Storage size calculations"): nombre del documento + campos + 32 bytes, más las entradas de los índices automáticos
+// de un solo campo (ascendente y descendente por cada campo; array-contains por cada elemento de una lista).
+const bytes = s => new TextEncoder().encode(String(s)).length;
+const tamTexto = s => bytes(s) + 1;
+export const tamNombre = ruta => ruta.split('/').reduce((a, seg) => a + tamTexto(seg), 0) + 16;
+
+function tamValor(v) {
+  if (v == null || typeof v === 'boolean') return 1;
+  if (typeof v === 'number') return 8;
+  if (typeof v === 'string') return tamTexto(v);
+  if (v.toMillis || v instanceof Date) return 8;                       // fecha (Timestamp)
+  if (Array.isArray(v)) return v.reduce((a, x) => a + tamValor(x), 0);
+  if (typeof v === 'object') return Object.entries(v).reduce((a, [k, x]) => a + tamTexto(k) + tamValor(x), 0);
+  return 8;
+}
+
+// cuántos bytes suman las entradas de índice de un documento (aproximado)
+function tamIndices(nombre, datos) {
+  let t = 0;
+  const rec = v => {
+    if (Array.isArray(v)) { v.forEach(x => { t += nombre + tamValor(x) + 32; }); return; }
+    if (v && typeof v === 'object' && !v.toMillis && !(v instanceof Date)) { Object.values(v).forEach(rec); return; }
+    t += 2 * (nombre + tamValor(v) + 32);
+  };
+  Object.values(datos || {}).forEach(rec);
+  return t;
+}
+
+export function tamDocumento(ruta, datos) {
+  const n = tamNombre(ruta);
+  return n + tamValor(datos || {}) + 32 + tamIndices(n, datos);
+}
+
+export const LIMITE_GRATIS = 1024 ** 3;   // plan Spark: 1 GiB de datos guardados

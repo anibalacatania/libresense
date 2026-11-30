@@ -13,10 +13,11 @@
 import { initializeApp } from 'firebase/app';
 import {
   initializeFirestore, persistentLocalCache, persistentSingleTabManager, memoryLocalCache,
-  collection, doc, getDoc, getDocs, setDoc, onSnapshot, query, where, writeBatch,
+  collection, doc, getDoc, getDocs, setDoc, onSnapshot, query, where, writeBatch, limit,
   arrayUnion, serverTimestamp, getCountFromServer, updateDoc, deleteField,
 } from 'firebase/firestore';
 import { hashAcceso, normalizarCodigo } from './acceso.js';
+import { tamDocumento } from './tamanio.js';
 // El inicio de sesión (firebase/auth) solo lo usa el administrador: se carga aparte, a pedido,
 // así la app de los panelistas es más liviana.
 let db, auth, app, A, urlShiny = null, urlShinyNapping = null, urlShinyCata = null, urlShinySorting = null, urlShinyRata = null;
@@ -246,6 +247,34 @@ export async function editarEstudio(eid, est) {
   b.set(ses(eid, 'publico', 'diseno'), d.publico);
   b.set(ses(eid, 'privado', 'diseno'), d.privado);
   await b.commit();
+}
+
+// Espacio aproximado que ocupan los datos de las dos apps (LibreSense y paneles; comparten el proyecto de Firebase).
+// Lee los documentos chicos completos y, de las respuestas, cuenta cuántas hay y mide una muestra.
+// Costo aproximado: ~20 lecturas por estudio (por eso la pantalla guarda el resultado y lo recalcula una vez por día).
+export async function estimarAlmacenamiento() {
+  let total = 0, docs = 0, parcial = false;
+  const medir = (ruta, d) => { total += tamDocumento(ruta, d); docs++; };
+  for (const col of ['estudios', 'paneles', 'admins', 'meta']) {
+    let raiz; try { raiz = await getDocs(collection(db, col)); } catch { parcial = true; continue; }
+    for (const r of raiz.docs) {
+      medir(`${col}/${r.id}`, r.data());
+      if (col !== 'estudios' && col !== 'paneles') continue;
+      for (const sub of ['publico', 'privado', 'progreso']) {
+        try { (await getDocs(collection(db, col, r.id, sub))).docs.forEach(d => medir(`${col}/${r.id}/${sub}/${d.id}`, d.data())); } catch { parcial = true; }
+      }
+      try {
+        const ref = collection(db, col, r.id, 'respuestas');
+        const n = (await getCountFromServer(ref)).data().count;
+        if (n) {
+          const m = (await getDocs(query(ref, limit(15)))).docs;
+          const prom = m.reduce((a, d) => a + tamDocumento(`${col}/${r.id}/respuestas/${d.id}`, d.data()), 0) / Math.max(1, m.length);
+          total += prom * n; docs += n;
+        }
+      } catch { parcial = true; }
+    }
+  }
+  return { bytes: Math.round(total), docs, parcial, cuando: new Date().toISOString() };
 }
 
 export async function actualizarEstudio(eid, campos) { await updateDoc(ses(eid), campos); }

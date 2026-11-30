@@ -7,6 +7,7 @@ import { codigoCorrecto, normalizarCodigo, generarCodigo } from './acceso.js';
 import { hojasSorting, coocurrencias, mdsSorting, palabrasSorting, palabrasEnMapa, grupos as gruposSorting } from './sorting.js';
 import { TECNICAS, nombreTecnica, palabraLista, etiquetasRata, parsearDescriptores, bloquesDe, rangosDesdePosiciones, HOJAS, claveX, claveY } from './tecnicas.js';
 import { analizar, afm } from './analisis.js';
+import { LIMITE_GRATIS } from './tamanio.js';
 
 // ---- almacenamiento local seguro (copias para mostrar la app al instante)
 // manual de uso (PDF), publicado junto con la app
@@ -1645,6 +1646,46 @@ function ArchivarDialogo({ estudio, carpetas, cerrar, listo }) {
   );
 }
 
+// barra con el espacio aproximado que ocupan los datos en Firebase (solo el administrador total, que puede leer todo)
+const fmtBytes = b => b < 1024 ** 2 ? `${(b / 1024).toLocaleString('es-AR', { maximumFractionDigits: 0 })} KB`
+  : b < 1024 ** 3 ? `${(b / 1024 ** 2).toLocaleString('es-AR', { maximumFractionDigits: 1 })} MB` : `${(b / 1024 ** 3).toLocaleString('es-AR', { maximumFractionDigits: 2 })} GB`;
+function Almacenamiento() {
+  const [d, setD] = useState(() => LS.get('pf_almac', null));
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState('');
+  const calcular = async () => {
+    setOcupado(true); setError('');
+    try { const x = await datos.estimarAlmacenamiento(); setD(x); LS.set('pf_almac', x); }
+    catch (e) { setError(textoError(e)); }
+    finally { setOcupado(false); }
+  };
+  // se recalcula solo una vez por día (cada cálculo hace unas 20 lecturas por estudio)
+  useEffect(() => { if (!d || Date.now() - new Date(d.cuando) > 864e5) calcular(); }, []);
+  const pct = d ? Math.min(100, d.bytes / LIMITE_GRATIS * 100) : 0;
+  const color = pct < 60 ? 'bg-emerald-500' : pct < 85 ? 'bg-amber-500' : 'bg-red-600';
+  const consola = datos.proyectoId ? `https://console.firebase.google.com/project/${datos.proyectoId()}/firestore/databases/-default-/usage` : null;
+  return (
+    <div className="mt-8 pt-4 border-t border-gray-100 text-xs text-gray-500" data-almacenamiento>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+        <span className="font-semibold text-gray-600">Almacenamiento en Firebase</span>
+        <span>{d ? <>≈ <b className="text-gray-700">{fmtBytes(d.bytes)}</b> de 1 GB gratis ({pct < 0.1 && pct > 0 ? '< 0,1' : pct.toLocaleString('es-AR', { maximumFractionDigits: 1 })} %)</> : ocupado ? 'Calculando…' : '—'}</span>
+      </div>
+      <div className="h-2 rounded-full bg-gray-100 overflow-hidden" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+        <div className={`h-full ${color} rounded-full`} style={{ width: `${Math.max(pct, d && d.bytes ? 0.8 : 0)}%` }} />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
+        <span>{d && <>Estimado el {new Date(d.cuando).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })} · {d.docs.toLocaleString('es-AR')} documentos, LibreSense y paneles{d.parcial ? ' (parcial: hubo datos que no se pudieron leer)' : ''}</>}
+          {error && <span className="text-red-600"> · No se pudo calcular: {error}</span>}</span>
+        <span className="flex gap-3">
+          <button onClick={calcular} disabled={ocupado} className="text-purple-700 hover:underline disabled:opacity-50">{ocupado ? 'Calculando…' : 'Recalcular'}</button>
+          {consola && <a href={consola} target="_blank" rel="noopener" className="text-purple-700 hover:underline">Uso real en Firebase</a>}
+        </span>
+      </div>
+      <p className="mt-1 text-gray-400">Es una estimación (datos e índices). El plan gratuito también limita las lecturas (50.000 por día) y las escrituras (20.000 por día); eso se ve en “Uso real en Firebase”.</p>
+    </div>
+  );
+}
+
 function ListaEstudios({ abrir, nuevo, editar, duplicar, rol, yo, donde = '', setDonde }) {
   const [lista, setLista] = useState(null);
   const [msg, setMsg] = useState(null);
@@ -1692,6 +1733,7 @@ function ListaEstudios({ abrir, nuevo, editar, duplicar, rol, yo, donde = '', se
         {!lista.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Todavía no hay estudios. Creá el primero con “Nuevo estudio”.</p>
           : !principal.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Todos los estudios están archivados.</p>
           : tarjetas(principal)}
+        {rol === 'super' && <Almacenamiento />}
       </>)}
       {vista === '*' && (
         !carpetas.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">No hay estudios archivados. Para archivar uno, tocá “🗄 Archivar” en su tarjeta.</p>

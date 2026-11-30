@@ -21,6 +21,7 @@ const puede = eid => { const e = g('estudios/' + eid); return esSuper() || (esAd
 const leer = eid => { const e = g('estudios/' + eid); return puede(eid) || (esAdmin() && e && (e.compartido || []).includes(st.usuario.email)); };
 const denegar = () => { const e = new Error('Missing or insufficient permissions.'); e.code = 'permission-denied'; throw e; };
 
+import { tamDocumento } from './tamanio.js';
 import { hashAcceso, normalizarCodigo } from './acceso.js';
 export async function iniciar() { await dormir(5); }
 const codigos = {};
@@ -115,6 +116,12 @@ export async function crearEstudio(est) {
   s(`estudios/${id}/privado/diseno`, { filas: est.diseno.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}|${d.NombreProducto}|${d.Rep}`),
     sesiones: est.sesiones.map(x => ({ Sesion: x.Sesion, Vinos: x.Vinos })), parametros: est.parametros || {} });
   return id;
+}
+export async function estimarAlmacenamiento() {
+  if (!esSuper()) denegar();
+  await dormir(200);
+  const ks = Object.keys(st.docs);
+  return { bytes: ks.reduce((a, k) => a + tamDocumento(k, st.docs[k]), 0), docs: ks.length, parcial: false, cuando: new Date().toISOString() };
 }
 export async function editarEstudio(eid, est) {
   if (!puede(eid)) denegar();
