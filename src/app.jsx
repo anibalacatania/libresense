@@ -1593,6 +1593,7 @@ function TarjetaEstudio({ e, rol, yo, abrir, acciones }) {
       </div>
       <p className="text-sm text-gray-600"><span className={`text-xs font-bold px-2 py-0.5 rounded-full mr-1 ${(TECNICAS[e.tecnica] || TECNICAS.descriptiva).color}`}>{(TECNICAS[e.tecnica] || TECNICAS.descriptiva).corto}</span>
         {e.sesiones.length} sesiones · {e.panelistas.length} panelistas · {e.tecnica === 'flash' ? 'descriptores propios' : e.tecnica === 'napping' ? 'mapeo' : e.tecnica === 'sorting' ? 'agrupamiento' : `${e.atributos.length} ${palabraLista(e.tecnica)}`}</p>
+      {e.descripcion && <p className="text-sm text-gray-500 mt-1 line-clamp-2 whitespace-pre-line" title={e.descripcion}>{e.descripcion}</p>}
       <div className="flex items-end justify-between gap-2 mt-1">
         <p className="text-xs text-gray-400">{e.creado && <>Creado {new Date(e.creado).toLocaleDateString('es-AR')}</>}
           {rol === 'super' && e.dueno && e.dueno !== yo && <> · por <b className="text-gray-500">{e.dueno}</b></>}</p>
@@ -1790,7 +1791,7 @@ function formDesde(est, priv) {
   const fila1 = priv.filas[0];
   const prefijo = P.prefijo || (est.ordenFijo && est.tecnica !== 'napping' && fila1 ? String(fila1.CodigoProducto).replace(/\s*\d+$/, '') : 'Vino');
   return {
-    nombre: est.nombre, vinosTxt: vinos.join('\n'), porSesion: P.porSesion ?? 8, reps: P.reps ?? (est.sesiones || []).length ?? 1,
+    nombre: est.nombre, descripcion: est.descripcion || '', vinosTxt: vinos.join('\n'), porSesion: P.porSesion ?? 8, reps: P.reps ?? (est.sesiones || []).length ?? 1,
     nPan: P.nPanelistas ?? (est.panelistas || []).length, parejo: !!P.parejo, semilla: P.semilla ?? 1, atrTxt, tecnica: est.tecnica || 'descriptiva',
     escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugTxt: (est.sugerencias || []).join('\n'), dupTxt: (P.duplicados || []).join('\n'),
     hoja: (est.napping && est.napping.hoja) || 'rect', parcial, focosTxt: parcial ? tareas.join('\n') : 'Aspecto\nAroma\nBoca',
@@ -1824,6 +1825,7 @@ function DuplicarEstudio({ eid, creado, cancelar }) {
 function NuevoEstudio({ creado, cancelar, editar = null, base = null }) {
   const F = editar ? formDesde(editar.est, editar.priv) : base ? { ...formDesde(base.est, base.priv), nombre: base.nombre } : LS.get('pf_form', {});
   const [nombre, setNombre] = useState(F.nombre ?? '');
+  const [descripcion, setDescripcion] = useState(F.descripcion ?? '');
   const [vinosTxt, setVinosTxt] = useState(F.vinosTxt ?? '');
   const [porSesion, setPorSesion] = useState(F.porSesion ?? 8);
   const [reps, setReps] = useState(F.reps ?? 3);
@@ -1914,7 +1916,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null }) {
     try {
       if (editar && nResp > 0) { if (!aceptaBorrar) throw new Error('Para guardar los cambios hay que borrar las respuestas.'); await datos.borrarRespuestas(editar.eid); }
       const campos = {
-        nombre: nombre.trim(), tecnica,
+        nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000), tecnica,
         atributos: juntas ? [] : atributos, estructura: juntas ? null : desc.estructura,
         escala: esRata ? Number(escala) : 3, ordenAzar: juntas ? false : ordenAzar,
         sugerencias: esFlash || ((esNap || esSort) && palabras !== 'no') ? sugerencias : [],
@@ -1949,7 +1951,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null }) {
         ? <div className="mb-4 rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 space-y-2">
             <p>⚠️ Este estudio ya tiene <b>{nResp}</b> respuesta{nResp === 1 ? '' : 's'}. Si cambiás vinos, descriptores o el diseño, esas respuestas dejan de coincidir,
               así que <b>para guardar los cambios hay que borrarlas</b> (no se puede deshacer: si las necesitás, descargalas antes en Resultados).
-              Para cambiar solo el nombre, usá Configuración: no borra nada.</p>
+              Para cambiar solo el nombre o la descripción, usá Configuración: no borra nada.</p>
             <label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={aceptaBorrar} onChange={e => setAceptaBorrar(e.target.checked)} className="w-4 h-4" />
               Borrar las {nResp} respuestas al guardar los cambios</label>
           </div>
@@ -1975,6 +1977,10 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null }) {
           </div>
           <Campo label="Nombre del estudio">
             <input className={inp} value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Ej: Malbec 2026" />
+          </Campo>
+          <Campo label="Descripción (opcional)" ayuda="De qué se trata: objetivo, tratamientos, quién evalúa… La ven solo los administradores, no los panelistas.">
+            <textarea className={inp + ' h-20 text-sm'} value={descripcion} maxLength={2000} onChange={e => setDescripcion(e.target.value)}
+              placeholder="Ej: Efecto del tiempo en barrica (0, 6 y 12 meses) sobre Malbec de Luján de Cuyo. Panel entrenado de la facultad." />
           </Campo>
           <Campo label={`Vinos (${vinos.length})`} ayuda="Uno por línea. Podés pegar una columna desde Excel.">
             <textarea className={inp + ' h-40 font-mono text-sm'} value={vinosTxt} onChange={e => setVinosTxt(e.target.value)} placeholder={'T1R1\nT1R2\nT2R1\n…'} />
@@ -2224,6 +2230,7 @@ function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }
         {est.carpeta && <span className="text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title="Para desarchivarlo, usá el botón en su tarjeta de la lista de estudios">🗄 Archivado en {est.carpeta}</span>}
         {soloLectura && <span className="text-xs font-bold px-2 py-1 rounded-full bg-sky-100 text-sky-800" title={`Compartido por el administrador total${est.dueno ? '; creado por ' + est.dueno : ''}`}>Compartido con vos · solo lectura</span>}
       </div>
+      {est.descripcion && <p className="text-sm text-gray-600 mb-3 max-w-3xl whitespace-pre-line" data-descripcion>{est.descripcion}</p>}
       <div className="flex gap-2 border-b mb-5 no-print overflow-x-auto">
         {tabs.map(([k, t]) => (
           <button key={k} onClick={() => setTab(k)}
@@ -3568,6 +3575,7 @@ function CodigoQR({ link, nombre, eid, conCodigo }) {
 
 function Configuracion({ eid, est, rol, recargar, borrado, editar }) {
   const [nombre, setNombre] = useState(est.nombre);
+  const [descripcion, setDescripcion] = useState(est.descripcion || '');
   const [confirmaTxt, setConfirmaTxt] = useState('');
   const [msg, setMsg] = useState(null);
   const [copiado, setCopiado] = useState(false);
@@ -3606,12 +3614,14 @@ function Configuracion({ eid, est, rol, recargar, borrado, editar }) {
           {est.activo ? 'Cerrar estudio' : 'Reabrir estudio'}</button>
       </section>
       <section>
-        <h3 className="font-bold text-gray-800 mb-2">Nombre</h3>
-        <div className="flex gap-2">
-          <input className={inp + ' mt-0'} value={nombre} onChange={e => setNombre(e.target.value)} />
-          <button disabled={!nombre.trim() || nombre === est.nombre} onClick={() => hacer(() => datos.actualizarEstudio(eid, { nombre: nombre.trim() }), 'Nombre actualizado.')}
-            className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>Guardar</button>
-        </div>
+        <h3 className="font-bold text-gray-800 mb-2">Nombre y descripción</h3>
+        <p className="text-sm text-gray-600 mb-2">Se cambian sin tocar las respuestas.</p>
+        <input className={inp + ' mt-0'} value={nombre} onChange={e => setNombre(e.target.value)} aria-label="Nombre" />
+        <textarea className={inp + ' h-24 text-sm'} value={descripcion} maxLength={2000} onChange={e => setDescripcion(e.target.value)} aria-label="Descripción"
+          placeholder="De qué se trata el estudio: objetivo, tratamientos, quién evalúa…" />
+        <button disabled={!nombre.trim() || (nombre === est.nombre && descripcion === (est.descripcion || ''))}
+          onClick={() => hacer(() => datos.actualizarEstudio(eid, { nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000) }), 'Nombre y descripción guardados.')}
+          className={btn + ' bg-purple-600 hover:bg-purple-700 text-white mt-2'}>Guardar</button>
       </section>
       {rol === 'super' && <Compartir eid={eid} est={est} recargar={recargar} />}
       <section className="border-2 border-amber-300 rounded-xl p-4">
