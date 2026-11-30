@@ -1400,6 +1400,7 @@ function leerRuta(h) {
   if (tipo === 'nuevo') return { tipo: 'nuevo' };
   if (tipo === 'admins') return { tipo: 'admins' };
   if (tipo === 'e' && a) return { tipo: 'estudio', id: a, tab: b || 'progreso' };
+  if (tipo === 'duplicar' && a) return { tipo: 'duplicar', id: a };
   if (tipo === 'editar' && a) return { tipo: 'editar', id: a, desde: b === 'estudio' ? 'estudio' : 'lista' };
   return { tipo: 'lista', donde: '' };
 }
@@ -1407,6 +1408,7 @@ function armarRuta(v) {
   const c = encodeURIComponent;
   if (v.tipo === 'lista') return v.donde === '*' ? '#admin/archivados' : v.donde ? '#admin/carpeta/' + c(v.donde) : '#admin';
   if (v.tipo === 'estudio') return `#admin/e/${c(v.id)}${v.tab && v.tab !== 'progreso' ? '/' + v.tab : ''}`;
+  if (v.tipo === 'duplicar') return `#admin/duplicar/${c(v.id)}`;
   if (v.tipo === 'editar') return `#admin/editar/${c(v.id)}${v.desde === 'estudio' ? '/estudio' : ''}`;
   return '#admin/' + v.tipo;
 }
@@ -1503,7 +1505,9 @@ function AdminApp() {
           </div>
         </div>
         {vista.tipo === 'lista' && <ListaEstudios rol={rol} yo={usuario.email} donde={vista.donde} setDonde={(d, rep) => setVista({ tipo: 'lista', donde: d }, rep)}
-          abrir={id => setVista({ tipo: 'estudio', id })} nuevo={() => setVista({ tipo: 'nuevo' })} editar={id => setVista({ tipo: 'editar', id, desde: 'lista' })} />}
+          abrir={id => setVista({ tipo: 'estudio', id })} nuevo={() => setVista({ tipo: 'nuevo' })} editar={id => setVista({ tipo: 'editar', id, desde: 'lista' })} duplicar={id => setVista({ tipo: 'duplicar', id })} />}
+        {vista.tipo === 'duplicar' && <DuplicarEstudio key={vista.id} eid={vista.id} creado={id => setVista({ tipo: 'estudio', id }, true)}
+          cancelar={() => navegoEnApp ? history.back() : setVista({ tipo: 'lista' }, true)} />}
         {vista.tipo === 'editar' && <EditarEstudio key={vista.id} eid={vista.id} listo={id => setVista({ tipo: 'estudio', id }, true)}
           cancelar={() => navegoEnApp ? history.back() : setVista(vista.desde === 'estudio' ? { tipo: 'estudio', id: vista.id } : { tipo: 'lista' }, true)} />}
         {vista.tipo === 'nuevo' && <NuevoEstudio creado={id => setVista({ tipo: 'estudio', id }, true)} cancelar={() => navegoEnApp ? history.back() : setVista({ tipo: 'lista' }, true)} />}
@@ -1532,6 +1536,7 @@ function MenuEstudio({ e, acciones }) {
         <div className="fixed inset-0 z-30" onClick={() => setAbierto(false)} />
         <div role="menu" className="absolute right-0 bottom-9 z-40 w-56 bg-white rounded-xl shadow-xl border border-gray-200 py-1">
           {item('✏️ Editar', acciones.editar)}
+          {item('⧉ Duplicar', acciones.duplicar)}
           {e.carpeta
             ? <>{item('📁 Mover a otra carpeta', acciones.archivar)}{item('↩ Desarchivar', acciones.desarchivar)}</>
             : item('🗄 Archivar', acciones.archivar)}
@@ -1640,7 +1645,7 @@ function ArchivarDialogo({ estudio, carpetas, cerrar, listo }) {
   );
 }
 
-function ListaEstudios({ abrir, nuevo, editar, rol, yo, donde = '', setDonde }) {
+function ListaEstudios({ abrir, nuevo, editar, duplicar, rol, yo, donde = '', setDonde }) {
   const [lista, setLista] = useState(null);
   const [msg, setMsg] = useState(null);
   // donde (viene de la ruta): '' = principal · '*' = archivados · nombre de carpeta
@@ -1658,7 +1663,7 @@ function ListaEstudios({ abrir, nuevo, editar, rol, yo, donde = '', setDonde }) 
       setRenombrando(null); setDonde(n, true); cargar(); } catch (er) { setMsg({ t: 'error', m: textoError(er) }); }
   };
   const activar = async e => { try { await datos.actualizarEstudio(e.id, { activo: !e.activo }); setMsg({ t: 'ok', m: `“${e.nombre}” ${e.activo ? 'quedó cerrado: ya no aparece para los panelistas.' : 'está abierto de nuevo para los panelistas.'}` }); cargar(); } catch (er) { setMsg({ t: 'error', m: textoError(er) }); } };
-  const acciones = { editar: e => editar(e.id), archivar: setDialogo, desarchivar, activar, borrarDatos: setBorrarDe };
+  const acciones = { editar: e => editar(e.id), duplicar: e => duplicar(e.id), archivar: setDialogo, desarchivar, activar, borrarDatos: setBorrarDe };
   const tarjetas = l => <div className="grid sm:grid-cols-2 gap-3">{l.map(e => <TarjetaEstudio key={e.id} e={e} rol={rol} yo={yo} abrir={abrir} acciones={acciones} />)}</div>;
   if (!lista) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
   const carpetas = carpetasDe(lista);
@@ -1741,8 +1746,21 @@ function EditarEstudio({ eid, listo, cancelar }) {
   return <NuevoEstudio editar={{ eid, ...x }} creado={listo} cancelar={cancelar} />;
 }
 
-function NuevoEstudio({ creado, cancelar, editar = null }) {
-  const F = editar ? formDesde(editar.est, editar.priv) : LS.get('pf_form', {});
+// carga un estudio y abre "Nuevo estudio" con todo copiado y otro nombre: se crea como estudio aparte (sin respuestas)
+function DuplicarEstudio({ eid, creado, cancelar }) {
+  const [x, setX] = useState(null);
+  const [msg, setMsg] = useState(null);
+  useEffect(() => { Promise.all([datos.leerEstudio(eid), datos.disenoPrivado(eid), datos.listarEstudios().catch(() => [])]).then(([est, priv, todos]) => {
+    const usados = new Set(todos.map(e => e.nombre));
+    let nombre = `${est.nombre} (copia)`; for (let i = 2; usados.has(nombre); i++) nombre = `${est.nombre} (copia ${i})`;
+    setX({ est, priv, nombre });
+  }).catch(e => setMsg({ t: 'error', m: textoError(e) })); }, [eid]);
+  if (!x) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
+  return <NuevoEstudio base={x} creado={creado} cancelar={cancelar} />;
+}
+
+function NuevoEstudio({ creado, cancelar, editar = null, base = null }) {
+  const F = editar ? formDesde(editar.est, editar.priv) : base ? { ...formDesde(base.est, base.priv), nombre: base.nombre } : LS.get('pf_form', {});
   const [nombre, setNombre] = useState(F.nombre ?? '');
   const [vinosTxt, setVinosTxt] = useState(F.vinosTxt ?? '');
   const [porSesion, setPorSesion] = useState(F.porSesion ?? 8);
@@ -1769,7 +1787,7 @@ function NuevoEstudio({ creado, cancelar, editar = null }) {
   const [nResp, setNResp] = useState(editar ? null : 0);
   const [aceptaBorrar, setAceptaBorrar] = useState(false);
   useEffect(() => { if (editar) datos.contarRespuestas(editar.eid).then(setNResp).catch(() => setNResp(0)); }, []);
-  useEffect(() => { if (editar) return; LS.set('pf_form', { nombre, vinosTxt, porSesion, reps, nPan, parejo, semilla, atrTxt, tecnica, escala, ordenAzar, sugTxt, hoja, parcial, focosTxt, palabras, gusto, conIdeal, fijo, prefijo }); },
+  useEffect(() => { if (editar || base) return; LS.set('pf_form', { nombre, vinosTxt, porSesion, reps, nPan, parejo, semilla, atrTxt, tecnica, escala, ordenAzar, sugTxt, hoja, parcial, focosTxt, palabras, gusto, conIdeal, fijo, prefijo }); },
     [nombre, vinosTxt, porSesion, reps, nPan, parejo, semilla, atrTxt, tecnica, escala, ordenAzar, sugTxt, hoja, parcial, focosTxt, palabras, gusto, conIdeal, fijo, prefijo]);
   const [prev, setPrev] = useState(null);
   const [msg, setMsg] = useState(null);
@@ -1850,7 +1868,7 @@ function NuevoEstudio({ creado, cancelar, editar = null }) {
       };
       if (editar) { await datos.editarEstudio(editar.eid, campos); creado(editar.eid); return; }
       const id = await datos.crearEstudio(campos);
-      LS.set('pf_form', { atrTxt, porSesion, reps, nPan, parejo, tecnica, escala, ordenAzar, sugTxt, hoja, parcial, focosTxt, palabras, gusto, conIdeal, fijo, prefijo });
+      if (!base) LS.set('pf_form', { atrTxt, porSesion, reps, nPan, parejo, tecnica, escala, ordenAzar, sugTxt, hoja, parcial, focosTxt, palabras, gusto, conIdeal, fijo, prefijo });
       creado(id);
     } catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
     finally { setOcupado(false); }
@@ -1860,9 +1878,11 @@ function NuevoEstudio({ creado, cancelar, editar = null }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold text-gray-800">{editar ? `Editar estudio: ${editar.est.nombre}` : 'Nuevo estudio'}</h2>
+        <h2 className="text-xl font-bold text-gray-800">{editar ? `Editar estudio: ${editar.est.nombre}` : base ? `Duplicar estudio: ${base.est.nombre}` : 'Nuevo estudio'}</h2>
         <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">Cancelar</button>
       </div>
+      {base && <p className="mb-4 rounded-lg bg-sky-50 text-sky-900 text-sm p-3">Es una copia de <b>{base.est.nombre}</b> con los mismos vinos, descriptores y opciones, <b>sin respuestas</b>.
+        Cambiá el nombre y lo que haga falta, tocá “Generar vista previa” y después “Crear y publicar”. Queda como un estudio aparte, con su propio link y QR; el original no se toca.</p>}
       {editar && (nResp > 0
         ? <div className="mb-4 rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 space-y-2">
             <p>⚠️ Este estudio ya tiene <b>{nResp}</b> respuesta{nResp === 1 ? '' : 's'}. Si cambiás vinos, descriptores o el diseño, esas respuestas dejan de coincidir,
