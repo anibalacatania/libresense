@@ -1477,36 +1477,144 @@ function AdminApp() {
   );
 }
 
+// ---- lista de estudios, con archivo en carpetas (como los chats archivados de WhatsApp)
+const puedeEditar = (e, rol, yo) => rol === 'super' || e.dueno === yo;
+const carpetasDe = lista => [...new Set(lista.map(e => e.carpeta).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+
+function TarjetaEstudio({ e, rol, yo, abrir, archivar, desarchivar }) {
+  const editable = puedeEditar(e, rol, yo);
+  return (
+    <div role="button" tabIndex={0} onClick={() => abrir(e.id)} onKeyDown={ev => { if (ev.key === 'Enter') abrir(e.id); }} data-estudio={e.nombre}
+      className="text-left border-2 border-gray-200 hover:border-purple-500 rounded-xl p-4 cursor-pointer">
+      <div className="flex items-center justify-between gap-2">
+        <p className="font-bold text-lg text-gray-800">{e.nombre}</p>
+        <span className="flex gap-1 items-center shrink-0">{e.accesoHash && <span className="text-xs font-bold px-2 py-1 rounded-full bg-purple-100 text-purple-700" title="Pide código de acceso">🔒 Código</span>}
+          <span className={`text-xs font-bold px-2 py-1 rounded-full ${e.activo ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'}`}>{e.activo ? 'Activo' : 'Cerrado'}</span></span>
+      </div>
+      <p className="text-sm text-gray-600"><span className={`text-xs font-bold px-2 py-0.5 rounded-full mr-1 ${(TECNICAS[e.tecnica] || TECNICAS.descriptiva).color}`}>{(TECNICAS[e.tecnica] || TECNICAS.descriptiva).corto}</span>
+        {e.sesiones.length} sesiones · {e.panelistas.length} panelistas · {e.tecnica === 'flash' ? 'descriptores propios' : e.tecnica === 'napping' ? 'mapeo' : e.tecnica === 'sorting' ? 'agrupamiento' : `${e.atributos.length} ${palabraLista(e.tecnica)}`}</p>
+      {e.creado && <p className="text-xs text-gray-400 mt-1">Creado {new Date(e.creado).toLocaleDateString('es-AR')}
+        {rol === 'super' && e.dueno && e.dueno !== yo && <> · por <b className="text-gray-500">{e.dueno}</b></>}</p>}
+      {rol === 'super' && (e.compartido || []).length > 0 && <p className="text-xs text-sky-700 mt-1">Compartido con {e.compartido.join(', ')}</p>}
+      {rol !== 'super' && e.dueno !== yo && <p className="text-xs mt-1"><span className="bg-sky-100 text-sky-800 font-semibold rounded-full px-2 py-0.5">Compartido con vos · solo lectura</span></p>}
+      {editable && (
+        <div className="flex gap-3 mt-2 text-xs" onClick={ev => ev.stopPropagation()}>
+          {e.carpeta
+            ? <><button onClick={() => archivar(e)} className="text-purple-700 hover:underline">📁 Mover a otra carpeta</button>
+                <button onClick={() => desarchivar(e)} className="text-purple-700 hover:underline">↩ Desarchivar</button></>
+            : <button onClick={() => archivar(e)} className="text-gray-500 hover:text-purple-700 hover:underline">🗄 Archivar</button>}
+        </div>)}
+    </div>
+  );
+}
+
+// ventana para archivar (o mover) un estudio: elegir carpeta existente o crear una
+function ArchivarDialogo({ estudio, carpetas, cerrar, listo }) {
+  const [carpeta, setCarpeta] = useState(estudio.carpeta || carpetas[0] || String(new Date().getFullYear()));
+  const [nueva, setNueva] = useState(!carpetas.length);
+  const [cerrarEst, setCerrarEst] = useState(!!estudio.activo);
+  const [ocupado, setOcupado] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const nombre = carpeta.replace(/\s+/g, ' ').trim().slice(0, 60);
+  const ok = async () => {
+    setOcupado(true); setMsg(null);
+    try { await datos.actualizarEstudio(estudio.id, { carpeta: nombre, ...(cerrarEst && estudio.activo ? { activo: false } : {}) }); listo(nombre); }
+    catch (e) { setMsg({ t: 'error', m: textoError(e) }); setOcupado(false); }
+  };
+  return (
+    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={cerrar}>
+      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md" onClick={e => e.stopPropagation()} role="dialog" aria-label="Archivar estudio">
+        <h3 className="text-lg font-bold text-gray-800 mb-1">{estudio.carpeta ? 'Mover a otra carpeta' : 'Archivar'}: {estudio.nombre}</h3>
+        <p className="text-sm text-gray-600 mb-3">Deja de aparecer en la lista principal y queda guardado en la carpeta, con todos sus datos.</p>
+        {carpetas.length > 0 && (
+          <div className="flex flex-wrap gap-2 mb-2">
+            {carpetas.map(c => (
+              <button key={c} type="button" onClick={() => { setCarpeta(c); setNueva(false); }}
+                className={`px-3 py-1.5 rounded-lg border-2 text-sm ${!nueva && carpeta === c ? 'border-purple-600 bg-purple-50 font-semibold' : 'border-gray-200 hover:border-purple-300'}`}>📁 {c}</button>))}
+            <button type="button" onClick={() => { setNueva(true); setCarpeta(''); }}
+              className={`px-3 py-1.5 rounded-lg border-2 border-dashed text-sm ${nueva ? 'border-purple-600 bg-purple-50 font-semibold' : 'border-gray-300'}`}>+ Carpeta nueva</button>
+          </div>)}
+        {nueva && <input autoFocus value={carpeta} onChange={e => setCarpeta(e.target.value)} placeholder="Nombre de la carpeta (ej: Clases 2026)" className={inp + ' mb-2'} />}
+        {estudio.activo && (
+          <label className="flex items-start gap-2 text-sm text-gray-700 mt-2">
+            <input type="checkbox" checked={cerrarEst} onChange={e => setCerrarEst(e.target.checked)} className="w-4 h-4 mt-0.5" />
+            <span>Cerrarlo también para los panelistas (recomendado: si no, sigue apareciendo en la app de panelistas)</span>
+          </label>)}
+        <Mensaje msg={msg}/>
+        <div className="flex justify-end gap-2 mt-4">
+          <button onClick={cerrar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>Cancelar</button>
+          <button onClick={ok} disabled={!nombre || ocupado} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>{ocupado ? 'Guardando…' : estudio.carpeta ? 'Mover' : 'Archivar'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ListaEstudios({ abrir, nuevo, rol, yo }) {
   const [lista, setLista] = useState(null);
   const [msg, setMsg] = useState(null);
+  const [donde, setDonde] = useState(() => LS.get('pf_lista_donde', ''));   // '' = principal · '*' = archivados · nombre de carpeta
+  const [dialogo, setDialogo] = useState(null);
+  const [renombrando, setRenombrando] = useState(null);
+  useEffect(() => { LS.set('pf_lista_donde', donde); }, [donde]);
   // el administrador total ve todos; los demás, solo los que crearon (además lo controlan las reglas de Firebase)
   // y los que el administrador total compartió con ellos (solo lectura)
-  useEffect(() => { datos.listarEstudios().then(l => setLista(rol === 'super' ? l : l.filter(e => e.dueno === yo || (e.compartido || []).includes(yo)))).catch(e => setMsg({ t: 'error', m: textoError(e) })); }, []);
+  const cargar = () => datos.listarEstudios().then(l => setLista(rol === 'super' ? l : l.filter(e => e.dueno === yo || (e.compartido || []).includes(yo)))).catch(e => setMsg({ t: 'error', m: textoError(e) }));
+  useEffect(() => { cargar(); }, []);
+  const desarchivar = async e => { try { await datos.actualizarEstudio(e.id, { carpeta: '' }); setMsg({ t: 'ok', m: `“${e.nombre}” volvió a la lista principal.` }); cargar(); } catch (er) { setMsg({ t: 'error', m: textoError(er) }); } };
+  const renombrar = async (vieja, nueva) => {
+    const n = nueva.replace(/\s+/g, ' ').trim().slice(0, 60); if (!n || n === vieja) { setRenombrando(null); return; }
+    try { await Promise.all(lista.filter(e => e.carpeta === vieja && puedeEditar(e, rol, yo)).map(e => datos.actualizarEstudio(e.id, { carpeta: n })));
+      setRenombrando(null); setDonde(n); cargar(); } catch (er) { setMsg({ t: 'error', m: textoError(er) }); }
+  };
+  const tarjetas = l => <div className="grid sm:grid-cols-2 gap-3">{l.map(e => <TarjetaEstudio key={e.id} e={e} rol={rol} yo={yo} abrir={abrir} archivar={setDialogo} desarchivar={desarchivar} />)}</div>;
+  if (!lista) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
+  const carpetas = carpetasDe(lista);
+  const principal = lista.filter(e => !e.carpeta), archivados = lista.filter(e => e.carpeta);
+  const enCarpeta = donde && donde !== '*' ? lista.filter(e => e.carpeta === donde) : [];
+  const vista = donde === '*' || (donde && enCarpeta.length) ? donde : '';
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold text-gray-800">Estudios</h2>
+        {vista === ''
+          ? <h2 className="text-xl font-bold text-gray-800">Estudios</h2>
+          : <div className="flex items-center gap-2 text-xl font-bold text-gray-800">
+              <button onClick={() => setDonde('')} className="text-sm font-normal text-purple-700 hover:underline">← Estudios</button>
+              {vista === '*' ? <span>🗄 Archivados</span>
+                : <><button onClick={() => setDonde('*')} className="text-sm font-normal text-purple-700 hover:underline">Archivados</button><span>/ 📁 {vista}</span></>}
+            </div>}
         <button onClick={nuevo} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>+ Nuevo estudio</button>
       </div>
       <Mensaje msg={msg}/>
-      {!lista ? <p className="text-gray-500">Cargando…</p>
-        : !lista.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Todavía no hay estudios. Creá el primero con “Nuevo estudio”.</p>
-        : <div className="grid sm:grid-cols-2 gap-3">{lista.map(e => (
-            <button key={e.id} onClick={() => abrir(e.id)} className="text-left border-2 border-gray-200 hover:border-purple-500 rounded-xl p-4">
-              <div className="flex items-center justify-between">
-                <p className="font-bold text-lg text-gray-800">{e.nombre}</p>
-                <span className="flex gap-1 items-center">{e.accesoHash && <span className="text-xs font-bold px-2 py-1 rounded-full bg-purple-100 text-purple-700" title="Pide código de acceso">🔒 Código</span>}
-                  <span className={`text-xs font-bold px-2 py-1 rounded-full ${e.activo ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'}`}>{e.activo ? 'Activo' : 'Cerrado'}</span></span>
-              </div>
-              <p className="text-sm text-gray-600"><span className={`text-xs font-bold px-2 py-0.5 rounded-full mr-1 ${(TECNICAS[e.tecnica] || TECNICAS.descriptiva).color}`}>{(TECNICAS[e.tecnica] || TECNICAS.descriptiva).corto}</span>
-                {e.sesiones.length} sesiones · {e.panelistas.length} panelistas · {e.tecnica === 'flash' ? 'descriptores propios' : e.tecnica === 'napping' ? 'mapeo' : e.tecnica === 'sorting' ? 'agrupamiento' : `${e.atributos.length} ${palabraLista(e.tecnica)}`}</p>
-              {e.creado && <p className="text-xs text-gray-400 mt-1">Creado {new Date(e.creado).toLocaleDateString('es-AR')}
-                {rol === 'super' && e.dueno && e.dueno !== yo && <> · por <b className="text-gray-500">{e.dueno}</b></>}</p>}
-              {rol === 'super' && (e.compartido || []).length > 0 && <p className="text-xs text-sky-700 mt-1">Compartido con {e.compartido.join(', ')}</p>}
-              {rol !== 'super' && e.dueno !== yo && <p className="text-xs mt-1"><span className="bg-sky-100 text-sky-800 font-semibold rounded-full px-2 py-0.5">Compartido con vos · solo lectura</span></p>}
-            </button>))}
-          </div>}
+      {vista === '' && (<>
+        {archivados.length > 0 && (
+          <button onClick={() => setDonde('*')} className="w-full flex items-center justify-between border-2 border-dashed border-gray-300 hover:border-purple-400 rounded-xl px-4 py-3 mb-3 text-left">
+            <span className="font-semibold text-gray-700">🗄 Archivados</span>
+            <span className="text-sm text-gray-500">{archivados.length} estudio{archivados.length === 1 ? '' : 's'} en {carpetas.length} carpeta{carpetas.length === 1 ? '' : 's'} →</span>
+          </button>)}
+        {!lista.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Todavía no hay estudios. Creá el primero con “Nuevo estudio”.</p>
+          : !principal.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Todos los estudios están archivados.</p>
+          : tarjetas(principal)}
+      </>)}
+      {vista === '*' && (
+        !carpetas.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">No hay estudios archivados. Para archivar uno, tocá “🗄 Archivar” en su tarjeta.</p>
+        : <div className="grid sm:grid-cols-3 gap-3">{carpetas.map(c => { const n = archivados.filter(e => e.carpeta === c).length; return (
+            <button key={c} onClick={() => setDonde(c)} data-carpeta={c} className="text-left border-2 border-gray-200 hover:border-purple-500 rounded-xl p-4">
+              <p className="font-bold text-gray-800 text-lg">📁 {c}</p><p className="text-sm text-gray-500">{n} estudio{n === 1 ? '' : 's'}</p>
+            </button>); })}</div>)}
+      {vista !== '' && vista !== '*' && (<>
+        <div className="flex items-center gap-3 mb-3 text-sm">
+          {renombrando !== null
+            ? <form className="flex gap-2 items-center" onSubmit={e => { e.preventDefault(); renombrar(vista, renombrando); }}>
+                <input autoFocus value={renombrando} onChange={e => setRenombrando(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1" />
+                <button className={btn + ' bg-purple-600 text-white py-1'}>Guardar</button>
+                <button type="button" onClick={() => setRenombrando(null)} className="text-gray-500 hover:underline">Cancelar</button></form>
+            : <button onClick={() => setRenombrando(vista)} className="text-purple-700 hover:underline">Cambiar el nombre de la carpeta</button>}
+        </div>
+        {tarjetas(enCarpeta)}
+      </>)}
+      {dialogo && <ArchivarDialogo estudio={dialogo} carpetas={carpetas.filter(c => c !== dialogo.carpeta)} cerrar={() => setDialogo(null)}
+        listo={c => { setMsg({ t: 'ok', m: `“${dialogo.nombre}” quedó en la carpeta ${c}.` }); setDialogo(null); cargar(); }} />}
     </div>
   );
 }
@@ -1894,6 +2002,7 @@ function EstudioAdmin({ eid, volver, rol, yo }) {
         <span className={`text-xs font-bold px-2 py-1 rounded-full ${(TECNICAS[est.tecnica] || TECNICAS.descriptiva).color}`}>{nombreTecnica(est.tecnica)}</span>
         {est.ordenFijo && <span className="text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title="Sin Williams ni códigos: todos prueban en el mismo orden">Orden fijo (didáctico)</span>}
         <span className={`text-xs font-bold px-2 py-1 rounded-full ${est.activo ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'}`}>{est.activo ? 'Activo' : 'Cerrado'}</span>
+        {est.carpeta && <span className="text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title="Para desarchivarlo, usá el botón en su tarjeta de la lista de estudios">🗄 Archivado en {est.carpeta}</span>}
         {soloLectura && <span className="text-xs font-bold px-2 py-1 rounded-full bg-sky-100 text-sky-800" title={`Compartido por el administrador total${est.dueno ? '; creado por ' + est.dueno : ''}`}>Compartido con vos · solo lectura</span>}
       </div>
       <div className="flex gap-2 border-b mb-5 no-print overflow-x-auto">
