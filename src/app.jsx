@@ -1388,11 +1388,45 @@ const btn = 'px-4 py-2 rounded-lg font-semibold disabled:opacity-50';
 const Mensaje = ({ msg }) => msg ? <p className={`p-3 rounded-lg ${msg.t === 'ok' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>{msg.m}</p> : null;
 const textoError = e => (e && e.code === 'permission-denied') ? 'No tenés permiso para esta acción.' : ((e && e.message) || 'Error inesperado');
 
+// ---- rutas de la administración en el hash, para que funcionen "atrás" y "adelante" del navegador
+//   #admin · #admin/archivados · #admin/carpeta/<nombre> · #admin/nuevo · #admin/admins
+//   #admin/e/<id>[/<pestaña>] · #admin/editar/<id>[/estudio]
+let navegoEnApp = false;   // si hubo navegación dentro de la administración, "Cancelar" puede volver con history.back()
+const esRutaAdmin = h => h === '#admin' || h.startsWith('#admin/');
+function leerRuta(h) {
+  const [, tipo = '', a = '', b = ''] = h.replace(/^#admin\/?/, '#/').split('/').map(x => { try { return decodeURIComponent(x); } catch { return x; } });
+  if (tipo === 'archivados') return { tipo: 'lista', donde: '*' };
+  if (tipo === 'carpeta' && a) return { tipo: 'lista', donde: a };
+  if (tipo === 'nuevo') return { tipo: 'nuevo' };
+  if (tipo === 'admins') return { tipo: 'admins' };
+  if (tipo === 'e' && a) return { tipo: 'estudio', id: a, tab: b || 'progreso' };
+  if (tipo === 'editar' && a) return { tipo: 'editar', id: a, desde: b === 'estudio' ? 'estudio' : 'lista' };
+  return { tipo: 'lista', donde: '' };
+}
+function armarRuta(v) {
+  const c = encodeURIComponent;
+  if (v.tipo === 'lista') return v.donde === '*' ? '#admin/archivados' : v.donde ? '#admin/carpeta/' + c(v.donde) : '#admin';
+  if (v.tipo === 'estudio') return `#admin/e/${c(v.id)}${v.tab && v.tab !== 'progreso' ? '/' + v.tab : ''}`;
+  if (v.tipo === 'editar') return `#admin/editar/${c(v.id)}${v.desde === 'estudio' ? '/estudio' : ''}`;
+  return '#admin/' + v.tipo;
+}
+
 function AdminApp() {
   const [usuario, setUsuario] = useState(undefined);
   const [rol, setRol] = useState(null);
   const [msg, setMsg] = useState(null);
-  const [vista, setVista] = useState({ tipo: 'lista' });
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => { const f = () => setHash(location.hash); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
+  const ruta = leerRuta(hash);
+  const vista = ruta.tipo === 'admins' && rol !== 'super' ? { tipo: 'lista', donde: '' } : ruta;   // la sección Administradores es solo del administrador total
+  // ir a otra pantalla: queda en el historial del navegador ("atrás" vuelve acá);
+  // con reemplazar, no (por ejemplo al guardar un formulario, para que "atrás" no vuelva al formulario)
+  const setVista = (v, reemplazar = false) => {
+    const h = armarRuta(v); if (h === location.hash) return;
+    if (reemplazar) { history.replaceState(history.state, '', location.pathname + location.search + h); setHash(h); }
+    else { navegoEnApp = true; location.hash = h; }
+    window.scrollTo(0, 0);
+  };
 
   useEffect(() => {
     let off = () => {};
@@ -1468,11 +1502,13 @@ function AdminApp() {
             <button onClick={datos.salir} className="text-gray-500 hover:underline">Salir</button>
           </div>
         </div>
-        {vista.tipo === 'lista' && <ListaEstudios rol={rol} yo={usuario.email} abrir={id => setVista({ tipo: 'estudio', id })} nuevo={() => setVista({ tipo: 'nuevo' })} editar={id => setVista({ tipo: 'editar', id, desde: 'lista' })} />}
-        {vista.tipo === 'editar' && <EditarEstudio eid={vista.id} listo={id => setVista({ tipo: 'estudio', id })}
-          cancelar={() => setVista(vista.desde === 'estudio' ? { tipo: 'estudio', id: vista.id } : { tipo: 'lista' })} />}
-        {vista.tipo === 'nuevo' && <NuevoEstudio creado={id => setVista({ tipo: 'estudio', id })} cancelar={() => setVista({ tipo: 'lista' })} />}
-        {vista.tipo === 'estudio' && <EstudioAdmin eid={vista.id} rol={rol} yo={usuario.email} volver={() => setVista({ tipo: 'lista' })} editar={() => setVista({ tipo: 'editar', id: vista.id, desde: 'estudio' })} />}
+        {vista.tipo === 'lista' && <ListaEstudios rol={rol} yo={usuario.email} donde={vista.donde} setDonde={(d, rep) => setVista({ tipo: 'lista', donde: d }, rep)}
+          abrir={id => setVista({ tipo: 'estudio', id })} nuevo={() => setVista({ tipo: 'nuevo' })} editar={id => setVista({ tipo: 'editar', id, desde: 'lista' })} />}
+        {vista.tipo === 'editar' && <EditarEstudio key={vista.id} eid={vista.id} listo={id => setVista({ tipo: 'estudio', id }, true)}
+          cancelar={() => navegoEnApp ? history.back() : setVista(vista.desde === 'estudio' ? { tipo: 'estudio', id: vista.id } : { tipo: 'lista' }, true)} />}
+        {vista.tipo === 'nuevo' && <NuevoEstudio creado={id => setVista({ tipo: 'estudio', id }, true)} cancelar={() => navegoEnApp ? history.back() : setVista({ tipo: 'lista' }, true)} />}
+        {vista.tipo === 'estudio' && <EstudioAdmin key={vista.id} eid={vista.id} rol={rol} yo={usuario.email} tab={vista.tab} setTab={t => setVista({ ...vista, tab: t })}
+          volver={(carpeta, rep) => setVista({ tipo: 'lista', donde: carpeta || '' }, rep)} editar={() => setVista({ tipo: 'editar', id: vista.id, desde: 'estudio' })} />}
         {vista.tipo === 'admins' && rol === 'super' && <Administradores yo={usuario.email} />}
       </div>
     </div>
@@ -1604,14 +1640,13 @@ function ArchivarDialogo({ estudio, carpetas, cerrar, listo }) {
   );
 }
 
-function ListaEstudios({ abrir, nuevo, editar, rol, yo }) {
+function ListaEstudios({ abrir, nuevo, editar, rol, yo, donde = '', setDonde }) {
   const [lista, setLista] = useState(null);
   const [msg, setMsg] = useState(null);
-  const [donde, setDonde] = useState(() => LS.get('pf_lista_donde', ''));   // '' = principal · '*' = archivados · nombre de carpeta
+  // donde (viene de la ruta): '' = principal · '*' = archivados · nombre de carpeta
   const [dialogo, setDialogo] = useState(null);
   const [renombrando, setRenombrando] = useState(null);
   const [borrarDe, setBorrarDe] = useState(null);
-  useEffect(() => { LS.set('pf_lista_donde', donde); }, [donde]);
   // el administrador total ve todos; los demás, solo los que crearon (además lo controlan las reglas de Firebase)
   // y los que el administrador total compartió con ellos (solo lectura)
   const cargar = () => datos.listarEstudios().then(l => setLista(rol === 'super' ? l : l.filter(e => e.dueno === yo || (e.compartido || []).includes(yo)))).catch(e => setMsg({ t: 'error', m: textoError(e) }));
@@ -1620,7 +1655,7 @@ function ListaEstudios({ abrir, nuevo, editar, rol, yo }) {
   const renombrar = async (vieja, nueva) => {
     const n = nueva.replace(/\s+/g, ' ').trim().slice(0, 60); if (!n || n === vieja) { setRenombrando(null); return; }
     try { await Promise.all(lista.filter(e => e.carpeta === vieja && puedeEditar(e, rol, yo)).map(e => datos.actualizarEstudio(e.id, { carpeta: n })));
-      setRenombrando(null); setDonde(n); cargar(); } catch (er) { setMsg({ t: 'error', m: textoError(er) }); }
+      setRenombrando(null); setDonde(n, true); cargar(); } catch (er) { setMsg({ t: 'error', m: textoError(er) }); }
   };
   const activar = async e => { try { await datos.actualizarEstudio(e.id, { activo: !e.activo }); setMsg({ t: 'ok', m: `“${e.nombre}” ${e.activo ? 'quedó cerrado: ya no aparece para los panelistas.' : 'está abierto de nuevo para los panelistas.'}` }); cargar(); } catch (er) { setMsg({ t: 'error', m: textoError(er) }); } };
   const acciones = { editar: e => editar(e.id), archivar: setDialogo, desarchivar, activar, borrarDatos: setBorrarDe };
@@ -2083,10 +2118,9 @@ function NuevoEstudio({ creado, cancelar, editar = null }) {
   );
 }
 
-function EstudioAdmin({ eid, volver, rol, yo, editar }) {
+function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }) {
   const [est, setEst] = useState(null);
   const [priv, setPriv] = useState(null);
-  const [tab, setTab] = useState('progreso');
   const [msg, setMsg] = useState(null);
   const recargar = async () => {
     try { setEst(await datos.leerEstudio(eid)); setPriv(await datos.disenoPrivado(eid)); }
@@ -2100,7 +2134,7 @@ function EstudioAdmin({ eid, volver, rol, yo, editar }) {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3 mb-3 no-print">
-        <button onClick={volver} className="text-sm text-purple-700 hover:underline">← Estudios</button>
+        <button onClick={() => volver(est.carpeta)} className="text-sm text-purple-700 hover:underline">← {est.carpeta ? '📁 ' + est.carpeta : 'Estudios'}</button>
         <h2 className="text-xl font-bold text-gray-800">{est.nombre}</h2>
         <span className={`text-xs font-bold px-2 py-1 rounded-full ${(TECNICAS[est.tecnica] || TECNICAS.descriptiva).color}`}>{nombreTecnica(est.tecnica)}</span>
         {est.ordenFijo && <span className="text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title="Sin Williams ni códigos: todos prueban en el mismo orden">Orden fijo (didáctico)</span>}
@@ -2118,7 +2152,7 @@ function EstudioAdmin({ eid, volver, rol, yo, editar }) {
       {tab === 'servicio' && <Servicio est={est} priv={priv} />}
       {tab === 'analisis' && (est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <Analisis eid={eid} est={est} priv={priv} />)}
       {tab === 'resultados' && (est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
-      {tab === 'config' && !soloLectura && <Configuracion eid={eid} est={est} rol={rol} recargar={recargar} borrado={volver} editar={editar} />}
+      {tab === 'config' && !soloLectura && <Configuracion eid={eid} est={est} rol={rol} recargar={recargar} borrado={() => volver(est.carpeta, true)} editar={editar} />}
     </div>
   );
 }
@@ -3599,6 +3633,6 @@ const Firma = () => (
 function Raiz() {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => { const f = () => setHash(location.hash); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
-  return <>{hash === '#admin' ? <AdminApp/> : <PanelApp/>}<Firma/></>;
+  return <>{esRutaAdmin(hash) ? <AdminApp/> : <PanelApp/>}<Firma/></>;
 }
 createRoot(document.getElementById('root')).render(<Raiz/>);
