@@ -1659,14 +1659,14 @@ function Barra({ pct }) {
 const fmtPct = p => (p > 0 && p < 0.1 ? '< 0,1' : p.toLocaleString('es-AR', { maximumFractionDigits: 1 }));
 const hora = d => new Date(d).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
 function Almacenamiento() {
-  const [d, setD] = useState(() => LS.get('pf_almac', null));
+  const [d, setD] = useState(() => LS.get('pf_almac2', null));
   const [w, setW] = useState(null);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
   const escrituras = async () => { try { setW(await datos.estimarEscrituras()); } catch (e) { setError(textoError(e)); } };
   const calcular = async () => {
     setOcupado(true); setError('');
-    try { const [x] = await Promise.all([datos.estimarAlmacenamiento(), escrituras()]); setD(x); LS.set('pf_almac', x); }
+    try { const [x] = await Promise.all([datos.estimarAlmacenamiento(), escrituras()]); setD(x); LS.set('pf_almac2', x); }
     catch (e) { setError(textoError(e)); }
     finally { setOcupado(false); }
   };

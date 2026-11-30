@@ -15,15 +15,18 @@ function tamValor(v) {
   return 8;
 }
 
-// cuántos bytes suman las entradas de índice de un documento (aproximado)
+// cuántos bytes suman las entradas de índice de un documento (aproximado; mismo cálculo que la app de paneles):
+// entrada = nombre del documento + nombre del campo + valor + 32 · cada campo ascendente y descendente ·
+// una lista además una entrada por elemento (array-contains) · los mapas se indexan por cada subcampo
 function tamIndices(nombre, datos) {
   let t = 0;
-  const rec = v => {
-    if (Array.isArray(v)) { v.forEach(x => { t += nombre + tamValor(x) + 32; }); return; }
-    if (v && typeof v === 'object' && !v.toMillis && !(v instanceof Date)) { Object.values(v).forEach(rec); return; }
-    t += 2 * (nombre + tamValor(v) + 32);
+  const rec = (camino, v) => {
+    const campo = tamTexto(camino);
+    if (Array.isArray(v)) { t += 2 * (nombre + campo + tamValor(v) + 32); v.forEach(x => { t += nombre + campo + tamValor(x) + 32; }); return; }
+    if (v && typeof v === 'object' && !v.toMillis && !(v instanceof Date)) { Object.entries(v).forEach(([k, x]) => rec(camino + '.' + k, x)); return; }
+    t += 2 * (nombre + campo + tamValor(v) + 32);
   };
-  Object.values(datos || {}).forEach(rec);
+  Object.entries(datos || {}).forEach(([k, v]) => rec(k, v));
   return t;
 }
 
