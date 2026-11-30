@@ -1663,7 +1663,7 @@ function Almacenamiento() {
   useEffect(() => { if (!d || Date.now() - new Date(d.cuando) > 864e5) calcular(); }, []);
   const pct = d ? Math.min(100, d.bytes / LIMITE_GRATIS * 100) : 0;
   const color = pct < 60 ? 'bg-emerald-500' : pct < 85 ? 'bg-amber-500' : 'bg-red-600';
-  const consola = datos.proyectoId ? `https://console.firebase.google.com/project/${datos.proyectoId()}/firestore/databases/-default-/usage` : null;
+  const consola = datos.proyectoId ? `https://console.firebase.google.com/project/${datos.proyectoId()}/usage` : null;
   return (
     <div className="mt-8 pt-4 border-t border-gray-100 text-xs text-gray-500" data-almacenamiento>
       <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
