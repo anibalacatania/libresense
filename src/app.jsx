@@ -7,7 +7,7 @@ import { codigoCorrecto, normalizarCodigo, generarCodigo } from './acceso.js';
 import { hojasSorting, coocurrencias, mdsSorting, palabrasSorting, palabrasEnMapa, grupos as gruposSorting } from './sorting.js';
 import { TECNICAS, nombreTecnica, palabraLista, etiquetasRata, parsearDescriptores, bloquesDe, rangosDesdePosiciones, HOJAS, claveX, claveY } from './tecnicas.js';
 import { analizar, afm } from './analisis.js';
-import { LIMITE_GRATIS } from './tamanio.js';
+import { LIMITE_GRATIS, LIMITE_ESCRITURAS } from './tamanio.js';
 
 // ---- almacenamiento local seguro (copias para mostrar la app al instante)
 // manual de uso (PDF), publicado junto con la app
@@ -1649,39 +1649,59 @@ function ArchivarDialogo({ estudio, carpetas, cerrar, listo }) {
 // barra con el espacio aproximado que ocupan los datos en Firebase (solo el administrador total, que puede leer todo)
 const fmtBytes = b => b < 1024 ** 2 ? `${(b / 1024).toLocaleString('es-AR', { maximumFractionDigits: 0 })} KB`
   : b < 1024 ** 3 ? `${(b / 1024 ** 2).toLocaleString('es-AR', { maximumFractionDigits: 1 })} MB` : `${(b / 1024 ** 3).toLocaleString('es-AR', { maximumFractionDigits: 2 })} GB`;
+function Barra({ pct }) {
+  const color = pct < 60 ? 'bg-emerald-500' : pct < 85 ? 'bg-amber-500' : 'bg-red-600';
+  return (
+    <div className="h-2 rounded-full bg-gray-100 overflow-hidden" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+      <div className={`h-full ${color} rounded-full`} style={{ width: `${Math.max(Math.min(pct, 100), pct > 0 ? 0.8 : 0)}%` }} />
+    </div>);
+}
+const fmtPct = p => (p > 0 && p < 0.1 ? '< 0,1' : p.toLocaleString('es-AR', { maximumFractionDigits: 1 }));
+const hora = d => new Date(d).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
 function Almacenamiento() {
   const [d, setD] = useState(() => LS.get('pf_almac', null));
+  const [w, setW] = useState(null);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
+  const escrituras = async () => { try { setW(await datos.estimarEscrituras()); } catch (e) { setError(textoError(e)); } };
   const calcular = async () => {
     setOcupado(true); setError('');
-    try { const x = await datos.estimarAlmacenamiento(); setD(x); LS.set('pf_almac', x); }
+    try { const [x] = await Promise.all([datos.estimarAlmacenamiento(), escrituras()]); setD(x); LS.set('pf_almac', x); }
     catch (e) { setError(textoError(e)); }
     finally { setOcupado(false); }
   };
-  // se recalcula solo una vez por día (cada cálculo hace unas 20 lecturas por estudio)
-  useEffect(() => { if (!d || Date.now() - new Date(d.cuando) > 864e5) calcular(); }, []);
-  const pct = d ? Math.min(100, d.bytes / LIMITE_GRATIS * 100) : 0;
-  const color = pct < 60 ? 'bg-emerald-500' : pct < 85 ? 'bg-amber-500' : 'bg-red-600';
+  // el almacenamiento se recalcula solo una vez por día (unas 20 lecturas por estudio);
+  // las escrituras de hoy, cada vez que se abre la lista (una consulta de conteo por estudio: muy barata)
+  useEffect(() => { if (!d || Date.now() - new Date(d.cuando) > 864e5) calcular(); else escrituras(); }, []);
+  const pa = d ? d.bytes / LIMITE_GRATIS * 100 : 0, pe = w ? w.escrituras / LIMITE_ESCRITURAS * 100 : 0;
+  const reinicio = w ? new Date(new Date(w.desde).getTime() + 864e5) : null;
+  const libres = w ? Math.max(0, Math.floor((LIMITE_ESCRITURAS - w.escrituras) / 2)) : 0;
   const consola = datos.proyectoId ? `https://console.firebase.google.com/project/${datos.proyectoId()}/usage` : null;
   return (
     <div className="mt-8 pt-4 border-t border-gray-100 text-xs text-gray-500" data-almacenamiento>
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-        <span className="font-semibold text-gray-600">Almacenamiento en Firebase</span>
-        <span>{d ? <>≈ <b className="text-gray-700">{fmtBytes(d.bytes)}</b> de 1 GB gratis ({pct < 0.1 && pct > 0 ? '< 0,1' : pct.toLocaleString('es-AR', { maximumFractionDigits: 1 })} %)</> : ocupado ? 'Calculando…' : '—'}</span>
-      </div>
-      <div className="h-2 rounded-full bg-gray-100 overflow-hidden" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
-        <div className={`h-full ${color} rounded-full`} style={{ width: `${Math.max(pct, d && d.bytes ? 0.8 : 0)}%` }} />
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
-        <span>{d && <>Estimado el {new Date(d.cuando).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })} · {d.docs.toLocaleString('es-AR')} documentos, LibreSense y paneles{d.parcial ? ' (parcial: hubo datos que no se pudieron leer)' : ''}</>}
-          {error && <span className="text-red-600"> · No se pudo calcular: {error}</span>}</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span className="font-semibold text-gray-600">Uso de Firebase <span className="font-normal">(plan gratuito · LibreSense y paneles)</span></span>
         <span className="flex gap-3">
           <button onClick={calcular} disabled={ocupado} className="text-purple-700 hover:underline disabled:opacity-50">{ocupado ? 'Calculando…' : 'Recalcular'}</button>
           {consola && <a href={consola} target="_blank" rel="noopener" className="text-purple-700 hover:underline">Uso real en Firebase</a>}
         </span>
       </div>
-      <p className="mt-1 text-gray-400">Es una estimación (datos e índices). El plan gratuito también limita las lecturas (50.000 por día) y las escrituras (20.000 por día); eso se ve en “Uso real en Firebase”.</p>
+      <div className="grid sm:grid-cols-2 gap-x-6 gap-y-3">
+        <div data-barra="almacenamiento">
+          <div className="flex justify-between gap-2 mb-1"><span>Almacenamiento (estimado)</span>
+            <span>{d ? <>≈ <b className="text-gray-700">{fmtBytes(d.bytes)}</b> de 1 GB ({fmtPct(pa)} %)</> : ocupado ? 'Calculando…' : '—'}</span></div>
+          <Barra pct={pa} />
+          {d && <p className="mt-1">{d.docs.toLocaleString('es-AR')} documentos · estimado el {new Date(d.cuando).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })}{d.parcial ? ' · parcial: hubo datos que no se pudieron leer' : ''}</p>}
+        </div>
+        <div data-barra="escrituras">
+          <div className="flex justify-between gap-2 mb-1"><span>Escrituras de hoy (aprox.)</span>
+            <span>{w ? <><b className="text-gray-700">{w.escrituras.toLocaleString('es-AR')}</b> de 20.000 ({fmtPct(pe)} %)</> : '—'}</span></div>
+          <Barra pct={pe} />
+          {w && <p className="mt-1">Alcanza para unas {libres.toLocaleString('es-AR')} respuestas más hoy · el cupo se reinicia a las {hora(reinicio)}{w.parcial ? ' · parcial' : ''}</p>}
+        </div>
+      </div>
+      {error && <p className="text-red-600 mt-1">No se pudo calcular: {error}</p>}
+      <p className="mt-2 text-gray-400">Son estimaciones: Firebase no le informa a la página el uso exacto. El plan gratuito también limita las lecturas (50.000 por día); las cifras oficiales del día están en “Uso real en Firebase”.</p>
     </div>
   );
 }

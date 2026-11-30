@@ -21,7 +21,7 @@ const puede = eid => { const e = g('estudios/' + eid); return esSuper() || (esAd
 const leer = eid => { const e = g('estudios/' + eid); return puede(eid) || (esAdmin() && e && (e.compartido || []).includes(st.usuario.email)); };
 const denegar = () => { const e = new Error('Missing or insufficient permissions.'); e.code = 'permission-denied'; throw e; };
 
-import { tamDocumento } from './tamanio.js';
+import { tamDocumento, inicioCupo, escriturasPorRespuesta } from './tamanio.js';
 import { hashAcceso, normalizarCodigo } from './acceso.js';
 export async function iniciar() { await dormir(5); }
 const codigos = {};
@@ -116,6 +116,15 @@ export async function crearEstudio(est) {
   s(`estudios/${id}/privado/diseno`, { filas: est.diseno.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}|${d.NombreProducto}|${d.Rep}`),
     sesiones: est.sesiones.map(x => ({ Sesion: x.Sesion, Vinos: x.Vinos })), parametros: est.parametros || {} });
   return id;
+}
+export async function estimarEscrituras() {
+  if (!esSuper()) denegar();
+  const desde = inicioCupo(); let total = 0, respuestas = 0;
+  for (const k of Object.keys(st.docs)) {
+    const m = k.match(/^estudios\/([^/]+)\/respuestas\//); if (!m || !(st.docs[k].ts >= desde.toISOString())) continue;
+    respuestas++; total += escriturasPorRespuesta((st.docs['estudios/' + m[1]] || {}).tecnica);
+  }
+  return { escrituras: Math.round(total), respuestas, desde: desde.toISOString(), parcial: false, cuando: new Date().toISOString() };
 }
 export async function estimarAlmacenamiento() {
   if (!esSuper()) denegar();

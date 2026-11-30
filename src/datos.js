@@ -17,7 +17,7 @@ import {
   arrayUnion, serverTimestamp, getCountFromServer, updateDoc, deleteField,
 } from 'firebase/firestore';
 import { hashAcceso, normalizarCodigo } from './acceso.js';
-import { tamDocumento } from './tamanio.js';
+import { tamDocumento, inicioCupo, escriturasPorRespuesta } from './tamanio.js';
 // El inicio de sesión (firebase/auth) solo lo usa el administrador: se carga aparte, a pedido,
 // así la app de los panelistas es más liviana.
 let db, auth, app, A, urlShiny = null, urlShinyNapping = null, urlShinyCata = null, urlShinySorting = null, urlShinyRata = null;
@@ -275,6 +275,23 @@ export async function estimarAlmacenamiento() {
     }
   }
   return { bytes: Math.round(total), docs, parcial, cuando: new Date().toISOString() };
+}
+
+// Escrituras aproximadas desde que empezó el cupo del día: cuenta las respuestas guardadas desde ese momento
+// (una consulta de conteo por estudio o panel: cuesta muy pocas lecturas) y las convierte en escrituras.
+export async function estimarEscrituras() {
+  const desde = inicioCupo();
+  let total = 0, respuestas = 0, parcial = false;
+  for (const col of ['estudios', 'paneles']) {
+    let raiz; try { raiz = await getDocs(collection(db, col)); } catch { parcial = true; continue; }
+    await Promise.all(raiz.docs.map(async r => {
+      try {
+        const n = (await getCountFromServer(query(collection(db, col, r.id, 'respuestas'), where('ts', '>=', desde)))).data().count;
+        respuestas += n; total += n * (col === 'estudios' ? escriturasPorRespuesta(r.data().tecnica) : 2);
+      } catch { parcial = true; }
+    }));
+  }
+  return { escrituras: Math.round(total), respuestas, desde: desde.toISOString(), parcial, cuando: new Date().toISOString() };
 }
 
 export async function actualizarEstudio(eid, campos) { await updateDoc(ses(eid), campos); }

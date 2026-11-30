@@ -33,3 +33,13 @@ export function tamDocumento(ruta, datos) {
 }
 
 export const LIMITE_GRATIS = 1024 ** 3;   // plan Spark: 1 GiB de datos guardados
+
+// cupo diario del plan gratuito: se reinicia a la medianoche del Pacífico (05:00 en Argentina; 04:00 con horario de verano de EE. UU.)
+export const LIMITE_ESCRITURAS = 20000;
+export function inicioCupo(ahora = new Date()) {
+  const la = new Date(ahora.toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }));
+  const media = new Date(la); media.setHours(0, 0, 0, 0);
+  return new Date(media.getTime() + (ahora.getTime() - la.getTime()));
+}
+// escrituras por respuesta: de a una muestra = respuesta + progreso; todas juntas (Flash, Napping, Sorting) = una por muestra + una de progreso por envío
+export const escriturasPorRespuesta = tecnica => (['flash', 'napping', 'sorting'].includes(tecnica) ? 1.1 : 2);
