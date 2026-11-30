@@ -116,6 +116,15 @@ export async function crearEstudio(est) {
     sesiones: est.sesiones.map(x => ({ Sesion: x.Sesion, Vinos: x.Vinos })), parametros: est.parametros || {} });
   return id;
 }
+export async function editarEstudio(eid, est) {
+  if (!puede(eid)) denegar();
+  Object.keys(st.docs).filter(k => k.startsWith(`estudios/${eid}/progreso/`)).forEach(del);
+  s(`estudios/${eid}`, { ...g(`estudios/${eid}`), nombre: est.nombre, tecnica: est.tecnica || 'descriptiva', atributos: est.atributos, estructura: est.estructura || null, escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugerencias: est.sugerencias || [], napping: est.napping || null, cata: est.cata || null, sorting: est.sorting || null, ordenFijo: !!est.ordenFijo,
+    sesiones: est.sesiones.map(x => ({ Sesion: x.Sesion, NMuestras: x.NMuestras })), panelistas: est.panelistas, reinicio: Date.now() });
+  s(`estudios/${eid}/publico/diseno`, { filas: est.diseno.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}`) });
+  s(`estudios/${eid}/privado/diseno`, { filas: est.diseno.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}|${d.NombreProducto}|${d.Rep}`),
+    sesiones: est.sesiones.map(x => ({ Sesion: x.Sesion, Vinos: x.Vinos })), parametros: est.parametros || {} });
+}
 export async function leerCodigoAcceso(eid) { if (!leer(eid)) denegar(); return (g(`estudios/${eid}/privado/acceso`) || {}).codigo || ''; }
 export async function cambiarCodigoAcceso(eid, codigo) {
   if (!puede(eid)) denegar(); const c = normalizarCodigo(codigo), e = g('estudios/' + eid);

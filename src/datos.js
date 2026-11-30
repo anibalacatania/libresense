@@ -234,6 +234,20 @@ export async function crearEstudio(est) {
   return ref.id;
 }
 
+// Edita un estudio ya creado (vinos, descriptores, diseño…): reescribe el diseño público y privado y conserva
+// dueño, estado, carpeta, código, compartido y fecha. Se usa con el estudio sin respuestas (borra el progreso que hubiera
+// y marca "reinicio" para que no se reutilicen borradores viejos en los dispositivos).
+export async function editarEstudio(eid, est) {
+  const d = docsDiseno(est);
+  const q = await getDocs(collection(db, 'estudios', eid, 'progreso'));
+  const b = writeBatch(db);
+  q.docs.forEach(x => b.delete(x.ref));
+  b.update(ses(eid), { ...d.estudio, reinicio: Date.now() });
+  b.set(ses(eid, 'publico', 'diseno'), d.publico);
+  b.set(ses(eid, 'privado', 'diseno'), d.privado);
+  await b.commit();
+}
+
 export async function actualizarEstudio(eid, campos) { await updateDoc(ses(eid), campos); }
 
 // código de acceso (administración): leerlo, ponerlo o sacarlo (null)

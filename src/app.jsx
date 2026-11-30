@@ -1468,9 +1468,11 @@ function AdminApp() {
             <button onClick={datos.salir} className="text-gray-500 hover:underline">Salir</button>
           </div>
         </div>
-        {vista.tipo === 'lista' && <ListaEstudios rol={rol} yo={usuario.email} abrir={id => setVista({ tipo: 'estudio', id })} nuevo={() => setVista({ tipo: 'nuevo' })} />}
+        {vista.tipo === 'lista' && <ListaEstudios rol={rol} yo={usuario.email} abrir={id => setVista({ tipo: 'estudio', id })} nuevo={() => setVista({ tipo: 'nuevo' })} editar={id => setVista({ tipo: 'editar', id, desde: 'lista' })} />}
+        {vista.tipo === 'editar' && <EditarEstudio eid={vista.id} listo={id => setVista({ tipo: 'estudio', id })}
+          cancelar={() => setVista(vista.desde === 'estudio' ? { tipo: 'estudio', id: vista.id } : { tipo: 'lista' })} />}
         {vista.tipo === 'nuevo' && <NuevoEstudio creado={id => setVista({ tipo: 'estudio', id })} cancelar={() => setVista({ tipo: 'lista' })} />}
-        {vista.tipo === 'estudio' && <EstudioAdmin eid={vista.id} rol={rol} yo={usuario.email} volver={() => setVista({ tipo: 'lista' })} />}
+        {vista.tipo === 'estudio' && <EstudioAdmin eid={vista.id} rol={rol} yo={usuario.email} volver={() => setVista({ tipo: 'lista' })} editar={() => setVista({ tipo: 'editar', id: vista.id, desde: 'estudio' })} />}
         {vista.tipo === 'admins' && rol === 'super' && <Administradores yo={usuario.email} />}
       </div>
     </div>
@@ -1481,11 +1483,67 @@ function AdminApp() {
 const puedeEditar = (e, rol, yo) => rol === 'super' || e.dueno === yo;
 const carpetasDe = lista => [...new Set(lista.map(e => e.carpeta).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
 
-function TarjetaEstudio({ e, rol, yo, abrir, archivar, desarchivar }) {
+// menú ⋮ de cada tarjeta (como en Google Drive)
+function MenuEstudio({ e, acciones }) {
+  const [abierto, setAbierto] = useState(false);
+  const item = (txt, fn, cls = 'text-gray-700') => (
+    <button role="menuitem" onClick={() => { setAbierto(false); fn(e); }} className={`block w-full text-left px-4 py-2 text-sm hover:bg-purple-50 ${cls}`}>{txt}</button>);
+  return (
+    <div className="relative" onClick={ev => ev.stopPropagation()} onKeyDown={ev => ev.stopPropagation()}>
+      <button aria-label="Más opciones" title="Más opciones" onClick={() => setAbierto(!abierto)}
+        className={`w-8 h-8 rounded-full flex items-center justify-center text-xl leading-none text-gray-500 hover:bg-gray-100 hover:text-gray-800 ${abierto ? 'bg-gray-100' : ''}`}>⋮</button>
+      {abierto && <>
+        <div className="fixed inset-0 z-30" onClick={() => setAbierto(false)} />
+        <div role="menu" className="absolute right-0 bottom-9 z-40 w-56 bg-white rounded-xl shadow-xl border border-gray-200 py-1">
+          {item('✏️ Editar', acciones.editar)}
+          {e.carpeta
+            ? <>{item('📁 Mover a otra carpeta', acciones.archivar)}{item('↩ Desarchivar', acciones.desarchivar)}</>
+            : item('🗄 Archivar', acciones.archivar)}
+          {item(e.activo ? '⏸ Cerrar el estudio' : '▶ Reabrir el estudio', acciones.activar)}
+          <div className="border-t my-1" />
+          {item('🧹 Borrar datos…', acciones.borrarDatos, 'text-red-700')}
+        </div>
+      </>}
+    </div>
+  );
+}
+
+// confirma y borra las respuestas (deja el estudio y su diseño)
+function BorrarDatosDialogo({ estudio, cerrar, listo }) {
+  const [n, setN] = useState(null);
+  const [txt, setTxt] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  const [msg, setMsg] = useState(null);
+  useEffect(() => { datos.contarRespuestas(estudio.id).then(setN).catch(e => setMsg({ t: 'error', m: textoError(e) })); }, []);
+  const ok = async () => { setOcupado(true); setMsg(null);
+    try { const k = await datos.borrarRespuestas(estudio.id); listo(k); } catch (e) { setMsg({ t: 'error', m: textoError(e) }); setOcupado(false); } };
+  return (
+    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={cerrar}>
+      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md" onClick={e => e.stopPropagation()} role="dialog" aria-label="Borrar datos">
+        <h3 className="text-lg font-bold text-gray-800 mb-2">Borrar datos: {estudio.nombre}</h3>
+        {n == null ? <p className="text-gray-500 text-sm">Contando respuestas…</p>
+          : n === 0 ? <p className="text-sm text-gray-700">Este estudio no tiene respuestas guardadas: no hay nada para borrar.</p>
+          : <>
+            <p className="text-sm text-gray-700 mb-2">Se van a borrar <b>{n}</b> respuesta{n === 1 ? '' : 's'} y el progreso de los panelistas. El estudio queda con el mismo diseño, códigos y link,
+              listo para usar de nuevo. <b>No se puede deshacer</b>: si las necesitás, descargalas antes en Resultados.</p>
+            <p className="text-sm text-gray-700">Para confirmar, escribí <b>BORRAR</b>:</p>
+            <input autoFocus className={inp} value={txt} onChange={e => setTxt(e.target.value)} placeholder="BORRAR" />
+          </>}
+        <Mensaje msg={msg}/>
+        <div className="flex justify-end gap-2 mt-4">
+          <button onClick={cerrar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>{n === 0 ? 'Cerrar' : 'Cancelar'}</button>
+          {n > 0 && <button onClick={ok} disabled={txt.trim().toUpperCase() !== 'BORRAR' || ocupado} className={btn + ' bg-red-600 hover:bg-red-700 text-white'}>{ocupado ? 'Borrando…' : 'Sí, borrar los datos'}</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TarjetaEstudio({ e, rol, yo, abrir, acciones }) {
   const editable = puedeEditar(e, rol, yo);
   return (
     <div role="button" tabIndex={0} onClick={() => abrir(e.id)} onKeyDown={ev => { if (ev.key === 'Enter') abrir(e.id); }} data-estudio={e.nombre}
-      className="text-left border-2 border-gray-200 hover:border-purple-500 rounded-xl p-4 cursor-pointer">
+      className="text-left border-2 border-gray-200 hover:border-purple-500 rounded-xl p-4 cursor-pointer flex flex-col">
       <div className="flex items-center justify-between gap-2">
         <p className="font-bold text-lg text-gray-800">{e.nombre}</p>
         <span className="flex gap-1 items-center shrink-0">{e.accesoHash && <span className="text-xs font-bold px-2 py-1 rounded-full bg-purple-100 text-purple-700" title="Pide código de acceso">🔒 Código</span>}
@@ -1493,17 +1551,13 @@ function TarjetaEstudio({ e, rol, yo, abrir, archivar, desarchivar }) {
       </div>
       <p className="text-sm text-gray-600"><span className={`text-xs font-bold px-2 py-0.5 rounded-full mr-1 ${(TECNICAS[e.tecnica] || TECNICAS.descriptiva).color}`}>{(TECNICAS[e.tecnica] || TECNICAS.descriptiva).corto}</span>
         {e.sesiones.length} sesiones · {e.panelistas.length} panelistas · {e.tecnica === 'flash' ? 'descriptores propios' : e.tecnica === 'napping' ? 'mapeo' : e.tecnica === 'sorting' ? 'agrupamiento' : `${e.atributos.length} ${palabraLista(e.tecnica)}`}</p>
-      {e.creado && <p className="text-xs text-gray-400 mt-1">Creado {new Date(e.creado).toLocaleDateString('es-AR')}
-        {rol === 'super' && e.dueno && e.dueno !== yo && <> · por <b className="text-gray-500">{e.dueno}</b></>}</p>}
+      <div className="flex items-end justify-between gap-2 mt-1">
+        <p className="text-xs text-gray-400">{e.creado && <>Creado {new Date(e.creado).toLocaleDateString('es-AR')}</>}
+          {rol === 'super' && e.dueno && e.dueno !== yo && <> · por <b className="text-gray-500">{e.dueno}</b></>}</p>
+        {editable && <MenuEstudio e={e} acciones={acciones} />}
+      </div>
       {rol === 'super' && (e.compartido || []).length > 0 && <p className="text-xs text-sky-700 mt-1">Compartido con {e.compartido.join(', ')}</p>}
       {rol !== 'super' && e.dueno !== yo && <p className="text-xs mt-1"><span className="bg-sky-100 text-sky-800 font-semibold rounded-full px-2 py-0.5">Compartido con vos · solo lectura</span></p>}
-      {editable && (
-        <div className="flex gap-3 mt-2 text-xs" onClick={ev => ev.stopPropagation()}>
-          {e.carpeta
-            ? <><button onClick={() => archivar(e)} className="text-purple-700 hover:underline">📁 Mover a otra carpeta</button>
-                <button onClick={() => desarchivar(e)} className="text-purple-700 hover:underline">↩ Desarchivar</button></>
-            : <button onClick={() => archivar(e)} className="text-gray-500 hover:text-purple-700 hover:underline">🗄 Archivar</button>}
-        </div>)}
     </div>
   );
 }
@@ -1550,12 +1604,13 @@ function ArchivarDialogo({ estudio, carpetas, cerrar, listo }) {
   );
 }
 
-function ListaEstudios({ abrir, nuevo, rol, yo }) {
+function ListaEstudios({ abrir, nuevo, editar, rol, yo }) {
   const [lista, setLista] = useState(null);
   const [msg, setMsg] = useState(null);
   const [donde, setDonde] = useState(() => LS.get('pf_lista_donde', ''));   // '' = principal · '*' = archivados · nombre de carpeta
   const [dialogo, setDialogo] = useState(null);
   const [renombrando, setRenombrando] = useState(null);
+  const [borrarDe, setBorrarDe] = useState(null);
   useEffect(() => { LS.set('pf_lista_donde', donde); }, [donde]);
   // el administrador total ve todos; los demás, solo los que crearon (además lo controlan las reglas de Firebase)
   // y los que el administrador total compartió con ellos (solo lectura)
@@ -1567,7 +1622,9 @@ function ListaEstudios({ abrir, nuevo, rol, yo }) {
     try { await Promise.all(lista.filter(e => e.carpeta === vieja && puedeEditar(e, rol, yo)).map(e => datos.actualizarEstudio(e.id, { carpeta: n })));
       setRenombrando(null); setDonde(n); cargar(); } catch (er) { setMsg({ t: 'error', m: textoError(er) }); }
   };
-  const tarjetas = l => <div className="grid sm:grid-cols-2 gap-3">{l.map(e => <TarjetaEstudio key={e.id} e={e} rol={rol} yo={yo} abrir={abrir} archivar={setDialogo} desarchivar={desarchivar} />)}</div>;
+  const activar = async e => { try { await datos.actualizarEstudio(e.id, { activo: !e.activo }); setMsg({ t: 'ok', m: `“${e.nombre}” ${e.activo ? 'quedó cerrado: ya no aparece para los panelistas.' : 'está abierto de nuevo para los panelistas.'}` }); cargar(); } catch (er) { setMsg({ t: 'error', m: textoError(er) }); } };
+  const acciones = { editar: e => editar(e.id), archivar: setDialogo, desarchivar, activar, borrarDatos: setBorrarDe };
+  const tarjetas = l => <div className="grid sm:grid-cols-2 gap-3">{l.map(e => <TarjetaEstudio key={e.id} e={e} rol={rol} yo={yo} abrir={abrir} acciones={acciones} />)}</div>;
   if (!lista) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
   const carpetas = carpetasDe(lista);
   const principal = lista.filter(e => !e.carpeta), archivados = lista.filter(e => e.carpeta);
@@ -1613,14 +1670,44 @@ function ListaEstudios({ abrir, nuevo, rol, yo }) {
         </div>
         {tarjetas(enCarpeta)}
       </>)}
+      {borrarDe && <BorrarDatosDialogo estudio={borrarDe} cerrar={() => setBorrarDe(null)}
+        listo={n => { setMsg({ t: 'ok', m: `Se borraron ${n} respuestas de “${borrarDe.nombre}”. El estudio quedó vacío y listo para usar.` }); setBorrarDe(null); cargar(); }} />}
       {dialogo && <ArchivarDialogo estudio={dialogo} carpetas={carpetas.filter(c => c !== dialogo.carpeta)} cerrar={() => setDialogo(null)}
         listo={c => { setMsg({ t: 'ok', m: `“${dialogo.nombre}” quedó en la carpeta ${c}.` }); setDialogo(null); cargar(); }} />}
     </div>
   );
 }
 
-function NuevoEstudio({ creado, cancelar }) {
-  const F = LS.get('pf_form', {});
+// formulario a partir de un estudio ya creado (para editarlo)
+function formDesde(est, priv) {
+  const P = priv.parametros || {};
+  const vinos = P.vinos || [...new Set(priv.filas.map(f => f.NombreProducto).filter(v => !/ \(dup\)$/.test(v)))];
+  const atrTxt = est.estructura ? est.estructura.map(i => i.t === 'g1' ? '# ' + i.n : i.t === 'g2' ? '## ' + i.n : i.n).join('\n') : (est.atributos || []).join('\n');
+  const tareas = (est.napping && est.napping.tareas) || [];
+  const parcial = tareas.length > 0 && !(tareas.length === 1 && tareas[0] === 'Global');
+  const fila1 = priv.filas[0];
+  const prefijo = P.prefijo || (est.ordenFijo && est.tecnica !== 'napping' && fila1 ? String(fila1.CodigoProducto).replace(/\s*\d+$/, '') : 'Vino');
+  return {
+    nombre: est.nombre, vinosTxt: vinos.join('\n'), porSesion: P.porSesion ?? 8, reps: P.reps ?? (est.sesiones || []).length ?? 1,
+    nPan: P.nPanelistas ?? (est.panelistas || []).length, parejo: !!P.parejo, semilla: P.semilla ?? 1, atrTxt, tecnica: est.tecnica || 'descriptiva',
+    escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugTxt: (est.sugerencias || []).join('\n'), dupTxt: (P.duplicados || []).join('\n'),
+    hoja: (est.napping && est.napping.hoja) || 'rect', parcial, focosTxt: parcial ? tareas.join('\n') : 'Aspecto\nAroma\nBoca',
+    palabras: (est.napping && est.napping.palabras) || (est.sorting && est.sorting.palabras) || 'opcional',
+    gusto: est.cata ? est.cata.gusto !== false : true, conIdeal: !!(est.cata && est.cata.ideal), fijo: !!est.ordenFijo, prefijo: prefijo || 'Vino',
+  };
+}
+
+// carga el estudio y abre el mismo formulario de "Nuevo estudio", en modo edición
+function EditarEstudio({ eid, listo, cancelar }) {
+  const [x, setX] = useState(null);
+  const [msg, setMsg] = useState(null);
+  useEffect(() => { Promise.all([datos.leerEstudio(eid), datos.disenoPrivado(eid)]).then(([est, priv]) => setX({ est, priv })).catch(e => setMsg({ t: 'error', m: textoError(e) })); }, [eid]);
+  if (!x) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
+  return <NuevoEstudio editar={{ eid, ...x }} creado={listo} cancelar={cancelar} />;
+}
+
+function NuevoEstudio({ creado, cancelar, editar = null }) {
+  const F = editar ? formDesde(editar.est, editar.priv) : LS.get('pf_form', {});
   const [nombre, setNombre] = useState(F.nombre ?? '');
   const [vinosTxt, setVinosTxt] = useState(F.vinosTxt ?? '');
   const [porSesion, setPorSesion] = useState(F.porSesion ?? 8);
@@ -1633,7 +1720,7 @@ function NuevoEstudio({ creado, cancelar }) {
   const [escala, setEscala] = useState(F.escala ?? 3);
   const [ordenAzar, setOrdenAzar] = useState(F.ordenAzar ?? false);
   const [sugTxt, setSugTxt] = useState(F.sugTxt ?? '');
-  const [dupTxt, setDupTxt] = useState('');
+  const [dupTxt, setDupTxt] = useState(F.dupTxt ?? '');
   const [hoja, setHoja] = useState(F.hoja ?? 'rect');
   const [parcial, setParcial] = useState(F.parcial ?? false);
   const [focosTxt, setFocosTxt] = useState(F.focosTxt ?? 'Aspecto\nAroma\nBoca');
@@ -1644,7 +1731,10 @@ function NuevoEstudio({ creado, cancelar }) {
   const [prefijo, setPrefijo] = useState(F.prefijo ?? 'Vino');
   const [pideCodigo, setPideCodigo] = useState(false);          // por defecto no se pide código
   const [codigoNuevo, setCodigoNuevo] = useState(() => generarCodigo());
-  useEffect(() => { LS.set('pf_form', { nombre, vinosTxt, porSesion, reps, nPan, parejo, semilla, atrTxt, tecnica, escala, ordenAzar, sugTxt, hoja, parcial, focosTxt, palabras, gusto, conIdeal, fijo, prefijo }); },
+  const [nResp, setNResp] = useState(editar ? null : 0);
+  const [aceptaBorrar, setAceptaBorrar] = useState(false);
+  useEffect(() => { if (editar) datos.contarRespuestas(editar.eid).then(setNResp).catch(() => setNResp(0)); }, []);
+  useEffect(() => { if (editar) return; LS.set('pf_form', { nombre, vinosTxt, porSesion, reps, nPan, parejo, semilla, atrTxt, tecnica, escala, ordenAzar, sugTxt, hoja, parcial, focosTxt, palabras, gusto, conIdeal, fijo, prefijo }); },
     [nombre, vinosTxt, porSesion, reps, nPan, parejo, semilla, atrTxt, tecnica, escala, ordenAzar, sugTxt, hoja, parcial, focosTxt, palabras, gusto, conIdeal, fijo, prefijo]);
   const [prev, setPrev] = useState(null);
   const [msg, setMsg] = useState(null);
@@ -1707,7 +1797,8 @@ function NuevoEstudio({ creado, cancelar }) {
   const guardar = async () => {
     setOcupado(true); setMsg(null);
     try {
-      const id = await datos.crearEstudio({
+      if (editar && nResp > 0) { if (!aceptaBorrar) throw new Error('Para guardar los cambios hay que borrar las respuestas.'); await datos.borrarRespuestas(editar.eid); }
+      const campos = {
         nombre: nombre.trim(), tecnica,
         atributos: juntas ? [] : atributos, estructura: juntas ? null : desc.estructura,
         escala: esRata ? Number(escala) : 3, ordenAzar: juntas ? false : ordenAzar,
@@ -1720,8 +1811,10 @@ function NuevoEstudio({ creado, cancelar }) {
         sesiones: prev.sesiones.map(s => ({ Sesion: s.Sesion, NMuestras: s.NMuestras, Vinos: s.Vinos })),
         panelistas: Array.from({ length: Number(nPan) }, (_, i) => 'V' + (i + 1)),
         diseno: prev.diseno,
-        parametros: { vinos, duplicados: juntas ? duplicados : [], reps: Number(reps), porSesion: porSesionEf, nPanelistas: Number(nPan), parejo, semilla: Number(semilla) },
-      });
+        parametros: { vinos, duplicados: juntas ? duplicados : [], reps: Number(reps), porSesion: porSesionEf, nPanelistas: Number(nPan), parejo, semilla: Number(semilla), ...(conFijo && !esNap ? { prefijo: pref } : {}) },
+      };
+      if (editar) { await datos.editarEstudio(editar.eid, campos); creado(editar.eid); return; }
+      const id = await datos.crearEstudio(campos);
       LS.set('pf_form', { atrTxt, porSesion, reps, nPan, parejo, tecnica, escala, ordenAzar, sugTxt, hoja, parcial, focosTxt, palabras, gusto, conIdeal, fijo, prefijo });
       creado(id);
     } catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
@@ -1732,9 +1825,19 @@ function NuevoEstudio({ creado, cancelar }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold text-gray-800">Nuevo estudio</h2>
+        <h2 className="text-xl font-bold text-gray-800">{editar ? `Editar estudio: ${editar.est.nombre}` : 'Nuevo estudio'}</h2>
         <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">Cancelar</button>
       </div>
+      {editar && (nResp > 0
+        ? <div className="mb-4 rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 space-y-2">
+            <p>⚠️ Este estudio ya tiene <b>{nResp}</b> respuesta{nResp === 1 ? '' : 's'}. Si cambiás vinos, descriptores o el diseño, esas respuestas dejan de coincidir,
+              así que <b>para guardar los cambios hay que borrarlas</b> (no se puede deshacer: si las necesitás, descargalas antes en Resultados).
+              Para cambiar solo el nombre, usá Configuración: no borra nada.</p>
+            <label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={aceptaBorrar} onChange={e => setAceptaBorrar(e.target.checked)} className="w-4 h-4" />
+              Borrar las {nResp} respuestas al guardar los cambios</label>
+          </div>
+        : <p className="mb-4 rounded-lg bg-sky-50 text-sky-900 text-sm p-3">Cambiá lo que necesites, tocá “Generar vista previa” y después “Guardar los cambios”.
+            Se mantienen el link, el código QR, el código de acceso, la carpeta y con quién está compartido. Si cambiás el diseño, la planilla de servicio y los códigos cambian: reimprimila.</p>)}
       <div className="grid lg:grid-cols-5 gap-6">
         <div className="lg:col-span-2 space-y-4">
           <div>
@@ -1921,7 +2024,7 @@ function NuevoEstudio({ creado, cancelar }) {
               Reduce el sesgo por posición en la lista.</span>
           </label>
             </>}
-          <div className={`rounded-lg p-3 ${pideCodigo ? 'bg-purple-50 border border-purple-200' : ''}`}>
+          {!editar && <div className={`rounded-lg p-3 ${pideCodigo ? 'bg-purple-50 border border-purple-200' : ''}`}>
             <label className="flex items-start gap-2 text-sm text-gray-700">
               <input type="checkbox" checked={pideCodigo} onChange={e => setPideCodigo(e.target.checked)} className="w-4 h-4 mt-0.5" />
               <span><b>Pedir un código para entrar</b> (como en Zoom): los panelistas tienen que escribirlo antes de elegir su número. Útil cuando hay varios estudios abiertos.</span>
@@ -1933,7 +2036,7 @@ function NuevoEstudio({ creado, cancelar }) {
                 <button type="button" onClick={() => setCodigoNuevo(generarCodigo())} className="text-xs text-purple-700 underline">Otro código</button>
                 <span className="text-xs text-gray-500">Se puede cambiar o sacar después, en Configuración.</span>
               </div>)}
-          </div>
+          </div>}
           <button onClick={generar} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg">Generar vista previa</button>
           <Mensaje msg={msg}/>
         </div>
@@ -1969,9 +2072,9 @@ function NuevoEstudio({ creado, cancelar }) {
                     </tbody>
                   </table>
                 </div>
-                <button onClick={guardar} disabled={ocupado}
+                <button onClick={guardar} disabled={ocupado || (editar && (nResp == null || (nResp > 0 && !aceptaBorrar)))}
                   className="mt-4 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg disabled:opacity-50">
-                  {ocupado ? 'Guardando…' : 'Crear y publicar este estudio'}
+                  {ocupado ? 'Guardando…' : editar ? 'Guardar los cambios' : 'Crear y publicar este estudio'}
                 </button>
               </div>}
         </div>
@@ -1980,7 +2083,7 @@ function NuevoEstudio({ creado, cancelar }) {
   );
 }
 
-function EstudioAdmin({ eid, volver, rol, yo }) {
+function EstudioAdmin({ eid, volver, rol, yo, editar }) {
   const [est, setEst] = useState(null);
   const [priv, setPriv] = useState(null);
   const [tab, setTab] = useState('progreso');
@@ -2015,7 +2118,7 @@ function EstudioAdmin({ eid, volver, rol, yo }) {
       {tab === 'servicio' && <Servicio est={est} priv={priv} />}
       {tab === 'analisis' && (est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <Analisis eid={eid} est={est} priv={priv} />)}
       {tab === 'resultados' && (est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
-      {tab === 'config' && !soloLectura && <Configuracion eid={eid} est={est} rol={rol} recargar={recargar} borrado={volver} />}
+      {tab === 'config' && !soloLectura && <Configuracion eid={eid} est={est} rol={rol} recargar={recargar} borrado={volver} editar={editar} />}
     </div>
   );
 }
@@ -3347,7 +3450,7 @@ function CodigoQR({ link, nombre, eid, conCodigo }) {
   );
 }
 
-function Configuracion({ eid, est, rol, recargar, borrado }) {
+function Configuracion({ eid, est, rol, recargar, borrado, editar }) {
   const [nombre, setNombre] = useState(est.nombre);
   const [confirmaTxt, setConfirmaTxt] = useState('');
   const [msg, setMsg] = useState(null);
@@ -3372,6 +3475,12 @@ function Configuracion({ eid, est, rol, recargar, borrado }) {
         </div>
         <CodigoQR link={link} nombre={est.nombre} eid={eid} conCodigo={!!est.accesoHash} />
       </section>
+      {editar && <section>
+        <h3 className="font-bold text-gray-800 mb-2">Editar el estudio</h3>
+        <p className="text-sm text-gray-600 mb-2">Cambiar vinos, descriptores o términos, repeticiones, panelistas y demás opciones. Se mantienen el link, el QR y el código de acceso.
+          {nResp > 0 && <> Como ya tiene respuestas, para guardar los cambios hay que borrarlas.</>}</p>
+        <button onClick={editar} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>✏️ Editar el estudio</button>
+      </section>}
       <AccesoConfig eid={eid} est={est} recargar={recargar} />
       <section>
         <h3 className="font-bold text-gray-800 mb-2">Estado</h3>
