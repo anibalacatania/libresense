@@ -74,6 +74,7 @@ function PanelApp() {
   const [hechasLocal, setHechasLocal] = useState({});
   const [cerrado, setCerrado] = useState(false);
   const [faltan, setFaltan] = useState([]);
+  const [nombre, setNombre] = useState('');            // modo didáctico: nombre del panelista (en vez de número)
   const pendN = usePendientes();
   const pendientes = Math.max(pendN, progPend ? 1 : 0);
 
@@ -94,8 +95,13 @@ function PanelApp() {
   const accesoOk = !estudio || !estudio.accesoHash || (!!codGuardado && codigoCorrecto(estudio, codGuardado));
   if (estudio) datos.fijarCodigo(eid, estudio.accesoHash && accesoOk ? codGuardado : null);
 
+  const conNombre = !!(estudio && estudio.ordenFijo);   // opción didáctica: el panelista pone su nombre
+  const claveNombre = estudio ? `pf_nom_${eid}_${estudio.reinicio || 0}` : '';
+  const quien = nombre || `Panelista ${valuador}`;
+  const entrarComo = (v, n = '') => { setValuador(v); setNombre(n); setHechasLocal({}); setIdealLocal(false); setVista('sesiones'); };
+
   const elegirEstudio = (e) => {
-    setEid(e.id); setVista('inicio'); setValuador('');
+    setEid(e.id); setVista('inicio'); setValuador(''); setNombre('');
     setDiseno(LS.get('pf_dis_' + e.id, null));
     datos.disenoPublico(e.id).then(d => { setDiseno(d); LS.set('pf_dis_' + e.id, d); }).catch(() => {});
   };
@@ -236,6 +242,13 @@ function PanelApp() {
       ok={c => { LS.set('pf_acc_' + eid, normalizarCodigo(c)); datos.fijarCodigo(eid, c); setAccesoTick(t => t + 1); }} />;
   }
 
+  if (vista === 'inicio' && conNombre) {
+    return <PantallaNombre estudio={estudio} eid={eid} guardado={LS.get(claveNombre, null)} pendientes={pendientes}
+      otroEstudio={unicoEstudio ? null : () => setVista('estudios')}
+      listo={(v, n) => { LS.set(claveNombre, { v, nombre: n }); entrarComo(v, n); }}
+      olvidar={() => LS.set(claveNombre, null)} />;
+  }
+
   if (vista === 'inicio') {
     return (
       <Tarjeta>
@@ -247,7 +260,7 @@ function PanelApp() {
         </div>
         <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-96 overflow-y-auto">
           {estudio.panelistas.map(v => (
-            <button key={v} onClick={() => { setValuador(v); setHechasLocal({}); setIdealLocal(false); setVista('sesiones'); }}
+            <button key={v} onClick={() => entrarComo(v)}
               className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold py-3 rounded-lg">{v}</button>
           ))}
         </div>
@@ -263,10 +276,11 @@ function PanelApp() {
       <Tarjeta ancho="max-w-xl">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-800">Panelista {valuador}</h1>
+            <h1 className="text-2xl font-bold text-gray-800">{quien}</h1>
             <p className="text-gray-600 text-sm">{estudio.nombre} · elegí la sesión que vas a evaluar</p>
           </div>
-          <button onClick={() => { setVista('inicio'); setValuador(''); }} className="text-sm text-purple-700 hover:underline">Cambiar</button>
+          <button onClick={() => { if (conNombre) LS.set(claveNombre, null); setVista('inicio'); setValuador(''); setNombre(''); }}
+            className="text-sm text-purple-700 hover:underline">{conNombre ? `No soy ${nombre}` : 'Cambiar'}</button>
         </div>
         <AvisoCerrado/>
         {!listo
@@ -312,7 +326,7 @@ function PanelApp() {
         <div className="text-center">
           <div className="w-20 h-20 mx-auto text-green-600 mb-4"><Check/></div>
           <h1 className="text-2xl font-bold text-gray-800 mb-2">¡Sesión {sesion.Sesion.replace(/^S/, '')} completada!</h1>
-          <p className="text-gray-600 mb-4">Gracias, <strong>{valuador}</strong>.</p>
+          <p className="text-gray-600 mb-4">Gracias, <strong>{nombre || valuador}</strong>.</p>
           <AvisoCerrado/>
           <div className="mb-6 p-3 rounded-lg bg-gray-50 border"><EstadoNube pendientes={pendientes} /></div>
           <button onClick={() => setVista('sesiones')}
@@ -337,7 +351,7 @@ function PanelApp() {
         <div className="max-w-4xl mx-auto">
           <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-5 mb-5 border border-white/20">
             <h2 className="text-2xl font-bold text-white">Tu vino ideal</h2>
-            <p className="text-purple-100 mt-1">Última pregunta, {valuador}: imaginá el vino de este tipo que más te gustaría tomar. Marcá todos los términos que lo describirían.</p>
+            <p className="text-purple-100 mt-1">Última pregunta, {nombre || valuador}: imaginá el vino de este tipo que más te gustaría tomar. Marcá todos los términos que lo describirían.</p>
             <div className="mt-1"><EstadoNube pendientes={pendientes} oscuro /></div>
           </div>
           <AvisoCerrado/>
@@ -353,7 +367,7 @@ function PanelApp() {
 
   // evaluación
   if (estudio.tecnica === 'napping') {
-    return <SesionNapping eid={eid} estudio={estudio} valuador={valuador} sesion={sesion} muestras={filas}
+    return <SesionNapping eid={eid} estudio={estudio} valuador={valuador} quien={quien} sesion={sesion} muestras={filas}
       pendientes={pendientes} cerrado={cerrado} setCerrado={setCerrado} salir={() => setVista('sesiones')}
       alTerminar={ordenes => {
         setHechasLocal(prev => ({ ...prev, [sesion.Sesion]: [...new Set([...(prev[sesion.Sesion] || []), ...ordenes])] }));
@@ -361,7 +375,7 @@ function PanelApp() {
       }} />;
   }
   if (estudio.tecnica === 'sorting') {
-    return <SesionSorting eid={eid} estudio={estudio} valuador={valuador} sesion={sesion} muestras={filas}
+    return <SesionSorting eid={eid} estudio={estudio} valuador={valuador} quien={quien} sesion={sesion} muestras={filas}
       pendientes={pendientes} cerrado={cerrado} setCerrado={setCerrado} salir={() => setVista('sesiones')}
       alTerminar={ordenes => {
         setHechasLocal(prev => ({ ...prev, [sesion.Sesion]: [...new Set([...(prev[sesion.Sesion] || []), ...ordenes])] }));
@@ -369,7 +383,7 @@ function PanelApp() {
       }} />;
   }
   if (estudio.tecnica === 'flash') {
-    return <SesionFlash eid={eid} estudio={estudio} valuador={valuador} sesion={sesion} muestras={filas}
+    return <SesionFlash eid={eid} estudio={estudio} valuador={valuador} quien={quien} sesion={sesion} muestras={filas}
       previos={progreso && progreso._atributos} pendientes={pendientes} cerrado={cerrado} setCerrado={setCerrado}
       salir={() => setVista('sesiones')}
       alTerminar={ordenes => {
@@ -385,7 +399,7 @@ function PanelApp() {
         <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-5 mb-5 border border-white/20">
           <div className="flex items-center justify-between mb-3">
             <div>
-              <h2 className="text-xl font-bold text-white">Panelista {valuador} · Sesión {sesion.Sesion.replace(/^S/, '')}</h2>
+              <h2 className="text-xl font-bold text-white">{quien} · Sesión {sesion.Sesion.replace(/^S/, '')}</h2>
               <p className="text-purple-200">Muestra {idx + 1} de {filas.length}</p>
               <div className="mt-1"><EstadoNube pendientes={pendientes} oscuro /></div>
             </div>
@@ -437,6 +451,64 @@ function PanelApp() {
 }
 
 // ---- código de acceso del estudio (como la contraseña de una reunión de Zoom)
+// modo didáctico: en vez de elegir un número, el panelista escribe su nombre; la app le asigna un lugar libre
+function PantallaNombre({ estudio, eid, guardado, listo, olvidar, otroEstudio, pendientes }) {
+  const [txt, setTxt] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const [existe, setExiste] = useState(null);     // ya hay alguien anotado con ese nombre
+  const [, refrescar] = useState(0);
+  const limpio = txt.replace(/\s+/g, ' ').trim();
+  const anotar = async (misma = false) => {
+    if (limpio.length < 2) return setMsg('Escribí tu nombre (y apellido, si hay otra persona con el mismo nombre).');
+    setOcupado(true); setMsg(null);
+    try {
+      const res = await datos.anotarPanelista(eid, limpio, estudio.panelistas, misma);
+      if (res.v) return listo(res.v, res.nombre || limpio);
+      if (res.existe) { setExiste(limpio); return; }
+      setMsg(`Ya se anotaron los ${estudio.panelistas.length} participantes previstos para este estudio. Avisale a quien lo organiza.`);
+    } catch (e) {
+      setMsg(e && e.code === 'permission-denied' ? 'Este estudio está cerrado.' : 'Para anotarte hace falta conexión a internet. Revisala y probá de nuevo.');
+    } finally { setOcupado(false); }
+  };
+  return (
+    <Tarjeta>
+      <div className="text-center mb-6">
+        <div className="w-14 h-14 mx-auto text-purple-600 mb-3"><Wine/></div>
+        <h1 className="text-3xl font-bold text-gray-800 mb-1">{estudio.nombre}</h1>
+        <p className="text-xs text-gray-400 mt-1">{nombreTecnica(estudio.tecnica)} • {estudio.sesiones.length} sesion{estudio.sesiones.length === 1 ? '' : 'es'}</p>
+      </div>
+      {guardado ? (
+        <div className="space-y-3 text-center">
+          <p className="text-gray-700">En este dispositivo ya te anotaste como</p>
+          <button onClick={() => listo(guardado.v, guardado.nombre)} data-seguir
+            className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold py-4 rounded-xl text-xl">{guardado.nombre} →</button>
+          <button onClick={() => { olvidar(); refrescar(x => x + 1); }} className="text-sm text-purple-700 hover:underline">No soy {guardado.nombre}</button>
+        </div>
+      ) : existe ? (
+        <div className="space-y-3">
+          <p className="text-gray-700 text-center">Ya hay alguien anotado como <b>{existe}</b>.</p>
+          <button onClick={() => anotar(true)} disabled={ocupado}
+            className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold py-3 rounded-xl disabled:opacity-50">Soy yo: seguir donde estaba</button>
+          <button onClick={() => { setExiste(null); setMsg('Agregá tu apellido o una inicial para diferenciarte.'); }}
+            className="w-full bg-white border-2 border-purple-300 text-purple-700 font-semibold py-3 rounded-xl">Soy otra persona</button>
+        </div>
+      ) : (
+        <form onSubmit={e => { e.preventDefault(); anotar(); }} className="space-y-3">
+          <label className="block text-gray-700 font-semibold text-center" htmlFor="nombre-panelista">¿Cómo te llamás?</label>
+          <input id="nombre-panelista" autoFocus value={txt} onChange={e => setTxt(e.target.value)} maxLength={40} autoComplete="name"
+            placeholder="Nombre y apellido" className="w-full border-2 border-gray-200 focus:border-purple-500 rounded-xl px-4 py-3 text-lg text-center outline-none" />
+          <button disabled={ocupado || limpio.length < 2}
+            className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold py-3 rounded-xl disabled:opacity-50">{ocupado ? 'Anotando…' : 'Empezar'}</button>
+        </form>
+      )}
+      {msg && <p className="text-sm text-center text-amber-800 bg-amber-50 rounded-lg p-2 mt-3">{msg}</p>}
+      {otroEstudio && <p className="text-center mt-5"><button onClick={otroEstudio} className="text-sm text-purple-700 hover:underline">← Otro estudio</button></p>}
+      <div className="mt-4 text-center"><EstadoNube pendientes={pendientes} /></div>
+    </Tarjeta>
+  );
+}
+
 function PantallaCodigo({ estudio, ok, volver }) {
   const [txt, setTxt] = useState('');
   const [error, setError] = useState(false);
@@ -722,7 +794,7 @@ const textoLinea = (muestras, grupos) => {
   return grupos.map(g => g.map(o => c[o]).sort().join(' = '));
 };
 
-function SesionFlash({ eid, estudio, valuador, sesion, muestras: muestras0, previos, pendientes, cerrado, setCerrado, alTerminar, salir }) {
+function SesionFlash({ eid, estudio, valuador, quien = `Panelista ${valuador}`, sesion, muestras: muestras0, previos, pendientes, cerrado, setCerrado, alTerminar, salir }) {
   const muestras = useMemo(() => [...muestras0].sort((a, b) => String(a.CodigoProducto).localeCompare(String(b.CodigoProducto))), [muestras0]);
   const clave = `pf_flash2_${eid}_${estudio.reinicio || 0}_${valuador}_${sesion.Sesion}`;
   const [st, setSt] = useState(() => LS.get(clave, null) || {
@@ -777,7 +849,7 @@ function SesionFlash({ eid, estudio, valuador, sesion, muestras: muestras0, prev
     <div className={caja}>
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h2 className="text-xl font-bold text-white">Panelista {valuador} · Sesión {sesion.Sesion.replace(/^S/, '')}</h2>
+          <h2 className="text-xl font-bold text-white">{quien} · Sesión {sesion.Sesion.replace(/^S/, '')}</h2>
           <p className="text-purple-200">Perfil Flash · {muestras.length} copas</p>
           <div className="mt-1"><EstadoNube pendientes={pendientes} oscuro /></div>
         </div>
@@ -1016,7 +1088,7 @@ function HojaNapping({ muestras, pos, setPos, hoja, soloVer = false, chica = fal
   );
 }
 
-function SesionNapping({ eid, estudio, valuador, sesion, muestras, pendientes, cerrado, setCerrado, alTerminar, salir }) {
+function SesionNapping({ eid, estudio, valuador, quien = `Panelista ${valuador}`, sesion, muestras, pendientes, cerrado, setCerrado, alTerminar, salir }) {
   const cfg = estudio.napping || { hoja: 'rect', tareas: ['Global'], palabras: 'opcional' };
   const H = HOJAS[cfg.hoja] || HOJAS.rect;
   const tareas = cfg.tareas && cfg.tareas.length ? cfg.tareas : ['Global'];
@@ -1071,7 +1143,7 @@ function SesionNapping({ eid, estudio, valuador, sesion, muestras, pendientes, c
     <div className={caja}>
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h2 className="text-xl font-bold text-white">Panelista {valuador} · Sesión {sesion.Sesion.replace(/^S/, '')}</h2>
+          <h2 className="text-xl font-bold text-white">{quien} · Sesión {sesion.Sesion.replace(/^S/, '')}</h2>
           <p className="text-purple-200">Napping · {muestras.length} muestras{tareas.length > 1 ? ` · hoja ${st.t + 1} de ${tareas.length}` : ''}</p>
           <div className="mt-1"><EstadoNube pendientes={pendientes} oscuro /></div>
         </div>
@@ -1177,7 +1249,7 @@ function SesionNapping({ eid, estudio, valuador, sesion, muestras, pendientes, c
 
 // ---- Sorting (agrupamiento libre; Chollet, Valentin y Abdi): todas las copas juntas; el panelista arma grupos
 // de muestras parecidas (con el criterio que quiera) y, opcionalmente, describe cada grupo con palabras.
-function SesionSorting({ eid, estudio, valuador, sesion, muestras, pendientes, cerrado, setCerrado, alTerminar, salir }) {
+function SesionSorting({ eid, estudio, valuador, quien = `Panelista ${valuador}`, sesion, muestras, pendientes, cerrado, setCerrado, alTerminar, salir }) {
   const cfg = estudio.sorting || { palabras: 'opcional' };
   const conPalabras = cfg.palabras !== 'no';
   const clave = `pf_sort_${eid}_${estudio.reinicio || 0}_${valuador}_${sesion.Sesion}`;
@@ -1260,7 +1332,7 @@ function SesionSorting({ eid, estudio, valuador, sesion, muestras, pendientes, c
     <div className={caja}>
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h2 className="text-xl font-bold text-white">Panelista {valuador} · Sesión {sesion.Sesion.replace(/^S/, '')}</h2>
+          <h2 className="text-xl font-bold text-white">{quien} · Sesión {sesion.Sesion.replace(/^S/, '')}</h2>
           <p className="text-purple-200">Sorting · {muestras.length} muestras</p>
           <div className="mt-1"><EstadoNube pendientes={pendientes} oscuro /></div>
         </div>
@@ -2094,10 +2166,12 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null }) {
                 <input type="checkbox" checked={fijo} onChange={e => setFijo(e.target.checked)} className="w-4 h-4 mt-0.5" />
                 {esNap
                   ? <span><b>Mismo orden para todos, con letras</b> (uso didáctico): sin diseño de Williams; todos prueban las muestras en el orden de la lista,
-                      identificadas con letras como en el Perfil Flash: A = el primer vino de la lista, B = el segundo… (los duplicados, al final).</span>
+                      identificadas con letras como en el Perfil Flash: A = el primer vino de la lista, B = el segundo… (los duplicados, al final).
+                      Cada panelista <b>escribe su nombre</b> al entrar, en vez de elegir un número.</span>
                   : <span><b>Mismo orden para todos, sin códigos</b> (uso didáctico): sin diseño de Williams; todos prueban los vinos en el orden de la lista
-                      y los ven como “{pref} 1”, “{pref} 2”… La app pasa de uno al siguiente al enviar.</span>}
+                      y los ven como “{pref} 1”, “{pref} 2”… La app pasa de uno al siguiente al enviar. Cada panelista <b>escribe su nombre</b> al entrar, en vez de elegir un número.</span>}
               </label>
+              {fijo && <p className="mt-2 ml-6 text-xs text-amber-800">En “Panelistas” poné la cantidad máxima de personas que pueden anotarse (por ejemplo, los alumnos del curso): cada nombre ocupa un lugar.</p>}
               {fijo && esNap && <p className="mt-2 ml-6 text-xs text-amber-800">Sin orden balanceado ni códigos al azar, el mapa puede tener efectos de orden y de expectativa:
                 sirve para enseñar la técnica o para practicar, no para conclusiones sobre los vinos.</p>}
               {fijo && !esNap && (
@@ -2264,7 +2338,7 @@ function Progreso({ eid, est }) {
           </tr></thead>
           <tbody>{pans.map(v => (
             <tr key={v} className="border-t">
-              <td className="p-2 font-bold sticky left-0 bg-white">{v}</td>
+              <td className="p-2 font-bold sticky left-0 bg-white whitespace-nowrap">{v}{prog[v] && prog[v]._nombre && <span className="ml-2 font-normal text-gray-700">{prog[v]._nombre}</span>}</td>
               {sesiones.map(s => {
                 const c = cuenta(v, s.Sesion);
                 const cls = c >= s.NMuestras ? 'bg-emerald-500 text-white' : c > 0 ? 'bg-amber-300 text-amber-900' : 'bg-gray-100 text-gray-400';
@@ -2342,12 +2416,12 @@ function Servicio({ est, priv }) {
 }
 
 // arma las filas de resultados con el vino y la repetición (que el panelista nunca ve)
-function filasResultados(est, priv, respuestas) {
+function filasResultados(est, priv, respuestas, nombres = {}) {
   const info = {}; priv.filas.forEach(d => { info[`${d.Valuador}_${d.Sesion}_${d.Orden}`] = d; });
   return respuestas.map(r => {
     const d = info[`${r.Valuador}_${r.Sesion}_${r.Orden}`] || {};
     const ideal = r.CodigoProducto === 'IDEAL';
-    const o = { Estudio: est.nombre, Sesion: r.Sesion, Valuador: r.Valuador, Orden: r.Orden,
+    const o = { Estudio: est.nombre, Sesion: r.Sesion, Valuador: r.Valuador, Nombre: nombres[r.Valuador] || '', Orden: r.Orden,
       NombreProducto: ideal ? 'IDEAL' : d.NombreProducto || '', Rep: d.Rep || '', CodigoProducto: r.CodigoProducto, timestamp: r.ts || '' };
     if (est.tecnica === 'cata') o[GUSTO] = ideal || !r.valores || r.valores[GUSTO] == null ? '' : r.valores[GUSTO];
     est.atributos.forEach(a => { o[a] = r.valores ? r.valores[a] : ''; });
@@ -2749,12 +2823,12 @@ function Resultados({ eid, est, priv }) {
   const [msg, setMsg] = useState(null);
   const cargar = async () => {
     setMsg(null);
-    try { setFilas(filasResultados(est, priv, await datos.respuestasEstudio(eid))); }
+    try { const [resp, nombres] = await Promise.all([datos.respuestasEstudio(eid), est.ordenFijo ? datos.nombresPanelistas(eid) : {}]); setFilas(filasResultados(est, priv, resp, nombres)); }
     catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
   };
   useEffect(() => { cargar(); }, [eid]);
   const conGusto = est.tecnica === 'cata' && !(est.cata && est.cata.gusto === false);
-  const cols = ['Estudio', 'Sesion', 'Valuador', 'Orden', 'NombreProducto', 'Rep', 'CodigoProducto', 'timestamp', ...(conGusto ? [GUSTO] : []), ...est.atributos];
+  const cols = ['Estudio', 'Sesion', 'Valuador', ...(est.ordenFijo ? ['Nombre'] : []), 'Orden', 'NombreProducto', 'Rep', 'CodigoProducto', 'timestamp', ...(conGusto ? [GUSTO] : []), ...est.atributos];
   const base = est.nombre.replace(/[^\w\-]+/g, '_');
   const esperadas = priv.filas.length;
   const nIdeal = filas ? filas.filter(f => f.CodigoProducto === 'IDEAL').length : 0;
@@ -3188,12 +3262,14 @@ function AnalisisNapping({ eid, est, priv }) {
 function ResultadosNapping({ eid, est, priv }) {
   const [resp, setResp] = useState(null);
   const [msg, setMsg] = useState(null);
-  const cargar = async () => { setMsg(null); try { setResp(await datos.respuestasEstudio(eid)); } catch (e) { setMsg({ t: 'error', m: textoError(e) }); } };
+  const [nombres, setNombres] = useState({});
+  const cargar = async () => { setMsg(null); try { setResp(await datos.respuestasEstudio(eid)); if (est.ordenFijo) setNombres(await datos.nombresPanelistas(eid)); } catch (e) { setMsg({ t: 'error', m: textoError(e) }); } };
   useEffect(() => { cargar(); }, [eid]);
   if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
   const d = datosNapping(est, priv, resp);
+  if (est.ordenFijo) d.largo.forEach(x => { x.Nombre = nombres[x.Valuador] || ''; });
   const base = est.nombre.replace(/[^\w\-]+/g, '_');
-  const colsL = ['Estudio', 'Sesion', 'Valuador', 'Tarea', 'Orden', 'NombreProducto', 'Rep', 'CodigoProducto', 'X', 'Y', 'Palabras', 'timestamp'];
+  const colsL = ['Estudio', 'Sesion', 'Valuador', ...(est.ordenFijo ? ['Nombre'] : []), 'Tarea', 'Orden', 'NombreProducto', 'Rep', 'CodigoProducto', 'X', 'Y', 'Palabras', 'timestamp'];
   const palabras = Object.keys(d.palabras).sort((a, b) => a.localeCompare(b, 'es'));
   const colsC = d.nombresG.flatMap(g => [`${g}_X`, `${g}_Y`]);
   const colsM = ['Producto', ...colsC, ...palabras];

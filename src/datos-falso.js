@@ -153,6 +153,23 @@ export async function disenoPrivado(eid) {
   const x = g(`estudios/${eid}/privado/diseno`) || { filas: [], sesiones: [], parametros: {} };
   return { filas: x.filas.map(t => { const [Sesion, Valuador, Orden, CodigoProducto, NombreProducto, Rep] = t.split('|'); return { Sesion, Valuador, Orden: Number(Orden), CodigoProducto, NombreProducto, Rep: Number(Rep) }; }), sesiones: x.sesiones, parametros: x.parametros };
 }
+export const normalizarNombre = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+export async function anotarPanelista(eid, nombre, panelistas, mismaPersona = false) {
+  await dormir(30);
+  const est = g('estudios/' + eid); if (!est || !est.activo) denegar();
+  const n = String(nombre).replace(/\s+/g, ' ').trim().slice(0, 40);
+  const pre = `estudios/${eid}/progreso/`, ocupados = {};
+  Object.keys(st.docs).filter(k => k.startsWith(pre)).forEach(k => { ocupados[k.slice(pre.length)] = st.docs[k]; });
+  const igual = Object.keys(ocupados).find(v => normalizarNombre(ocupados[v]._nombre) === normalizarNombre(n));
+  if (igual) return mismaPersona ? { v: igual, nombre: ocupados[igual]._nombre } : { existe: igual };
+  const v = panelistas.find(x => !ocupados[x]); if (!v) return { lleno: true };
+  s(pre + v, { _nombre: n }); return { v };
+}
+export async function nombresPanelistas(eid) {
+  const pre = `estudios/${eid}/progreso/`, out = {};
+  Object.keys(st.docs).filter(k => k.startsWith(pre) && st.docs[k]._nombre).forEach(k => { out[k.slice(pre.length)] = st.docs[k]._nombre; });
+  return out;
+}
 export function observarProgresoEstudio(eid, cb) {
   const f = () => { const out = {}; Object.keys(st.docs).forEach(k => { const m = k.match(new RegExp(`^estudios/${eid}/progreso/([^/]+)$`)); if (m) out[m[1]] = clon(st.docs[k]); }); cb(out); };
   subs.add(f); setTimeout(f, 0); return () => subs.delete(f);

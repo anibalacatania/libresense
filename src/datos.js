@@ -13,7 +13,7 @@
 import { initializeApp } from 'firebase/app';
 import {
   initializeFirestore, persistentLocalCache, persistentSingleTabManager, memoryLocalCache,
-  collection, doc, getDoc, getDocs, setDoc, onSnapshot, query, where, writeBatch, limit,
+  collection, doc, getDoc, getDocs, setDoc, onSnapshot, query, where, writeBatch, limit, runTransaction, getDocsFromServer,
   arrayUnion, serverTimestamp, getCountFromServer, updateDoc, deleteField,
 } from 'firebase/firestore';
 import { hashAcceso, normalizarCodigo } from './acceso.js';
@@ -319,6 +319,34 @@ export async function disenoPrivado(eid) {
 }
 
 // progreso de todo el estudio, en vivo: { V1: { S1: [1,2], ... }, ... }
+// ---- modo didáctico (orden fijo): el panelista escribe su nombre y se le asigna un lugar libre (V1, V2…).
+// El nombre se guarda en progreso/{V}._nombre; el diseño, las respuestas y las apps de R siguen usando V1, V2…
+// Devuelve { v } si lo anotó, { existe: v } si ya hay alguien con ese nombre (y no se confirmó que es la misma persona),
+// o { lleno: true } si no quedan lugares libres.
+export const normalizarNombre = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+export async function anotarPanelista(eid, nombre, panelistas, mismaPersona = false) {
+  const n = String(nombre).replace(/\s+/g, ' ').trim().slice(0, 40);
+  const snap = await getDocsFromServer(collection(db, 'estudios', eid, 'progreso'));
+  const ocupados = {}; snap.forEach(d => { ocupados[d.id] = d.data(); });
+  const igual = Object.keys(ocupados).find(v => normalizarNombre(ocupados[v]._nombre) === normalizarNombre(n));
+  if (igual) return mismaPersona ? { v: igual, nombre: ocupados[igual]._nombre } : { existe: igual };
+  for (const v of panelistas) {
+    if (ocupados[v]) continue;                         // ya tiene nombre o respuestas
+    const ok = await runTransaction(db, async tx => {
+      const ref = ses(eid, 'progreso', v), d = await tx.get(ref);
+      if (d.exists()) return false;                     // otro lo tomó recién
+      tx.set(ref, { _nombre: n }); return true;
+    });
+    if (ok) return { v };
+  }
+  return { lleno: true };
+}
+// nombres de los panelistas del modo didáctico: { V1: 'Ana', … }
+export async function nombresPanelistas(eid) {
+  const out = {}; (await getDocs(collection(db, 'estudios', eid, 'progreso'))).forEach(d => { if (d.data()._nombre) out[d.id] = d.data()._nombre; });
+  return out;
+}
+
 export function observarProgresoEstudio(eid, cb) {
   return onSnapshot(collection(db, 'estudios', eid, 'progreso'), snap => {
     const out = {}; snap.forEach(d => { out[d.id] = d.data(); }); cb(out);
