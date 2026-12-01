@@ -2327,27 +2327,40 @@ function Progreso({ eid, est }) {
   const sesiones = est.sesiones, pans = est.panelistas;
   const cuenta = (v, s) => ((prog[v] && prog[v][s]) || []).length;
   const completas = pans.reduce((acc, v) => acc + sesiones.filter(s => cuenta(v, s.Sesion) >= s.NMuestras).length, 0);
+  const total = pans.length * sesiones.length;
+  const conNombres = pans.some(v => prog[v] && prog[v]._nombre);
+  // tarjetas de panelista que se acomodan en filas (de izquierda a derecha y después abajo): todo a la vista, sin desplazarse
+  const ancho = Math.max(conNombres ? 150 : 96, 26 + sesiones.length * 46);
   return (
     <div>
-      <p className="text-gray-700 mb-3"><b>{completas}</b> de <b>{pans.length * sesiones.length}</b> sesiones completadas <span className="text-xs text-emerald-600 ml-2">● en vivo</span></p>
-      <div className="overflow-auto max-h-[70vh] border rounded-lg">
-        <table className="text-sm">
-          <thead className="bg-gray-100 sticky top-0"><tr>
-            <th className="p-2 text-left sticky left-0 bg-gray-100">Panelista</th>
-            {sesiones.map(s => <th key={s.Sesion} className="p-2 text-center whitespace-nowrap">{s.Sesion}<div className="text-xs font-normal text-gray-500">{s.NMuestras} muestras</div></th>)}
-          </tr></thead>
-          <tbody>{pans.map(v => (
-            <tr key={v} className="border-t">
-              <td className="p-2 font-bold sticky left-0 bg-white whitespace-nowrap">{v}{prog[v] && prog[v]._nombre && <span className="ml-2 font-normal text-gray-700">{prog[v]._nombre}</span>}</td>
-              {sesiones.map(s => {
-                const c = cuenta(v, s.Sesion);
-                const cls = c >= s.NMuestras ? 'bg-emerald-500 text-white' : c > 0 ? 'bg-amber-300 text-amber-900' : 'bg-gray-100 text-gray-400';
-                return <td key={s.Sesion} className="p-1 text-center"><span className={`inline-block w-14 rounded py-1 font-semibold ${cls}`}>{c >= s.NMuestras ? '✔' : `${c}/${s.NMuestras}`}</span></td>;
-              })}
-            </tr>))}
-          </tbody>
-        </table>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-3">
+        <p className="text-gray-700"><b>{completas}</b> de <b>{total}</b> sesiones completadas <span className="text-xs text-emerald-600 ml-2">● en vivo</span></p>
+        <div className="flex-1 min-w-[120px] max-w-xs h-2 rounded-full bg-gray-100 overflow-hidden"><div className="h-full bg-emerald-500" style={{ width: `${total ? completas / total * 100 : 0}%` }} /></div>
+        <span className="flex gap-3 text-xs text-gray-500">
+          <span><span className="inline-block w-3 h-3 rounded-sm bg-emerald-500 align-middle mr-1" />completa</span>
+          <span><span className="inline-block w-3 h-3 rounded-sm bg-amber-300 align-middle mr-1" />en curso</span>
+          <span><span className="inline-block w-3 h-3 rounded-sm bg-gray-200 align-middle mr-1" />sin empezar</span>
+        </span>
       </div>
+      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${ancho}px, 1fr))` }} data-progreso>
+        {pans.map(v => {
+          const nom = prog[v] && prog[v]._nombre;
+          const listo = sesiones.every(s => cuenta(v, s.Sesion) >= s.NMuestras);
+          return (
+            <div key={v} data-panelista={v} className={`rounded-lg border px-2 py-1.5 ${listo ? 'border-emerald-300 bg-emerald-50' : 'border-gray-200'}`}>
+              <p className="text-xs leading-tight truncate" title={nom ? `${v} · ${nom}` : v}><b className="text-gray-800">{v}</b>{nom && <span className="text-gray-600"> {nom}</span>}</p>
+              <div className="flex gap-1 mt-1">
+                {sesiones.map(s => {
+                  const c = cuenta(v, s.Sesion);
+                  const cls = c >= s.NMuestras ? 'bg-emerald-500 text-white' : c > 0 ? 'bg-amber-300 text-amber-900' : 'bg-gray-100 text-gray-400';
+                  return <span key={s.Sesion} title={`${s.Sesion}: ${c} de ${s.NMuestras} muestras`}
+                    className={`flex-1 min-w-0 text-center rounded text-[11px] font-semibold py-0.5 ${cls}`}>{c >= s.NMuestras ? '\u2713' : `${c}/${s.NMuestras}`}</span>;
+                })}
+              </div>
+            </div>);
+        })}
+      </div>
+      {sesiones.length > 1 && <p className="text-xs text-gray-400 mt-2">Cada casilla es una sesión, en orden ({sesiones.map(s => s.Sesion).join(', ')}). Pasá el mouse por encima para ver el detalle.</p>}
     </div>
   );
 }
