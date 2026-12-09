@@ -172,14 +172,19 @@ function PanelApp() {
   }, [diseno, valuador]);
 
   const ceros = () => { const o = {}; claves.forEach(a => o[a] = esConcurso ? -1 : 0); return o; };
+  // concurso: copia en el dispositivo de las fichas enviadas en cada serie (el jurado no puede leer las respuestas de la nube),
+  // para mostrarle sus puntajes y dejarlo volver a cualquier muestra y corregirla
+  const claveFichas = s => `pf_con_${eid}_${(estudio && estudio.reinicio) || 0}.${(progreso && progreso._reinicio) || 0}_${valuador}_${s}`;
 
   const abrirSesion = (s) => {
     setAviso('');
     const hechas = respondidas(s.Sesion);
     const primera = s.filas.findIndex(f => !hechas.has(f.Orden));
-    setSesion(s); setFilas(s.filas); setBuffer({});
-    setIdx(primera === -1 ? 0 : primera);
-    setValores(ceros());
+    const guardadas = esConcurso ? LS.get(claveFichas(s.Sesion), {}) || {} : {};
+    setSesion(s); setFilas(s.filas); setBuffer(guardadas);
+    const i0 = primera === -1 ? 0 : primera;
+    setIdx(i0);
+    setValores(guardadas[s.filas[i0].Orden] ? { ...guardadas[s.filas[i0].Orden] } : ceros());
     setVista('evaluacion'); window.scrollTo(0, 0);
   };
 
@@ -213,6 +218,7 @@ function PanelApp() {
       .catch(e => { if (e && e.code === 'permission-denied') setCerrado(true); });
     const nb = { ...buffer, [f.Orden]: { ...valores } };
     setBuffer(nb);
+    if (esConcurso) LS.set(claveFichas(sesion.Sesion), nb);
     const hechas = new Set([...(hechasLocal[sesion.Sesion] || []), f.Orden]);
     setHechasLocal(prev => ({ ...prev, [sesion.Sesion]: [...hechas] }));
     const todas = respondidas(sesion.Sesion); hechas.forEach(o => todas.add(o));
@@ -227,6 +233,14 @@ function PanelApp() {
   };
   const cambiar = (a, v) => { setValores(prev => ({ ...prev, [a]: v })); if (v !== -1) setFaltan(x => x.filter(y => y !== a)); };
 
+  // concurso: ir a cualquier muestra de la serie (guarda lo que se estaba marcando en la actual, sin enviarlo)
+  const irAMuestra = i => {
+    if (i === idx) return;
+    const nb = { ...buffer, [filas[idx].Orden]: { ...valores } };
+    setBuffer(nb); setFaltan([]);
+    setIdx(i); setValores(nb[filas[i].Orden] ? { ...nb[filas[i].Orden] } : ceros());
+    window.scrollTo(0, 0);
+  };
   const volver = () => {
     if (idx === 0) return;
     setBuffer(b => ({ ...b, [filas[idx].Orden]: { ...valores } }));
@@ -324,9 +338,9 @@ function PanelApp() {
                 const n = s.filas.length, h = respondidas(s.Sesion).size;
                 const completa = h >= n, enCurso = h > 0 && !completa;
                 return (
-                  <button key={s.Sesion} disabled={completa} onClick={() => abrirSesion(s)}
+                  <button key={s.Sesion} disabled={completa && !esConcurso} onClick={() => abrirSesion(s)}
                     className={`w-full text-left rounded-xl p-4 border-2 flex items-center justify-between transition-all ${
-                      completa ? 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed'
+                      completa ? `bg-gray-100 border-gray-200 text-gray-400 ${esConcurso ? 'hover:border-emerald-400' : 'cursor-not-allowed'}`
                       : enCurso ? 'bg-amber-50 border-amber-300 hover:border-amber-500'
                       : 'bg-white border-purple-200 hover:border-purple-500 hover:shadow'}`}>
                     <div>
@@ -334,7 +348,7 @@ function PanelApp() {
                       <p className="text-sm">{n} muestras</p>
                     </div>
                     <div className="text-right">
-                      {completa ? <span className="flex items-center gap-1 font-semibold text-emerald-600"><span className="w-6 h-6 inline-block"><Check/></span> Completada</span>
+                      {completa ? <span className="flex items-center gap-1 font-semibold text-emerald-600"><span className="w-6 h-6 inline-block"><Check/></span> Completada{esConcurso && <span className="text-xs font-normal text-gray-500 ml-1">· revisar</span>}</span>
                         : enCurso ? <span className="font-semibold text-amber-600">En curso {h}/{n}</span>
                         : <span className="font-semibold text-purple-600">Comenzar →</span>}
                     </div>
@@ -477,12 +491,40 @@ function PanelApp() {
         <div className="space-y-3">
           <button onClick={enviarMuestra}
             className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold py-4 rounded-xl shadow-2xl text-lg">
-            {hechasSesion.size + (hechasSesion.has(f.Orden) ? 0 : 1) >= filas.length ? 'Finalizar sesión ✓' : 'Enviar y continuar →'}
+            {esConcurso && hechasSesion.has(f.Orden) ? 'Guardar cambios ✓' : hechasSesion.size + (hechasSesion.has(f.Orden) ? 0 : 1) >= filas.length ? 'Finalizar sesión ✓' : 'Enviar y continuar →'}
           </button>
           {idx > 0 && (
             <button onClick={volver} className="w-full bg-white/10 hover:bg-white/20 border-2 border-white/30 text-white font-semibold py-3 rounded-xl">← Volver a la muestra anterior</button>
           )}
         </div>
+        {esConcurso && (
+          <div className="mt-6 bg-white/10 backdrop-blur-lg rounded-2xl p-4 border border-white/20" data-mis-fichas>
+            <p className="text-white font-bold mb-1">Muestras de esta serie</p>
+            <p className="text-purple-200 text-xs mb-3">Tocá una muestra para ver su ficha y cambiar el puntaje; al enviarla de nuevo se reemplaza la nota anterior.</p>
+            <div className="grid gap-2">
+              {(() => { const enviadas = LS.get(claveFichas(sesion.Sesion), {}) || {}; return filas.map((x, i) => {
+                const v = i === idx ? valores : enviadas[x.Orden];
+                const hecha = hechasSesion.has(x.Orden);
+                const fic = fichaDe(estudio);
+                const elim = v && Number(v._elim) === 1;
+                const completa = v && fic.filas.every(c => v[c.k] >= 0);
+                const tot = v ? fic.filas.reduce((a, c) => a + (v[c.k] >= 0 ? Number(v[c.k]) : 0), 0) : null;
+                return (
+                  <button key={x.Orden} type="button" onClick={() => irAMuestra(i)} data-ir-muestra={x.CodigoProducto}
+                    className={`flex items-center justify-between rounded-xl px-4 py-2 text-left border-2 ${i === idx ? 'border-yellow-400 bg-yellow-400/20' : 'border-white/20 bg-white/5 hover:bg-white/15'}`}>
+                    <span className="text-white"><span className="text-purple-200 text-sm mr-2">{i + 1}º</span><b className="text-lg">{x.CodigoProducto}</b>
+                      {i === idx && <span className="ml-2 text-xs text-yellow-300">viendo ahora</span>}</span>
+                    <span className="text-right">
+                      {elim ? <span className="font-bold text-red-300">Eliminado</span>
+                        : hecha && v ? <span className="font-black text-white text-lg">{tot}<span className="text-purple-200 text-xs font-normal"> / 100</span></span>
+                        : hecha ? <span className="text-emerald-300 text-sm font-semibold">Enviada</span>
+                        : i === idx && tot ? <span className="text-yellow-200 text-sm">{tot} pts · sin enviar{completa ? '' : ' (incompleta)'}</span>
+                        : <span className="text-purple-300 text-sm">Pendiente</span>}
+                    </span>
+                  </button>);
+              }); })()}
+            </div>
+          </div>)}
       </div>
     </div>
   );
