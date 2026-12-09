@@ -456,8 +456,26 @@ function PanelApp() {
           <AvisoCerrado/>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-lg p-4 shadow-lg">
-              <p className="text-gray-800 font-semibold text-sm mb-1">{estudio.ordenFijo ? 'Muestra' : esConcurso ? 'Muestra Nº' : 'Código de Muestra'}</p>
-              <p className="text-gray-900 text-4xl font-bold">{f.CodigoProducto}</p>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-gray-800 font-semibold text-sm mb-1">{estudio.ordenFijo ? 'Muestra' : esConcurso ? 'Muestra Nº' : 'Código de Muestra'}</p>
+                  <p className="text-gray-900 text-4xl font-bold">{f.CodigoProducto}</p>
+                </div>
+                {esConcurso && (() => {
+                  const fic = fichaDe(estudio);
+                  const tot = v => (Number(v._elim) === 1 ? 'E' : fic.filas.reduce((a, c) => a + (v[c.k] >= 0 ? Number(v[c.k]) : 0), 0));
+                  const ahora = tot(valores);
+                  const env = hechasSesion.has(f.Orden) ? (LS.get(claveFichas(sesion.Sesion), {}) || {})[f.Orden] : null;
+                  const antes = env ? tot(env) : null;
+                  return (
+                    <div className="text-right" data-puntaje-muestra>
+                      <p className="text-gray-800 font-semibold text-sm mb-1">Puntaje</p>
+                      <p className="text-gray-900 text-4xl font-black leading-none">{ahora === 'E' ? <span className="text-2xl">Eliminado</span> : <>{ahora}<span className="text-base font-semibold text-gray-700"> / 100</span></>}</p>
+                      {antes != null && antes !== ahora && <p className="text-xs text-gray-800 mt-1">enviado: {antes === 'E' ? 'eliminado' : antes} · sin guardar</p>}
+                      {antes != null && antes === ahora && <p className="text-xs text-gray-800 mt-1">✓ enviado</p>}
+                    </div>);
+                })()}
+              </div>
               {esConcurso && estudio.concurso && estudio.concurso.categorias && estudio.concurso.categorias[f.CodigoProducto] &&
                 <p className="text-gray-800 text-sm font-semibold mt-1">Categoría {estudio.concurso.categorias[f.CodigoProducto]}</p>}
             </div>
