@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as datos from 'datos';
-import { ordenNatural, tamaniosSesiones, generarDiseno, generarDisenoFlash, generarDisenoFijo, generarDisenoNapFijo, LETRAS } from './diseno.js';
+import { ordenNatural, tamaniosSesiones, generarDiseno, generarDisenoFlash, generarDisenoFijo, generarDisenoNapFijo, generarDisenoConcurso, LETRAS } from './diseno.js';
 import { GUSTO, HEDONICA, analizarCata } from './cata.js';
 import { codigoCorrecto, normalizarCodigo, generarCodigo } from './acceso.js';
 import { hojasSorting, coocurrencias, mdsSorting, palabrasSorting, palabrasEnMapa, grupos as gruposSorting } from './sorting.js';
+import { FICHAS_OIV, NIVELES_FICHA, fichaDe, MEDALLAS_OIV } from './tecnicas.js';
+import { resultadosConcurso } from './concurso.js';
 import { TECNICAS, nombreTecnica, palabraLista, etiquetasRata, parsearDescriptores, bloquesDe, rangosDesdePosiciones, HOJAS, claveX, claveY } from './tecnicas.js';
 import { analizar, afm } from './analisis.js';
 import { LIMITE_GRATIS, LIMITE_ESCRITURAS } from './tamanio.js';
@@ -97,9 +99,10 @@ function PanelApp() {
   const accesoOk = !estudio || !estudio.accesoHash || (!!codGuardado && codigoCorrecto(estudio, codGuardado));
   if (estudio) datos.fijarCodigo(eid, estudio.accesoHash && accesoOk ? codGuardado : null);
 
-  const conNombre = !!(estudio && estudio.ordenFijo);   // opción didáctica: el panelista pone su nombre
+  const esConcurso = !!(estudio && estudio.tecnica === 'concurso');
+  const conNombre = !!(estudio && (estudio.ordenFijo || esConcurso));   // opción didáctica y concursos: el panelista (jurado) pone su nombre
   const claveNombre = estudio ? `pf_nom_${eid}_${estudio.reinicio || 0}` : '';
-  const quien = nombre || `Panelista ${valuador}`;
+  const quien = nombre || (esConcurso ? `Jurado ${String(valuador).replace(/^V/, '')}` : `Panelista ${valuador}`);
   const entrarComo = (v, n = '') => { setValuador(v); setNombre(n); setHechasLocal({}); setIdealLocal(false); setVista('sesiones'); };
 
   const elegirEstudio = (e) => {
@@ -168,7 +171,7 @@ function PanelApp() {
     return Object.keys(por).sort(ordenNatural).map(s => ({ Sesion: s, filas: por[s].sort((a, b) => a.Orden - b.Orden) }));
   }, [diseno, valuador]);
 
-  const ceros = () => { const o = {}; claves.forEach(a => o[a] = 0); return o; };
+  const ceros = () => { const o = {}; claves.forEach(a => o[a] = esConcurso ? -1 : 0); return o; };
 
   const abrirSesion = (s) => {
     setAviso('');
@@ -190,6 +193,14 @@ function PanelApp() {
         return;
       }
     }
+    if (esConcurso && Number(valores._elim) !== 1) {
+      const sin = atributos.filter(a => !(valores[a] >= 0));
+      if (sin.length) {
+        setFaltan(sin);
+        const el = document.getElementById('attr-' + sin[0]); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+    }
     if (conGusto && !(valores[GUSTO] >= 1)) {
       setFaltan([GUSTO]);
       const el = document.getElementById('gusto'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -197,6 +208,7 @@ function PanelApp() {
     }
     setFaltan([]);
     const vals = {}; claves.forEach(a => { vals[a] = Number(valores[a] ?? 0); });
+    if (esConcurso) { vals._elim = Number(valores._elim) === 1 ? 1 : 0; vals._obs = String(valores._obs || '').trim().slice(0, 500); }
     datos.guardarRespuesta(eid, { Sesion: sesion.Sesion, Valuador: valuador, Orden: f.Orden, CodigoProducto: f.CodigoProducto, valores: vals })
       .catch(e => { if (e && e.code === 'permission-denied') setCerrado(true); });
     const nb = { ...buffer, [f.Orden]: { ...valores } };
@@ -430,8 +442,10 @@ function PanelApp() {
           <AvisoCerrado/>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-lg p-4 shadow-lg">
-              <p className="text-gray-800 font-semibold text-sm mb-1">{estudio.ordenFijo ? 'Muestra' : 'Código de Muestra'}</p>
+              <p className="text-gray-800 font-semibold text-sm mb-1">{estudio.ordenFijo ? 'Muestra' : esConcurso ? 'Muestra Nº' : 'Código de Muestra'}</p>
               <p className="text-gray-900 text-4xl font-bold">{f.CodigoProducto}</p>
+              {esConcurso && estudio.concurso && estudio.concurso.categorias && estudio.concurso.categorias[f.CodigoProducto] &&
+                <p className="text-gray-800 text-sm font-semibold mt-1">Categoría {estudio.concurso.categorias[f.CodigoProducto]}</p>}
             </div>
             <div className="bg-white/20 rounded-lg p-4 border-2 border-white/40">
               <p className="text-white font-semibold text-sm mb-2">Progreso de la sesión</p>
@@ -446,7 +460,9 @@ function PanelApp() {
         </div>
 
         <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-5 mb-5 border border-white/20">
-          {esCata
+          {esConcurso
+            ? <FichaConcurso ficha={fichaDe(estudio)} valores={valores} cambiar={cambiar} faltan={faltan} />
+            : esCata
             ? <EvaluacionCata bloques={bloques} valores={valores} cambiar={cambiar} gusto={conGusto} faltan={faltan} />
             : esRata
             ? <EvaluacionRata bloques={bloques} valores={valores} cambiar={cambiar} etiquetas={etiquetasRata(estudio.escala)} faltan={faltan} />
@@ -454,7 +470,7 @@ function PanelApp() {
         </div>
         {faltan.length > 0 && (
           <p className="mb-3 bg-red-500/90 text-white font-semibold p-3 rounded-xl text-center">
-            {esCata ? 'Falta indicar cuánto te gustó la muestra' : <>Falta indicar la intensidad de: {faltan.join(', ')}</>}
+            {esCata ? 'Falta indicar cuánto te gustó la muestra' : esConcurso ? (faltan.length > 3 ? <>Faltan puntuar {faltan.length} criterios (marcados en rojo)</> : <>Falta puntuar: {faltan.join(', ')}</>) : <>Falta indicar la intensidad de: {faltan.join(', ')}</>}
           </p>
         )}
 
@@ -474,12 +490,61 @@ function PanelApp() {
 
 // ---- código de acceso del estudio (como la contraseña de una reunión de Zoom)
 // modo didáctico: en vez de elegir un número, el panelista escribe su nombre; la app le asigna un lugar libre
+// ficha OIV-UIOE para el jurado: 5 casillas por criterio (de Excelente a Insuficiente) con los puntos de la ficha
+function FichaConcurso({ ficha, valores, cambiar, faltan = [] }) {
+  const elim = Number(valores._elim) === 1;
+  const total = ficha.filas.reduce((a, f) => a + (valores[f.k] >= 0 ? Number(valores[f.k]) : 0), 0);
+  const completas = ficha.filas.filter(f => valores[f.k] >= 0).length;
+  const grupos = [...new Set(ficha.filas.map(f => f.g))];
+  return (
+    <div className="text-white" data-ficha-concurso>
+      <div className="flex items-center justify-between mb-3">
+        <p className="font-bold text-lg">Ficha · {ficha.nombre}</p>
+        <p className="text-right"><span className="text-3xl font-black" data-total>{elim ? 0 : total}</span><span className="text-purple-200"> / 100</span>
+          <span className="block text-xs text-purple-200">{elim ? 'eliminado' : `${completas} de ${ficha.filas.length} criterios`}</span></p>
+      </div>
+      <div className="hidden sm:grid grid-cols-[minmax(0,11rem)_repeat(5,minmax(0,1fr))] gap-1 text-[11px] text-purple-200 mb-1 px-1">
+        <span />{NIVELES_FICHA.map(n => <span key={n} className="text-center">{n}</span>)}
+      </div>
+      <div className={elim ? 'opacity-40 pointer-events-none' : ''}>
+        {grupos.map(g => (
+          <div key={g} className="mb-3">
+            {g !== 'Armonía' && <p className="text-sm font-bold text-purple-200 uppercase tracking-wide mb-1">{g}</p>}
+            {ficha.filas.filter(f => f.g === g).map(f => {
+              const falta = faltan.includes(f.k);
+              return (
+                <div key={f.k} id={'attr-' + f.k} className={`grid grid-cols-1 sm:grid-cols-[minmax(0,11rem)_repeat(5,minmax(0,1fr))] gap-1 items-center rounded-lg p-1 mb-1 ${falta ? 'bg-red-500/30 ring-2 ring-red-400' : ''}`}>
+                  <span className="text-sm font-semibold pr-2">{g === 'Armonía' ? 'Armonía – Juicio global' : f.n}</span>
+                  <div className="grid grid-cols-5 gap-1 sm:contents">
+                    {f.p.map((pts, i) => {
+                      const sel = Number(valores[f.k]) === pts && valores[f.k] >= 0;
+                      return (
+                        <button key={i} type="button" onClick={() => cambiar(f.k, pts)} title={NIVELES_FICHA[i]} aria-pressed={sel}
+                          className={`rounded-lg py-2 text-center font-bold transition ${sel ? 'bg-yellow-400 text-gray-900 shadow-lg scale-105' : 'bg-white/15 hover:bg-white/25 text-white'}`}>
+                          {pts}<span className="block sm:hidden text-[9px] font-normal opacity-80">{NIVELES_FICHA[i]}</span>
+                        </button>);
+                    })}
+                  </div>
+                </div>);
+            })}
+          </div>))}
+      </div>
+      <label className={`flex items-center gap-3 rounded-xl p-3 mt-2 cursor-pointer ${elim ? 'bg-red-600' : 'bg-white/10 hover:bg-white/15'}`}>
+        <input type="checkbox" checked={elim} onChange={e => cambiar('_elim', e.target.checked ? 1 : 0)} className="w-5 h-5" data-eliminado />
+        <span className="font-semibold">Eliminado por defecto mayor <span className="font-normal text-sm opacity-80">(nota 0)</span></span>
+      </label>
+      <textarea value={valores._obs || ''} onChange={e => cambiar('_obs', e.target.value)} maxLength={500} placeholder="Observaciones (opcional)"
+        className="w-full mt-3 rounded-xl p-3 text-gray-900 text-base h-20" />
+    </div>
+  );
+}
+
 function PantallaNombre({ estudio, eid, guardado, listo, olvidar, otroEstudio, pendientes }) {
   const [txt, setTxt] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [msg, setMsg] = useState(null);
   const [existe, setExiste] = useState(null);     // ya hay alguien anotado con ese nombre
-  const [, refrescar] = useState(0);
+  const [olvidado, setOlvidado] = useState(false); // tocó "No soy …": pedir el nombre aunque el dispositivo recuerde otro
   const limpio = txt.replace(/\s+/g, ' ').trim();
   const anotar = async (misma = false) => {
     if (limpio.length < 2) return setMsg('Escribí tu nombre (y apellido, si hay otra persona con el mismo nombre).');
@@ -500,12 +565,12 @@ function PantallaNombre({ estudio, eid, guardado, listo, olvidar, otroEstudio, p
         <h1 className="text-3xl font-bold text-gray-800 mb-1">{estudio.nombre}</h1>
         <p className="text-xs text-gray-400 mt-1">{nombreTecnica(estudio.tecnica)} • {estudio.sesiones.length} sesion{estudio.sesiones.length === 1 ? '' : 'es'}</p>
       </div>
-      {guardado ? (
+      {guardado && !olvidado ? (
         <div className="space-y-3 text-center">
           <p className="text-gray-700">En este dispositivo ya te anotaste como</p>
           <button onClick={() => listo(guardado.v, guardado.nombre)} data-seguir
             className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold py-4 rounded-xl text-xl">{guardado.nombre} →</button>
-          <button onClick={() => { olvidar(); refrescar(x => x + 1); }} className="text-sm text-purple-700 hover:underline">No soy {guardado.nombre}</button>
+          <button onClick={() => { olvidar(); setOlvidado(true); }} className="text-sm text-purple-700 hover:underline">No soy {guardado.nombre}</button>
         </div>
       ) : existe ? (
         <div className="space-y-3">
@@ -1688,7 +1753,7 @@ function TarjetaEstudio({ e, rol, yo, abrir, acciones }) {
           <span className={`text-xs font-bold px-2 py-1 rounded-full ${e.activo ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'}`}>{e.activo ? 'Activo' : 'Cerrado'}</span></span>
       </div>
       <p className="text-sm text-gray-600"><span className={`text-xs font-bold px-2 py-0.5 rounded-full mr-1 ${(TECNICAS[e.tecnica] || TECNICAS.descriptiva).color}`}>{(TECNICAS[e.tecnica] || TECNICAS.descriptiva).corto}</span>
-        {e.sesiones.length} sesiones · {e.panelistas.length} panelistas · {e.tecnica === 'flash' ? 'descriptores propios' : e.tecnica === 'napping' ? 'mapeo' : e.tecnica === 'sorting' ? 'agrupamiento' : `${e.atributos.length} ${palabraLista(e.tecnica)}`}</p>
+        {e.tecnica === 'concurso' ? <>{e.sesiones.length} serie{e.sesiones.length === 1 ? '' : 's'} · {e.panelistas.length} jurados ·</> : <>{e.sesiones.length} sesiones · {e.panelistas.length} panelistas ·</>} {e.tecnica === 'concurso' ? `ficha ${fichaDe(e).nombre.toLowerCase()}` : e.tecnica === 'flash' ? 'descriptores propios' : e.tecnica === 'napping' ? 'mapeo' : e.tecnica === 'sorting' ? 'agrupamiento' : `${e.atributos.length} ${palabraLista(e.tecnica)}`}</p>
       {e.descripcion && <p className="text-sm text-gray-500 mt-1 line-clamp-2 whitespace-pre-line" title={e.descripcion}>{e.descripcion}</p>}
       <div className="flex items-end justify-between gap-2 mt-1">
         <p className="text-xs text-gray-400">{e.creado && <>Creado {new Date(e.creado).toLocaleDateString('es-AR')}</>}
@@ -1932,6 +1997,8 @@ const CATALOGO_TECNICAS = [
     panel: 'Cualquiera, 15 a 30 o más', muestras: 'Todas juntas', sale: 'Mapa (MDS, DISTATIS), co-ocurrencias' },
   { k: 'napping', t: 'Napping (mapeo proyectivo)', d: 'Cada panelista ubica las muestras en una hoja: parecidas cerca, distintas lejos. Con palabras opcionales.',
     panel: 'Cualquiera, 10 a 30', muestras: 'De a una y después todas en la hoja', sale: 'Mapa de consenso (AFM)' },
+  { k: 'concurso', t: 'Concurso de vinos (ficha OIV-UIOE)', d: 'Cada jurado puntúa cada muestra con la ficha de la OIV (sobre 100): vinos tranquilos, espumosos y de aguja, o bebidas espirituosas.',
+    panel: 'Jurados de 5 a 7 miembros', muestras: 'De a una, mismo orden, número de servicio', sale: 'Nota final, medallas y límite del 30 %' },
 ];
 
 function ElegirTecnica({ elegir, cancelar }) {
@@ -1956,6 +2023,142 @@ function ElegirTecnica({ elegir, cancelar }) {
             </dl>
             <span className="mt-3 text-sm font-semibold text-purple-700">Elegir →</span>
           </button>))}
+      </div>
+    </div>
+  );
+}
+
+// ---- Concurso de vinos: formulario propio (la ficha define los criterios; no hay atributos que cargar)
+const partirMuestra = l => { const m = l.split(/\t|;/); return [m[0].replace(/\s+/g, ' ').trim(), (m.slice(1).join(' ') || '').replace(/\s+/g, ' ').trim()]; };
+function FormConcurso({ creado, cancelar, editar = null, base = null, cambiarTecnica = null, selectorTecnica = null }) {
+  const desde = editar || base;
+  const ini = useMemo(() => {
+    if (!desde) return { nombre: '', descripcion: '', ficha: 'tranquilos', vinosTxt: '', nJur: 7, porSerie: 15 };
+    const e = desde.est, P = desde.priv.parametros || {}, cats = (e.concurso && e.concurso.categorias) || {};
+    const cod = {}; desde.priv.filas.forEach(f => { if (!cod[f.NombreProducto]) cod[f.NombreProducto] = f.CodigoProducto; });
+    const vinos = P.vinos || Object.keys(cod);
+    return { nombre: base ? base.nombre : e.nombre, descripcion: e.descripcion || '', ficha: (e.concurso && e.concurso.ficha) || 'tranquilos',
+      vinosTxt: vinos.map(v => (cats[cod[v]] ? `${v} ; ${cats[cod[v]]}` : v)).join('\n'), nJur: e.panelistas.length, porSerie: P.porSesion || 15 };
+  }, []);
+  const [nombre, setNombre] = useState(ini.nombre);
+  const [descripcion, setDescripcion] = useState(ini.descripcion);
+  const [ficha, setFicha] = useState(ini.ficha);
+  const [vinosTxt, setVinosTxt] = useState(ini.vinosTxt);
+  const [nJur, setNJur] = useState(ini.nJur);
+  const [porSerie, setPorSerie] = useState(ini.porSerie);
+  const [semilla] = useState(() => Math.floor(Math.random() * 1e6));
+  const [prev, setPrev] = useState(null);
+  const [msg, setMsg] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [nResp, setNResp] = useState(editar ? null : 0);
+  const [aceptaBorrar, setAceptaBorrar] = useState(false);
+  useEffect(() => { if (editar) datos.contarRespuestas(editar.eid).then(setNResp).catch(() => setNResp(0)); }, []);
+  const lineas = vinosTxt.split(/\r?\n/).map(partirMuestra).filter(([v]) => v);
+  const vinos = lineas.map(x => x[0]);
+  useEffect(() => { setPrev(null); }, [vinosTxt, nJur, porSerie, ficha]);
+  const generar = () => {
+    setMsg(null);
+    if (!nombre.trim()) return setMsg({ t: 'error', m: 'Poné un nombre al concurso.' });
+    if (vinos.length < 2) return setMsg({ t: 'error', m: 'Cargá al menos 2 muestras.' });
+    const rep = vinos.filter((v, i) => vinos.indexOf(v) !== i);
+    if (rep.length) return setMsg({ t: 'error', m: 'Hay muestras repetidas: ' + [...new Set(rep)].join(', ') + '. Si son vinos distintos, agregales algo que las diferencie (bodega, cosecha…).' });
+    if (vinos.some(v => v.includes('|') || v.length > 120)) return setMsg({ t: 'error', m: 'Los nombres no pueden tener el carácter | ni más de 120 caracteres.' });
+    if (vinos.length > 900) return setMsg({ t: 'error', m: 'Máximo 900 muestras (números de servicio de 3 cifras).' });
+    if (!(Number(nJur) >= 1 && Number(nJur) <= 60)) return setMsg({ t: 'error', m: 'La cantidad de jurados tiene que estar entre 1 y 60.' });
+    if (!(Number(porSerie) >= 1 && Number(porSerie) <= 50)) return setMsg({ t: 'error', m: 'Cada serie puede tener entre 1 y 50 muestras.' });
+    setPrev(generarDisenoConcurso({ vinos, porSesion: Number(porSerie), nPanelistas: Number(nJur), semilla }));
+  };
+  const guardar = async () => {
+    setOcupado(true); setMsg(null);
+    try {
+      if (editar && nResp > 0) { if (!aceptaBorrar) throw new Error('Para guardar los cambios hay que borrar las respuestas.'); await datos.borrarRespuestas(editar.eid); }
+      const catDe = Object.fromEntries(lineas); const categorias = {};
+      prev.sesiones.forEach(s => s.muestras.forEach(m => { if (catDe[m.vino]) categorias[m.codigo] = catDe[m.vino].slice(0, 40); }));
+      const campos = {
+        nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000), tecnica: 'concurso',
+        atributos: FICHAS_OIV[ficha].filas.map(f => f.k), estructura: null, escala: 3, ordenAzar: false, sugerencias: [],
+        napping: null, sorting: null, cata: null, ordenFijo: false, codigoAcceso: '',
+        concurso: { ficha, categorias },
+        sesiones: prev.sesiones.map(s => ({ Sesion: s.Sesion, NMuestras: s.NMuestras, Vinos: s.Vinos })),
+        panelistas: Array.from({ length: Number(nJur) }, (_, i) => 'V' + (i + 1)),
+        diseno: prev.diseno,
+        parametros: { vinos, duplicados: [], reps: 1, porSesion: Number(porSerie), nPanelistas: Number(nJur), parejo: true, semilla },
+      };
+      if (editar) { await datos.editarEstudio(editar.eid, campos); creado(editar.eid); return; }
+      creado(await datos.crearEstudio(campos));
+    } catch (e) { setMsg({ t: 'error', m: textoError(e) }); setOcupado(false); }
+  };
+  const fichaSel = FICHAS_OIV[ficha];
+  const catDe = Object.fromEntries(lineas);
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-xl font-bold text-gray-800">{editar ? `Editar concurso: ${editar.est.nombre}` : base ? `Duplicar concurso: ${base.est.nombre}` : 'Nuevo concurso de vinos'}</h2>
+        <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">Cancelar</button>
+      </div>
+      {editar && nResp > 0 && (
+        <div className="mb-4 rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 space-y-2">
+          <p>⚠️ Este concurso ya tiene <b>{nResp}</b> ficha{nResp === 1 ? '' : 's'} cargada{nResp === 1 ? '' : 's'}. Para guardar cambios en las muestras, la ficha o los jurados hay que borrarlas
+            (descargalas antes en Resultados). Para cambiar solo el nombre o la descripción, usá Configuración.</p>
+          <label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={aceptaBorrar} onChange={e => setAceptaBorrar(e.target.checked)} className="w-4 h-4" />
+            Borrar las {nResp} fichas al guardar los cambios</label>
+        </div>)}
+      <div className="grid lg:grid-cols-5 gap-6">
+        <div className="lg:col-span-2 space-y-4">
+          <div className="rounded-xl border-2 border-purple-200 bg-purple-50 p-3 flex items-center justify-between gap-2" data-tecnica-elegida="concurso">
+            <span className="text-sm text-gray-600">Técnica: <b className="text-gray-800">Concurso de vinos (ficha OIV-UIOE)</b></span>
+            {cambiarTecnica ? <button type="button" onClick={cambiarTecnica} className="text-sm text-purple-700 hover:underline shrink-0">Cambiar</button> : selectorTecnica}
+          </div>
+          <div>
+            <span className="text-sm font-semibold text-gray-700">¿Qué se evalúa? (define la ficha)</span>
+            <div className="grid gap-2 mt-1" data-fichas>
+              {Object.entries(FICHAS_OIV).map(([k, f]) => (
+                <button key={k} type="button" onClick={() => setFicha(k)} data-ficha={k}
+                  className={`text-left rounded-xl border-2 p-3 ${ficha === k ? 'border-purple-600 bg-purple-50' : 'border-gray-200 hover:border-purple-300'}`}>
+                  <p className="font-bold text-gray-800 text-sm">{f.nombre}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">Ficha OIV-UIOE (anexo {f.anexo}) · {f.filas.length} criterios · 100 puntos{k === 'espumosos' ? ' · incluye efervescencia' : k === 'espirituosas' ? ' · incluye tipicidad' : ''}</p>
+                </button>))}
+            </div>
+          </div>
+          <Campo label="Nombre del concurso"><input className={inp} value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Ej: Concurso Vendimia 2026 – Tintos" /></Campo>
+          <Campo label="Descripción (opcional)" ayuda="La ven solo los administradores, no los jurados.">
+            <textarea className={inp + ' h-16 text-sm'} value={descripcion} maxLength={2000} onChange={e => setDescripcion(e.target.value)} />
+          </Campo>
+          <Campo label={`Muestras inscriptas (${vinos.length})`} ayuda="Una por línea, en el orden en que se van a degustar (la norma pide ordenarlas por categoría, cosecha y azúcar). Opcional: la categoría después de un punto y coma, por ejemplo “Malbec Reserva 2022 ; III-A-21”. Los jurados ven solo el número de servicio y la categoría.">
+            <textarea className={inp + ' h-48 font-mono text-sm'} value={vinosTxt} onChange={e => setVinosTxt(e.target.value)} placeholder={'Bodega A – Malbec 2023 ; III-A-21\nBodega B – Malbec 2022 ; III-A-21\nBodega C – Cabernet 2021 ; III-A-21\n…'} />
+          </Campo>
+          <div className="grid grid-cols-2 gap-3">
+            <Campo label="Jurados" ayuda="La norma: 7 por jurado, nunca menos de 5."><input type="number" min="1" className={inp} value={nJur} onChange={e => setNJur(e.target.value)} /></Campo>
+            <Campo label="Muestras por serie" ayuda="Series de 15; máximo 45 muestras por día."><input type="number" min="1" max="50" className={inp} value={porSerie} onChange={e => setPorSerie(e.target.value)} /></Campo>
+          </div>
+          {Number(nJur) < 5 && <p className="text-xs text-amber-800">La norma OIV pide al menos 5 jurados (en principio 7). Con menos se puede usar igual, por ejemplo para practicar.</p>}
+          <button onClick={generar} className={btn + ' w-full bg-purple-600 hover:bg-purple-700 text-white'}>Generar vista previa</button>
+          <Mensaje msg={msg}/>
+        </div>
+        <div className="lg:col-span-3">
+          {!prev ? (
+            <div className="border-2 border-dashed rounded-xl p-6 text-sm text-gray-600 space-y-2">
+              <p className="font-semibold text-gray-800">Cómo funciona</p>
+              <p>Cada jurado escribe su nombre al entrar y degusta las muestras <b>de a una, en el orden de la lista</b>. Cada muestra tiene un <b>número de servicio</b> de 3 cifras al azar, el mismo para todos: es el que se pone en la botella enfundada.</p>
+              <p>Para cada muestra completa la ficha <b>{fichaSel.nombre}</b>: {fichaSel.filas.length} criterios con 5 casillas, de Excelente a Insuficiente, que suman hasta 100 puntos. Puede marcar <b>“Eliminado por defecto mayor”</b> y dejar observaciones.</p>
+              <p>En Análisis se calcula la nota de cada muestra (promedio de los jurados, descartando las notas que se apartan 7 puntos o más), las medallas (Gran Oro ≥ 92, Oro ≥ 85, Plata ≥ 82, Bronce ≥ 80) y el límite del 30 % de muestras premiadas.</p>
+            </div>
+          ) : (
+            <div>
+              <p className="text-sm text-gray-700 mb-2"><b>{prev.totalMuestras}</b> muestras en <b>{prev.sesiones.length}</b> serie{prev.sesiones.length === 1 ? '' : 's'} · <b>{nJur}</b> jurados · ficha {fichaSel.nombre}</p>
+              <div className="space-y-3 max-h-[28rem] overflow-y-auto pr-1" data-vista-previa>
+                {prev.sesiones.map(s => (
+                  <div key={s.Sesion} className="border rounded-xl p-3">
+                    <p className="font-semibold text-gray-800 mb-1">Serie {s.Sesion.replace(/^S/, '')} · {s.NMuestras} muestras</p>
+                    <table className="text-sm w-full"><tbody>{s.muestras.map((m, i) => (
+                      <tr key={m.codigo} className="border-t"><td className="py-1 pr-2 text-gray-400 w-8">{i + 1}º</td><td className="py-1 pr-3 font-bold">{m.codigo}</td><td className="py-1 pr-3">{m.vino}</td><td className="py-1 text-gray-500">{catDe[m.vino] || ''}</td></tr>))}
+                    </tbody></table>
+                  </div>))}
+              </div>
+              <button onClick={guardar} disabled={ocupado || (editar && (nResp == null || (nResp > 0 && !aceptaBorrar)))}
+                className={btn + ' w-full mt-3 bg-emerald-600 hover:bg-emerald-700 text-white py-3'}>{ocupado ? 'Guardando…' : editar ? 'Guardar los cambios' : 'Crear y publicar el concurso'}</button>
+            </div>)}
+        </div>
       </div>
     </div>
   );
@@ -2081,6 +2284,10 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
 
   const balanceado = prev ? prev.sesiones.every(s => Number(nPan) % s.filasWilliams === 0) : true;
   if (elegirTecnica && !tecnicaElegida) return <ElegirTecnica elegir={elegirTecnica} cancelar={cancelar} />;
+  if (tecnica === 'concurso') return <FormConcurso creado={creado} cancelar={cancelar} editar={editar} base={base}
+    cambiarTecnica={elegirTecnica ? () => elegirTecnica('') : null}
+    selectorTecnica={<select aria-label="Técnica" value={tecnica} onChange={e => setTecnica(e.target.value)} className="text-sm border border-purple-200 rounded-lg px-2 py-1 bg-white">
+      {CATALOGO_TECNICAS.map(x => <option key={x.k} value={x.k}>{TECNICAS[x.k].corto}</option>)}</select>} />;
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
@@ -2378,8 +2585,8 @@ function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }
         ))}
       </div>
       {tab === 'progreso' && <Progreso eid={eid} est={est} editable={!soloLectura} />}
-      {tab === 'servicio' && <Servicio est={est} priv={priv} />}
-      {tab === 'analisis' && (est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <Analisis eid={eid} est={est} priv={priv} />)}
+      {tab === 'servicio' && (est.tecnica === 'concurso' ? <ServicioConcurso est={est} priv={priv} /> : <Servicio est={est} priv={priv} />)}
+      {tab === 'analisis' && (est.tecnica === 'concurso' ? <AnalisisConcurso eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <Analisis eid={eid} est={est} priv={priv} />)}
       {tab === 'resultados' && (est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
       {tab === 'config' && !soloLectura && <Configuracion eid={eid} est={est} rol={rol} recargar={recargar} borrado={() => volver(est.carpeta, true)} editar={editar} />}
     </div>
@@ -2479,6 +2686,114 @@ function Progreso({ eid, est, editable = false }) {
   );
 }
 
+// ---- Concurso: planilla de servicio (orden y números de servicio, iguales para todos los jurados)
+function ServicioConcurso({ est, priv }) {
+  const cats = (est.concurso && est.concurso.categorias) || {};
+  const series = est.sesiones.map(s => ({ ...s, filas: priv.filas.filter(f => f.Sesion === s.Sesion && f.Valuador === est.panelistas[0]).sort((a, b) => a.Orden - b.Orden) }));
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-3 no-print">
+        <p className="text-sm text-gray-600 max-w-2xl">Todos los jurados reciben las muestras <b>en el mismo orden</b>, de a una. Cada botella va enfundada y marcada con su <b>número de servicio</b>
+          (distinto del de inscripción); las copas se llenan delante de cada jurado. Temperaturas de la norma: blancos y rosados 10–12 °C, tintos 15–18 °C, espumosos 8–10 °C, espirituosas 12–16 °C.</p>
+        <button onClick={() => window.print()} className={btn + ' bg-gray-100 hover:bg-gray-200 shrink-0'}>Imprimir</button>
+      </div>
+      {series.map(s => (
+        <div key={s.Sesion} className="mb-6 break-inside-avoid">
+          <h3 className="font-semibold mb-2">Serie {s.Sesion.replace(/^S/, '')} · {s.filas.length} muestras</h3>
+          <table className="text-sm border">
+            <thead className="bg-gray-100"><tr><th className="p-2 border">Orden</th><th className="p-2 border">Nº de servicio</th><th className="p-2 border">Muestra</th><th className="p-2 border">Categoría</th></tr></thead>
+            <tbody>{s.filas.map(f => (
+              <tr key={f.Orden}><td className="p-2 border text-center">{f.Orden}º</td><td className="p-2 border text-center font-bold text-lg">{f.CodigoProducto}</td>
+                <td className="p-2 border">{f.NombreProducto}</td><td className="p-2 border text-center">{cats[f.CodigoProducto] || ''}</td></tr>))}</tbody>
+          </table>
+        </div>))}
+    </div>
+  );
+}
+
+// ---- Concurso: resultados según la norma OIV (nota final, medallas y límite del 30 %)
+const COLOR_MEDALLA = { 'Gran Oro': 'bg-amber-300 text-amber-950', Oro: 'bg-yellow-200 text-yellow-900', Plata: 'bg-slate-200 text-slate-800', Bronce: 'bg-orange-200 text-orange-900' };
+const f1 = x => (x == null ? '—' : x.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+function AnalisisConcurso({ eid, est, priv }) {
+  const [resp, setResp] = useState(null);
+  const [nombres, setNombres] = useState({});
+  const [msg, setMsg] = useState(null);
+  const [descartar7, setDescartar7] = useState(true);
+  const [porCategoria, setPorCategoria] = useState(false);
+  const [abierta, setAbierta] = useState(null);
+  const cargar = async () => { setMsg(null); try { const [r, n] = await Promise.all([datos.respuestasEstudio(eid), datos.nombresPanelistas(eid)]); setResp(r); setNombres(n); } catch (e) { setMsg({ t: 'error', m: textoError(e) }); } };
+  useEffect(() => { cargar(); }, [eid]);
+  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
+  const R = resultadosConcurso(est, priv, resp, { descartar7, porCategoria });
+  const hayCats = R.muestras.some(m => m.categoria);
+  const jur = v => nombres[v] ? `${v} · ${nombres[v]}` : v;
+  const premiadas = R.muestras.filter(m => m.medalla).length;
+  const completas = R.muestras.filter(m => m.completo).length;
+  const filasCSV = R.muestras.map((m, i) => ({ Puesto: i + 1, NumeroServicio: m.codigo, Muestra: m.vino, Categoria: m.categoria, Serie: m.sesion, Jurados: m.n,
+    NotaFinal: m.nota == null ? '' : Math.round(m.nota * 100) / 100, PromedioSinDescartar: m.promedioBruto == null ? '' : Math.round(m.promedioBruto * 100) / 100,
+    Descartadas: m.descartadas.join(' '), Eliminaciones: m.elim, Medalla: m.medalla, Observacion: m.fueraDeCupo ? `${m.fueraDeCupo} sin medalla por el límite del 30 %` : m.motivo || '',
+    ...Object.fromEntries(est.panelistas.map(v => [v, m.notas[v] ? m.notas[v].total : ''])) }));
+  const colsCSV = ['Puesto', 'NumeroServicio', 'Muestra', 'Categoria', 'Serie', 'Jurados', 'NotaFinal', 'PromedioSinDescartar', 'Descartadas', 'Eliminaciones', 'Medalla', 'Observacion', ...est.panelistas];
+  const base = est.nombre.replace(/[^\w\-]+/g, '_');
+  return (
+    <div data-analisis-concurso>
+      <Mensaje msg={msg}/>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-4">
+        <p className="text-gray-700"><b>{completas}</b> de <b>{R.total}</b> muestras con todas las fichas · <b>{premiadas}</b> premiadas
+          (máximo {Object.values(R.cupos).reduce((a, c) => a + c.cupo, 0)}, el 30 %{porCategoria ? ' de cada categoría' : ''})</p>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={descartar7} onChange={e => setDescartar7(e.target.checked)} /> Descartar notas a 7 puntos o más del promedio</label>
+        {hayCats && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={porCategoria} onChange={e => setPorCategoria(e.target.checked)} /> Límite del 30 % por categoría</label>}
+        <span className="flex gap-2">
+          <button onClick={() => descargar(`${base}_concurso.csv`, aCSV(filasCSV, colsCSV, ',', false))} className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 text-sm'}>CSV (R)</button>
+          <button onClick={() => descargar(`${base}_concurso_excel.csv`, aCSV(filasCSV, colsCSV, ';', true))} className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800 py-1.5 text-sm'}>CSV (Excel)</button>
+          <button onClick={cargar} className={btn + ' bg-gray-100 hover:bg-gray-200 py-1.5 text-sm'}>Actualizar</button>
+        </span>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="text-sm w-full" data-ranking>
+          <thead><tr className="text-left text-gray-500 border-b">
+            <th className="py-2 pr-2">#</th><th className="py-2 pr-2">Nº</th><th className="py-2 pr-2">Muestra</th>{hayCats && <th className="py-2 pr-2">Categoría</th>}
+            <th className="py-2 pr-2 text-right">Nota final</th><th className="py-2 pr-2">Medalla</th><th className="py-2 pr-2">Jurados</th><th className="py-2">Notas de los jurados</th>
+          </tr></thead>
+          <tbody>{R.muestras.map((m, i) => (<React.Fragment key={m.codigo}>
+            <tr className="border-b hover:bg-gray-50 cursor-pointer" onClick={() => setAbierta(abierta === m.codigo ? null : m.codigo)} data-muestra={m.codigo}>
+              <td className="py-2 pr-2 text-gray-400">{m.nota == null ? '' : i + 1}</td>
+              <td className="py-2 pr-2 font-bold">{m.codigo}</td>
+              <td className="py-2 pr-2">{m.vino}</td>
+              {hayCats && <td className="py-2 pr-2 text-gray-500">{m.categoria}</td>}
+              <td className="py-2 pr-2 text-right font-bold text-base tabular-nums">{f1(m.nota)}</td>
+              <td className="py-2 pr-2">{m.medalla ? <span className={`text-xs font-bold px-2 py-1 rounded-full ${COLOR_MEDALLA[m.medalla]}`}>{m.medalla}</span>
+                : <span className="text-xs text-gray-400">{m.fueraDeCupo ? `${m.fueraDeCupo}: fuera del 30 %${m.empateCupo ? ' (empate)' : ''}` : m.motivo || ''}</span>}</td>
+              <td className={`py-2 pr-2 ${m.completo ? 'text-gray-600' : 'text-amber-700'}`}>{m.n}/{est.panelistas.length}{m.elim ? <span className="text-red-600"> · {m.elim} elim.</span> : ''}</td>
+              <td className="py-2 text-xs tabular-nums">{est.panelistas.map(v => {
+                const n = m.notas[v]; if (!n) return <span key={v} className="inline-block w-9 text-gray-300">·</span>;
+                const des = m.descartadas.includes(v);
+                return <span key={v} title={jur(v)} className={`inline-block w-9 ${n.elim ? 'text-red-600 font-bold' : des ? 'text-gray-400' : 'text-gray-700'} ${des ? 'line-through' : ''}`}>{n.elim ? 'E' : n.total}</span>;
+              })}</td>
+            </tr>
+            {abierta === m.codigo && (
+              <tr className="bg-gray-50"><td colSpan={hayCats ? 8 : 7} className="p-3 text-sm">
+                <p className="text-gray-600 mb-1">Promedio de todas las notas: <b>{f1(m.promedioBruto)}</b>{m.descartadas.length ? <> · descartadas (a 7 puntos o más): {m.descartadas.map(jur).join(', ')}</> : ''}</p>
+                {Object.entries(m.notas).filter(([, n]) => n.obs).map(([v, n]) => <p key={v} className="text-gray-700"><b>{jur(v)}:</b> {n.obs}</p>)}
+                {!Object.values(m.notas).some(n => n.obs) && <p className="text-gray-400">Sin observaciones.</p>}
+              </td></tr>)}
+          </React.Fragment>))}</tbody>
+        </table>
+      </div>
+      <p className="text-xs text-gray-500 mt-2">Notas tachadas: descartadas por apartarse 7 puntos o más del promedio. E: eliminado por defecto mayor (nota 0); con 2 o más, la muestra no puede recibir medalla.
+        Tocá una fila para ver las observaciones.</p>
+      <h3 className="font-semibold text-gray-800 mt-6 mb-2">Jurados</h3>
+      <table className="text-sm" data-jurados>
+        <thead><tr className="text-left text-gray-500 border-b"><th className="py-1 pr-4">Jurado</th><th className="py-1 pr-4 text-right">Fichas</th><th className="py-1 pr-4 text-right">Nota media</th><th className="py-1 pr-4 text-right">Descartadas</th><th className="py-1 text-right">Eliminaciones</th></tr></thead>
+        <tbody>{R.porJurado.map(j => (
+          <tr key={j.v} className="border-b"><td className="py-1 pr-4">{jur(j.v)}</td><td className="py-1 pr-4 text-right">{j.n}</td><td className="py-1 pr-4 text-right tabular-nums">{f1(j.media)}</td>
+            <td className={`py-1 pr-4 text-right ${j.descartadas > Math.max(1, j.n * 0.2) ? 'text-red-600 font-bold' : ''}`}>{j.descartadas}</td><td className="py-1 text-right">{j.eliminadas}</td></tr>))}</tbody>
+      </table>
+      <p className="text-xs text-gray-500 mt-1">Un jurado con muchas notas descartadas se aparta del resto: conviene revisarlo con el presidente del jurado.</p>
+    </div>
+  );
+}
+
 function Servicio({ est, priv }) {
   const [s, setS] = useState('');
   const [codigoServ, setCodigoServ] = useState('');
@@ -2552,6 +2867,13 @@ function filasResultados(est, priv, respuestas, nombres = {}) {
       NombreProducto: ideal ? 'IDEAL' : d.NombreProducto || '', Rep: d.Rep || '', CodigoProducto: r.CodigoProducto, timestamp: r.ts || '' };
     if (est.tecnica === 'cata') o[GUSTO] = ideal || !r.valores || r.valores[GUSTO] == null ? '' : r.valores[GUSTO];
     est.atributos.forEach(a => { o[a] = r.valores ? r.valores[a] : ''; });
+    if (est.tecnica === 'concurso') {
+      const v = r.valores || {}, elim = Number(v._elim) === 1;
+      if (elim) est.atributos.forEach(a => { if (!(o[a] >= 0)) o[a] = ''; });
+      o.Categoria = ((est.concurso && est.concurso.categorias) || {})[r.CodigoProducto] || '';
+      o.Total = elim ? 0 : est.atributos.reduce((t, a) => t + (Number(v[a]) >= 0 ? Number(v[a]) : 0), 0);
+      o.Eliminado = elim ? 1 : 0; o.Observaciones = v._obs || '';
+    }
     return o;
   }).sort((a, b) => ordenNatural(a.Sesion, b.Sesion) || ordenNatural(a.Valuador, b.Valuador) || a.Orden - b.Orden);
 }
@@ -2950,12 +3272,13 @@ function Resultados({ eid, est, priv }) {
   const [msg, setMsg] = useState(null);
   const cargar = async () => {
     setMsg(null);
-    try { const [resp, nombres] = await Promise.all([datos.respuestasEstudio(eid), est.ordenFijo ? datos.nombresPanelistas(eid) : {}]); setFilas(filasResultados(est, priv, resp, nombres)); }
+    try { const [resp, nombres] = await Promise.all([datos.respuestasEstudio(eid), est.ordenFijo || est.tecnica === 'concurso' ? datos.nombresPanelistas(eid) : {}]); setFilas(filasResultados(est, priv, resp, nombres)); }
     catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
   };
   useEffect(() => { cargar(); }, [eid]);
   const conGusto = est.tecnica === 'cata' && !(est.cata && est.cata.gusto === false);
-  const cols = ['Estudio', 'Sesion', 'Valuador', ...(est.ordenFijo ? ['Nombre'] : []), 'Orden', 'NombreProducto', 'Rep', 'CodigoProducto', 'timestamp', ...(conGusto ? [GUSTO] : []), ...est.atributos];
+  const esCon = est.tecnica === 'concurso';
+  const cols = ['Estudio', 'Sesion', 'Valuador', ...(est.ordenFijo || esCon ? ['Nombre'] : []), 'Orden', 'NombreProducto', 'Rep', 'CodigoProducto', ...(esCon ? ['Categoria'] : []), 'timestamp', ...(conGusto ? [GUSTO] : []), ...est.atributos, ...(esCon ? ['Total', 'Eliminado', 'Observaciones'] : [])];
   const base = est.nombre.replace(/[^\w\-]+/g, '_');
   const esperadas = priv.filas.length;
   const nIdeal = filas ? filas.filter(f => f.CodigoProducto === 'IDEAL').length : 0;

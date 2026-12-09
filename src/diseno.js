@@ -152,3 +152,25 @@ export function generarDisenoNapFijo({ vinos, duplicados = [], reps, nPanelistas
   }
   return { sesiones, diseno, totalMuestras: items.length * reps };
 }
+
+
+// Concurso de vinos (Norma OIV, arts. 9 y 10): todos los jurados degustan las mismas muestras en el mismo orden
+// (el de la lista, que el organizador arma por categoría), de a una y no comparativamente. Cada muestra tiene UN número
+// de servicio de 3 cifras al azar (distinto del de inscripción), el mismo para todos los jurados: es el que va en la botella
+// enfundada. Las muestras se reparten en series (sesiones) de "porSesion" (la norma recomienda series de 15).
+export function generarDisenoConcurso({ vinos, porSesion, nPanelistas, semilla }) {
+  const r = rng(semilla);
+  const codigos = barajar(Array.from({ length: 900 }, (_, i) => String(100 + i)), r);
+  const tam = tamaniosSesiones(vinos.length, porSesion, true);
+  const panelistas = Array.from({ length: nPanelistas }, (_, i) => 'V' + (i + 1));
+  const sesiones = [], diseno = [];
+  let i0 = 0;
+  tam.forEach((t, si) => {
+    const sesion = 'S' + (si + 1);
+    const muestras = vinos.slice(i0, i0 + t).map((v, k) => ({ vino: v, rep: 1, codigo: codigos[i0 + k] })); i0 += t;
+    panelistas.forEach(v => muestras.forEach((m, k) =>
+      diseno.push({ Sesion: sesion, Valuador: v, Orden: k + 1, NombreProducto: m.vino, Rep: 1, CodigoProducto: m.codigo })));
+    sesiones.push({ Sesion: sesion, NMuestras: muestras.length, Vinos: muestras.map(m => `${m.codigo}: ${m.vino}`).join(' | '), muestras, filasWilliams: 1 });
+  });
+  return { sesiones, diseno, totalMuestras: vinos.length };
+}

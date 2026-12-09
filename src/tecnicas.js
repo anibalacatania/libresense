@@ -8,7 +8,36 @@ export const TECNICAS = {
   napping: { nombre: 'Napping (mapeo proyectivo)', corto: 'Napping', color: 'bg-emerald-100 text-emerald-800' },
   cata: { nombre: 'CATA con aceptabilidad', corto: 'CATA', color: 'bg-sky-100 text-sky-800' },
   sorting: { nombre: 'Sorting (agrupamiento libre)', corto: 'Sorting', color: 'bg-violet-100 text-violet-800' },
+  concurso: { nombre: 'Concurso de vinos (ficha OIV-UIOE)', corto: 'Concurso', color: 'bg-rose-100 text-rose-800' },
 };
+
+// ---- Concurso de vinos: fichas de degustación OIV-UIOE (Norma OIV de los concursos internacionales, anexos 3.1, 3.2 y 3.3).
+// Cada línea tiene 5 casillas, de Excelente a Insuficiente, con los puntos de la ficha. Máximo 100 puntos en las tres.
+const F = (g, n, p) => ({ g, n, p, k: g === 'Armonía' ? 'Armonía - Juicio global' : `${g}: ${n}` });
+export const FICHAS_OIV = {
+  tranquilos: { nombre: 'Vinos tranquilos', anexo: '3.1', filas: [
+    F('Vista', 'Limpidez', [5, 4, 3, 2, 1]), F('Vista', 'Aspecto aparte de la limpidez', [10, 8, 6, 4, 2]),
+    F('Olfato', 'Franqueza', [6, 5, 4, 3, 2]), F('Olfato', 'Intensidad positiva', [8, 7, 6, 4, 2]), F('Olfato', 'Calidad', [16, 14, 12, 10, 8]),
+    F('Gusto', 'Franqueza', [6, 5, 4, 3, 2]), F('Gusto', 'Intensidad positiva', [8, 7, 6, 4, 2]), F('Gusto', 'Persistencia armoniosa', [8, 7, 6, 5, 4]), F('Gusto', 'Calidad', [22, 19, 16, 13, 10]),
+    F('Armonía', 'Juicio global', [11, 10, 9, 8, 7]),
+  ] },
+  espumosos: { nombre: 'Vinos espumosos y de aguja', anexo: '3.2', filas: [
+    F('Vista', 'Limpidez', [5, 4, 3, 2, 1]), F('Vista', 'Aspecto aparte de la limpidez', [10, 8, 6, 4, 2]), F('Vista', 'Efervescencia', [10, 8, 6, 4, 2]),
+    F('Olfato', 'Franqueza', [7, 6, 5, 4, 3]), F('Olfato', 'Intensidad positiva', [7, 6, 5, 4, 3]), F('Olfato', 'Calidad', [14, 12, 10, 8, 6]),
+    F('Gusto', 'Franqueza', [7, 6, 5, 4, 3]), F('Gusto', 'Intensidad positiva', [7, 6, 5, 4, 3]), F('Gusto', 'Persistencia armoniosa', [7, 6, 5, 4, 3]), F('Gusto', 'Calidad', [14, 12, 10, 8, 6]),
+    F('Armonía', 'Juicio global', [12, 11, 10, 9, 8]),
+  ] },
+  espirituosas: { nombre: 'Bebidas espirituosas de origen vitivinícola', anexo: '3.3', filas: [
+    F('Vista', 'Limpidez', [5, 4, 3, 2, 1]), F('Vista', 'Color', [5, 4, 3, 2, 1]),
+    F('Olfato', 'Tipicidad', [6, 5, 4, 3, 2]), F('Olfato', 'Calidad', [15, 13, 11, 9, 7]), F('Olfato', 'Intensidad positiva', [9, 7, 5, 3, 1]),
+    F('Gusto', 'Tipicidad', [8, 7, 6, 5, 4]), F('Gusto', 'Calidad', [20, 18, 14, 10, 6]), F('Gusto', 'Persistencia armoniosa', [12, 10, 8, 6, 4]),
+    F('Armonía', 'Juicio global', [20, 18, 14, 10, 6]),
+  ] },
+};
+export const NIVELES_FICHA = ['Excelente', 'Muy bueno', 'Bueno', 'Suficiente', 'Insuficiente'];
+export const fichaDe = est => FICHAS_OIV[(est && est.concurso && est.concurso.ficha) || 'tranquilos'] || FICHAS_OIV.tranquilos;
+// recompensas (art. 14): umbrales mínimos de la nota final
+export const MEDALLAS_OIV = [['Gran Oro', 92], ['Oro', 85], ['Plata', 82], ['Bronce', 80]];
 // palabra para la lista fija de cada técnica
 export const palabraLista = t => (t === 'rata' ? 'descriptores' : t === 'cata' ? 'términos' : 'atributos');
 export const nombreTecnica = t => (TECNICAS[t] || TECNICAS.descriptiva).nombre;
