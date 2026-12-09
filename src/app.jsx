@@ -1492,7 +1492,7 @@ function leerRuta(h) {
   const [, tipo = '', a = '', b = ''] = h.replace(/^#admin\/?/, '#/').split('/').map(x => { try { return decodeURIComponent(x); } catch { return x; } });
   if (tipo === 'archivados') return { tipo: 'lista', donde: '*' };
   if (tipo === 'carpeta' && a) return { tipo: 'lista', donde: a };
-  if (tipo === 'nuevo') return { tipo: 'nuevo' };
+  if (tipo === 'nuevo') return { tipo: 'nuevo', tecnica: TECNICAS[a] ? a : '' };
   if (tipo === 'admins') return { tipo: 'admins' };
   if (tipo === 'e' && a) return { tipo: 'estudio', id: a, tab: b || 'progreso' };
   if (tipo === 'duplicar' && a) return { tipo: 'duplicar', id: a };
@@ -1505,6 +1505,7 @@ function armarRuta(v) {
   if (v.tipo === 'estudio') return `#admin/e/${c(v.id)}${v.tab && v.tab !== 'progreso' ? '/' + v.tab : ''}`;
   if (v.tipo === 'duplicar') return `#admin/duplicar/${c(v.id)}`;
   if (v.tipo === 'editar') return `#admin/editar/${c(v.id)}${v.desde === 'estudio' ? '/estudio' : ''}`;
+  if (v.tipo === 'nuevo' && v.tecnica) return '#admin/nuevo/' + v.tecnica;
   return '#admin/' + v.tipo;
 }
 
@@ -1605,7 +1606,8 @@ function AdminApp() {
           cancelar={() => navegoEnApp ? history.back() : setVista({ tipo: 'lista' }, true)} />}
         {vista.tipo === 'editar' && <EditarEstudio key={vista.id} eid={vista.id} listo={id => setVista({ tipo: 'estudio', id }, true)}
           cancelar={() => navegoEnApp ? history.back() : setVista(vista.desde === 'estudio' ? { tipo: 'estudio', id: vista.id } : { tipo: 'lista' }, true)} />}
-        {vista.tipo === 'nuevo' && <NuevoEstudio creado={id => setVista({ tipo: 'estudio', id }, true)} cancelar={() => navegoEnApp ? history.back() : setVista({ tipo: 'lista' }, true)} />}
+        {vista.tipo === 'nuevo' && <NuevoEstudio tecnicaElegida={vista.tecnica} elegirTecnica={t => setVista({ tipo: 'nuevo', tecnica: t }, true)}
+          creado={id => setVista({ tipo: 'estudio', id }, true)} cancelar={() => setVista({ tipo: 'lista' })} />}
         {vista.tipo === 'estudio' && <EstudioAdmin key={vista.id} eid={vista.id} rol={rol} yo={usuario.email} tab={vista.tab} setTab={t => setVista({ ...vista, tab: t })}
           volver={(carpeta, rep) => setVista({ tipo: 'lista', donde: carpeta || '' }, rep)} editar={() => setVista({ tipo: 'editar', id: vista.id, desde: 'estudio' })} />}
         {vista.tipo === 'admins' && rol === 'super' && <Administradores yo={usuario.email} />}
@@ -1916,7 +1918,50 @@ function DuplicarEstudio({ eid, creado, cancelar }) {
   return <NuevoEstudio base={x} creado={creado} cancelar={cancelar} />;
 }
 
-function NuevoEstudio({ creado, cancelar, editar = null, base = null }) {
+// catálogo para elegir la técnica (primer paso de "Nuevo estudio")
+const CATALOGO_TECNICAS = [
+  { k: 'descriptiva', t: 'Análisis Descriptivo Cuantitativo (ADC)', d: 'Cada panelista puntúa la intensidad de cada atributo en una escala continua de 0 a 10.',
+    panel: 'Entrenado, 8 a 12', muestras: 'De a una, orden de Williams', sale: 'Medias, ANOVA, ACP' },
+  { k: 'rata', t: 'RATA (Rate-All-That-Apply)', d: 'Marca los descriptores presentes en cada muestra y su intensidad (bajo, medio, alto).',
+    panel: 'Entrenado o semientrenado; también consumidores', muestras: 'De a una, orden de Williams', sale: 'Frecuencias e intensidades, ACP' },
+  { k: 'cata', t: 'CATA con aceptabilidad', d: 'Para consumidores: cuánto les gusta cada muestra y qué términos la describen. Con producto ideal opcional.',
+    panel: 'Consumidores, 50 a 100 o más', muestras: 'De a una, orden de Williams', sale: 'Aceptabilidad, Q de Cochran, mapa, penalidades' },
+  { k: 'flash', t: 'Perfil Flash', d: 'Cada panelista crea sus propios descriptores y ordena todas las muestras juntas, de menos a más.',
+    panel: 'Semientrenado o expertos, 5 a 10', muestras: 'Todas juntas, con letras', sale: 'Mapa de consenso (AFM)' },
+  { k: 'sorting', t: 'Sorting (agrupamiento libre)', d: 'Cada panelista arma grupos con las muestras que le parecen parecidas. Con palabras por grupo opcionales.',
+    panel: 'Cualquiera, 15 a 30 o más', muestras: 'Todas juntas', sale: 'Mapa (MDS, DISTATIS), co-ocurrencias' },
+  { k: 'napping', t: 'Napping (mapeo proyectivo)', d: 'Cada panelista ubica las muestras en una hoja: parecidas cerca, distintas lejos. Con palabras opcionales.',
+    panel: 'Cualquiera, 10 a 30', muestras: 'De a una y después todas en la hoja', sale: 'Mapa de consenso (AFM)' },
+];
+
+function ElegirTecnica({ elegir, cancelar }) {
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-1">
+        <h2 className="text-xl font-bold text-gray-800">Nuevo estudio</h2>
+        <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">Cancelar</button>
+      </div>
+      <p className="text-gray-600 mb-4">¿Qué técnica vas a usar? Después se cargan el nombre, los vinos, los atributos y las demás opciones.</p>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3" data-elegir-tecnica>
+        {CATALOGO_TECNICAS.map(x => (
+          <button key={x.k} type="button" onClick={() => elegir(x.k)} data-tecnica={x.k}
+            className="text-left rounded-2xl border-2 border-gray-200 hover:border-purple-500 hover:shadow-md p-4 flex flex-col transition">
+            <span className={`self-start text-xs font-bold px-2 py-0.5 rounded-full ${TECNICAS[x.k].color}`}>{TECNICAS[x.k].corto}</span>
+            <p className="font-bold text-gray-800 mt-2">{x.t}</p>
+            <p className="text-sm text-gray-600 mt-1 flex-1">{x.d}</p>
+            <dl className="mt-3 text-xs text-gray-500 space-y-0.5">
+              <div><dt className="inline font-semibold text-gray-600">Panel: </dt><dd className="inline">{x.panel}</dd></div>
+              <div><dt className="inline font-semibold text-gray-600">Muestras: </dt><dd className="inline">{x.muestras}</dd></div>
+              <div><dt className="inline font-semibold text-gray-600">Resultado: </dt><dd className="inline">{x.sale}</dd></div>
+            </dl>
+            <span className="mt-3 text-sm font-semibold text-purple-700">Elegir →</span>
+          </button>))}
+      </div>
+    </div>
+  );
+}
+
+function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaElegida = '', elegirTecnica = null }) {
   const F = editar ? formDesde(editar.est, editar.priv) : base ? { ...formDesde(base.est, base.priv), nombre: base.nombre } : LS.get('pf_form', {});
   const [nombre, setNombre] = useState(F.nombre ?? '');
   const [descripcion, setDescripcion] = useState(F.descripcion ?? '');
@@ -1927,7 +1972,9 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null }) {
   const [parejo, setParejo] = useState(F.parejo ?? false);
   const [semilla, setSemilla] = useState(() => F.semilla ?? (Math.floor(Math.random() * 99999) + 1));
   const [atrTxt, setAtrTxt] = useState(F.atrTxt ?? '');
-  const [tecnica, setTecnica] = useState(F.tecnica ?? 'descriptiva');
+  const [tecnica, setTecnica] = useState((!editar && !base && tecnicaElegida) || (F.tecnica ?? 'descriptiva'));
+  // nuevo estudio: la técnica se elige en el primer paso (viene de la ruta #admin/nuevo/<técnica>)
+  useEffect(() => { if (elegirTecnica && tecnicaElegida && tecnicaElegida !== tecnica) { setTecnica(tecnicaElegida); if (tecnicaElegida === 'cata') setOrdenAzar(true); } }, [tecnicaElegida]);
   const [escala, setEscala] = useState(F.escala ?? 3);
   const [ordenAzar, setOrdenAzar] = useState(F.ordenAzar ?? false);
   const [sugTxt, setSugTxt] = useState(F.sugTxt ?? '');
@@ -2033,6 +2080,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null }) {
   };
 
   const balanceado = prev ? prev.sesiones.every(s => Number(nPan) % s.filasWilliams === 0) : true;
+  if (elegirTecnica && !tecnicaElegida) return <ElegirTecnica elegir={elegirTecnica} cancelar={cancelar} />;
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
@@ -2053,21 +2101,17 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null }) {
             Se mantienen el link, el código QR, el código de acceso, la carpeta y con quién está compartido. Si cambiás el diseño, la planilla de servicio y los códigos cambian: reimprimila.</p>)}
       <div className="grid lg:grid-cols-5 gap-6">
         <div className="lg:col-span-2 space-y-4">
-          <div>
-            <span className="text-sm font-semibold text-gray-700">Técnica</span>
-            <div className="grid gap-2 mt-1">
-              {[['descriptiva', 'Análisis Descriptivo Cuantitativo', 'Escala continua 0–10 para cada atributo.'],
-                ['rata', 'RATA', 'Marcar los descriptores presentes y su intensidad (bajo, medio, alto).'],
-                ['cata', 'CATA con aceptabilidad', 'Para consumidores: cuánto les gusta cada muestra y qué términos la describen. Con penalidades.'],
-                ['flash', 'Perfil Flash', 'Cada panelista crea sus descriptores y ordena todas las muestras juntas, de menos a más.'],
-                ['sorting', 'Sorting (agrupamiento libre)', 'Cada panelista arma grupos con las muestras que le parecen parecidas. Con palabras por grupo opcionales.'],
-                ['napping', 'Napping (mapeo proyectivo)', 'Cada panelista ubica las muestras en una hoja: parecidas cerca, distintas lejos. Con palabras opcionales.']].map(([k, t, d]) => (
-                <button key={k} type="button" onClick={() => { setTecnica(k); if (k === 'cata') setOrdenAzar(true); }}
-                  className={`text-left rounded-xl border-2 p-3 ${tecnica === k ? 'border-purple-600 bg-purple-50' : 'border-gray-200 hover:border-purple-300'}`}>
-                  <p className="font-bold text-gray-800 text-sm">{t}</p>
-                  <p className="text-xs text-gray-500 mt-1">{d}</p>
-                </button>))}
+          <div className="rounded-xl border-2 border-purple-200 bg-purple-50 p-3" data-tecnica-elegida={tecnica}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm text-gray-600">Técnica: <b className="text-gray-800">{(CATALOGO_TECNICAS.find(x => x.k === tecnica) || CATALOGO_TECNICAS[0]).t}</b></span>
+              {elegirTecnica
+                ? <button type="button" onClick={() => elegirTecnica('')} className="text-sm text-purple-700 hover:underline shrink-0">Cambiar</button>
+                : <select aria-label="Técnica" value={tecnica} onChange={e => { setTecnica(e.target.value); if (e.target.value === 'cata') setOrdenAzar(true); }}
+                    className="text-sm border border-purple-200 rounded-lg px-2 py-1 bg-white">
+                    {CATALOGO_TECNICAS.map(x => <option key={x.k} value={x.k}>{TECNICAS[x.k].corto}</option>)}
+                  </select>}
             </div>
+            <p className="text-xs text-gray-500 mt-1">{(CATALOGO_TECNICAS.find(x => x.k === tecnica) || CATALOGO_TECNICAS[0]).d}</p>
           </div>
           <Campo label="Nombre del estudio">
             <input className={inp} value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Ej: Malbec 2026" />
