@@ -14,6 +14,8 @@ const s = (p, v) => { st.docs[p] = clon(v); notificar(p); };
 const del = p => { delete st.docs[p]; notificar(p); };
 const subs = new Set();
 function notificar() { persistir(); subs.forEach(f => f()); }
+// pruebas con varias pestañas en el mismo navegador: los cambios de una llegan "en vivo" a las demás
+window.addEventListener('storage', e => { if (e.key === '__falso' && e.newValue) { try { st.docs = JSON.parse(e.newValue).docs; subs.forEach(f => f()); } catch {} } });
 const esAdmin = () => !!(st.usuario && st.docs['admins/' + st.usuario.email]);
 const esSuper = () => esAdmin() && (st.docs['admins/' + st.usuario.email].rol || 'super') === 'super';
 const puede = eid => { const e = g('estudios/' + eid); return esSuper() || (esAdmin() && e && e.dueno === st.usuario.email); };
@@ -209,6 +211,21 @@ export const configShiny = (tecnica) => (tecnica === 'napping' ? (window.__SHINY
 export const proyectoId = () => 'demo';
 export async function tokenAdmin() { return esAdmin() ? 'TOKEN-OK' : null; }
 
+export async function borrarPanelista(eid, v, sesion = null) {
+  if (!puede(eid)) denegar();
+  const est = g('estudios/' + eid); if (!est || !est.activo) denegar();
+  await dormir(50);
+  const pre = `estudios/${eid}/respuestas/`, previo = g(`estudios/${eid}/progreso/${v}`) || {};
+  const ks = Object.keys(st.docs).filter(k => k.startsWith(pre) && st.docs[k].Valuador === v && (!sesion || st.docs[k].Sesion === sesion));
+  const conIdeal = ks.some(k => st.docs[k].Orden === 100);
+  const nuevo = {};
+  if (sesion) Object.entries(previo).forEach(([k, x]) => { if (k !== sesion && !(k === '_ideal' && conIdeal)) nuevo[k] = x; });
+  else if (previo._nombre) nuevo._nombre = previo._nombre;
+  nuevo._reinicio = Date.now(); nuevo._reinicioSesion = sesion || '';
+  ks.forEach(k => { delete st.docs[k]; });
+  s(`estudios/${eid}/progreso/${v}`, nuevo);
+  return ks.length;
+}
 export async function borrarRespuestas(eid) {
   if (!puede(eid)) denegar();
   const ks = Object.keys(st.docs).filter(k => k.startsWith(`estudios/${eid}/respuestas/`) || k.startsWith(`estudios/${eid}/progreso/`));

@@ -377,6 +377,29 @@ export async function contarRespuestas(eid) {
 
 // Borra las respuestas y el progreso de todos los panelistas, pero deja el estudio y su diseño (para empezar de cero
 // después de probarlo). Marca "reinicio" para que los borradores guardados en los dispositivos tampoco se reutilicen.
+// Borra las respuestas de UN panelista (todas o de una sesión) con el estudio en marcha. Primero reescribe su progreso
+// con una marca "_reinicio": el dispositivo del panelista la ve en vivo, olvida lo que tenía y vuelve al inicio.
+// Conserva el nombre (modo didáctico) y, si se borra una sola sesión, el progreso de las demás.
+// Las reglas solo dejan escribir el progreso con el estudio abierto: si está cerrado, falla antes de borrar nada.
+export async function borrarPanelista(eid, v, sesion = null) {
+  const pref = ses(eid, 'progreso', v);
+  const previo = (await getDoc(pref)).data() || {};
+  const ref = collection(db, 'estudios', eid, 'respuestas');
+  const q = await getDocs(sesion ? query(ref, where('Valuador', '==', v), where('Sesion', '==', sesion)) : query(ref, where('Valuador', '==', v)));
+  const conIdeal = q.docs.some(d => d.data().Orden === ORDEN_IDEAL);
+  const nuevo = {};
+  if (sesion) Object.entries(previo).forEach(([k, x]) => { if (k !== sesion && !(k === '_ideal' && conIdeal)) nuevo[k] = x; });
+  else if (previo._nombre) nuevo._nombre = previo._nombre;
+  nuevo._reinicio = Date.now(); nuevo._reinicioSesion = sesion || '';
+  await setDoc(pref, nuevo);
+  for (let i = 0; i < q.docs.length; i += 400) {
+    const b = writeBatch(db);
+    q.docs.slice(i, i + 400).forEach(d => b.delete(d.ref));
+    await b.commit();
+  }
+  return q.size;
+}
+
 export async function borrarRespuestas(eid) {
   let n = 0;
   for (const sub of ['respuestas', 'progreso']) {

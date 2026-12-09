@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as datos from 'datos';
 import { ordenNatural, tamaniosSesiones, generarDiseno, generarDisenoFlash, generarDisenoFijo, generarDisenoNapFijo, LETRAS } from './diseno.js';
@@ -75,6 +75,8 @@ function PanelApp() {
   const [cerrado, setCerrado] = useState(false);
   const [faltan, setFaltan] = useState([]);
   const [nombre, setNombre] = useState('');            // modo didáctico: nombre del panelista (en vez de número)
+  const [aviso, setAviso] = useState('');              // p. ej., el organizador borró sus respuestas
+  const reinVisto = useRef(undefined);
   const pendN = usePendientes();
   const pendientes = Math.max(pendN, progPend ? 1 : 0);
 
@@ -135,6 +137,24 @@ function PanelApp() {
     return datos.observarProgreso(eid, valuador, (p, pend) => { if (p) setProgreso(p); setProgPend(pend); });
   }, [eid, valuador]);
 
+  // el organizador puede borrar las respuestas de este panelista con el estudio en marcha: llega una marca "_reinicio"
+  // en su progreso; el dispositivo olvida lo que tenía de esa sesión (o de todas) y vuelve a la lista de sesiones
+  useEffect(() => { reinVisto.current = undefined; setAviso(''); }, [eid, valuador]);
+  useEffect(() => {
+    if (!progreso) return;
+    const r = progreso._reinicio || 0;
+    if (reinVisto.current === undefined) { reinVisto.current = r; return; }
+    if (r === reinVisto.current) return;
+    reinVisto.current = r;
+    const sR = progreso._reinicioSesion || '';
+    setHechasLocal(prev => (sR ? { ...prev, [sR]: [] } : {}));
+    if (!progreso._ideal) setIdealLocal(false);
+    setBuffer({});
+    if (!['estudios', 'inicio', 'sesiones'].includes(vista) && (!sR || (sesion && sesion.Sesion === sR))) { setVista('sesiones'); window.scrollTo(0, 0); }
+    setAviso(sR ? `Se borraron tus respuestas de la sesión ${sR.replace(/^S/, '')}: podés hacerla de nuevo desde el principio.`
+      : 'Se borraron tus respuestas: podés empezar de nuevo desde el principio.');
+  }, [progreso]);
+
   const respondidas = (s) => {
     const set = new Set(((progreso && progreso[s]) || []).map(Number));
     (hechasLocal[s] || []).forEach(o => set.add(o));
@@ -151,6 +171,7 @@ function PanelApp() {
   const ceros = () => { const o = {}; claves.forEach(a => o[a] = 0); return o; };
 
   const abrirSesion = (s) => {
+    setAviso('');
     const hechas = respondidas(s.Sesion);
     const primera = s.filas.findIndex(f => !hechas.has(f.Orden));
     setSesion(s); setFilas(s.filas); setBuffer({});
@@ -282,6 +303,7 @@ function PanelApp() {
           <button onClick={() => { if (conNombre) LS.set(claveNombre, null); setVista('inicio'); setValuador(''); setNombre(''); }}
             className="text-sm text-purple-700 hover:underline">{conNombre ? `No soy ${nombre}` : 'Cambiar'}</button>
         </div>
+        {aviso && <p className="mb-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm p-3" data-aviso>🔄 {aviso}</p>}
         <AvisoCerrado/>
         {!listo
           ? <p className="text-gray-500 text-center py-8 animate-pulse">Cargando tus sesiones…</p>
@@ -367,7 +389,7 @@ function PanelApp() {
 
   // evaluación
   if (estudio.tecnica === 'napping') {
-    return <SesionNapping eid={eid} estudio={estudio} valuador={valuador} quien={quien} sesion={sesion} muestras={filas}
+    return <SesionNapping eid={eid} estudio={estudio} valuador={valuador} rein={(progreso && progreso._reinicio) || 0} quien={quien} sesion={sesion} muestras={filas}
       pendientes={pendientes} cerrado={cerrado} setCerrado={setCerrado} salir={() => setVista('sesiones')}
       alTerminar={ordenes => {
         setHechasLocal(prev => ({ ...prev, [sesion.Sesion]: [...new Set([...(prev[sesion.Sesion] || []), ...ordenes])] }));
@@ -375,7 +397,7 @@ function PanelApp() {
       }} />;
   }
   if (estudio.tecnica === 'sorting') {
-    return <SesionSorting eid={eid} estudio={estudio} valuador={valuador} quien={quien} sesion={sesion} muestras={filas}
+    return <SesionSorting eid={eid} estudio={estudio} valuador={valuador} rein={(progreso && progreso._reinicio) || 0} quien={quien} sesion={sesion} muestras={filas}
       pendientes={pendientes} cerrado={cerrado} setCerrado={setCerrado} salir={() => setVista('sesiones')}
       alTerminar={ordenes => {
         setHechasLocal(prev => ({ ...prev, [sesion.Sesion]: [...new Set([...(prev[sesion.Sesion] || []), ...ordenes])] }));
@@ -383,7 +405,7 @@ function PanelApp() {
       }} />;
   }
   if (estudio.tecnica === 'flash') {
-    return <SesionFlash eid={eid} estudio={estudio} valuador={valuador} quien={quien} sesion={sesion} muestras={filas}
+    return <SesionFlash eid={eid} estudio={estudio} valuador={valuador} rein={(progreso && progreso._reinicio) || 0} quien={quien} sesion={sesion} muestras={filas}
       previos={progreso && progreso._atributos} pendientes={pendientes} cerrado={cerrado} setCerrado={setCerrado}
       salir={() => setVista('sesiones')}
       alTerminar={ordenes => {
@@ -794,9 +816,9 @@ const textoLinea = (muestras, grupos) => {
   return grupos.map(g => g.map(o => c[o]).sort().join(' = '));
 };
 
-function SesionFlash({ eid, estudio, valuador, quien = `Panelista ${valuador}`, sesion, muestras: muestras0, previos, pendientes, cerrado, setCerrado, alTerminar, salir }) {
+function SesionFlash({ eid, estudio, valuador, rein = 0, quien = `Panelista ${valuador}`, sesion, muestras: muestras0, previos, pendientes, cerrado, setCerrado, alTerminar, salir }) {
   const muestras = useMemo(() => [...muestras0].sort((a, b) => String(a.CodigoProducto).localeCompare(String(b.CodigoProducto))), [muestras0]);
-  const clave = `pf_flash2_${eid}_${estudio.reinicio || 0}_${valuador}_${sesion.Sesion}`;
+  const clave = `pf_flash2_${eid}_${estudio.reinicio || 0}.${rein}_${valuador}_${sesion.Sesion}`;
   const [st, setSt] = useState(() => LS.get(clave, null) || {
     paso: 'desc', i: 0, orden: {},
     atributos: (previos || []).map(n => ({ n, def: '', izq: '', der: '' })),
@@ -1088,12 +1110,12 @@ function HojaNapping({ muestras, pos, setPos, hoja, soloVer = false, chica = fal
   );
 }
 
-function SesionNapping({ eid, estudio, valuador, quien = `Panelista ${valuador}`, sesion, muestras, pendientes, cerrado, setCerrado, alTerminar, salir }) {
+function SesionNapping({ eid, estudio, valuador, rein = 0, quien = `Panelista ${valuador}`, sesion, muestras, pendientes, cerrado, setCerrado, alTerminar, salir }) {
   const cfg = estudio.napping || { hoja: 'rect', tareas: ['Global'], palabras: 'opcional' };
   const H = HOJAS[cfg.hoja] || HOJAS.rect;
   const tareas = cfg.tareas && cfg.tareas.length ? cfg.tareas : ['Global'];
   const conPalabras = cfg.palabras !== 'no';
-  const clave = `pf_nap_${eid}_${estudio.reinicio || 0}_${valuador}_${sesion.Sesion}`;
+  const clave = `pf_nap_${eid}_${estudio.reinicio || 0}.${rein}_${valuador}_${sesion.Sesion}`;
   const [st, setSt] = useState(() => LS.get(clave, null) || { t: 0, paso: 'mapa', pos: {}, pal: {} });
   const [aviso, setAviso] = useState('');
   const [nueva, setNueva] = useState({});
@@ -1249,10 +1271,10 @@ function SesionNapping({ eid, estudio, valuador, quien = `Panelista ${valuador}`
 
 // ---- Sorting (agrupamiento libre; Chollet, Valentin y Abdi): todas las copas juntas; el panelista arma grupos
 // de muestras parecidas (con el criterio que quiera) y, opcionalmente, describe cada grupo con palabras.
-function SesionSorting({ eid, estudio, valuador, quien = `Panelista ${valuador}`, sesion, muestras, pendientes, cerrado, setCerrado, alTerminar, salir }) {
+function SesionSorting({ eid, estudio, valuador, rein = 0, quien = `Panelista ${valuador}`, sesion, muestras, pendientes, cerrado, setCerrado, alTerminar, salir }) {
   const cfg = estudio.sorting || { palabras: 'opcional' };
   const conPalabras = cfg.palabras !== 'no';
-  const clave = `pf_sort_${eid}_${estudio.reinicio || 0}_${valuador}_${sesion.Sesion}`;
+  const clave = `pf_sort_${eid}_${estudio.reinicio || 0}.${rein}_${valuador}_${sesion.Sesion}`;
   const [st, setSt] = useState(() => LS.get(clave, null) || { paso: 'agrupar', grupos: [], sig: 1, pal: {} });
   const [aviso, setAviso] = useState('');
   const [sel, setSel] = useState(null);
@@ -2311,7 +2333,7 @@ function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }
             className={`px-4 py-2 font-semibold rounded-t-lg whitespace-nowrap ${tab === k ? 'bg-purple-600 text-white' : 'text-gray-600 hover:bg-gray-100'}`}>{t}</button>
         ))}
       </div>
-      {tab === 'progreso' && <Progreso eid={eid} est={est} />}
+      {tab === 'progreso' && <Progreso eid={eid} est={est} editable={!soloLectura} />}
       {tab === 'servicio' && <Servicio est={est} priv={priv} />}
       {tab === 'analisis' && (est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <Analisis eid={eid} est={est} priv={priv} />)}
       {tab === 'resultados' && (est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
@@ -2320,7 +2342,52 @@ function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }
   );
 }
 
-function Progreso({ eid, est }) {
+// borrar los datos de UN panelista (todas sus sesiones o una), con el estudio en marcha
+function BorrarPanelistaDialogo({ eid, est, v, prog, cerrar }) {
+  const nom = prog && prog._nombre;
+  const cuenta = s => ((prog && prog[s]) || []).length;
+  const conDatos = est.sesiones.filter(s => cuenta(s.Sesion) > 0);
+  const [cual, setCual] = useState('');          // '' = todas las sesiones
+  const [ocupado, setOcupado] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const n = cual ? cuenta(cual) : conDatos.reduce((a, s) => a + cuenta(s.Sesion), 0);
+  const quien = `${v}${nom ? ` (${nom})` : ''}`;
+  const ok = async () => {
+    setOcupado(true); setMsg(null);
+    try { const k = await datos.borrarPanelista(eid, v, cual || null); setMsg({ t: 'ok', m: `Listo: ${k === 1 ? 'se borró 1 respuesta' : `se borraron ${k} respuestas`} de ${quien}. Si tiene la app abierta, vuelve sola al inicio${cual ? ` de la sesión ${cual}` : ''}.` }); }
+    catch (e) { setMsg({ t: 'error', m: e && e.code === 'permission-denied' && !est.activo ? 'Con el estudio cerrado no se pueden borrar los datos de un panelista: reabrilo, borrá y volvé a cerrarlo.' : textoError(e) }); }
+    finally { setOcupado(false); }
+  };
+  const hecho = msg && msg.t === 'ok';
+  return (
+    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={cerrar}>
+      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md" onClick={e => e.stopPropagation()} role="dialog" aria-label="Borrar datos del panelista">
+        <h3 className="text-lg font-bold text-gray-800 mb-1">Borrar datos de {quien}</h3>
+        {!hecho && (!conDatos.length
+          ? <p className="text-sm text-gray-600">Este panelista todavía no tiene respuestas.</p>
+          : <>
+            <p className="text-sm text-gray-600 mb-3">Para que empiece de nuevo (por ejemplo, porque se equivocó). Los demás panelistas no se ven afectados y el estudio sigue funcionando.</p>
+            {est.sesiones.length > 1 && (
+              <div className="space-y-1 mb-3 text-sm">
+                <label className="flex items-center gap-2"><input type="radio" name="cual" checked={cual === ''} onChange={() => setCual('')} /> Todas sus sesiones</label>
+                {conDatos.map(s => <label key={s.Sesion} className="flex items-center gap-2"><input type="radio" name="cual" checked={cual === s.Sesion} onChange={() => setCual(s.Sesion)} />
+                  Solo la sesión {s.Sesion} <span className="text-gray-400">({cuenta(s.Sesion)} de {s.NMuestras} muestras)</span></label>)}
+              </div>)}
+            <p className="text-sm text-gray-700">Se van a borrar <b>{n}</b> respuesta{n === 1 ? '' : 's'}{nom ? '; el nombre se mantiene' : ''}. <b>No se puede deshacer.</b></p>
+            {!est.activo && <p className="text-sm text-amber-800 mt-2">El estudio está cerrado: para borrar hay que reabrirlo.</p>}
+          </>)}
+        <Mensaje msg={msg}/>
+        <div className="flex justify-end gap-2 mt-4">
+          <button onClick={cerrar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>{hecho || !conDatos.length ? 'Cerrar' : 'Cancelar'}</button>
+          {!hecho && conDatos.length > 0 && <button onClick={ok} disabled={ocupado || !est.activo} className={btn + ' bg-red-600 hover:bg-red-700 text-white'}>{ocupado ? 'Borrando…' : `Borrar ${n} respuesta${n === 1 ? '' : 's'}`}</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Progreso({ eid, est, editable = false }) {
+  const [elegido, setElegido] = useState(null);
   const [prog, setProg] = useState(null);
   useEffect(() => datos.observarProgresoEstudio(eid, setProg), [eid]);
   if (!prog) return <p className="text-gray-500">Cargando…</p>;
@@ -2347,7 +2414,8 @@ function Progreso({ eid, est }) {
           const nom = prog[v] && prog[v]._nombre;
           const listo = sesiones.every(s => cuenta(v, s.Sesion) >= s.NMuestras);
           return (
-            <div key={v} data-panelista={v} className={`rounded-lg border px-2 py-1.5 ${listo ? 'border-emerald-300 bg-emerald-50' : 'border-gray-200'}`}>
+            <div key={v} data-panelista={v} onClick={editable ? () => setElegido(v) : undefined} title={editable ? 'Tocá para borrar los datos de este panelista' : undefined}
+              className={`rounded-lg border px-2 py-1.5 ${listo ? 'border-emerald-300 bg-emerald-50' : 'border-gray-200'} ${editable ? 'cursor-pointer hover:border-purple-400 hover:shadow-sm' : ''}`}>
               <p className="text-xs leading-tight truncate" title={nom ? `${v} · ${nom}` : v}><b className="text-gray-800">{v}</b>{nom && <span className="text-gray-600"> {nom}</span>}</p>
               <div className="flex gap-1 mt-1">
                 {sesiones.map(s => {
@@ -2360,7 +2428,9 @@ function Progreso({ eid, est }) {
             </div>);
         })}
       </div>
-      {sesiones.length > 1 && <p className="text-xs text-gray-400 mt-2">Cada casilla es una sesión, en orden ({sesiones.map(s => s.Sesion).join(', ')}). Pasá el mouse por encima para ver el detalle.</p>}
+      <p className="text-xs text-gray-400 mt-2">{sesiones.length > 1 && <>Cada casilla es una sesión, en orden ({sesiones.map(s => s.Sesion).join(', ')}). Pasá el mouse por encima para ver el detalle. </>}
+        {editable && <>Para que un panelista empiece de nuevo, tocá su tarjeta.</>}</p>
+      {elegido && <BorrarPanelistaDialogo eid={eid} est={est} v={elegido} prog={prog[elegido]} cerrar={() => setElegido(null)} />}
     </div>
   );
 }
