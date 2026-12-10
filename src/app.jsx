@@ -1817,7 +1817,7 @@ function TarjetaEstudio({ e, rol, yo, abrir, acciones }) {
       {e.descripcion && <p className="text-sm text-gray-500 mt-1 line-clamp-2 whitespace-pre-line" title={e.descripcion}>{e.descripcion}</p>}
       <div className="flex items-end justify-between gap-2 mt-1">
         <p className="text-xs text-gray-400">{e.creado && <>Creado {new Date(e.creado).toLocaleDateString('es-AR')}</>}
-          {rol === 'super' && e.dueno && e.dueno !== yo && <> · por <b className="text-gray-500">{e.dueno}</b></>}</p>
+          {rol === 'super' && (e.dueno ? <> · por <b className="text-gray-500">{e.dueno === yo ? 'vos' : e.dueno}</b></> : <span title="Creado antes de que existieran los roles"> · creador sin registrar</span>)}</p>
         {editable && <MenuEstudio e={e} acciones={acciones} />}
       </div>
       {rol === 'super' && (e.compartido || []).length > 0 && <p className="text-xs text-sky-700 mt-1">Compartido con {e.compartido.join(', ')}</p>}
@@ -2637,6 +2637,10 @@ function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }
         {est.carpeta && <span className="text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title="Para desarchivarlo, usá el botón en su tarjeta de la lista de estudios">🗄 Archivado en {est.carpeta}</span>}
         {soloLectura && <span className="text-xs font-bold px-2 py-1 rounded-full bg-sky-100 text-sky-800" title={`Compartido por el administrador total${est.dueno ? '; creado por ' + est.dueno : ''}`}>Compartido con vos · solo lectura</span>}
       </div>
+      <p className="text-xs text-gray-500 mb-2 no-print" data-creador>
+        {est.creado ? <>Creado el {new Date(est.creado).toLocaleDateString('es-AR')} </> : <>Creado </>}
+        por {est.dueno === yo ? <b>vos</b> : est.dueno ? <b>{est.dueno}</b> : <span title="Creado antes de que existieran los roles">un administrador sin registrar</span>}
+        {rol === 'super' && (est.compartido || []).length > 0 && <> · compartido con {est.compartido.join(', ')}</>}</p>
       {est.descripcion && <p className="text-sm text-gray-600 mb-3 max-w-3xl whitespace-pre-line" data-descripcion>{est.descripcion}</p>}
       <div className="flex gap-2 border-b mb-5 no-print overflow-x-auto">
         {tabs.map(([k, t]) => (
