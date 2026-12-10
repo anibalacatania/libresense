@@ -40,6 +40,7 @@ Methods follow *Novel Techniques in Sensory Characterization and Consumer Profil
 - **New study:** technique, name, optional **description**, wines, replicates, wines per session, number of panelists and attributes (optionally grouped as `# Modality` / `## Category`) → preview → publish. Optional randomised attribute order per panelist, hidden duplicates (Flash, Napping, Sorting), and a **fixed-order teaching mode** (everyone tastes in the same order, samples shown as "Wine 1, Wine 2…" or A, B, C…).
 - **Design:** one Williams square per session, a wine never repeats within a session, unique 3-digit codes across the study, reproducible from a seed. Printable serving sheet and labels.
 - **Inside each study:** live progress (panelist × session), printable serving sheet, **live analysis**, results download (CSV for R, or for Spanish-locale Excel), and a button that opens the full **R/Shiny analysis** with the study's data.
+- **Download all data**: one ZIP with a CSV per study, all answers together in long format, a study index and a full JSON backup.
 - **⋮ menu on every study card** (like Google Drive): edit, duplicate, archive, close/reopen, delete data.
   - **Edit** an existing study (wines, attributes, design…) keeping its link, QR code and access code. If it already has answers they must be deleted first, since they would no longer match.
   - **Duplicate** a study (copies the whole setup, new name, no answers).
@@ -85,7 +86,7 @@ They include mixed-model ANOVA with Tukey tests, Cochran/McNemar tests, PCA/MFA/
 The source is in `src/`; `index.html` and `js/` are generated.
 
 ```bash
-npm i -D esbuild firebase react@18 react-dom@18 tailwindcss@3 qrcode@1
+npm i -D esbuild firebase react@18 react-dom@18 tailwindcss@3 qrcode@1 fflate@0.8
 node src/build.mjs            # production build
 node src/build.mjs --prueba   # build with an in-memory fake backend, for testing (do not publish)
 ```

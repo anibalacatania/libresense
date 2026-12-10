@@ -1966,7 +1966,10 @@ function ListaEstudios({ abrir, nuevo, editar, duplicar, rol, yo, donde = '', se
               {vista === '*' ? <span>🗄 Archivados</span>
                 : <><button onClick={() => setDonde('*')} className="text-sm font-normal text-purple-700 hover:underline">Archivados</button><span>/ 📁 {vista}</span></>}
             </div>}
-        <button onClick={nuevo} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>+ Nuevo estudio</button>
+        <span className="flex items-start gap-2">
+          {vista === '' && <DescargarTodo lista={lista} />}
+          <button onClick={nuevo} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>+ Nuevo estudio</button>
+        </span>
       </div>
       <Mensaje msg={msg}/>
       {vista === '' && (<>
@@ -3333,6 +3336,89 @@ function AnalisisCata({ eid, est, priv }) {
   );
 }
 
+function columnasResultados(est) {
+  const conGusto = est.tecnica === 'cata' && !(est.cata && est.cata.gusto === false);
+  const esCon = est.tecnica === 'concurso';
+  return ['Estudio', 'Sesion', 'Valuador', ...(est.ordenFijo || esCon ? ['Nombre'] : []), 'Orden', 'NombreProducto', 'Rep', 'CodigoProducto', ...(esCon ? ['Categoria'] : []), 'timestamp', ...(conGusto ? [GUSTO] : []), ...est.atributos, ...(esCon ? ['Total', 'Eliminado', 'Observaciones'] : [])];
+}
+
+// ---- descargar los datos de todos los estudios (los que este administrador puede ver) en un ZIP
+const textoValor = v => (v == null ? '' : Array.isArray(v) ? v.map(textoValor).join(' | ') : typeof v === 'object' ? JSON.stringify(v) : v);
+const nombreArchivo = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w\-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'estudio';
+function DescargarTodo({ lista }) {
+  const [estado, setEstado] = useState('');
+  const [error, setError] = useState('');
+  const bajar = async () => {
+    setError('');
+    try {
+      const { zipSync, strToU8 } = await import('fflate');
+      const archivos = {}, indice = [], todas = [], respaldo = [];
+      const colsTodas = ['EstudioId', 'Estudio', 'Tecnica', 'Sesion', 'Valuador', 'Nombre', 'Orden', 'CodigoProducto', 'NombreProducto', 'Rep', 'Variable', 'Valor', 'timestamp'];
+      const usados = new Set();
+      for (let i = 0; i < lista.length; i++) {
+        const e = lista[i];
+        setEstado(`Leyendo ${i + 1} de ${lista.length}: ${e.nombre}…`);
+        const [priv, resp, nombres] = await Promise.all([datos.disenoPrivado(e.id), datos.respuestasEstudio(e.id), datos.nombresPanelistas(e.id).catch(() => ({}))]);
+        // archivo por estudio: el mismo CSV que la pestaña Resultados (ADC, RATA, CATA, concurso);
+        // para Flash, Napping y Sorting, una fila por respuesta con una columna por dato
+        let filas, cols;
+        if (['descriptiva', 'rata', 'cata', 'concurso'].includes(e.tecnica)) { filas = filasResultados(e, priv, resp, nombres); cols = columnasResultados(e); }
+        else {
+          const prod = {}; priv.filas.forEach(f => { prod[`${f.Sesion}|${f.Valuador}|${f.Orden}`] = f; });
+          const claves = [...new Set(resp.flatMap(r => Object.keys(r.valores || {})))].sort();
+          filas = resp.map(r => { const f = prod[`${r.Sesion}|${r.Valuador}|${r.Orden}`] || {};
+            return { Estudio: e.nombre, Sesion: r.Sesion, Valuador: r.Valuador, Nombre: nombres[r.Valuador] || '', Orden: r.Orden, CodigoProducto: r.CodigoProducto,
+              NombreProducto: f.NombreProducto || '', Rep: f.Rep || '', timestamp: r.ts, ...Object.fromEntries(claves.map(k => [k, textoValor((r.valores || {})[k])])) }; });
+          cols = ['Estudio', 'Sesion', 'Valuador', 'Nombre', 'Orden', 'CodigoProducto', 'NombreProducto', 'Rep', 'timestamp', ...claves];
+        }
+        let nom = nombreArchivo(e.nombre); while (usados.has(nom)) nom += '_' + e.id.slice(0, 4); usados.add(nom);
+        archivos[`por_estudio/${nom}.csv`] = strToU8(aCSV(filas, cols, ',', false));
+        // todas las respuestas juntas, en formato largo (una fila por dato)
+        const prod = {}; priv.filas.forEach(f => { prod[`${f.Sesion}|${f.Valuador}|${f.Orden}`] = f; });
+        resp.forEach(r => { const f = prod[`${r.Sesion}|${r.Valuador}|${r.Orden}`] || {};
+          Object.entries(r.valores || {}).forEach(([k, v]) => todas.push({ EstudioId: e.id, Estudio: e.nombre, Tecnica: e.tecnica, Sesion: r.Sesion, Valuador: r.Valuador,
+            Nombre: nombres[r.Valuador] || '', Orden: r.Orden, CodigoProducto: r.CodigoProducto, NombreProducto: f.NombreProducto || (r.CodigoProducto === 'IDEAL' ? 'IDEAL' : ''),
+            Rep: f.Rep || '', Variable: k, Valor: textoValor(v), timestamp: r.ts })); });
+        indice.push({ Id: e.id, Estudio: e.nombre, Archivo: `por_estudio/${nom}.csv`, Tecnica: nombreTecnica(e.tecnica), Descripcion: e.descripcion || '', Activo: e.activo ? 'sí' : 'no',
+          Carpeta: e.carpeta || '', Creador: e.dueno || '', Creado: e.creado || '', Sesiones: e.sesiones.length, Panelistas: e.panelistas.length,
+          Muestras: priv.filas.length, Respuestas: resp.length });
+        respaldo.push({ id: e.id, estudio: e, diseno: priv, respuestas: resp, nombres });
+      }
+      setEstado('Armando el archivo…');
+      const hoy = new Date().toISOString().slice(0, 10);
+      archivos['estudios.csv'] = strToU8(aCSV(indice, ['Id', 'Estudio', 'Archivo', 'Tecnica', 'Descripcion', 'Activo', 'Carpeta', 'Creador', 'Creado', 'Sesiones', 'Panelistas', 'Muestras', 'Respuestas'], ',', false));
+      archivos['todas_las_respuestas.csv'] = strToU8(aCSV(todas, colsTodas, ',', false));
+      archivos['respaldo_completo.json'] = strToU8(JSON.stringify({ app: 'LibreSense', fecha: new Date().toISOString(), estudios: respaldo }, null, 1));
+      archivos['LEEME.txt'] = strToU8([
+        `LibreSense · datos de ${lista.length} estudios · descargado el ${hoy}`, '',
+        'estudios.csv               Lista de estudios: técnica, creador, fechas, cantidad de respuestas y nombre de su archivo.',
+        'por_estudio/*.csv          Un archivo por estudio. Para ADC, RATA, CATA y concursos es el mismo CSV de la pestaña Resultados;',
+        '                           para Perfil Flash, Napping y Sorting, una fila por respuesta con una columna por dato',
+        '                           (los formatos específicos de esas técnicas siguen en la pestaña Resultados de cada estudio).',
+        'todas_las_respuestas.csv   Todas las respuestas de todos los estudios juntas, en formato largo: una fila por dato (Variable, Valor).',
+        'respaldo_completo.json     Copia completa (estudio, diseño con los vinos, respuestas), para guardar como respaldo.', '',
+        'Los CSV usan coma como separador y punto decimal (para R). En R:  read.csv("todas_las_respuestas.csv", fileEncoding = "UTF-8-BOM")',
+        'Para Excel en español: Datos > Desde texto/CSV, origen UTF-8, delimitador coma.',
+      ].join('\r\n'));
+      const zip = zipSync(archivos, { level: 6 });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([zip], { type: 'application/zip' }));
+      a.download = `LibreSense_datos_${hoy}.zip`; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      setEstado(`Listo: ${lista.length} estudios en LibreSense_datos_${hoy}.zip`);
+      setTimeout(() => setEstado(''), 8000);
+    } catch (e) { setError(textoError(e)); setEstado(''); }
+  };
+  const trabajando = estado && !estado.startsWith('Listo');
+  return (
+    <span className="flex flex-col items-end">
+      <button onClick={bajar} disabled={trabajando || !lista.length} data-descargar-todo title="Un ZIP con un CSV por estudio, todas las respuestas juntas y un respaldo completo"
+        className={btn + ' bg-white border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50'}>{trabajando ? 'Preparando…' : '⬇ Descargar todos los datos'}</button>
+      {(estado || error) && <span className={`text-xs mt-1 ${error ? 'text-red-600' : 'text-gray-500'}`} data-estado-descarga>{error ? 'No se pudo: ' + error : estado}</span>}
+    </span>
+  );
+}
+
 function Resultados({ eid, est, priv }) {
   const [filas, setFilas] = useState(null);
   const [msg, setMsg] = useState(null);
@@ -3342,9 +3428,7 @@ function Resultados({ eid, est, priv }) {
     catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
   };
   useEffect(() => { cargar(); }, [eid]);
-  const conGusto = est.tecnica === 'cata' && !(est.cata && est.cata.gusto === false);
-  const esCon = est.tecnica === 'concurso';
-  const cols = ['Estudio', 'Sesion', 'Valuador', ...(est.ordenFijo || esCon ? ['Nombre'] : []), 'Orden', 'NombreProducto', 'Rep', 'CodigoProducto', ...(esCon ? ['Categoria'] : []), 'timestamp', ...(conGusto ? [GUSTO] : []), ...est.atributos, ...(esCon ? ['Total', 'Eliminado', 'Observaciones'] : [])];
+  const cols = columnasResultados(est);
   const base = est.nombre.replace(/[^\w\-]+/g, '_');
   const esperadas = priv.filas.length;
   const nIdeal = filas ? filas.filter(f => f.CodigoProducto === 'IDEAL').length : 0;
