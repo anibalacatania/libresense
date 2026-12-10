@@ -174,3 +174,28 @@ El ranking se descarga en CSV, y en Resultados están todas las fichas (puntos p
 <div class="caja nota"><span class="tit">La app no reemplaza al reglamento</span><p>La norma deja decisiones al organizador (agrupar categorías con pocas muestras, desempates, recompensas complementarias, segunda degustación por otro jurado).
 La app calcula las notas y las medallas según los artículos 13 y 14; las decisiones finales y el uso del nombre de la OIV (solo con su patrocinio) quedan a cargo del organizador.</p></div>
 
+<h1 id="t-triangular"><span class="num">13</span>Prueba triangular (ISO 4120)</h1>
+<div class="tecnica-cab"><p>Para saber si dos muestras se distinguen: un cambio de levadura, de corcho, de barrica o de proveedor. Cada panelista recibe tres copas, dos iguales y una distinta,
+y tiene que encontrar la distinta. Sigue la norma <b>ISO 4120:2021</b> (método triangular).</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Entrenado o no. Para detectar diferencias, de 24 a 30 personas; para afirmar similitud, bastantes más (ver la calculadora). Conviene un múltiplo de 6.</span>
+  <b>Muestras</b><span>Uno o varios pares (A, B). Por cada par, una tríada con uno de los 6 órdenes posibles (AAB, ABA, BAA, ABB, BAB, BBA), repartidos en partes iguales.</span>
+  <b>Respuesta</b><span>Elección forzada: aunque no esté seguro, el panelista elige una copa. Opcionalmente, comenta en qué se diferencia.</span>
+  <b>Datos</b><span>Para cada tríada, la copa elegida y si es la distinta.</span>
+</div>
+<h2>Armar la prueba</h2>
+<p>En <b>+ Nuevo estudio</b> elegí <b>Prueba triangular</b>. Cargá los pares, uno por línea, con las dos muestras separadas por punto y coma
+(<code>Malbec testigo ; Malbec con levadura X</code>), y la cantidad de panelistas. Cada copa recibe un código de 3 cifras distinto. La <b>calculadora</b> indica cuántos panelistas hacen
+falta según α, β y la proporción de discriminadores que se quiere detectar. La <b>Planilla de servicio</b> dice, para cada panelista y tríada, qué lleva cada copa y cuál es la distinta (solo para quien sirve).</p>
+<figure class="medio"><img src="img/triangular_movil.jpg"><figcaption>La tríada en el celular: el panelista toca la copa distinta.</figcaption></figure>
+<h2>Cómo interpretarlo</h2>
+<p>Si las muestras fueran iguales, cada panelista acertaría por azar 1 de cada 3 veces. El <b>Análisis en vivo</b> muestra, para cada par, los aciertos, el <b>mínimo de aciertos</b> necesario para
+concluir que hay diferencia con el α elegido (la tabla de la norma, calculada con la binomial exacta), el <b>valor p</b> y la <b>proporción de discriminadores</b> (pd), es decir, qué parte de las
+personas percibe la diferencia, con su límite superior de confianza.</p>
+<ul>
+  <li><b>Hay diferencia</b> si los aciertos llegan al mínimo (p ≤ α).</li>
+  <li>Si no llegan, <b>no se demostró diferencia</b>, pero eso no prueba que sean iguales. Para hablar de <b>similitud</b> se mira el límite superior de pd: si es menor que el máximo que se fijó como aceptable (por ejemplo 20 o 30 %), se puede afirmar que, como mucho, esa proporción de personas nota la diferencia.</li>
+</ul>
+<figure><img src="img/triangular_analisis.jpg"><figcaption>Dos pares: uno con diferencia perceptible (p = 0,01) y otro sin diferencia demostrada.</figcaption></figure>
+<p>En <b>Resultados</b> se descarga una fila por tríada (orden de presentación, códigos, copa elegida y si acertó). En R: <code>binom.test(aciertos, n, p = 1/3, alternative = "greater")</code>.</p>
+

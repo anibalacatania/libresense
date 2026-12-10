@@ -9,6 +9,7 @@ export const TECNICAS = {
   cata: { nombre: 'CATA con aceptabilidad', corto: 'CATA', color: 'bg-sky-100 text-sky-800' },
   sorting: { nombre: 'Sorting (agrupamiento libre)', corto: 'Sorting', color: 'bg-violet-100 text-violet-800' },
   concurso: { nombre: 'Concurso de vinos (ficha OIV-UIOE)', corto: 'Concurso', color: 'bg-rose-100 text-rose-800' },
+  triangular: { nombre: 'Prueba triangular (ISO 4120)', corto: 'Triangular', color: 'bg-teal-100 text-teal-800' },
 };
 
 // ---- Concurso de vinos: fichas de degustación OIV-UIOE (Norma OIV de los concursos internacionales, anexos 3.1, 3.2 y 3.3).

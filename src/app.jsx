@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as datos from 'datos';
-import { ordenNatural, tamaniosSesiones, generarDiseno, generarDisenoFlash, generarDisenoFijo, generarDisenoNapFijo, generarDisenoConcurso, LETRAS } from './diseno.js';
+import { ordenNatural, tamaniosSesiones, generarDiseno, generarDisenoFlash, generarDisenoFijo, generarDisenoNapFijo, generarDisenoConcurso, generarDisenoTriangular, LETRAS } from './diseno.js';
+import { analizarTriangular, panelistasNecesarios, minimoCorrectas } from './triangular.js';
 import { GUSTO, HEDONICA, analizarCata } from './cata.js';
 import { codigoCorrecto, normalizarCodigo, generarCodigo } from './acceso.js';
 import { hojasSorting, coocurrencias, mdsSorting, palabrasSorting, palabrasEnMapa, grupos as gruposSorting } from './sorting.js';
@@ -102,6 +103,7 @@ function PanelApp() {
   if (estudio) datos.fijarCodigo(eid, estudio.accesoHash && accesoOk ? codGuardado : null);
 
   const esConcurso = !!(estudio && estudio.tecnica === 'concurso');
+  const esTriangular = !!(estudio && estudio.tecnica === 'triangular');
   const conNombre = !!(estudio && (estudio.ordenFijo || esConcurso));   // opción didáctica y concursos: el panelista (jurado) pone su nombre
   const claveNombre = estudio ? `pf_nom_${eid}_${estudio.reinicio || 0}` : '';
   const quien = nombre || (esConcurso ? `Jurado ${String(valuador).replace(/^V/, '')}` : `Panelista ${valuador}`);
@@ -173,10 +175,17 @@ function PanelApp() {
     if (!diseno || !valuador) return [];
     const por = {};
     diseno.filter(r => r.Valuador === valuador).forEach(r => { (por[r.Sesion] = por[r.Sesion] || []).push(r); });
-    return Object.keys(por).sort(ordenNatural).map(s => ({ Sesion: s, filas: por[s].sort((a, b) => a.Orden - b.Orden) }));
-  }, [diseno, valuador]);
+    const ses = Object.keys(por).sort(ordenNatural).map(s => ({ Sesion: s, filas: por[s].sort((a, b) => a.Orden - b.Orden) }));
+    // prueba triangular: cada "muestra" de la sesión es una tríada (3 copas seguidas en el diseño)
+    if (estudio && estudio.tecnica === 'triangular') ses.forEach(x => {
+      const tri = [];
+      x.filas.forEach(f => { const t = Math.ceil(f.Orden / 3); (tri[t - 1] = tri[t - 1] || { Orden: t, CodigoProducto: '', copas: [] }).copas.push(f.CodigoProducto); });
+      x.filas = tri.filter(Boolean);
+    });
+    return ses;
+  }, [diseno, valuador, estudio && estudio.tecnica]);
 
-  const ceros = () => { const o = {}; claves.forEach(a => o[a] = esConcurso ? -1 : 0); return o; };
+  const ceros = () => { const o = {}; if (!esTriangular) claves.forEach(a => o[a] = esConcurso ? -1 : 0); return o; };
   // concurso: copia en el dispositivo de las fichas enviadas en cada serie (el jurado no puede leer las respuestas de la nube),
   // para mostrarle sus puntajes y dejarlo volver a cualquier muestra y corregirla
   const claveFichas = s => `pf_con_${eid}_${(estudio && estudio.reinicio) || 0}.${(progreso && progreso._reinicio) || 0}_${valuador}_${s}`;
@@ -196,6 +205,22 @@ function PanelApp() {
 
   const enviarMuestra = () => {
     const f = filas[idx];
+    if (esTriangular) {
+      if (!valores.elegida) { setFaltan(['elegida']); return; }
+      setFaltan([]);
+      const vals = { elegida: valores.elegida, posicion: f.copas.indexOf(valores.elegida) + 1 };
+      if (String(valores.comentario || '').trim()) vals.comentario = String(valores.comentario).trim().slice(0, 300);
+      datos.guardarRespuesta(eid, { Sesion: sesion.Sesion, Valuador: valuador, Orden: f.Orden, CodigoProducto: valores.elegida, valores: vals })
+        .catch(e => { if (e && e.code === 'permission-denied') setCerrado(true); });
+      const nb = { ...buffer, [f.Orden]: { ...valores } }; setBuffer(nb);
+      const hechas = new Set([...(hechasLocal[sesion.Sesion] || []), f.Orden]);
+      setHechasLocal(prev => ({ ...prev, [sesion.Sesion]: [...hechas] }));
+      const todas = respondidas(sesion.Sesion); hechas.forEach(o => todas.add(o));
+      let sig = filas.findIndex((x, i) => i > idx && !todas.has(x.Orden));
+      if (sig === -1) sig = filas.findIndex(x => !todas.has(x.Orden));
+      if (sig === -1) { setVista('finSesion'); window.scrollTo(0, 0); return; }
+      setIdx(sig); setValores(nb[filas[sig].Orden] || {}); window.scrollTo(0, 0); return;
+    }
     if (esRata) {
       const sinNivel = atributos.filter(a => valores[a] === -1);
       if (sinNivel.length) {
@@ -351,7 +376,7 @@ function PanelApp() {
                       : 'bg-white border-purple-200 hover:border-purple-500 hover:shadow'}`}>
                     <div>
                       <p className={`font-bold text-lg ${completa ? '' : 'text-gray-800'}`}>Sesión {s.Sesion.replace(/^S/, '')}</p>
-                      <p className="text-sm">{n} muestras</p>
+                      <p className="text-sm">{n} {esTriangular ? (n === 1 ? 'tríada' : 'tríadas') : 'muestras'}</p>
                     </div>
                     <div className="text-right">
                       {completa ? <span className="flex items-center gap-1 font-semibold text-emerald-600"><span className="w-6 h-6 inline-block"><Check/></span> Completada{esConcurso && <span className="text-xs font-normal text-gray-500 ml-1">· revisar</span>}</span>
@@ -464,7 +489,7 @@ function PanelApp() {
           <div className="flex items-center justify-between mb-3">
             <div>
               <h2 className="text-xl font-bold text-white">{quien} · Sesión {sesion.Sesion.replace(/^S/, '')}</h2>
-              <p className="text-purple-200">Muestra {idx + 1} de {filas.length}</p>
+              <p className="text-purple-200">{esTriangular ? 'Tríada' : 'Muestra'} {idx + 1} de {filas.length}</p>
               <div className="mt-1"><EstadoNube pendientes={pendientes} oscuro /></div>
             </div>
             <button onClick={() => setVista('sesiones')} className="text-sm text-purple-200 hover:text-white underline">Salir de la sesión</button>
@@ -474,8 +499,8 @@ function PanelApp() {
             <div className="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-lg p-4 shadow-lg">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-gray-800 font-semibold text-sm mb-1">{estudio.ordenFijo ? 'Muestra' : esConcurso ? 'Muestra Nº' : 'Código de Muestra'}</p>
-                  <p className="text-gray-900 text-4xl font-bold">{f.CodigoProducto}</p>
+                  <p className="text-gray-800 font-semibold text-sm mb-1">{estudio.ordenFijo ? 'Muestra' : esConcurso ? 'Muestra Nº' : esTriangular ? 'Copas de esta tríada' : 'Código de Muestra'}</p>
+                  <p className="text-gray-900 text-4xl font-bold">{esTriangular ? f.copas.join(' · ') : f.CodigoProducto}</p>
                 </div>
                 {esConcurso && (() => {
                   const fic = fichaDe(estudio);
@@ -508,7 +533,9 @@ function PanelApp() {
         </div>
 
         <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-5 mb-5 border border-white/20">
-          {esConcurso
+          {esTriangular
+            ? <EvaluacionTriangular copas={f.copas} valores={valores} cambiar={cambiar} faltan={faltan} comentario={!(estudio.triangular && estudio.triangular.comentario === false)} />
+            : esConcurso
             ? <FichaConcurso ficha={fichaDe(estudio)} valores={valores} cambiar={cambiar} faltan={faltan} />
             : esCata
             ? <EvaluacionCata bloques={bloques} valores={valores} cambiar={cambiar} gusto={conGusto} faltan={faltan} />
@@ -518,7 +545,7 @@ function PanelApp() {
         </div>
         {faltan.length > 0 && (
           <p className="mb-3 bg-red-500/90 text-white font-semibold p-3 rounded-xl text-center">
-            {esCata ? 'Falta indicar cuánto te gustó la muestra' : esConcurso ? (faltan.length > 3 ? <>Faltan puntuar {faltan.length} criterios (marcados en rojo)</> : <>Falta puntuar: {faltan.join(', ')}</>) : <>Falta indicar la intensidad de: {faltan.join(', ')}</>}
+            {esTriangular ? 'Elegí cuál es la copa distinta (aunque no estés seguro)' : esCata ? 'Falta indicar cuánto te gustó la muestra' : esConcurso ? (faltan.length > 3 ? <>Faltan puntuar {faltan.length} criterios (marcados en rojo)</> : <>Falta puntuar: {faltan.join(', ')}</>) : <>Falta indicar la intensidad de: {faltan.join(', ')}</>}
           </p>
         )}
 
@@ -566,6 +593,31 @@ function PanelApp() {
 
 // ---- código de acceso del estudio (como la contraseña de una reunión de Zoom)
 // modo didáctico: en vez de elegir un número, el panelista escribe su nombre; la app le asigna un lugar libre
+// prueba triangular: tres copas, elegir la distinta (elección forzada)
+function EvaluacionTriangular({ copas, valores, cambiar, faltan = [], comentario = true }) {
+  return (
+    <div className="text-white" data-triada>
+      <p className="text-lg font-bold mb-1">Dos de estas copas son iguales y una es distinta.</p>
+      <p className="text-purple-200 text-sm mb-4">Probalas en este orden, de izquierda a derecha. Podés volver a probarlas. Tocá la que te parece <b>distinta</b>: si no estás seguro, elegí igual la que más te parezca.</p>
+      <div className={`grid grid-cols-3 gap-3 rounded-xl ${faltan.includes('elegida') ? 'ring-2 ring-red-400 p-1' : ''}`}>
+        {copas.map((c, i) => {
+          const sel = valores.elegida === c;
+          return (
+            <button key={c} type="button" onClick={() => cambiar('elegida', c)} aria-pressed={sel} data-copa={c}
+              className={`rounded-2xl py-6 flex flex-col items-center gap-2 border-4 transition ${sel ? 'bg-yellow-400 border-yellow-200 text-gray-900 scale-105 shadow-2xl' : 'bg-white/10 border-white/20 hover:bg-white/20'}`}>
+              <span className="w-12 h-12"><Wine/></span>
+              <span className="text-xs opacity-80">{i + 1}ª copa</span>
+              <span className="text-3xl font-black">{c}</span>
+              {sel && <span className="text-xs font-bold">LA DISTINTA</span>}
+            </button>);
+        })}
+      </div>
+      {comentario && <textarea value={valores.comentario || ''} onChange={e => cambiar('comentario', e.target.value)} maxLength={300}
+        placeholder="¿En qué se diferencia? (opcional)" className="w-full mt-4 rounded-xl p-3 text-gray-900 text-base h-20" />}
+    </div>
+  );
+}
+
 // cuestionario del consumidor (una vez por panelista)
 function CuestionarioConsumidor({ cuest, eid, valuador, quien, listo, alFinal = false }) {
   const [vals, setVals] = useState({});
@@ -1876,7 +1928,7 @@ function TarjetaEstudio({ e, rol, yo, abrir, acciones }) {
           <span className={`text-xs font-bold px-2 py-1 rounded-full ${e.activo ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'}`}>{e.activo ? 'Activo' : 'Cerrado'}</span></span>
       </div>
       <p className="text-sm text-gray-600"><span className={`text-xs font-bold px-2 py-0.5 rounded-full mr-1 ${(TECNICAS[e.tecnica] || TECNICAS.descriptiva).color}`}>{(TECNICAS[e.tecnica] || TECNICAS.descriptiva).corto}</span>
-        {e.tecnica === 'concurso' ? <>{e.sesiones.length} serie{e.sesiones.length === 1 ? '' : 's'} · {e.panelistas.length} jurados ·</> : <>{e.sesiones.length} sesiones · {e.panelistas.length} panelistas ·</>} {e.tecnica === 'concurso' ? `ficha ${fichaDe(e).nombre.toLowerCase()}` : e.tecnica === 'flash' ? 'descriptores propios' : e.tecnica === 'napping' ? 'mapeo' : e.tecnica === 'sorting' ? 'agrupamiento' : `${e.atributos.length} ${palabraLista(e.tecnica)}`}</p>
+        {e.tecnica === 'concurso' ? <>{e.sesiones.length} serie{e.sesiones.length === 1 ? '' : 's'} · {e.panelistas.length} jurados ·</> : <>{e.sesiones.length} sesiones · {e.panelistas.length} panelistas ·</>} {e.tecnica === 'triangular' ? `${(e.triangular && e.triangular.pares) || 1} par${(e.triangular && e.triangular.pares) > 1 ? 'es' : ''} de muestras` : e.tecnica === 'concurso' ? `ficha ${fichaDe(e).nombre.toLowerCase()}` : e.tecnica === 'flash' ? 'descriptores propios' : e.tecnica === 'napping' ? 'mapeo' : e.tecnica === 'sorting' ? 'agrupamiento' : `${e.atributos.length} ${palabraLista(e.tecnica)}`}</p>
       {e.descripcion && <p className="text-sm text-gray-500 mt-1 line-clamp-2 whitespace-pre-line" title={e.descripcion}>{e.descripcion}</p>}
       <div className="flex items-end justify-between gap-2 mt-1">
         <p className="text-xs text-gray-400">{e.creado && <>Creado {new Date(e.creado).toLocaleDateString('es-AR')}</>}
@@ -2167,6 +2219,8 @@ const CATALOGO_TECNICAS = [
     panel: 'Cualquiera, 10 a 30', muestras: 'De a una y después todas en la hoja', sale: 'Mapa de consenso (AFM)' },
   { k: 'concurso', t: 'Concurso de vinos (ficha OIV-UIOE)', d: 'Cada jurado puntúa cada muestra con la ficha de la OIV (sobre 100): vinos tranquilos, espumosos y de aguja, o bebidas espirituosas.',
     panel: 'Jurados de 5 a 7 miembros', muestras: 'De a una, mismo orden, número de servicio', sale: 'Nota final, medallas y límite del 30 %' },
+  { k: 'triangular', t: 'Prueba triangular (ISO 4120)', d: '¿Se nota la diferencia? Cada panelista recibe tres copas, dos iguales y una distinta, y tiene que encontrar la distinta.',
+    panel: 'De 24 a 30 o más (múltiplo de 6)', muestras: 'Tríadas: 3 copas con códigos', sale: 'Binomial, mínimo de aciertos, similitud' },
 ];
 
 function ElegirTecnica({ elegir, cancelar }) {
@@ -2332,6 +2386,132 @@ function FormConcurso({ creado, cancelar, editar = null, base = null, cambiarTec
   );
 }
 
+// ---- Prueba triangular: formulario propio
+function FormTriangular({ creado, cancelar, editar = null, base = null, cambiarTecnica = null, selectorTecnica = null }) {
+  const desde = editar || base;
+  const ini = useMemo(() => {
+    if (!desde) return { nombre: '', descripcion: '', paresTxt: '', nPan: 24, comentario: true, cuest: null };
+    const e = desde.est, P = desde.priv.parametros || {};
+    return { nombre: base ? base.nombre : e.nombre, descripcion: e.descripcion || '', paresTxt: (P.pares || []).map(p => `${p.a} ; ${p.b}`).join('\n'),
+      nPan: e.panelistas.length, comentario: !(e.triangular && e.triangular.comentario === false), cuest: e.cuestionario || null };
+  }, []);
+  const [nombre, setNombre] = useState(ini.nombre);
+  const [descripcion, setDescripcion] = useState(ini.descripcion);
+  const [paresTxt, setParesTxt] = useState(ini.paresTxt);
+  const [nPan, setNPan] = useState(ini.nPan);
+  const [comentario, setComentario] = useState(ini.comentario);
+  const [cuestionario, setCuestionario] = useState(ini.cuest);
+  const [semilla] = useState(() => Math.floor(Math.random() * 1e6));
+  const [prev, setPrev] = useState(null);
+  const [msg, setMsg] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [nResp, setNResp] = useState(editar ? null : 0);
+  const [aceptaBorrar, setAceptaBorrar] = useState(false);
+  const [calc, setCalc] = useState({ alfa: 0.05, beta: 0.2, pd: 0.3 });
+  useEffect(() => { if (editar) datos.contarRespuestas(editar.eid).then(setNResp).catch(() => setNResp(0)); }, []);
+  const pares = paresTxt.split(/\r?\n/).map(l => l.split(/;|\t/).map(x => x.replace(/\s+/g, ' ').trim())).filter(x => x[0]).map(x => ({ a: x[0], b: x[1] || '' }));
+  useEffect(() => { setPrev(null); }, [paresTxt, nPan]);
+  const generar = () => {
+    setMsg(null);
+    if (!nombre.trim()) return setMsg({ t: 'error', m: 'Poné un nombre a la prueba.' });
+    if (!pares.length) return setMsg({ t: 'error', m: 'Cargá al menos un par de muestras: “Muestra A ; Muestra B”.' });
+    const malo = pares.find(p => !p.b || p.a === p.b);
+    if (malo) return setMsg({ t: 'error', m: `En la línea “${malo.a}” faltan las dos muestras separadas por punto y coma (y tienen que ser distintas).` });
+    if (pares.length > 10) return setMsg({ t: 'error', m: 'Como máximo 10 pares por estudio.' });
+    if (pares.some(p => (p.a + p.b).includes('|'))) return setMsg({ t: 'error', m: 'Los nombres no pueden tener el carácter |.' });
+    const n = Number(nPan);
+    if (!(n >= 2 && n <= 200)) return setMsg({ t: 'error', m: 'La cantidad de panelistas tiene que estar entre 2 y 200.' });
+    if (n * pares.length > 300) return setMsg({ t: 'error', m: 'Demasiadas copas para códigos de 3 cifras: panelistas × pares tiene que ser 300 o menos.' });
+    setPrev(generarDisenoTriangular({ pares, nPanelistas: n, semilla }));
+  };
+  const guardar = async () => {
+    setOcupado(true); setMsg(null);
+    try {
+      if (editar && nResp > 0) { if (!aceptaBorrar) throw new Error('Para guardar los cambios hay que borrar las respuestas.'); await datos.borrarRespuestas(editar.eid); }
+      const campos = {
+        nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000), tecnica: 'triangular',
+        atributos: [], estructura: null, escala: 3, ordenAzar: false, sugerencias: [], napping: null, sorting: null, cata: null, concurso: null, ordenFijo: false, codigoAcceso: '',
+        triangular: { pares: pares.length, comentario }, cuestionario: cuestionario && cuestionario.preguntas.length ? cuestionario : null,
+        sesiones: prev.sesiones, panelistas: Array.from({ length: Number(nPan) }, (_, i) => 'V' + (i + 1)), diseno: prev.diseno,
+        parametros: { vinos: [...new Set(pares.flatMap(p => [p.a, p.b]))], pares, duplicados: [], reps: 1, porSesion: pares.length, nPanelistas: Number(nPan), parejo: true, semilla },
+      };
+      if (editar) { await datos.editarEstudio(editar.eid, campos); creado(editar.eid); return; }
+      creado(await datos.crearEstudio(campos));
+    } catch (e) { setMsg({ t: 'error', m: textoError(e) }); setOcupado(false); }
+  };
+  const necesarios = panelistasNecesarios(calc.alfa, calc.beta, calc.pd);
+  const conteo = prev ? Object.fromEntries(prev.pares.map((_, i) => [i, {}])) : null;
+  if (prev) prev.diseno.filter(d => d.Orden % 3 === 1).forEach(d => { const c = conteo[d.Rep - 1]; c[d.Patron] = (c[d.Patron] || 0) + 1; });
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-xl font-bold text-gray-800">{editar ? `Editar prueba: ${editar.est.nombre}` : base ? `Duplicar prueba: ${base.est.nombre}` : 'Nueva prueba triangular'}</h2>
+        <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">Cancelar</button>
+      </div>
+      {editar && nResp > 0 && (
+        <div className="mb-4 rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 space-y-2">
+          <p>⚠️ Esta prueba ya tiene <b>{nResp}</b> respuesta{nResp === 1 ? '' : 's'}. Para guardar cambios hay que borrarlas (descargalas antes en Resultados).</p>
+          <label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={aceptaBorrar} onChange={e => setAceptaBorrar(e.target.checked)} className="w-4 h-4" /> Borrar las respuestas al guardar</label>
+        </div>)}
+      <div className="grid lg:grid-cols-5 gap-6">
+        <div className="lg:col-span-2 space-y-4">
+          <div className="rounded-xl border-2 border-purple-200 bg-purple-50 p-3 flex items-center justify-between gap-2" data-tecnica-elegida="triangular">
+            <span className="text-sm text-gray-600">Técnica: <b className="text-gray-800">Prueba triangular (ISO 4120)</b></span>
+            {cambiarTecnica ? <button type="button" onClick={cambiarTecnica} className="text-sm text-purple-700 hover:underline shrink-0">Cambiar</button> : selectorTecnica}
+          </div>
+          <Campo label="Nombre de la prueba"><input className={inp} value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Ej: Corcho natural vs técnico" /></Campo>
+          <Campo label="Descripción (opcional)" ayuda="La ven solo los administradores.">
+            <textarea className={inp + ' h-16 text-sm'} value={descripcion} maxLength={2000} onChange={e => setDescripcion(e.target.value)} /></Campo>
+          <Campo label={`Pares de muestras (${pares.length})`} ayuda="Un par por línea: las dos muestras a comparar, separadas por punto y coma. Cada par es una tríada para cada panelista.">
+            <textarea className={inp + ' h-28 font-mono text-sm'} value={paresTxt} onChange={e => setParesTxt(e.target.value)} placeholder={'Malbec testigo ; Malbec con levadura X\nMalbec testigo ; Malbec con levadura Y'} />
+          </Campo>
+          <Campo label="Panelistas" ayuda="Conviene un múltiplo de 6, para que los 6 órdenes de presentación salgan la misma cantidad de veces.">
+            <input type="number" min="2" className={inp} value={nPan} onChange={e => setNPan(e.target.value)} /></Campo>
+          {Number(nPan) % 6 !== 0 && <p className="text-xs text-amber-800">Con {nPan} panelistas los órdenes no quedan perfectamente balanceados (lo ideal: {Math.ceil(Number(nPan) / 6) * 6}).</p>}
+          <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={comentario} onChange={e => setComentario(e.target.checked)} className="w-4 h-4 mt-0.5" />
+            <span>Pedir un comentario opcional: “¿en qué se diferencia?”</span></label>
+          <EditorCuestionario valor={cuestionario} cambiar={setCuestionario} />
+          <button onClick={generar} className={btn + ' w-full bg-purple-600 hover:bg-purple-700 text-white'}>Generar vista previa</button>
+          <Mensaje msg={msg}/>
+        </div>
+        <div className="lg:col-span-3 space-y-4">
+          {prev ? (
+            <div>
+              <p className="text-sm text-gray-700 mb-2"><b>{prev.pares.length}</b> par{prev.pares.length === 1 ? '' : 'es'} · <b>{nPan}</b> panelistas · <b>{prev.diseno.length}</b> copas con código</p>
+              <div className="space-y-2" data-vista-previa>
+                {prev.pares.map((p, i) => (
+                  <div key={i} className="border rounded-xl p-3 text-sm">
+                    <p className="font-semibold text-gray-800">Par {i + 1}: {p.a} <span className="text-gray-400">vs</span> {p.b}</p>
+                    <p className="text-xs text-gray-500 mt-1">Órdenes de presentación: {['AAB', 'ABA', 'BAA', 'ABB', 'BAB', 'BBA'].map(o => `${o} ×${conteo[i][o] || 0}`).join(' · ')}</p>
+                  </div>))}
+              </div>
+              <p className="text-xs text-gray-500 mt-2">A = {prev.pares[0].a}; B = {prev.pares[0].b}. La planilla de servicio dice qué copa lleva cada código.</p>
+              <button onClick={guardar} disabled={ocupado || (editar && (nResp == null || (nResp > 0 && !aceptaBorrar)))}
+                className={btn + ' w-full mt-3 bg-emerald-600 hover:bg-emerald-700 text-white py-3'}>{ocupado ? 'Guardando…' : editar ? 'Guardar los cambios' : 'Crear y publicar la prueba'}</button>
+            </div>
+          ) : (
+            <div className="border-2 border-dashed rounded-xl p-5 text-sm text-gray-600 space-y-2">
+              <p className="font-semibold text-gray-800">Cómo funciona</p>
+              <p>Cada panelista recibe, por cada par, <b>tres copas con códigos</b>: dos iguales y una distinta. Las prueba en el orden indicado y marca cuál es la distinta (aunque no esté seguro: es elección forzada).</p>
+              <p>Si los vinos no se diferencian, acierta por azar 1 de cada 3. El análisis calcula si hubo <b>más aciertos que los esperables por azar</b> (binomial, ISO 4120) y, si no los hubo, hasta qué punto se puede afirmar que son <b>similares</b>.</p>
+            </div>)}
+          <div className="rounded-xl bg-gray-50 border p-4 text-sm" data-calculadora>
+            <p className="font-semibold text-gray-800 mb-2">¿Cuántos panelistas hacen falta?</p>
+            <div className="flex flex-wrap gap-3 items-center">
+              <label>α <select value={calc.alfa} onChange={e => setCalc({ ...calc, alfa: Number(e.target.value) })} className="border rounded px-1 py-0.5 bg-white">{[0.1, 0.05, 0.01].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
+              <label>β <select value={calc.beta} onChange={e => setCalc({ ...calc, beta: Number(e.target.value) })} className="border rounded px-1 py-0.5 bg-white">{[0.2, 0.1, 0.05].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
+              <label>Discriminadores (pd) <select value={calc.pd} onChange={e => setCalc({ ...calc, pd: Number(e.target.value) })} className="border rounded px-1 py-0.5 bg-white">{[0.5, 0.4, 0.3, 0.25, 0.2].map(x => <option key={x} value={x}>{Math.round(x * 100)} %</option>)}</select></label>
+              <span>→ <b className="text-lg">{necesarios ?? 'más de 400'}</b> panelistas</span>
+            </div>
+            <p className="text-xs text-gray-500 mt-2">α: riesgo de decir que hay diferencia cuando no la hay. β: riesgo de no detectar una diferencia que sí existe, si al menos un {Math.round(calc.pd * 100)} % de las personas la percibe.
+              Para mostrar <b>similitud</b> importa β (y un pd chico); para mostrar <b>diferencia</b>, α.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaElegida = '', elegirTecnica = null }) {
   const F = editar ? formDesde(editar.est, editar.priv) : base ? { ...formDesde(base.est, base.priv), nombre: base.nombre } : LS.get('pf_form', {});
   const [nombre, setNombre] = useState(F.nombre ?? '');
@@ -2454,6 +2634,10 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
 
   const balanceado = prev ? prev.sesiones.every(s => Number(nPan) % s.filasWilliams === 0) : true;
   if (elegirTecnica && !tecnicaElegida) return <ElegirTecnica elegir={elegirTecnica} cancelar={cancelar} />;
+  if (tecnica === 'triangular') return <FormTriangular creado={creado} cancelar={cancelar} editar={editar} base={base}
+    cambiarTecnica={elegirTecnica ? () => elegirTecnica('') : null}
+    selectorTecnica={<select aria-label="Técnica" value={tecnica} onChange={e => setTecnica(e.target.value)} className="text-sm border border-purple-200 rounded-lg px-2 py-1 bg-white">
+      {CATALOGO_TECNICAS.map(x => <option key={x.k} value={x.k}>{TECNICAS[x.k].corto}</option>)}</select>} />;
   if (tecnica === 'concurso') return <FormConcurso creado={creado} cancelar={cancelar} editar={editar} base={base}
     cambiarTecnica={elegirTecnica ? () => elegirTecnica('') : null}
     selectorTecnica={<select aria-label="Técnica" value={tecnica} onChange={e => setTecnica(e.target.value)} className="text-sm border border-purple-200 rounded-lg px-2 py-1 bg-white">
@@ -2760,10 +2944,10 @@ function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }
         ))}
       </div>
       {tab === 'progreso' && <Progreso eid={eid} est={est} editable={!soloLectura} />}
-      {tab === 'servicio' && (est.tecnica === 'concurso' ? <ServicioConcurso est={est} priv={priv} /> : <Servicio est={est} priv={priv} />)}
-      {tab === 'analisis' && (est.tecnica === 'concurso' ? <AnalisisConcurso eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <Analisis eid={eid} est={est} priv={priv} />)}
+      {tab === 'servicio' && (est.tecnica === 'triangular' ? <ServicioTriangular est={est} priv={priv} /> : est.tecnica === 'concurso' ? <ServicioConcurso est={est} priv={priv} /> : <Servicio est={est} priv={priv} />)}
+      {tab === 'analisis' && (est.tecnica === 'triangular' ? <AnalisisTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'concurso' ? <AnalisisConcurso eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <Analisis eid={eid} est={est} priv={priv} />)}
       {tab === 'resultados' && est.cuestionario && <PerfilConsumidores eid={eid} est={est} />}
-      {tab === 'resultados' && (est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
+      {tab === 'resultados' && (est.tecnica === 'triangular' ? <ResultadosTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
       {tab === 'config' && !soloLectura && <Configuracion eid={eid} est={est} rol={rol} recargar={recargar} borrado={() => volver(est.carpeta, true)} editar={editar} />}
     </div>
   );
@@ -2858,6 +3042,125 @@ function Progreso({ eid, est, editable = false }) {
       <p className="text-xs text-gray-400 mt-2">{sesiones.length > 1 && <>Cada casilla es una sesión, en orden ({sesiones.map(s => s.Sesion).join(', ')}). Pasá el mouse por encima para ver el detalle. </>}
         {editable && <>Para que un panelista empiece de nuevo, tocá su tarjeta.</>}</p>
       {elegido && <BorrarPanelistaDialogo eid={eid} est={est} v={elegido} prog={prog[elegido]} cerrar={() => setElegido(null)} />}
+    </div>
+  );
+}
+
+// ---- Prueba triangular: planilla de servicio, análisis y resultados
+function ServicioTriangular({ est, priv }) {
+  const pares = (priv.parametros && priv.parametros.pares) || [];
+  const R = analizarTriangular(priv, []);
+  const porPan = est.panelistas.map(v => ({ v, ts: R.triadas.filter(t => t.Valuador === v).sort((a, b) => a.t - b.t) }));
+  return (
+    <div>
+      <div className="flex items-start justify-between gap-4 mb-3 no-print">
+        <p className="text-sm text-gray-600 max-w-2xl">Cada panelista recibe sus tríadas en este orden; dentro de cada tríada, las copas van de izquierda a derecha. Marcá cada copa con su código antes de servir.
+          <b> La columna “Distinta” es solo para quien sirve</b>: el panelista no la ve.</p>
+        <button onClick={() => window.print()} className={btn + ' bg-gray-100 hover:bg-gray-200 shrink-0'}>Imprimir</button>
+      </div>
+      <p className="text-sm mb-3">{pares.map((p, i) => <span key={i} className="mr-4"><b>Par {i + 1}:</b> A = {p.a} · B = {p.b}</span>)}</p>
+      <table className="text-sm border" data-servicio-triangular>
+        <thead className="bg-gray-100"><tr><th className="p-2 border">Panelista</th><th className="p-2 border">Tríada</th><th className="p-2 border">Par</th><th className="p-2 border">1ª copa</th><th className="p-2 border">2ª copa</th><th className="p-2 border">3ª copa</th><th className="p-2 border">Distinta</th></tr></thead>
+        <tbody>{porPan.flatMap(({ v, ts }) => ts.map((t, i) => (
+          <tr key={v + t.t} className={i === 0 ? 'border-t-2 border-gray-400' : ''}>
+            {i === 0 && <td className="p-2 border font-bold align-top" rowSpan={ts.length}>{v}</td>}
+            <td className="p-2 border text-center">{t.t}</td><td className="p-2 border text-center">{t.par}</td>
+            {t.copas.map((c, k) => <td key={k} className="p-2 border"><b className="text-base">{c.codigo}</b> <span className="text-gray-500">{t.patron[k]} · {c.producto}</span></td>)}
+            <td className="p-2 border text-center font-semibold">{t.distinta && t.distinta.codigo}</td>
+          </tr>)))}</tbody>
+      </table>
+    </div>
+  );
+}
+
+const fP = p => (p == null ? '—' : p < 0.001 ? '< 0,001' : p.toLocaleString('es-AR', { maximumFractionDigits: 3 }));
+const pct = x => `${Math.round(x * 100)} %`;
+function AnalisisTriangular({ eid, est, priv }) {
+  const [resp, setResp] = useState(null);
+  const [msg, setMsg] = useState(null);
+  const [alfa, setAlfa] = useState(0.05);
+  const [beta, setBeta] = useState(0.05);
+  useEffect(() => datos.observarRespuestas(eid, setResp, e => setMsg({ t: 'error', m: textoError(e) })), [eid]);
+  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando respuestas…</p></div>;
+  const R = analizarTriangular(priv, resp);
+  return (
+    <div className="space-y-6" data-analisis-triangular>
+      <Mensaje msg={msg}/>
+      <div className="flex flex-wrap items-center gap-4 text-sm">
+        <span className="text-xs text-emerald-600">● en vivo</span>
+        <label>Nivel de significación α <select value={alfa} onChange={e => setAlfa(Number(e.target.value))} className="border rounded px-1 py-0.5">{[0.1, 0.05, 0.01, 0.001].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
+        <label>Para similitud: β <select value={beta} onChange={e => setBeta(Number(e.target.value))} className="border rounded px-1 py-0.5">{[0.2, 0.1, 0.05, 0.01].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
+      </div>
+      {R.porPar.map(p => {
+        const min = p.n ? minimoCorrectas(p.n, alfa) : null;
+        const hay = p.n > 0 && p.p <= alfa;
+        const d = (() => { const pc = p.n ? p.x / p.n : 0; const z = { 0.2: 0.8416, 0.1: 1.2816, 0.05: 1.6449, 0.01: 2.3263 }[beta]; const pd = Math.max(0, 1.5 * pc - 0.5);
+          return { pd, sup: Math.min(1, pd + z * (p.n ? 1.5 * Math.sqrt(pc * (1 - pc) / p.n) : 0)) }; })();
+        return (
+          <div key={p.i} className="border rounded-2xl p-5" data-par={p.i}>
+            <div className="flex flex-wrap items-baseline justify-between gap-3 mb-3">
+              <h3 className="text-lg font-bold text-gray-800">Par {p.i}: {p.a} <span className="text-gray-400 font-normal">vs</span> {p.b}</h3>
+              <span className="text-sm text-gray-500">{p.n} de {est.panelistas.length} panelistas respondieron</span>
+            </div>
+            {!p.n ? <p className="text-gray-500">Todavía no hay respuestas.</p> : (<>
+              <div className="grid sm:grid-cols-4 gap-3 mb-4">
+                <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">Aciertos</p><p className="text-2xl font-black">{p.x} <span className="text-base font-normal text-gray-500">de {p.n} ({pct(p.x / p.n)})</span></p><p className="text-xs text-gray-400">por azar se espera 1 de 3 ({Math.round(p.n / 3)})</p></div>
+                <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">Mínimo para α = {alfa}</p><p className="text-2xl font-black">{min ?? '—'}</p><p className="text-xs text-gray-400">aciertos con {p.n} panelistas</p></div>
+                <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">Valor p (binomial, p₀ = 1/3)</p><p className="text-2xl font-black">{fP(p.p)}</p><p className="text-xs text-gray-400">{estrellas(p.p)}</p></div>
+                <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">Discriminadores (pd)</p><p className="text-2xl font-black">{pct(d.pd)}</p><p className="text-xs text-gray-400">como mucho {pct(d.sup)} (confianza {Math.round((1 - beta) * 100)} %)</p></div>
+              </div>
+              <p className={`rounded-xl p-3 text-sm ${hay ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-sky-50 text-sky-900 border border-sky-200'}`} data-conclusion>
+                {hay ? <><b>Hay diferencia perceptible</b> entre las muestras (α = {alfa}): {p.x} aciertos de {p.n} es más de lo esperable por azar (hacían falta {min}).</>
+                  : <><b>No se demostró diferencia</b> (α = {alfa}): {p.x} aciertos de {p.n} no alcanzan el mínimo de {min ?? '—'}. Eso no prueba que sean iguales:
+                    con un {Math.round((1 - beta) * 100)} % de confianza, como mucho el <b>{pct(d.sup)}</b> de las personas percibe la diferencia.
+ Si esa proporción te parece despreciable (lo habitual es fijar el máximo aceptable antes de la prueba, por ejemplo 20 o 30 %), se puede hablar de <b>similitud</b>;
+                    si no, harían falta más panelistas.</>}
+              </p>
+              <details className="mt-3 text-sm">
+                <summary className="cursor-pointer text-purple-700">Respuestas por panelista y comentarios</summary>
+                <div className="mt-2 flex flex-wrap gap-1">{p.triadas.sort((a, b) => a.Valuador.localeCompare(b.Valuador, 'es', { numeric: true })).map(t => (
+                  <span key={t.Valuador} title={`${t.patron} · eligió ${t.elegida}${t.comentario ? ' · ' + t.comentario : ''}`}
+                    className={`text-xs px-2 py-1 rounded ${t.correcta ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-500'}`}>{t.Valuador} {t.correcta ? '✓' : '✗'}</span>))}</div>
+                {p.triadas.some(t => t.comentario) && <ul className="mt-2 text-gray-700 space-y-0.5">{p.triadas.filter(t => t.comentario).map(t => (
+                  <li key={t.Valuador}><b>{t.Valuador}</b> {t.correcta ? '(acertó)' : '(no acertó)'}: {t.comentario}</li>))}</ul>}
+              </details>
+            </>)}
+          </div>);
+      })}
+      <p className="text-xs text-gray-500">Prueba de elección forzada según ISO 4120: con muestras iguales, la probabilidad de acertar es 1/3. Valor p: probabilidad de obtener esos aciertos o más solo por azar (binomial exacta).
+        pd = (proporción de aciertos − 1/3) / (2/3): proporción estimada de personas que perciben la diferencia; su límite superior se usa para concluir similitud.</p>
+    </div>
+  );
+}
+
+function filasTriangular(est, priv, resp, nombres = {}) {
+  const pares = (priv.parametros && priv.parametros.pares) || [];
+  return analizarTriangular(priv, resp).triadas.filter(t => t.elegida).sort((a, b) => a.Valuador.localeCompare(b.Valuador, 'es', { numeric: true }) || a.t - b.t).map(t => ({
+    Estudio: est.nombre, Valuador: t.Valuador, Nombre: nombres[t.Valuador] || '', Triada: t.t, Par: t.par, MuestraA: (pares[t.par - 1] || {}).a, MuestraB: (pares[t.par - 1] || {}).b,
+    Patron: t.patron, Copa1: t.copas[0] && t.copas[0].codigo, Copa2: t.copas[1] && t.copas[1].codigo, Copa3: t.copas[2] && t.copas[2].codigo,
+    Distinta: t.distinta && t.distinta.codigo, ProductoDistinto: t.distinta && t.distinta.producto, Elegida: t.elegida, Correcta: t.correcta ? 1 : 0, Comentario: t.comentario, timestamp: t.ts }));
+}
+const COLS_TRIANGULAR = ['Estudio', 'Valuador', 'Nombre', 'Triada', 'Par', 'MuestraA', 'MuestraB', 'Patron', 'Copa1', 'Copa2', 'Copa3', 'Distinta', 'ProductoDistinto', 'Elegida', 'Correcta', 'Comentario', 'timestamp'];
+function ResultadosTriangular({ eid, est, priv }) {
+  const [filas, setFilas] = useState(null);
+  const [msg, setMsg] = useState(null);
+  const cargar = async () => { setMsg(null); try { setFilas(filasTriangular(est, priv, await datos.respuestasEstudio(eid))); } catch (e) { setMsg({ t: 'error', m: textoError(e) }); } };
+  useEffect(() => { cargar(); }, [eid]);
+  const base = est.nombre.replace(/[^\w\-]+/g, '_');
+  if (!filas) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
+  return (
+    <div>
+      <p className="text-gray-700 mb-4"><b>{filas.length}</b> tríadas respondidas de <b>{est.panelistas.length * ((est.triangular && est.triangular.pares) || 1)}</b>.</p>
+      <div className="flex flex-wrap gap-3 mb-5">
+        <button onClick={() => descargar(`${base}_triangular.csv`, aCSV(filas, COLS_TRIANGULAR, ',', false))} disabled={!filas.length} className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white'}>Descargar CSV (para R)</button>
+        <button onClick={() => descargar(`${base}_triangular_excel.csv`, aCSV(filas, COLS_TRIANGULAR, ';', true))} disabled={!filas.length} className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}>Descargar CSV (para Excel en español)</button>
+        <button onClick={cargar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>Actualizar</button>
+      </div>
+      <p className="text-xs text-gray-500 mb-3">Una fila por tríada. Correcta = 1 si eligió la copa distinta. En R: <code>binom.test(sum(d$Correcta), nrow(d), p = 1/3, alternative = "greater")</code> (por par).</p>
+      <div className="overflow-x-auto border rounded-xl"><table className="text-sm">
+        <thead className="bg-gray-50"><tr>{COLS_TRIANGULAR.filter(c => c !== 'Estudio' && c !== 'Nombre').map(c => <th key={c} className="px-2 py-2 text-left">{c}</th>)}</tr></thead>
+        <tbody>{filas.slice(0, 200).map((f, i) => <tr key={i} className="border-t">{COLS_TRIANGULAR.filter(c => c !== 'Estudio' && c !== 'Nombre').map(c => <td key={c} className="px-2 py-1">{String(f[c] ?? '')}</td>)}</tr>)}</tbody>
+      </table></div>
     </div>
   );
 }
@@ -3528,7 +3831,8 @@ function DescargarTodo({ lista }) {
         // archivo por estudio: el mismo CSV que la pestaña Resultados (ADC, RATA, CATA, concurso);
         // para Flash, Napping y Sorting, una fila por respuesta con una columna por dato
         let filas, cols;
-        if (['descriptiva', 'rata', 'cata', 'concurso'].includes(e.tecnica)) { filas = filasResultados(e, priv, resp, nombres); cols = columnasResultados(e); }
+        if (e.tecnica === 'triangular') { filas = filasTriangular(e, priv, resp, nombres); cols = COLS_TRIANGULAR; }
+        else if (['descriptiva', 'rata', 'cata', 'concurso'].includes(e.tecnica)) { filas = filasResultados(e, priv, resp, nombres); cols = columnasResultados(e); }
         else {
           const prod = {}; priv.filas.forEach(f => { prod[`${f.Sesion}|${f.Valuador}|${f.Orden}`] = f; });
           const claves = [...new Set(resp.flatMap(r => Object.keys(r.valores || {})))].sort();
@@ -3541,7 +3845,8 @@ function DescargarTodo({ lista }) {
         archivos[`por_estudio/${nom}.csv`] = strToU8(aCSV(filas, cols, ',', false));
         // todas las respuestas juntas, en formato largo (una fila por dato)
         const prod = {}; priv.filas.forEach(f => { prod[`${f.Sesion}|${f.Valuador}|${f.Orden}`] = f; });
-        resp.forEach(r => { const f = prod[`${r.Sesion}|${r.Valuador}|${r.Orden}`] || {};
+        const porCodigo = {}; priv.filas.forEach(f => { porCodigo[f.CodigoProducto] = f; });
+        resp.forEach(r => { const f = (e.tecnica === 'triangular' ? porCodigo[r.CodigoProducto] : prod[`${r.Sesion}|${r.Valuador}|${r.Orden}`]) || {};
           Object.entries(r.valores || {}).forEach(([k, v]) => todas.push({ EstudioId: e.id, Estudio: e.nombre, Tecnica: e.tecnica, Sesion: r.Sesion, Valuador: r.Valuador,
             Nombre: nombres[r.Valuador] || '', Orden: r.Orden, CodigoProducto: r.CodigoProducto, NombreProducto: f.NombreProducto || (r.CodigoProducto === 'IDEAL' ? 'IDEAL' : ''),
             Rep: f.Rep || '', Variable: k, Valor: textoValor(v), timestamp: r.ts })); });

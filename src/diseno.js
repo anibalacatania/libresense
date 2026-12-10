@@ -174,3 +174,28 @@ export function generarDisenoConcurso({ vinos, porSesion, nPanelistas, semilla }
   });
   return { sesiones, diseno, totalMuestras: vinos.length };
 }
+
+// Prueba triangular (ISO 4120): para cada par de muestras (A, B), cada panelista recibe una tríada con dos copas iguales
+// y una distinta. Se usan los 6 órdenes posibles (AAB, ABA, BAA, ABB, BAB, BBA) balanceados: con un múltiplo de 6
+// panelistas cada orden sale la misma cantidad de veces. Cada copa lleva un código de 3 cifras único en todo el estudio.
+// En el diseño, la tríada t ocupa los órdenes 3t-2, 3t-1 y 3t (una fila por copa); Rep = número de par.
+export const ORDENES_TRIANGULAR = ['AAB', 'ABA', 'BAA', 'ABB', 'BAB', 'BBA'];
+export function generarDisenoTriangular({ pares, nPanelistas, semilla }) {
+  const r = rng(semilla);
+  const total = pares.length * nPanelistas * 3;
+  const codigos = barajar(Array.from({ length: 900 }, (_, i) => String(100 + i)), r).slice(0, total);
+  const panelistas = Array.from({ length: nPanelistas }, (_, i) => 'V' + (i + 1));
+  // orden de presentación de cada par: se reparten los 6 órdenes entre los panelistas (al azar, pero balanceado)
+  const asignacion = pares.map(() => { const base = []; while (base.length < nPanelistas) base.push(...barajar([...ORDENES_TRIANGULAR], r)); return base.slice(0, nPanelistas); });
+  const diseno = []; let c = 0;
+  panelistas.forEach((v, pi) => {
+    const ordenPares = barajar(pares.map((_, i) => i), r);       // cada panelista recibe los pares en distinto orden
+    ordenPares.forEach((iPar, t) => {
+      const patron = asignacion[iPar][pi];
+      [...patron].forEach((letra, k) => diseno.push({ Sesion: 'S1', Valuador: v, Orden: t * 3 + k + 1, Rep: iPar + 1,
+        NombreProducto: letra === 'A' ? pares[iPar].a : pares[iPar].b, CodigoProducto: codigos[c++], Patron: patron, Letra: letra }));
+    });
+  });
+  const sesiones = [{ Sesion: 'S1', NMuestras: pares.length, Vinos: pares.map((p, i) => `Par ${i + 1}: ${p.a} vs ${p.b}`).join(' | ') }];
+  return { sesiones, diseno, pares };
+}
