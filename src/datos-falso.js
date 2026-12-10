@@ -33,7 +33,7 @@ const codigoOk = (eid, est) => !est.accesoHash || (codigos[eid] && hashAcceso(ei
 
 const limpiar = (id, d) => ({ id, nombre: d.nombre, descripcion: d.descripcion || '', tecnica: d.tecnica || 'descriptiva', activo: !!d.activo,
   atributos: d.atributos || [], sesiones: d.sesiones || [], panelistas: d.panelistas || [], creado: d.creado || null,
-  estructura: d.estructura || null, escala: d.escala || 3, ordenAzar: !!d.ordenAzar, sugerencias: d.sugerencias || [], napping: d.napping || null, cata: d.cata || null, sorting: d.sorting || null, concurso: d.concurso || null, ordenFijo: !!d.ordenFijo, compartido: d.compartido || [], accesoHash: d.accesoHash || '', carpeta: d.carpeta || '', reinicio: d.reinicio || 0, dueno: d.dueno || '' });
+  estructura: d.estructura || null, escala: d.escala || 3, ordenAzar: !!d.ordenAzar, sugerencias: d.sugerencias || [], napping: d.napping || null, cata: d.cata || null, sorting: d.sorting || null, concurso: d.concurso || null, cuestionario: d.cuestionario || null, ordenFijo: !!d.ordenFijo, compartido: d.compartido || [], accesoHash: d.accesoHash || '', carpeta: d.carpeta || '', reinicio: d.reinicio || 0, dueno: d.dueno || '' });
 
 export async function estudiosActivos() {
   await dormir(st.latencia);
@@ -69,6 +69,23 @@ export function guardarRespuesta(eid, r) {
   })().finally(() => { pendientes--; avisar(); notificar(); });
 }
 
+export const ORDEN_PERFIL = 99;
+export function guardarPerfil(eid, { Valuador, valores }) {
+  pendientes++; avisar();
+  return (async () => {
+    await dormir(st.latencia);
+    const est = g(`estudios/${eid}`);
+    if (!est || !est.activo || !codigoOk(eid, est)) denegar();
+    s(`estudios/${eid}/respuestas/${Valuador}_PERFIL_${ORDEN_PERFIL}`, { Sesion: 'PERFIL', Valuador, Orden: ORDEN_PERFIL, CodigoProducto: 'PERFIL', valores, ts: new Date().toISOString() });
+    const p = g(`estudios/${eid}/progreso/${Valuador}`) || {}; p._perfil = true;
+    s(`estudios/${eid}/progreso/${Valuador}`, p);
+  })().finally(() => { pendientes--; avisar(); notificar(); });
+}
+export async function perfilesEstudio(eid) {
+  if (!leer(eid)) denegar();
+  const pre = `estudios/${eid}/respuestas/`;
+  return Object.keys(st.docs).filter(k => k.startsWith(pre) && st.docs[k].CodigoProducto === 'PERFIL').map(k => ({ Valuador: st.docs[k].Valuador, valores: st.docs[k].valores || {}, ts: st.docs[k].ts }));
+}
 export const ORDEN_IDEAL = 100;
 export function guardarIdeal(eid, { Sesion, Valuador, valores }) {
   pendientes++; avisar();
@@ -110,7 +127,7 @@ let n = 0;
 export async function crearEstudio(est) {
   if (!esAdmin()) denegar();
   const id = 'est' + (++n) + '_' + Date.now().toString(36);
-  s(`estudios/${id}`, { nombre: est.nombre, descripcion: est.descripcion || '', tecnica: est.tecnica || 'descriptiva', activo: true, atributos: est.atributos, estructura: est.estructura || null, escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugerencias: est.sugerencias || [], napping: est.napping || null, cata: est.cata || null, sorting: est.sorting || null, concurso: est.concurso || null, ordenFijo: !!est.ordenFijo,
+  s(`estudios/${id}`, { nombre: est.nombre, descripcion: est.descripcion || '', tecnica: est.tecnica || 'descriptiva', activo: true, atributos: est.atributos, estructura: est.estructura || null, escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugerencias: est.sugerencias || [], napping: est.napping || null, cata: est.cata || null, sorting: est.sorting || null, concurso: est.concurso || null, cuestionario: est.cuestionario || null, ordenFijo: !!est.ordenFijo,
     sesiones: est.sesiones.map(x => ({ Sesion: x.Sesion, NMuestras: x.NMuestras })), panelistas: est.panelistas, creado: new Date().toISOString(), dueno: st.usuario.email,
     ...(normalizarCodigo(est.codigoAcceso) ? { accesoHash: hashAcceso(id, est.codigoAcceso) } : {}) });
   if (normalizarCodigo(est.codigoAcceso)) s(`estudios/${id}/privado/acceso`, { codigo: normalizarCodigo(est.codigoAcceso) });
@@ -137,7 +154,7 @@ export async function estimarAlmacenamiento() {
 export async function editarEstudio(eid, est) {
   if (!puede(eid)) denegar();
   Object.keys(st.docs).filter(k => k.startsWith(`estudios/${eid}/progreso/`)).forEach(del);
-  s(`estudios/${eid}`, { ...g(`estudios/${eid}`), nombre: est.nombre, descripcion: est.descripcion || '', tecnica: est.tecnica || 'descriptiva', atributos: est.atributos, estructura: est.estructura || null, escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugerencias: est.sugerencias || [], napping: est.napping || null, cata: est.cata || null, sorting: est.sorting || null, concurso: est.concurso || null, ordenFijo: !!est.ordenFijo,
+  s(`estudios/${eid}`, { ...g(`estudios/${eid}`), nombre: est.nombre, descripcion: est.descripcion || '', tecnica: est.tecnica || 'descriptiva', atributos: est.atributos, estructura: est.estructura || null, escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugerencias: est.sugerencias || [], napping: est.napping || null, cata: est.cata || null, sorting: est.sorting || null, concurso: est.concurso || null, cuestionario: est.cuestionario || null, ordenFijo: !!est.ordenFijo,
     sesiones: est.sesiones.map(x => ({ Sesion: x.Sesion, NMuestras: x.NMuestras })), panelistas: est.panelistas, reinicio: Date.now() });
   s(`estudios/${eid}/publico/diseno`, { filas: est.diseno.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}`) });
   s(`estudios/${eid}/privado/diseno`, { filas: est.diseno.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}|${d.NombreProducto}|${d.Rep}`),
@@ -178,7 +195,7 @@ export function observarProgresoEstudio(eid, cb) {
 }
 export async function respuestasEstudio(eid) {
   if (!leer(eid)) denegar();
-  return Object.keys(st.docs).filter(k => k.startsWith(`estudios/${eid}/respuestas/`)).map(k => clon(st.docs[k]));
+  return Object.keys(st.docs).filter(k => k.startsWith(`estudios/${eid}/respuestas/`) && st.docs[k].CodigoProducto !== 'PERFIL').map(k => clon(st.docs[k]));
 }
 export async function contarRespuestas(eid) { return Object.keys(st.docs).filter(k => k.startsWith(`estudios/${eid}/respuestas/`)).length; }
 export async function borrarEstudio(eid) { if (!puede(eid)) denegar(); Object.keys(st.docs).filter(k => k === `estudios/${eid}` || k.startsWith(`estudios/${eid}/`)).forEach(del); }

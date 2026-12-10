@@ -50,6 +50,8 @@ fs_leer_estudio <- function(proyecto, eid, token) {
     tok <- r$nextPageToken
     if (is.null(tok)) break
   }
+  # el cuestionario del consumidor (CodigoProducto "PERFIL") no es una muestra
+  docs <- Filter(function(d) !identical(d$fields$CodigoProducto$stringValue, "PERFIL"), docs)
   atributos <- unlist(est$atributos %||% list())
   list(estudio = est, atributos = atributos, grupos = grupos_de(est$estructura, atributos),
        escala = if (identical(est$tecnica, "descriptiva")) 10 else { e <- suppressWarnings(as.numeric(est$escala)); if (length(e) != 1 || is.na(e)) 3 else e },

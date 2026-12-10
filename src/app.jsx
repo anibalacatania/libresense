@@ -5,7 +5,7 @@ import { ordenNatural, tamaniosSesiones, generarDiseno, generarDisenoFlash, gene
 import { GUSTO, HEDONICA, analizarCata } from './cata.js';
 import { codigoCorrecto, normalizarCodigo, generarCodigo } from './acceso.js';
 import { hojasSorting, coocurrencias, mdsSorting, palabrasSorting, palabrasEnMapa, grupos as gruposSorting } from './sorting.js';
-import { FICHAS_OIV, NIVELES_FICHA, fichaDe, MEDALLAS_OIV } from './tecnicas.js';
+import { FICHAS_OIV, NIVELES_FICHA, fichaDe, MEDALLAS_OIV, PREGUNTAS_PERFIL, PERFIL_POR_DEFECTO, parsearPreguntasPropias } from './tecnicas.js';
 import { resultadosConcurso } from './concurso.js';
 import { TECNICAS, nombreTecnica, palabraLista, etiquetasRata, parsearDescriptores, bloquesDe, rangosDesdePosiciones, HOJAS, claveX, claveY } from './tecnicas.js';
 import { analizar, afm } from './analisis.js';
@@ -78,6 +78,8 @@ function PanelApp() {
   const [faltan, setFaltan] = useState([]);
   const [nombre, setNombre] = useState('');            // modo didáctico: nombre del panelista (en vez de número)
   const [aviso, setAviso] = useState('');              // p. ej., el organizador borró sus respuestas
+  const [perfilLocal, setPerfilLocal] = useState(false); // ya respondió el cuestionario del consumidor (en este dispositivo)
+  const [sesionTrasPerfil, setSesionTrasPerfil] = useState(null);
   const reinVisto = useRef(undefined);
   const pendN = usePendientes();
   const pendientes = Math.max(pendN, progPend ? 1 : 0);
@@ -103,7 +105,9 @@ function PanelApp() {
   const conNombre = !!(estudio && (estudio.ordenFijo || esConcurso));   // opción didáctica y concursos: el panelista (jurado) pone su nombre
   const claveNombre = estudio ? `pf_nom_${eid}_${estudio.reinicio || 0}` : '';
   const quien = nombre || (esConcurso ? `Jurado ${String(valuador).replace(/^V/, '')}` : `Panelista ${valuador}`);
-  const entrarComo = (v, n = '') => { setValuador(v); setNombre(n); setHechasLocal({}); setIdealLocal(false); setVista('sesiones'); };
+  const entrarComo = (v, n = '') => { setValuador(v); setNombre(n); setHechasLocal({}); setIdealLocal(false); setPerfilLocal(false); setVista('sesiones'); };
+  const cuest = estudio && estudio.cuestionario && (estudio.cuestionario.preguntas || []).length ? estudio.cuestionario : null;
+  const perfilHecho = perfilLocal || !!(progreso && progreso._perfil);
 
   const elegirEstudio = (e) => {
     setEid(e.id); setVista('inicio'); setValuador(''); setNombre('');
@@ -152,6 +156,7 @@ function PanelApp() {
     const sR = progreso._reinicioSesion || '';
     setHechasLocal(prev => (sR ? { ...prev, [sR]: [] } : {}));
     if (!progreso._ideal) setIdealLocal(false);
+    if (!progreso._perfil) setPerfilLocal(false);
     setBuffer({});
     if (!['estudios', 'inicio', 'sesiones'].includes(vista) && (!sR || (sesion && sesion.Sesion === sR))) { setVista('sesiones'); window.scrollTo(0, 0); }
     setAviso(sR ? `Se borraron tus respuestas de la sesión ${sR.replace(/^S/, '')}: podés hacerla de nuevo desde el principio.`
@@ -176,8 +181,9 @@ function PanelApp() {
   // para mostrarle sus puntajes y dejarlo volver a cualquier muestra y corregirla
   const claveFichas = s => `pf_con_${eid}_${(estudio && estudio.reinicio) || 0}.${(progreso && progreso._reinicio) || 0}_${valuador}_${s}`;
 
-  const abrirSesion = (s) => {
+  const abrirSesion = (s, saltarPerfil = false) => {
     setAviso('');
+    if (cuest && cuest.momento === 'inicio' && !perfilHecho && !saltarPerfil) { setSesionTrasPerfil(s); setVista('cuestionario'); window.scrollTo(0, 0); return; }
     const hechas = respondidas(s.Sesion);
     const primera = s.filas.findIndex(f => !hechas.has(f.Orden));
     const guardadas = esConcurso ? LS.get(claveFichas(s.Sesion), {}) || {} : {};
@@ -368,6 +374,16 @@ function PanelApp() {
     );
   }
 
+  if (vista === 'cuestionario' && cuest) {
+    return <CuestionarioConsumidor cuest={cuest} eid={eid} valuador={valuador} quien={nombre}
+      listo={() => { setPerfilLocal(true); if (sesionTrasPerfil) abrirSesion(sesionTrasPerfil, true); else setVista('sesiones'); }} />;
+  }
+
+  if (vista === 'finSesion' && cuest && cuest.momento === 'fin' && !perfilHecho) {
+    return <CuestionarioConsumidor cuest={cuest} eid={eid} valuador={valuador} quien={nombre} alFinal
+      listo={() => { setPerfilLocal(true); window.scrollTo(0, 0); }} />;
+  }
+
   if (vista === 'finSesion') {
     return (
       <Tarjeta>
@@ -550,6 +566,50 @@ function PanelApp() {
 
 // ---- código de acceso del estudio (como la contraseña de una reunión de Zoom)
 // modo didáctico: en vez de elegir un número, el panelista escribe su nombre; la app le asigna un lugar libre
+// cuestionario del consumidor (una vez por panelista)
+function CuestionarioConsumidor({ cuest, eid, valuador, quien, listo, alFinal = false }) {
+  const [vals, setVals] = useState({});
+  const [faltan, setFaltan] = useState([]);
+  const [error, setError] = useState('');
+  const enviar = () => {
+    const f = cuest.preguntas.filter(p => p.opciones.length && !vals[p.id]).map(p => p.id);
+    if (f.length) { setFaltan(f); const el = document.getElementById('preg-' + f[0]); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    const v = {}; cuest.preguntas.forEach(p => { v[p.id] = String(vals[p.id] || '').trim().slice(0, 300); });
+    // como las demás respuestas: se guarda en el dispositivo y sube sola cuando hay conexión
+    datos.guardarPerfil(eid, { Valuador: valuador, valores: v }).catch(e => setError(e && e.code === 'permission-denied' ? 'El estudio está cerrado: no se pudo guardar.' : ''));
+    listo();
+  };
+  return (
+    <Tarjeta>
+      <div className="text-center mb-5">
+        {alFinal && <div className="w-14 h-14 mx-auto text-green-600 mb-2"><Check/></div>}
+        <h1 className="text-2xl font-bold text-gray-800">{alFinal ? '¡Muestras terminadas! Una última cosa' : 'Antes de empezar'}</h1>
+        <p className="text-gray-600 mt-1">{quien ? `${quien}, unas` : 'Unas'} preguntas sobre vos. Son anónimas y sirven para analizar los resultados.</p>
+      </div>
+      <div className="space-y-5" data-cuestionario>
+        {cuest.preguntas.map(p => (
+          <div key={p.id} id={'preg-' + p.id} className={`rounded-xl p-3 ${faltan.includes(p.id) && !vals[p.id] ? 'bg-red-50 ring-2 ring-red-300' : ''}`}>
+            <p className="font-semibold text-gray-800 mb-2">{p.texto}</p>
+            {p.opciones.length ? (
+              <div className="grid grid-cols-2 gap-2">
+                {p.opciones.map(o => (
+                  <button key={o} type="button" onClick={() => setVals({ ...vals, [p.id]: o })} aria-pressed={vals[p.id] === o}
+                    className={`rounded-lg border-2 px-3 py-2 text-left text-sm ${vals[p.id] === o ? 'border-purple-600 bg-purple-50 font-semibold text-purple-800' : 'border-gray-200 hover:border-purple-300 text-gray-700'}`}>{o}</button>))}
+              </div>
+            ) : (
+              <input value={vals[p.id] || ''} maxLength={300} onChange={e => setVals({ ...vals, [p.id]: e.target.value })} placeholder="(opcional)"
+                className="w-full border-2 border-gray-200 focus:border-purple-500 rounded-lg px-3 py-2 text-base outline-none" />
+            )}
+          </div>))}
+      </div>
+      {faltan.some(id => !vals[id]) && <p className="text-sm text-red-600 mt-3 text-center">Falta responder las preguntas marcadas.</p>}
+      {error && <p className="text-sm text-red-600 mt-3 text-center">{error}</p>}
+      <button onClick={enviar} className="w-full mt-5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold py-3 rounded-xl text-lg">
+        {alFinal ? 'Enviar y terminar ✓' : 'Enviar y empezar →'}</button>
+    </Tarjeta>
+  );
+}
+
 // ficha OIV-UIOE para el jurado: 5 casillas por criterio (de Excelente a Insuficiente) con los puntos de la ficha
 function FichaConcurso({ ficha, valores, cambiar, faltan = [] }) {
   const elim = Number(valores._elim) === 1;
@@ -2017,7 +2077,7 @@ function formDesde(est, priv) {
   const fila1 = priv.filas[0];
   const prefijo = P.prefijo || (est.ordenFijo && est.tecnica !== 'napping' && fila1 ? String(fila1.CodigoProducto).replace(/\s*\d+$/, '') : 'Vino');
   return {
-    nombre: est.nombre, descripcion: est.descripcion || '', vinosTxt: vinos.join('\n'), porSesion: P.porSesion ?? 8, reps: P.reps ?? (est.sesiones || []).length ?? 1,
+    nombre: est.nombre, descripcion: est.descripcion || '', cuestionario: est.cuestionario || null, vinosTxt: vinos.join('\n'), porSesion: P.porSesion ?? 8, reps: P.reps ?? (est.sesiones || []).length ?? 1,
     nPan: P.nPanelistas ?? (est.panelistas || []).length, parejo: !!P.parejo, semilla: P.semilla ?? 1, atrTxt, tecnica: est.tecnica || 'descriptiva',
     escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugTxt: (est.sugerencias || []).join('\n'), dupTxt: (P.duplicados || []).join('\n'),
     hoja: (est.napping && est.napping.hoja) || 'rect', parcial, focosTxt: parcial ? tareas.join('\n') : 'Aspecto\nAroma\nBoca',
@@ -2046,6 +2106,49 @@ function DuplicarEstudio({ eid, creado, cancelar }) {
   }).catch(e => setMsg({ t: 'error', m: textoError(e) })); }, [eid]);
   if (!x) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
   return <NuevoEstudio base={x} creado={creado} cancelar={cancelar} />;
+}
+
+// ---- editor del cuestionario del consumidor (formulario del estudio y Configuración). valor = null (sin cuestionario)
+// o { momento: 'inicio' | 'fin', preguntas: [{ id, texto, opciones }] }
+function EditorCuestionario({ valor, cambiar }) {
+  const ids = new Set((valor ? valor.preguntas : []).map(p => p.id));
+  const propiasTxt = useMemo(() => (valor ? valor.preguntas.filter(p => /^p\d+$/.test(p.id)).map(p => [p.texto, ...p.opciones].join(' ; ')).join('\n') : ''), []);
+  const [txt, setTxt] = useState(propiasTxt);
+  const armar = (sel, t, momento) => ({ momento, preguntas: [...PREGUNTAS_PERFIL.filter(p => sel.has(p.id)), ...parsearPreguntasPropias(t)] });
+  const activo = !!valor;
+  const momento = (valor && valor.momento) || 'fin';
+  const sel = new Set(PREGUNTAS_PERFIL.filter(p => ids.has(p.id)).map(p => p.id));
+  return (
+    <div className={`rounded-lg p-3 ${activo ? 'bg-sky-50 border border-sky-200' : ''}`} data-editor-cuestionario>
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" checked={activo} onChange={e => cambiar(e.target.checked ? armar(new Set(PERFIL_POR_DEFECTO), txt, 'fin') : null)} className="w-4 h-4 mt-0.5" />
+        <span><b>Cuestionario del consumidor</b> (opcional): edad, género, consumo… Una sola vez por panelista; sirve para describir la muestra de consumidores y para segmentar los resultados.</span>
+      </label>
+      {activo && (
+        <div className="mt-3 ml-6 space-y-3 text-sm">
+          <div className="space-y-1">
+            {PREGUNTAS_PERFIL.map(p => (
+              <label key={p.id} className="flex items-start gap-2">
+                <input type="checkbox" checked={sel.has(p.id)} className="mt-0.5"
+                  onChange={e => { const n = new Set(sel); e.target.checked ? n.add(p.id) : n.delete(p.id); cambiar(armar(n, txt, momento)); }} />
+                <span>{p.texto} <span className="text-gray-400 text-xs">{p.opciones.length ? p.opciones.join(' · ') : 'respuesta libre'}</span></span>
+              </label>))}
+          </div>
+          <div>
+            <p className="font-semibold text-gray-700">Preguntas propias (opcional)</p>
+            <p className="text-xs text-gray-500 mb-1">Una por línea. Para dar opciones, separalas con punto y coma; sin opciones, la respuesta es libre.</p>
+            <textarea className={inp + ' h-20 font-mono text-xs'} value={txt} placeholder={'¿Comprás vino en supermercado? ; Sí ; No\n¿Qué uva preferís?'}
+              onChange={e => { setTxt(e.target.value); cambiar(armar(sel, e.target.value, momento)); }} />
+          </div>
+          <div className="flex flex-wrap gap-4">
+            <span className="font-semibold text-gray-700">¿Cuándo?</span>
+            <label className="flex items-center gap-1"><input type="radio" checked={momento === 'inicio'} onChange={() => cambiar(armar(sel, txt, 'inicio'))} /> Antes de la primera muestra</label>
+            <label className="flex items-center gap-1"><input type="radio" checked={momento === 'fin'} onChange={() => cambiar(armar(sel, txt, 'fin'))} /> Al terminar la sesión (recomendado)</label>
+          </div>
+          {valor.preguntas.length === 0 && <p className="text-xs text-amber-700">Elegí al menos una pregunta.</p>}
+        </div>)}
+    </div>
+  );
 }
 
 // catálogo para elegir la técnica (primer paso de "Nuevo estudio")
@@ -2233,6 +2336,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   const F = editar ? formDesde(editar.est, editar.priv) : base ? { ...formDesde(base.est, base.priv), nombre: base.nombre } : LS.get('pf_form', {});
   const [nombre, setNombre] = useState(F.nombre ?? '');
   const [descripcion, setDescripcion] = useState(F.descripcion ?? '');
+  const [cuestionario, setCuestionario] = useState(F.cuestionario ?? null);
   const [vinosTxt, setVinosTxt] = useState(F.vinosTxt ?? '');
   const [porSesion, setPorSesion] = useState(F.porSesion ?? 8);
   const [reps, setReps] = useState(F.reps ?? 3);
@@ -2326,6 +2430,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
       if (editar && nResp > 0) { if (!aceptaBorrar) throw new Error('Para guardar los cambios hay que borrar las respuestas.'); await datos.borrarRespuestas(editar.eid); }
       const campos = {
         nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000), tecnica,
+        cuestionario: cuestionario && cuestionario.preguntas.length ? cuestionario : null,
         atributos: juntas ? [] : atributos, estructura: juntas ? null : desc.estructura,
         escala: esRata ? Number(escala) : 3, ordenAzar: juntas ? false : ordenAzar,
         sugerencias: esFlash || ((esNap || esSort) && palabras !== 'no') ? sugerencias : [],
@@ -2559,6 +2664,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
               Reduce el sesgo por posición en la lista.</span>
           </label>
             </>}
+          <EditorCuestionario valor={cuestionario} cambiar={setCuestionario} />
           {!editar && <div className={`rounded-lg p-3 ${pideCodigo ? 'bg-purple-50 border border-purple-200' : ''}`}>
             <label className="flex items-start gap-2 text-sm text-gray-700">
               <input type="checkbox" checked={pideCodigo} onChange={e => setPideCodigo(e.target.checked)} className="w-4 h-4 mt-0.5" />
@@ -2656,6 +2762,7 @@ function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }
       {tab === 'progreso' && <Progreso eid={eid} est={est} editable={!soloLectura} />}
       {tab === 'servicio' && (est.tecnica === 'concurso' ? <ServicioConcurso est={est} priv={priv} /> : <Servicio est={est} priv={priv} />)}
       {tab === 'analisis' && (est.tecnica === 'concurso' ? <AnalisisConcurso eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <Analisis eid={eid} est={est} priv={priv} />)}
+      {tab === 'resultados' && est.cuestionario && <PerfilConsumidores eid={eid} est={est} />}
       {tab === 'resultados' && (est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
       {tab === 'config' && !soloLectura && <Configuracion eid={eid} est={est} rol={rol} recargar={recargar} borrado={() => volver(est.carpeta, true)} editar={editar} />}
     </div>
@@ -3163,6 +3270,9 @@ function MapaImpacto({ impacto, svgRef }) {
 
 function AnalisisCata({ eid, est, priv }) {
   const [resp, setResp] = useState(null);
+  const [perf, setPerf] = useState(null);
+  const [seg, setSeg] = useState('');           // 'idPregunta|opción' para analizar solo un grupo de consumidores
+  useEffect(() => { if (est.cuestionario) datos.perfilesEstudio(eid).then(setPerf).catch(() => setPerf([])); }, [eid]);
   const [msg, setMsg] = useState(null);
   const [sesion, setSesion] = useState('');
   const [inv1, setInv1] = useState(false), [inv2, setInv2] = useState(false);
@@ -3171,12 +3281,23 @@ function AnalisisCata({ eid, est, priv }) {
   const gusto = !(est.cata && est.cata.gusto === false);
   const res = useMemo(() => {
     if (!resp) return null;
-    const todas = filasResultados(est, priv, resp);
+    let todas = filasResultados(est, priv, resp);
+    if (seg && perf) { const [qid, op] = seg.split('|'); const quienes = new Set(perf.filter(p => p.valores[qid] === op).map(p => p.Valuador)); todas = todas.filter(f => quienes.has(f.Valuador)); }
     const filas = todas.filter(f => f.CodigoProducto !== 'IDEAL' && (!sesion || f.Sesion === sesion));
     const ideales = {}; todas.filter(f => f.CodigoProducto === 'IDEAL').forEach(f => { ideales[f.Valuador] = f; });
     return { ...analizarCata(filas, est.atributos, { gusto, ideales: Object.keys(ideales).length ? ideales : null }), consumidores: new Set(filas.map(f => f.Valuador)).size };
-  }, [resp, sesion]);
+  }, [resp, sesion, seg, perf]);
   if (!res) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando respuestas…</p></div>;
+  const opcionesSeg = est.cuestionario && perf ? est.cuestionario.preguntas.filter(q => q.opciones.length).map(q => ({ q, ops: q.opciones.map(o => [o, perf.filter(p => p.valores[q.id] === o).length]).filter(([, n]) => n > 0) })).filter(x => x.ops.length) : [];
+  const selectorSeg = opcionesSeg.length > 0 && (
+    <label className="flex flex-wrap items-center gap-2 text-sm mb-4 rounded-lg bg-sky-50 border border-sky-200 px-3 py-2" data-segmento>
+      <span className="font-semibold text-gray-700">Analizar:</span>
+      <select value={seg} onChange={e => setSeg(e.target.value)} className="border rounded-lg px-2 py-1 bg-white">
+        <option value="">Todos los consumidores</option>
+        {opcionesSeg.map(({ q, ops }) => <optgroup key={q.id} label={q.texto}>{ops.map(([o, n]) => <option key={o} value={`${q.id}|${o}`}>{o} ({n})</option>)}</optgroup>)}
+      </select>
+      {seg && <span className="text-gray-600">· {res.consumidores} consumidores en este grupo{res.consumidores < 30 ? ' (pocos: tomalo con cuidado)' : ''}</span>}
+    </label>);
   const bajar = (ref, suf) => {
     const t = new XMLSerializer().serializeToString(ref.current);
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'image/svg+xml' }));
@@ -3194,6 +3315,7 @@ function AnalisisCata({ eid, est, priv }) {
   return (
     <div className="space-y-8">
       <Mensaje msg={msg}/>
+      {selectorSeg}
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <span className="text-gray-700"><b>{res.N}</b> evaluaciones · <b>{res.consumidores}</b> consumidores · <b>{res.vinos.length}</b> vinos{res.ideal ? <> · <b>{res.ideal.n}</b> ideales</> : ''}</span>
         <span className="text-xs text-emerald-600">● en vivo</span>
@@ -3336,6 +3458,50 @@ function AnalisisCata({ eid, est, priv }) {
   );
 }
 
+// ---- resultados del cuestionario del consumidor: frecuencias por pregunta y descarga (una fila por panelista)
+function PerfilConsumidores({ eid, est }) {
+  const [perf, setPerf] = useState(null);
+  const [nombres, setNombres] = useState({});
+  const [msg, setMsg] = useState(null);
+  const cargar = async () => { try { const [p, n] = await Promise.all([datos.perfilesEstudio(eid), datos.nombresPanelistas(eid).catch(() => ({}))]); setPerf(p); setNombres(n); } catch (e) { setMsg({ t: 'error', m: textoError(e) }); } };
+  useEffect(() => { cargar(); }, [eid]);
+  const preg = est.cuestionario.preguntas;
+  if (!perf) return <div className="mb-6"><Mensaje msg={msg}/><p className="text-gray-500 text-sm">Cargando el cuestionario…</p></div>;
+  const filas = perf.map(p => ({ Valuador: p.Valuador, Nombre: nombres[p.Valuador] || '', ...Object.fromEntries(preg.map(q => [q.texto, p.valores[q.id] || ''])), timestamp: p.ts }))
+    .sort((a, b) => a.Valuador.localeCompare(b.Valuador, 'es', { numeric: true }));
+  const cols = ['Valuador', ...(Object.keys(nombres).length ? ['Nombre'] : []), ...preg.map(q => q.texto), 'timestamp'];
+  const base = est.nombre.replace(/[^\w\-]+/g, '_');
+  return (
+    <section className="mb-8 pb-6 border-b" data-perfil-consumidores>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <h3 className="font-bold text-gray-800">Cuestionario del consumidor <span className="font-normal text-gray-500">· {perf.length} de {est.panelistas.length} panelistas respondieron</span></h3>
+        <span className="flex gap-2">
+          <button onClick={() => descargar(`${base}_cuestionario.csv`, aCSV(filas, cols, ',', false))} disabled={!perf.length} className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 text-sm'}>CSV (R)</button>
+          <button onClick={() => descargar(`${base}_cuestionario_excel.csv`, aCSV(filas, cols, ';', true))} disabled={!perf.length} className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800 py-1.5 text-sm'}>CSV (Excel)</button>
+          <button onClick={cargar} className={btn + ' bg-gray-100 hover:bg-gray-200 py-1.5 text-sm'}>Actualizar</button>
+        </span>
+      </div>
+      {!perf.length ? <p className="text-sm text-gray-500">Todavía nadie respondió el cuestionario.</p> : (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {preg.map(q => {
+            const resp = perf.map(p => p.valores[q.id]).filter(x => x);
+            if (!q.opciones.length) return (
+              <div key={q.id} className="border rounded-xl p-3"><p className="font-semibold text-sm text-gray-800 mb-1">{q.texto}</p>
+                {resp.length ? <ul className="text-xs text-gray-600 max-h-32 overflow-y-auto">{resp.map((x, i) => <li key={i}>· {x}</li>)}</ul> : <p className="text-xs text-gray-400">Sin respuestas.</p>}</div>);
+            const cuenta = Object.fromEntries(q.opciones.map(o => [o, resp.filter(x => x === o).length]));
+            return (
+              <div key={q.id} className="border rounded-xl p-3"><p className="font-semibold text-sm text-gray-800 mb-2">{q.texto}</p>
+                <table className="w-full text-xs"><tbody>{q.opciones.map(o => { const pc = resp.length ? cuenta[o] / resp.length * 100 : 0; return (
+                  <tr key={o}><td className="py-0.5 pr-2 text-gray-700 whitespace-nowrap">{o}</td>
+                    <td className="w-full"><div className="h-3 rounded bg-gray-100 overflow-hidden"><div className="h-full bg-sky-500" style={{ width: `${pc}%` }} /></div></td>
+                    <td className="pl-2 text-right tabular-nums whitespace-nowrap">{cuenta[o]} <span className="text-gray-400">({Math.round(pc)} %)</span></td></tr>); })}</tbody></table>
+              </div>);
+          })}
+        </div>)}
+    </section>
+  );
+}
+
 function columnasResultados(est) {
   const conGusto = est.tecnica === 'cata' && !(est.cata && est.cata.gusto === false);
   const esCon = est.tecnica === 'concurso';
@@ -3352,7 +3518,7 @@ function DescargarTodo({ lista }) {
     setError('');
     try {
       const { zipSync, strToU8 } = await import('fflate');
-      const archivos = {}, indice = [], todas = [], respaldo = [];
+      const archivos = {}, indice = [], todas = [], respaldo = [], cuestionarios = [];
       const colsTodas = ['EstudioId', 'Estudio', 'Tecnica', 'Sesion', 'Valuador', 'Nombre', 'Orden', 'CodigoProducto', 'NombreProducto', 'Rep', 'Variable', 'Valor', 'timestamp'];
       const usados = new Set();
       for (let i = 0; i < lista.length; i++) {
@@ -3382,12 +3548,19 @@ function DescargarTodo({ lista }) {
         indice.push({ Id: e.id, Estudio: e.nombre, Archivo: `por_estudio/${nom}.csv`, Tecnica: nombreTecnica(e.tecnica), Descripcion: e.descripcion || '', Activo: e.activo ? 'sí' : 'no',
           Carpeta: e.carpeta || '', Creador: e.dueno || '', Creado: e.creado || '', Sesiones: e.sesiones.length, Panelistas: e.panelistas.length,
           Muestras: priv.filas.length, Respuestas: resp.length });
-        respaldo.push({ id: e.id, estudio: e, diseno: priv, respuestas: resp, nombres });
+        let perf = [];
+        if (e.cuestionario) {
+          perf = await datos.perfilesEstudio(e.id).catch(() => []);
+          perf.forEach(p => e.cuestionario.preguntas.forEach(q => cuestionarios.push({ EstudioId: e.id, Estudio: e.nombre, Valuador: p.Valuador, Nombre: nombres[p.Valuador] || '',
+            Pregunta: q.texto, Respuesta: p.valores[q.id] || '', timestamp: p.ts })));
+        }
+        respaldo.push({ id: e.id, estudio: e, diseno: priv, respuestas: resp, cuestionario: perf, nombres });
       }
       setEstado('Armando el archivo…');
       const hoy = new Date().toISOString().slice(0, 10);
       archivos['estudios.csv'] = strToU8(aCSV(indice, ['Id', 'Estudio', 'Archivo', 'Tecnica', 'Descripcion', 'Activo', 'Carpeta', 'Creador', 'Creado', 'Sesiones', 'Panelistas', 'Muestras', 'Respuestas'], ',', false));
       archivos['todas_las_respuestas.csv'] = strToU8(aCSV(todas, colsTodas, ',', false));
+      if (cuestionarios.length) archivos['cuestionarios_consumidor.csv'] = strToU8(aCSV(cuestionarios, ['EstudioId', 'Estudio', 'Valuador', 'Nombre', 'Pregunta', 'Respuesta', 'timestamp'], ',', false));
       archivos['respaldo_completo.json'] = strToU8(JSON.stringify({ app: 'LibreSense', fecha: new Date().toISOString(), estudios: respaldo }, null, 1));
       archivos['LEEME.txt'] = strToU8([
         `LibreSense · datos de ${lista.length} estudios · descargado el ${hoy}`, '',
@@ -3396,6 +3569,7 @@ function DescargarTodo({ lista }) {
         '                           para Perfil Flash, Napping y Sorting, una fila por respuesta con una columna por dato',
         '                           (los formatos específicos de esas técnicas siguen en la pestaña Resultados de cada estudio).',
         'todas_las_respuestas.csv   Todas las respuestas de todos los estudios juntas, en formato largo: una fila por dato (Variable, Valor).',
+        'cuestionarios_consumidor.csv  Respuestas al cuestionario del consumidor (edad, género…), si algún estudio lo tenía: una fila por pregunta.',
         'respaldo_completo.json     Copia completa (estudio, diseño con los vinos, respuestas), para guardar como respaldo.', '',
         'Los CSV usan coma como separador y punto decimal (para R). En R:  read.csv("todas_las_respuestas.csv", fileEncoding = "UTF-8-BOM")',
         'Para Excel en español: Datos > Desde texto/CSV, origen UTF-8, delimitador coma.',
@@ -4249,6 +4423,28 @@ function CodigoQR({ link, nombre, eid, conCodigo }) {
   );
 }
 
+function CuestionarioConfig({ eid, est, recargar }) {
+  const [c, setC] = useState(est.cuestionario || null);
+  const [msg, setMsg] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+  const cambiado = JSON.stringify(c) !== JSON.stringify(est.cuestionario || null);
+  const guardar = async () => {
+    setOcupado(true); setMsg(null);
+    try { await datos.actualizarEstudio(eid, { cuestionario: c && c.preguntas.length ? c : null }); setMsg({ t: 'ok', m: 'Cuestionario guardado. Los panelistas lo ven la próxima vez que abran una sesión; las respuestas ya cargadas no cambian.' }); recargar(); }
+    catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
+    finally { setOcupado(false); }
+  };
+  return (
+    <section>
+      <h3 className="font-bold text-gray-800 mb-2">Cuestionario del consumidor</h3>
+      <p className="text-sm text-gray-600 mb-2">Se puede agregar, cambiar o sacar en cualquier momento, sin borrar respuestas.</p>
+      <EditorCuestionario valor={c} cambiar={setC} />
+      <button onClick={guardar} disabled={!cambiado || ocupado || (c && !c.preguntas.length)} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white mt-2'}>{ocupado ? 'Guardando…' : 'Guardar el cuestionario'}</button>
+      <Mensaje msg={msg}/>
+    </section>
+  );
+}
+
 function Configuracion({ eid, est, rol, recargar, borrado, editar }) {
   const [nombre, setNombre] = useState(est.nombre);
   const [descripcion, setDescripcion] = useState(est.descripcion || '');
@@ -4281,6 +4477,7 @@ function Configuracion({ eid, est, rol, recargar, borrado, editar }) {
           {nResp > 0 && <> Como ya tiene respuestas, para guardar los cambios hay que borrarlas.</>}</p>
         <button onClick={editar} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>✏️ Editar el estudio</button>
       </section>}
+      {est.tecnica !== 'concurso' && <CuestionarioConfig eid={eid} est={est} recargar={recargar} />}
       <AccesoConfig eid={eid} est={est} recargar={recargar} />
       <section>
         <h3 className="font-bold text-gray-800 mb-2">Estado</h3>

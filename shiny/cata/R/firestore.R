@@ -50,6 +50,8 @@ fs_leer_estudio <- function(proyecto, eid, token) {
     tok <- r$nextPageToken
     if (is.null(tok)) break
   }
+  # el cuestionario del consumidor (CodigoProducto "PERFIL") no es una muestra
+  docs <- Filter(function(d) !identical(d$fields$CodigoProducto$stringValue, "PERFIL"), docs)
   terminos <- unlist(est$atributos %||% list())
   gusto <- !identical(est$cata$gusto, FALSE)
   list(estudio = est, terminos = terminos, gusto = gusto,

@@ -50,6 +50,8 @@ fs_leer_estudio <- function(proyecto, eid, token) {
     tok <- r$nextPageToken
     if (is.null(tok)) break
   }
+  # el cuestionario del consumidor (CodigoProducto "PERFIL") no es una muestra
+  docs <- Filter(function(d) !identical(d$fields$CodigoProducto$stringValue, "PERFIL"), docs)
   list(estudio = est, largo = armar_largo(priv, lapply(docs, fs_doc)))
 }
 
