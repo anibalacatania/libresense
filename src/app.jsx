@@ -1619,6 +1619,7 @@ function leerRuta(h) {
   if (tipo === 'carpeta' && a) return { tipo: 'lista', donde: a };
   if (tipo === 'nuevo') return { tipo: 'nuevo', tecnica: TECNICAS[a] ? a : '' };
   if (tipo === 'admins') return { tipo: 'admins' };
+  if (tipo === 'uso') return { tipo: 'uso' };
   if (tipo === 'e' && a) return { tipo: 'estudio', id: a, tab: b || 'progreso' };
   if (tipo === 'duplicar' && a) return { tipo: 'duplicar', id: a };
   if (tipo === 'editar' && a) return { tipo: 'editar', id: a, desde: b === 'estudio' ? 'estudio' : 'lista' };
@@ -1641,7 +1642,7 @@ function AdminApp() {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => { const f = () => setHash(location.hash); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
   const ruta = leerRuta(hash);
-  const vista = ruta.tipo === 'admins' && rol !== 'super' ? { tipo: 'lista', donde: '' } : ruta;   // la sección Administradores es solo del administrador total
+  const vista = (ruta.tipo === 'admins' || ruta.tipo === 'uso') && rol !== 'super' ? { tipo: 'lista', donde: '' } : ruta;   // la sección Administradores es solo del administrador total
   // ir a otra pantalla: queda en el historial del navegador ("atrás" vuelve acá);
   // con reemplazar, no (por ejemplo al guardar un formulario, para que "atrás" no vuelva al formulario)
   const setVista = (v, reemplazar = false) => {
@@ -1721,6 +1722,7 @@ function AdminApp() {
             {rol === 'super' && <button onClick={() => setVista({ tipo: 'admins' })} className={vista.tipo === 'admins' ? 'font-bold text-purple-700' : 'text-purple-700 hover:underline'}>Administradores</button>}
             <a href="#" className="text-purple-700 hover:underline">App de panelistas</a>
             <a href={MANUAL} target="_blank" rel="noopener" className="text-purple-700 hover:underline">Manual (PDF)</a>
+            {rol === 'super' && <button onClick={() => setVista({ tipo: 'uso' })} className={vista.tipo === 'uso' ? 'font-bold text-purple-700' : 'text-purple-700 hover:underline'}>Uso</button>}
             <span className="text-gray-400">{usuario.email}{rol === 'admin' && <span className="ml-1 text-[11px] bg-gray-100 text-gray-600 rounded px-1.5 py-0.5">ve solo sus estudios</span>}</span>
             <button onClick={datos.salir} className="text-gray-500 hover:underline">Salir</button>
           </div>
@@ -1736,6 +1738,7 @@ function AdminApp() {
         {vista.tipo === 'estudio' && <EstudioAdmin key={vista.id} eid={vista.id} rol={rol} yo={usuario.email} tab={vista.tab} setTab={t => setVista({ ...vista, tab: t })}
           volver={(carpeta, rep) => setVista({ tipo: 'lista', donde: carpeta || '' }, rep)} editar={() => setVista({ tipo: 'editar', id: vista.id, desde: 'estudio' })} />}
         {vista.tipo === 'admins' && rol === 'super' && <Administradores yo={usuario.email} />}
+        {vista.tipo === 'uso' && rol === 'super' && <div><h2 className="text-xl font-bold text-gray-800 mb-4">Uso de Firebase</h2><Almacenamiento grande /></div>}
       </div>
     </div>
   );
@@ -1880,7 +1883,7 @@ function Barra({ pct }) {
 }
 const fmtPct = p => (p > 0 && p < 0.1 ? '< 0,1' : p.toLocaleString('es-AR', { maximumFractionDigits: 1 }));
 const hora = d => new Date(d).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
-function Almacenamiento() {
+function Almacenamiento({ grande = false }) {
   const [d, setD] = useState(() => LS.get('pf_almac2', null));
   const [w, setW] = useState(null);
   const [ocupado, setOcupado] = useState(false);
@@ -1900,9 +1903,9 @@ function Almacenamiento() {
   const libres = w ? Math.max(0, Math.floor((LIMITE_ESCRITURAS - w.escrituras) / 2)) : 0;
   const consola = datos.proyectoId ? `https://console.firebase.google.com/project/${datos.proyectoId()}/usage` : null;
   return (
-    <div className="mt-8 pt-4 border-t border-gray-100 text-xs text-gray-500" data-almacenamiento>
+    <div className={grande ? 'text-sm text-gray-500 max-w-4xl' : 'mt-8 pt-4 border-t border-gray-100 text-xs text-gray-500'} data-almacenamiento>
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <span className="font-semibold text-gray-600">Uso de Firebase <span className="font-normal">(plan gratuito · LibreSense y paneles)</span></span>
+        <span className="font-semibold text-gray-600">{grande ? 'Plan gratuito (Spark) · LibreSense y paneles comparten el mismo Firebase' : <>Uso de Firebase <span className="font-normal">(plan gratuito · LibreSense y paneles)</span></>}</span>
         <span className="flex gap-3">
           <button onClick={calcular} disabled={ocupado} className="text-purple-700 hover:underline disabled:opacity-50">{ocupado ? 'Calculando…' : 'Recalcular'}</button>
           {consola && <a href={consola} target="_blank" rel="noopener" className="text-purple-700 hover:underline">Uso real en Firebase</a>}
@@ -1975,7 +1978,6 @@ function ListaEstudios({ abrir, nuevo, editar, duplicar, rol, yo, donde = '', se
         {!lista.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Todavía no hay estudios. Creá el primero con “Nuevo estudio”.</p>
           : !principal.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Todos los estudios están archivados.</p>
           : tarjetas(principal)}
-        {rol === 'super' && <Almacenamiento />}
       </>)}
       {vista === '*' && (
         !carpetas.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">No hay estudios archivados. Para archivar uno, tocá “🗄 Archivar” en su tarjeta.</p>
