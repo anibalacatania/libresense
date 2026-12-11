@@ -3073,6 +3073,45 @@ function Progreso({ eid, est, editable = false }) {
   );
 }
 
+// ---- descargar el orden de servicio de todas las sesiones: una fila por copa (panelista, sesión, orden, código y vino)
+function DescargarOrdenServicio({ est, priv }) {
+  const [abierto, setAbierto] = useState(false);
+  const bajar = async excel => {
+    setAbierto(false);
+    const conNom = est.ordenFijo || est.conNombre || est.tecnica === 'concurso';
+    const nombres = conNom ? await datos.nombresPanelistas(est.id).catch(() => ({})) : {};
+    const tri = est.tecnica === 'triangular', con = est.tecnica === 'concurso';
+    const cats = (est.concurso && est.concurso.categorias) || {};
+    const pares = (priv.parametros && priv.parametros.pares) || [];
+    const distinta = {};
+    if (tri) analizarTriangular(priv, []).triadas.forEach(t => { distinta[`${t.Valuador}|${t.t}`] = t.distinta && t.distinta.codigo; });
+    const filas = [...priv.filas].sort((a, b) => ordenNatural(a.Sesion, b.Sesion) || ordenNatural(a.Valuador, b.Valuador) || a.Orden - b.Orden).map(f => {
+      const o = { Estudio: est.nombre, Sesion: f.Sesion, Valuador: f.Valuador };
+      if (Object.keys(nombres).length) o.Nombre = nombres[f.Valuador] || '';
+      if (tri) { const t = Math.ceil(f.Orden / 3); Object.assign(o, { Triada: t, Copa: (f.Orden - 1) % 3 + 1, Par: f.Rep, CodigoProducto: f.CodigoProducto, NombreProducto: f.NombreProducto,
+        Letra: (pares[f.Rep - 1] || {}).a === f.NombreProducto ? 'A' : 'B', EsLaDistinta: distinta[`${f.Valuador}|${t}`] === f.CodigoProducto ? 1 : 0 }); }
+      else Object.assign(o, { Orden: f.Orden, CodigoProducto: f.CodigoProducto, NombreProducto: f.NombreProducto, Rep: f.Rep, ...(con ? { Categoria: cats[f.CodigoProducto] || '' } : {}) });
+      return o;
+    });
+    const cols = Object.keys(filas[0] || {});
+    const base = est.nombre.replace(/[^\w\-]+/g, '_');
+    descargar(`${base}_orden_de_servicio${excel ? '_excel' : ''}.csv`, aCSV(filas, cols, excel ? ';' : ',', excel));
+  };
+  return (
+    <span className="relative no-print" data-descargar-servicio>
+      <button onClick={() => setAbierto(!abierto)} className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white'}>⬇ Descargar orden de servicio</button>
+      {abierto && <>
+        <div className="fixed inset-0 z-30" onClick={() => setAbierto(false)} />
+        <div className="absolute right-0 mt-1 z-40 w-64 bg-white rounded-xl shadow-xl border py-1 text-sm">
+          <button onClick={() => bajar(true)} className="block w-full text-left px-4 py-2 hover:bg-emerald-50">CSV para Excel (en español)</button>
+          <button onClick={() => bajar(false)} className="block w-full text-left px-4 py-2 hover:bg-emerald-50">CSV para R</button>
+          <p className="px-4 py-1 text-xs text-gray-500">Todas las sesiones, una fila por copa{est.tecnica === 'triangular' ? ' (con cuál es la distinta)' : ''}.</p>
+        </div>
+      </>}
+    </span>
+  );
+}
+
 // ---- Prueba triangular: planilla de servicio, análisis y resultados
 function ServicioTriangular({ est, priv }) {
   const pares = (priv.parametros && priv.parametros.pares) || [];
@@ -3083,7 +3122,7 @@ function ServicioTriangular({ est, priv }) {
       <div className="flex items-start justify-between gap-4 mb-3 no-print">
         <p className="text-sm text-gray-600 max-w-2xl">Cada panelista recibe sus tríadas en este orden; dentro de cada tríada, las copas van de izquierda a derecha. Marcá cada copa con su código antes de servir.
           <b> La columna “Distinta” es solo para quien sirve</b>: el panelista no la ve.</p>
-        <button onClick={() => window.print()} className={btn + ' bg-gray-100 hover:bg-gray-200 shrink-0'}>Imprimir</button>
+        <span className="flex gap-2 shrink-0 items-start"><DescargarOrdenServicio est={est} priv={priv} /><button onClick={() => window.print()} className={btn + ' bg-gray-100 hover:bg-gray-200'}>Imprimir</button></span>
       </div>
       <p className="text-sm mb-3">{pares.map((p, i) => <span key={i} className="mr-4"><b>Par {i + 1}:</b> A = {p.a} · B = {p.b}</span>)}</p>
       <table className="text-sm border" data-servicio-triangular>
@@ -3201,7 +3240,7 @@ function ServicioConcurso({ est, priv }) {
       <div className="flex items-center justify-between mb-3 no-print">
         <p className="text-sm text-gray-600 max-w-2xl">Todos los jurados reciben las muestras <b>en el mismo orden</b>, de a una. Cada botella va enfundada y marcada con su <b>número de servicio</b>
           (distinto del de inscripción); las copas se llenan delante de cada jurado. Temperaturas de la norma: blancos y rosados 10–12 °C, tintos 15–18 °C, espumosos 8–10 °C, espirituosas 12–16 °C.</p>
-        <button onClick={() => window.print()} className={btn + ' bg-gray-100 hover:bg-gray-200 shrink-0'}>Imprimir</button>
+        <span className="flex gap-2 shrink-0 items-start"><DescargarOrdenServicio est={est} priv={priv} /><button onClick={() => window.print()} className={btn + ' bg-gray-100 hover:bg-gray-200'}>Imprimir</button></span>
       </div>
       {series.map(s => (
         <div key={s.Sesion} className="mb-6 break-inside-avoid">
@@ -3318,6 +3357,7 @@ function Servicio({ est, priv }) {
           {est.sesiones.map(x => <option key={x.Sesion} value={x.Sesion}>{x.Sesion} — {x.NMuestras} muestras</option>)}
         </select>
         <button onClick={() => window.print()} className="bg-gray-800 text-white px-4 py-2 rounded-lg font-semibold">Imprimir</button>
+        <DescargarOrdenServicio est={est} priv={priv} />
       </div>
       <div className="flex items-start justify-between gap-4">
         <h2 className="text-xl font-bold mb-1">{est.nombre} — Sesión {sel} ({ses.NMuestras} muestras)</h2>
