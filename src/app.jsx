@@ -104,7 +104,7 @@ function PanelApp() {
 
   const esConcurso = !!(estudio && estudio.tecnica === 'concurso');
   const esTriangular = !!(estudio && estudio.tecnica === 'triangular');
-  const conNombre = !!(estudio && (estudio.ordenFijo || esConcurso));   // opción didáctica y concursos: el panelista (jurado) pone su nombre
+  const conNombre = !!(estudio && (estudio.ordenFijo || esConcurso || estudio.conNombre));   // opción didáctica y concursos: el panelista (jurado) pone su nombre
   const claveNombre = estudio ? `pf_nom_${eid}_${estudio.reinicio || 0}` : '';
   const quien = nombre || (esConcurso ? `Jurado ${String(valuador).replace(/^V/, '')}` : `Panelista ${valuador}`);
   const entrarComo = (v, n = '') => { setValuador(v); setNombre(n); setHechasLocal({}); setIdealLocal(false); setPerfilLocal(false); setVista('sesiones'); };
@@ -2130,7 +2130,7 @@ function formDesde(est, priv) {
   const prefijo = P.prefijo || (est.ordenFijo && est.tecnica !== 'napping' && fila1 ? String(fila1.CodigoProducto).replace(/\s*\d+$/, '') : 'Vino');
   return {
     nombre: est.nombre, descripcion: est.descripcion || '', cuestionario: est.cuestionario || null, vinosTxt: vinos.join('\n'), porSesion: P.porSesion ?? 8, reps: P.reps ?? (est.sesiones || []).length ?? 1,
-    nPan: P.nPanelistas ?? (est.panelistas || []).length, parejo: !!P.parejo, repetirCodigos: !!P.repetirCodigos, semilla: P.semilla ?? 1, atrTxt, tecnica: est.tecnica || 'descriptiva',
+    nPan: P.nPanelistas ?? (est.panelistas || []).length, parejo: !!P.parejo, repetirCodigos: !!P.repetirCodigos, conNombre: !!est.conNombre, semilla: P.semilla ?? 1, atrTxt, tecnica: est.tecnica || 'descriptiva',
     escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugTxt: (est.sugerencias || []).join('\n'), dupTxt: (P.duplicados || []).join('\n'),
     hoja: (est.napping && est.napping.hoja) || 'rect', parcial, focosTxt: parcial ? tareas.join('\n') : 'Aspecto\nAroma\nBoca',
     palabras: (est.napping && est.napping.palabras) || (est.sorting && est.sorting.palabras) || 'opcional',
@@ -2522,7 +2522,8 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   const [reps, setReps] = useState(F.reps ?? 3);
   const [nPan, setNPan] = useState(F.nPan ?? 16);
   const [parejo, setParejo] = useState(F.parejo ?? false);
-  const [repetirCodigos, setRepetirCodigos] = useState(F.repetirCodigos ?? false);   // RATA: mismo juego de códigos (mismas copas) en todas las sesiones
+  const [repetirCodigos, setRepetirCodigos] = useState(F.repetirCodigos ?? false);
+  const [pideNombre, setPideNombre] = useState(F.conNombre ?? false);   // RATA: el panelista escribe su nombre (con diseño de Williams)   // RATA: mismo juego de códigos (mismas copas) en todas las sesiones
   const [semilla, setSemilla] = useState(() => F.semilla ?? (Math.floor(Math.random() * 99999) + 1));
   const [atrTxt, setAtrTxt] = useState(F.atrTxt ?? '');
   const [tecnica, setTecnica] = useState((!editar && !base && tecnicaElegida) || (F.tecnica ?? 'descriptiva'));
@@ -2616,6 +2617,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
       const campos = {
         nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000), tecnica,
         cuestionario: cuestionario && cuestionario.preguntas.length ? cuestionario : null,
+        conNombre: esRata && !conFijo && pideNombre,
         atributos: juntas ? [] : atributos, estructura: juntas ? null : desc.estructura,
         escala: esRata ? Number(escala) : 3, ordenAzar: juntas ? false : ordenAzar,
         sugerencias: esFlash || ((esNap || esSort) && palabras !== 'no') ? sugerencias : [],
@@ -2792,6 +2794,12 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
             <input type="checkbox" checked={parejo} onChange={e => setParejo(e.target.checked)} className="w-4 h-4" />
             Repartir parejo entre sesiones (ej. 24 muestras de a 7 → 6+6+6+6 en vez de 7+7+7+3)
           </label>}
+          {esRata && !conFijo && (
+            <label className="flex items-start gap-2 text-sm text-gray-700 rounded-lg p-3" data-pide-nombre>
+              <input type="checkbox" checked={pideNombre} onChange={e => setPideNombre(e.target.checked)} className="w-4 h-4 mt-0.5" />
+              <span><b>Los panelistas escriben su nombre</b> en vez de elegir un número. El diseño sigue siendo de Williams: cada nombre ocupa un lugar libre (V1, V2…) con su propio orden.
+                {pideNombre && <span className="block text-xs text-gray-500 mt-1">Para que quede balanceado, poné en “Panelistas” la cantidad de personas que van a participar.</span>}</span>
+            </label>)}
           {puedeRepetir && (
             <div className={`rounded-lg p-3 ${repetirCodigos ? 'bg-amber-50 border border-amber-200' : ''}`} data-repetir-codigos>
               <label className="flex items-start gap-2 text-sm text-gray-700">
@@ -3830,7 +3838,7 @@ function PerfilConsumidores({ eid, est }) {
 function columnasResultados(est) {
   const conGusto = est.tecnica === 'cata' && !(est.cata && est.cata.gusto === false);
   const esCon = est.tecnica === 'concurso';
-  return ['Estudio', 'Sesion', 'Valuador', ...(est.ordenFijo || esCon ? ['Nombre'] : []), 'Orden', 'NombreProducto', 'Rep', 'CodigoProducto', ...(esCon ? ['Categoria'] : []), 'timestamp', ...(conGusto ? [GUSTO] : []), ...est.atributos, ...(esCon ? ['Total', 'Eliminado', 'Observaciones'] : [])];
+  return ['Estudio', 'Sesion', 'Valuador', ...(est.ordenFijo || esCon || est.conNombre ? ['Nombre'] : []), 'Orden', 'NombreProducto', 'Rep', 'CodigoProducto', ...(esCon ? ['Categoria'] : []), 'timestamp', ...(conGusto ? [GUSTO] : []), ...est.atributos, ...(esCon ? ['Total', 'Eliminado', 'Observaciones'] : [])];
 }
 
 // ---- descargar los datos de todos los estudios (los que este administrador puede ver) en un ZIP
@@ -3925,7 +3933,7 @@ function Resultados({ eid, est, priv }) {
   const [msg, setMsg] = useState(null);
   const cargar = async () => {
     setMsg(null);
-    try { const [resp, nombres] = await Promise.all([datos.respuestasEstudio(eid), est.ordenFijo || est.tecnica === 'concurso' ? datos.nombresPanelistas(eid) : {}]); setFilas(filasResultados(est, priv, resp, nombres)); }
+    try { const [resp, nombres] = await Promise.all([datos.respuestasEstudio(eid), est.ordenFijo || est.conNombre || est.tecnica === 'concurso' ? datos.nombresPanelistas(eid) : {}]); setFilas(filasResultados(est, priv, resp, nombres)); }
     catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
   };
   useEffect(() => { cargar(); }, [eid]);
