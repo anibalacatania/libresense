@@ -33,7 +33,7 @@ const codigoOk = (eid, est) => !est.accesoHash || (codigos[eid] && hashAcceso(ei
 
 const limpiar = (id, d) => ({ id, nombre: d.nombre, descripcion: d.descripcion || '', tecnica: d.tecnica || 'descriptiva', activo: !!d.activo,
   atributos: d.atributos || [], sesiones: d.sesiones || [], panelistas: d.panelistas || [], creado: d.creado || null,
-  estructura: d.estructura || null, escala: d.escala || 3, ordenAzar: !!d.ordenAzar, sugerencias: d.sugerencias || [], napping: d.napping || null, cata: d.cata || null, sorting: d.sorting || null, concurso: d.concurso || null, triangular: d.triangular || null, cuestionario: d.cuestionario || null, conNombre: !!d.conNombre, github: d.github || null, sesionesEnOrden: !!d.sesionesEnOrden, ordenFijo: !!d.ordenFijo, compartido: d.compartido || [], accesoHash: d.accesoHash || '', carpeta: d.carpeta || '', reinicio: d.reinicio || 0, dueno: d.dueno || '' });
+  estructura: d.estructura || null, escala: d.escala || 3, ordenAzar: !!d.ordenAzar, sugerencias: d.sugerencias || [], napping: d.napping || null, cata: d.cata || null, sorting: d.sorting || null, concurso: d.concurso || null, triangular: d.triangular || null, formulario: d.formulario || null, cuestionario: d.cuestionario || null, conNombre: !!d.conNombre, github: d.github || null, sesionesEnOrden: !!d.sesionesEnOrden, ordenFijo: !!d.ordenFijo, compartido: d.compartido || [], accesoHash: d.accesoHash || '', carpeta: d.carpeta || '', reinicio: d.reinicio || 0, dueno: d.dueno || '' });
 
 export async function estudiosActivos() {
   await dormir(st.latencia);
@@ -81,6 +81,17 @@ export function guardarPerfil(eid, { Valuador, valores }) {
     s(`estudios/${eid}/progreso/${Valuador}`, p);
   })().finally(() => { pendientes--; avisar(); notificar(); });
 }
+export function guardarFormulario(eid, { Valuador, valores }) {
+  pendientes++; avisar();
+  return (async () => {
+    await dormir(st.latencia);
+    const est = g(`estudios/${eid}`);
+    if (!est || !est.activo || !codigoOk(eid, est)) denegar();
+    if (!/^R\w{1,19}$/.test(Valuador) || Object.keys(valores).length > 300) denegar();
+    s(`estudios/${eid}/respuestas/${Valuador}_F_1`, { Sesion: 'F', Valuador, Orden: 1, CodigoProducto: 'FORM', valores, ...(codigos[eid] ? { codigo: codigos[eid] } : {}), ts: new Date().toISOString() });
+  })().finally(() => { pendientes--; avisar(); notificar(); });
+}
+export async function borrarRespuestaSuelta(eid, Valuador, Sesion, Orden) { if (!puede(eid)) denegar(); del(`estudios/${eid}/respuestas/${Valuador}_${Sesion}_${Orden}`); }
 export async function perfilesEstudio(eid) {
   if (!leer(eid)) denegar();
   const pre = `estudios/${eid}/respuestas/`;
@@ -127,7 +138,7 @@ let n = 0;
 export async function crearEstudio(est) {
   if (!esAdmin()) denegar();
   const id = 'est' + (++n) + '_' + Date.now().toString(36);
-  s(`estudios/${id}`, { nombre: est.nombre, descripcion: est.descripcion || '', tecnica: est.tecnica || 'descriptiva', activo: true, atributos: est.atributos, estructura: est.estructura || null, escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugerencias: est.sugerencias || [], napping: est.napping || null, cata: est.cata || null, sorting: est.sorting || null, concurso: est.concurso || null, triangular: est.triangular || null, cuestionario: est.cuestionario || null, conNombre: !!est.conNombre, sesionesEnOrden: !!est.sesionesEnOrden, ordenFijo: !!est.ordenFijo,
+  s(`estudios/${id}`, { nombre: est.nombre, descripcion: est.descripcion || '', tecnica: est.tecnica || 'descriptiva', activo: true, atributos: est.atributos, estructura: est.estructura || null, escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugerencias: est.sugerencias || [], napping: est.napping || null, cata: est.cata || null, sorting: est.sorting || null, concurso: est.concurso || null, triangular: est.triangular || null, formulario: est.formulario || null, cuestionario: est.cuestionario || null, conNombre: !!est.conNombre, sesionesEnOrden: !!est.sesionesEnOrden, ordenFijo: !!est.ordenFijo,
     sesiones: est.sesiones.map(x => ({ Sesion: x.Sesion, NMuestras: x.NMuestras })), panelistas: est.panelistas, creado: new Date().toISOString(), dueno: st.usuario.email,
     ...(normalizarCodigo(est.codigoAcceso) ? { accesoHash: hashAcceso(id, est.codigoAcceso) } : {}) });
   if (normalizarCodigo(est.codigoAcceso)) s(`estudios/${id}/privado/acceso`, { codigo: normalizarCodigo(est.codigoAcceso) });
@@ -154,7 +165,7 @@ export async function estimarAlmacenamiento() {
 export async function editarEstudio(eid, est) {
   if (!puede(eid)) denegar();
   Object.keys(st.docs).filter(k => k.startsWith(`estudios/${eid}/progreso/`)).forEach(del);
-  s(`estudios/${eid}`, { ...g(`estudios/${eid}`), nombre: est.nombre, descripcion: est.descripcion || '', tecnica: est.tecnica || 'descriptiva', atributos: est.atributos, estructura: est.estructura || null, escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugerencias: est.sugerencias || [], napping: est.napping || null, cata: est.cata || null, sorting: est.sorting || null, concurso: est.concurso || null, triangular: est.triangular || null, cuestionario: est.cuestionario || null, conNombre: !!est.conNombre, sesionesEnOrden: !!est.sesionesEnOrden, ordenFijo: !!est.ordenFijo,
+  s(`estudios/${eid}`, { ...g(`estudios/${eid}`), nombre: est.nombre, descripcion: est.descripcion || '', tecnica: est.tecnica || 'descriptiva', atributos: est.atributos, estructura: est.estructura || null, escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugerencias: est.sugerencias || [], napping: est.napping || null, cata: est.cata || null, sorting: est.sorting || null, concurso: est.concurso || null, triangular: est.triangular || null, formulario: est.formulario || null, cuestionario: est.cuestionario || null, conNombre: !!est.conNombre, sesionesEnOrden: !!est.sesionesEnOrden, ordenFijo: !!est.ordenFijo,
     sesiones: est.sesiones.map(x => ({ Sesion: x.Sesion, NMuestras: x.NMuestras })), panelistas: est.panelistas, reinicio: Date.now() });
   s(`estudios/${eid}/publico/diseno`, { filas: est.diseno.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}`) });
   s(`estudios/${eid}/privado/diseno`, { filas: est.diseno.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}|${d.NombreProducto}|${d.Rep}`),

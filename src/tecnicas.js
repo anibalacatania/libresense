@@ -10,6 +10,7 @@ export const TECNICAS = {
   sorting: { nombre: 'Sorting (agrupamiento libre)', corto: 'Sorting', color: 'bg-violet-100 text-violet-800' },
   concurso: { nombre: 'Concurso de vinos (ficha OIV-UIOE)', corto: 'Concurso', color: 'bg-rose-100 text-rose-800' },
   triangular: { nombre: 'Prueba triangular (ISO 4120)', corto: 'Triangular', color: 'bg-teal-100 text-teal-800' },
+  formulario: { nombre: 'Cuestionario', corto: 'Cuestionario', color: 'bg-lime-100 text-lime-800' },
 };
 
 // ---- Concurso de vinos: fichas de degustación OIV-UIOE (Norma OIV de los concursos internacionales, anexos 3.1, 3.2 y 3.3).
@@ -154,4 +155,43 @@ export const PERFIL_POR_DEFECTO = ['edad', 'genero', 'frecuencia', 'tipo', 'cono
 export function parsearPreguntasPropias(txt) {
   return String(txt || '').split(/\r?\n/).map(l => l.split(';').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean)).filter(x => x.length)
     .slice(0, 20).map((x, i) => ({ id: 'p' + (i + 1), texto: x[0].slice(0, 200), opciones: x.slice(1, 21).map(o => o.slice(0, 80)) }));
+}
+
+// ---- Cuestionario (al estilo de los formularios de Google): tipos de pregunta y utilidades
+export const TIPOS_PREGUNTA = [
+  ['corta', 'Respuesta corta'], ['parrafo', 'Párrafo'], ['multiple', 'Opción múltiple'], ['casillas', 'Casillas de verificación'],
+  ['desplegable', 'Desplegable'], ['escala', 'Escala lineal'], ['cuadricula', 'Cuadrícula de opción múltiple'],
+  ['numero', 'Número'], ['fecha', 'Fecha'], ['seccion', 'Sección nueva (página)'],
+];
+export const tipoPregunta = t => (TIPOS_PREGUNTA.find(x => x[0] === t) || TIPOS_PREGUNTA[0])[1];
+const idAzar = () => 'q' + Math.random().toString(36).slice(2, 8);
+export function nuevaPregunta(tipo = 'multiple') {
+  const q = { id: idAzar(), tipo, titulo: '', ayuda: '', obligatoria: false };
+  if (['multiple', 'casillas', 'desplegable'].includes(tipo)) { q.opciones = ['Opción 1']; q.otra = false; }
+  if (tipo === 'escala') Object.assign(q, { min: 1, max: 5, etqMin: '', etqMax: '' });
+  if (tipo === 'cuadricula') Object.assign(q, { filas: ['Fila 1'], columnas: ['Columna 1'] });
+  return q;
+}
+// cambia el tipo de una pregunta conservando lo que sirva (título, ayuda, opciones)
+export function cambiarTipo(q, tipo) {
+  const n = { ...nuevaPregunta(tipo), id: q.id, titulo: q.titulo, ayuda: q.ayuda, obligatoria: tipo === 'seccion' ? false : q.obligatoria };
+  if (n.opciones && q.opciones) { n.opciones = q.opciones; n.otra = tipo === 'desplegable' ? false : !!q.otra; }
+  if (n.opciones && q.filas) n.opciones = q.columnas;
+  if (n.filas && q.opciones) n.columnas = q.opciones;
+  return n;
+}
+export const duplicarPregunta = q => ({ ...JSON.parse(JSON.stringify(q)), id: idAzar() });
+export const esPregunta = q => q.tipo !== 'seccion';
+// páginas: cada "sección nueva" empieza una página; la primera usa el título y la descripción del cuestionario
+export function paginasFormulario(preguntas) {
+  const pags = [{ seccion: null, preguntas: [] }];
+  (preguntas || []).forEach(q => { if (q.tipo === 'seccion') pags.push({ seccion: q, preguntas: [] }); else pags[pags.length - 1].preguntas.push(q); });
+  return pags.filter((p, i) => i === 0 || p.preguntas.length || p.seccion);
+}
+export const OTRA = '__otra';   // marca interna de la opción "Otra" en el borrador
+// ¿la pregunta obligatoria está respondida? (borrador: casillas = lista, cuadrícula = { fila: columna })
+export function respondida(q, v) {
+  if (q.tipo === 'casillas') return Array.isArray(v) && v.length > 0;
+  if (q.tipo === 'cuadricula') return !!v && q.filas.every((_, i) => v[i] != null && v[i] !== '');
+  return v != null && String(v).trim() !== '';
 }

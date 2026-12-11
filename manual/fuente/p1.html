@@ -86,7 +86,7 @@ figcaption { font-size: 8.4pt; color: #6b7280; margin-top: 1.5mm; font-style: it
 <div class="indice">
   <div><b>1. Qué es LibreSense</b><a href="#c1">Para qué sirve · Cómo está armada · Qué se necesita</a></div>
   <div><b>2. Primeros pasos</b><a href="#c2">Entrar a la administración · Administradores y permisos</a></div>
-  <div><b>3. Elegir la técnica</b><a href="#c3">Comparación de las seis técnicas · Guía rápida</a></div>
+  <div><b>3. Elegir la técnica</b><a href="#c3">Comparación de las técnicas · Guía rápida</a></div>
   <div><b>4. Crear un estudio</b><a href="#c4">Vinos, sesiones, repeticiones · Diseño de Williams · Códigos · Descriptores</a></div>
   <div><b>5. El día de la evaluación</b><a href="#c5">Link para los panelistas · Planilla de servicio · La app del panelista · Progreso</a></div>
   <div><b>6. Análisis Descriptivo Cuantitativo (ADC)</b><a href="#t-adc">Escalas 0–10 con panel entrenado</a></div>
@@ -97,11 +97,12 @@ figcaption { font-size: 8.4pt; color: #6b7280; margin-top: 1.5mm; font-style: it
   <div><b>11. Sorting</b><a href="#t-sort">Agrupamiento libre</a></div>
   <div><b>12. Concurso de vinos</b><a href="#t-concurso">Ficha OIV-UIOE, medallas y límite del 30 %</a></div>
   <div><b>13. Prueba triangular</b><a href="#t-triangular">¿Se nota la diferencia? ISO 4120</a></div>
-  <div><b>14. Cómo leer los resultados</b><a href="#c14">Significancia · Mapas · Elipses · Panelistas</a></div>
-  <div><b>15. Resultados, descargas y R</b><a href="#c15">CSV para R y para Excel · Análisis completo en Shiny</a></div>
-  <div><b>16. Configuración y buenas prácticas</b><a href="#c16">Cerrar, borrar datos, empezar de cero</a></div>
-  <div><b>17. Preguntas frecuentes</b><a href="#c17">Problemas habituales y cómo resolverlos</a></div>
-  <div><b>18. Glosario y bibliografía</b><a href="#c18">Términos y referencias</a></div>
+  <div><b>14. Cuestionario</b><a href="#t-formulario">Como los formularios de Google: preguntas, link y resumen</a></div>
+  <div><b>15. Cómo leer los resultados</b><a href="#c14">Significancia · Mapas · Elipses · Panelistas</a></div>
+  <div><b>16. Resultados, descargas y R</b><a href="#c15">CSV para R y para Excel · Análisis completo en Shiny</a></div>
+  <div><b>17. Configuración y buenas prácticas</b><a href="#c16">Cerrar, borrar datos, empezar de cero</a></div>
+  <div><b>18. Preguntas frecuentes</b><a href="#c17">Problemas habituales y cómo resolverlos</a></div>
+  <div><b>19. Glosario y bibliografía</b><a href="#c18">Términos y referencias</a></div>
 </div>
 
 <!-- ===================================================================== 1 -->
@@ -136,7 +137,7 @@ el indicador “Todo guardado en la nube” cambia a “pendiente” y vuelve a 
 <ul>
   <li>Para los panelistas: cualquier navegador moderno (Chrome, Safari, Firefox, Edge) en celular, tablet o computadora. No se instala nada.</li>
   <li>Para administrar: una cuenta de Google autorizada como administrador (ver el capítulo 2).</li>
-  <li>Para el análisis en R: nada en la computadora. Las apps de Shiny están publicadas en shinyapps.io; si se quieren actualizar o publicar de nuevo, hace falta RStudio (capítulo 15).</li>
+  <li>Para el análisis en R: nada en la computadora. Las apps de Shiny están publicadas en shinyapps.io; si se quieren actualizar o publicar de nuevo, hace falta RStudio (capítulo 16).</li>
 </ul>
 
 <!-- ===================================================================== 2 -->
@@ -194,7 +195,7 @@ en solo lectura lo ve donde lo haya dejado el dueño.</p>
 
 <!-- ===================================================================== 3 -->
 <h1 id="c3"><span class="num">3</span>Elegir la técnica</h1>
-<p>LibreSense tiene seis técnicas. Se diferencian en <b>quién evalúa</b> (panel entrenado o consumidores), <b>cómo se presentan las muestras</b> (de a una o todas juntas)
+<p>LibreSense tiene nueve técnicas (ocho sensoriales y el cuestionario). Se diferencian en <b>quién evalúa</b> (panel entrenado o consumidores), <b>cómo se presentan las muestras</b> (de a una o todas juntas)
 y <b>qué información dan</b> (intensidades de atributos definidos, frecuencias de términos, o un mapa de parecidos).</p>
 <table>
   <tr><th>Técnica</th><th>Panel</th><th>Muestras</th><th>El panelista…</th><th>Resultado principal</th></tr>
@@ -206,6 +207,7 @@ y <b>qué información dan</b> (intensidades de atributos definidos, frecuencias
   <tr><td><b>Sorting</b></td><td>Cualquiera, 15–30+</td><td>Todas juntas</td><td>Arma grupos de muestras parecidas</td><td>Mapa (MCA, DISTATIS), grupos</td></tr>
   <tr><td><b>Concurso de vinos</b></td><td>Jurados de 5–7</td><td>De a una, mismo orden, nº de servicio</td><td>Completa la ficha OIV-UIOE (sobre 100)</td><td>Nota final, medallas, límite del 30 %</td></tr>
   <tr><td><b>Prueba triangular</b></td><td>24–30+ (múltiplo de 6)</td><td>Tríadas: 2 iguales y 1 distinta</td><td>Encuentra la copa distinta</td><td>Binomial, mínimo de aciertos, similitud</td></tr>
+  <tr><td><b>Cuestionario</b></td><td>Cualquiera, sin límite</td><td>Sin muestras</td><td>Responde preguntas (opción múltiple, casillas, escalas, texto…)</td><td>Resumen con gráficos y planilla</td></tr>
 </table>
 
 <h2>Guía rápida</h2>

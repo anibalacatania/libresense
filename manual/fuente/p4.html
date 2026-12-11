@@ -199,3 +199,30 @@ personas percibe la diferencia, con su límite superior de confianza.</p>
 <figure><img src="img/triangular_analisis.jpg"><figcaption>Dos pares: uno con diferencia perceptible (p = 0,01) y otro sin diferencia demostrada.</figcaption></figure>
 <p>En <b>Resultados</b> se descarga una fila por tríada (orden de presentación, códigos, copa elegida y si acertó). En R: <code>binom.test(aciertos, n, p = 1/3, alternative = "greater")</code>.</p>
 
+<h1 id="t-formulario"><span class="num">14</span>Cuestionario</h1>
+<div class="tecnica-cab"><p>Un cuestionario como los formularios de Google, sin muestras ni códigos: encuestas en una feria o un stand, preguntas a consumidores, inscripciones,
+evaluaciones de un curso. Se responde con un link o un QR y las respuestas se ven en vivo, con gráficos.</p></div>
+<div class="ficha">
+  <b>Quién responde</b><span>Cualquiera que tenga el link, sin límite de respuestas. Son anónimas: para saber quién respondió, agregá una pregunta “Nombre”.</span>
+  <b>Preguntas</b><span>Respuesta corta, párrafo, opción múltiple, casillas de verificación, desplegable, escala lineal, cuadrícula, número y fecha. Cada una puede ser obligatoria.</span>
+  <b>Páginas</b><span>Con <b>Agregar sección</b> el cuestionario se divide en páginas, con barra de avance.</span>
+  <b>Datos</b><span>Una fila por respuesta y una columna por pregunta (la cuadrícula, una por fila).</span>
+</div>
+<h2>Armar el cuestionario</h2>
+<p>En <b>+ Nuevo estudio</b> elegí <b>Cuestionario</b>. Escribí el título y la descripción, que ven quienes responden. Cada tarjeta es una pregunta: escribí el texto, elegí el tipo y cargá las opciones
+(con Enter se pasa a la opción siguiente; si pegás una lista, cada línea queda como una opción). En opción múltiple y casillas se puede agregar <b>“Otra”</b>, con lugar para escribir.
+Con las flechas se cambia el orden; ⧉ duplica, 🗑 elimina y <b>＋ debajo</b> inserta una pregunta nueva. <b>Vista previa</b> muestra el cuestionario tal como se va a ver, para probarlo.</p>
+<p>En <b>Opciones</b> se elige el mensaje que aparece al terminar y si se permite <b>enviar otra respuesta</b> desde el mismo dispositivo (útil con una tablet en un stand).
+Si no, cada dispositivo responde una vez. El link, el QR y el código de acceso opcional están en <b>Configuración</b>.</p>
+<figure class="medio"><img src="img/formulario_responder.jpg"><figcaption>Así lo ve quien responde: las obligatorias llevan asterisco y no deja seguir sin responderlas.</figcaption></figure>
+<h2>Ver las respuestas</h2>
+<p>El estudio tiene tres pestañas: <b>Respuestas</b>, <b>Preguntas</b> y <b>Configuración</b>. En <b>Respuestas</b>:</p>
+<ul>
+  <li><b>Resumen</b>: un gráfico por pregunta, con cantidades y porcentajes; en las escalas, la media; en las cuadrículas, una tabla de frecuencias; en texto, la lista de respuestas (las repetidas se agrupan).</li>
+  <li><b>Individual</b>: cada respuesta completa, una por una; desde ahí se puede borrar una respuesta suelta.</li>
+  <li><b>Planilla</b>: todas juntas, como una hoja de cálculo. Los botones <b>⬇ Excel</b> y <b>⬇ R</b> la descargan.</li>
+  <li>La casilla <b>Acepta respuestas</b> cierra o reabre el cuestionario. Cerrado, quien abre el link ve que ya no acepta respuestas.</li>
+</ul>
+<figure><img src="img/formulario_resumen.jpg"><figcaption>El resumen se actualiza en vivo a medida que llegan respuestas.</figcaption></figure>
+<p>Las preguntas se pueden cambiar en cualquier momento desde la pestaña <b>Preguntas</b>, sin borrar las respuestas. Si eliminás una pregunta, sus respuestas dejan de aparecer en el resumen y en las descargas
+(siguen en el respaldo completo); si cambiás el texto de una opción, las respuestas anteriores quedan con el texto viejo.</p>

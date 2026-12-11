@@ -123,6 +123,20 @@ export function guardarPerfil(eid, { Valuador, valores }) {
   pendientes++; avisar();
   return b.commit().finally(() => { pendientes--; avisar(); });
 }
+// Cuestionario (técnica "formulario", al estilo de Google Forms): cada envío es una respuesta con un identificador
+// al azar (R…), Sesion "F", Orden 1 y código FORM; así entran sin tocar las reglas. No usa progreso.
+export function guardarFormulario(eid, { Valuador, valores }) {
+  const b = writeBatch(db);
+  b.set(ses(eid, 'respuestas', `${Valuador}_F_1`), conCodigo(eid, {
+    Sesion: 'F', Valuador, Orden: 1, CodigoProducto: 'FORM', valores, ts: serverTimestamp(), tsCliente: new Date().toISOString(),
+  }));
+  pendientes++; avisar();
+  return b.commit().finally(() => { pendientes--; avisar(); });
+}
+// borra una respuesta suelta (un envío del cuestionario)
+export async function borrarRespuestaSuelta(eid, Valuador, Sesion, Orden) {
+  const b = writeBatch(db); b.delete(ses(eid, 'respuestas', `${Valuador}_${Sesion}_${Orden}`)); await b.commit();
+}
 export async function perfilesEstudio(eid) {
   const q = await getDocs(query(collection(db, 'estudios', eid, 'respuestas'), where('CodigoProducto', '==', 'PERFIL')));
   return q.docs.map(d => { const x = d.data(); return { Valuador: x.Valuador, valores: x.valores || {}, ts: x.ts && x.ts.toDate ? x.ts.toDate().toISOString() : (x.tsCliente || '') }; });
@@ -209,7 +223,7 @@ function limpiarEstudio(d) {
   return {
     nombre: d.nombre || 'Estudio', descripcion: d.descripcion || '', tecnica: d.tecnica || 'descriptiva', activo: !!d.activo,
     atributos: d.atributos || [], sesiones: d.sesiones || [], panelistas: d.panelistas || [],
-    estructura: d.estructura || null, escala: d.escala || 3, ordenAzar: !!d.ordenAzar, sugerencias: d.sugerencias || [], napping: d.napping || null, cata: d.cata || null, sorting: d.sorting || null, concurso: d.concurso || null, triangular: d.triangular || null, cuestionario: d.cuestionario || null, conNombre: !!d.conNombre, github: d.github || null, sesionesEnOrden: !!d.sesionesEnOrden, ordenFijo: !!d.ordenFijo, compartido: d.compartido || [], accesoHash: d.accesoHash || '', carpeta: d.carpeta || '', reinicio: d.reinicio || 0, dueno: d.dueno || '',
+    estructura: d.estructura || null, escala: d.escala || 3, ordenAzar: !!d.ordenAzar, sugerencias: d.sugerencias || [], napping: d.napping || null, cata: d.cata || null, sorting: d.sorting || null, concurso: d.concurso || null, triangular: d.triangular || null, formulario: d.formulario || null, cuestionario: d.cuestionario || null, conNombre: !!d.conNombre, github: d.github || null, sesionesEnOrden: !!d.sesionesEnOrden, ordenFijo: !!d.ordenFijo, compartido: d.compartido || [], accesoHash: d.accesoHash || '', carpeta: d.carpeta || '', reinicio: d.reinicio || 0, dueno: d.dueno || '',
     creado: d.creado && d.creado.toDate ? d.creado.toDate().toISOString() : null,
   };
 }
@@ -231,7 +245,7 @@ function docsDiseno(est) {
   return {
     estudio: {
       nombre: est.nombre, descripcion: est.descripcion || '', tecnica: est.tecnica || 'descriptiva', atributos: est.atributos,
-      estructura: est.estructura || null, escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugerencias: est.sugerencias || [], napping: est.napping || null, cata: est.cata || null, sorting: est.sorting || null, concurso: est.concurso || null, triangular: est.triangular || null, cuestionario: est.cuestionario || null, conNombre: !!est.conNombre, sesionesEnOrden: !!est.sesionesEnOrden, ordenFijo: !!est.ordenFijo,
+      estructura: est.estructura || null, escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugerencias: est.sugerencias || [], napping: est.napping || null, cata: est.cata || null, sorting: est.sorting || null, concurso: est.concurso || null, triangular: est.triangular || null, formulario: est.formulario || null, cuestionario: est.cuestionario || null, conNombre: !!est.conNombre, sesionesEnOrden: !!est.sesionesEnOrden, ordenFijo: !!est.ordenFijo,
       sesiones: est.sesiones.map(s => ({ Sesion: s.Sesion, NMuestras: s.NMuestras })),
       panelistas: est.panelistas,
     },
