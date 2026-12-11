@@ -41,7 +41,7 @@ export function tamaniosSesiones(total, porSesion, parejo) {
   return Array.from({ length: n }, (_, i) => Math.min(porSesion, total - i * porSesion));
 }
 
-export function generarDiseno({ vinos, porSesion, reps, nPanelistas, parejo, semilla }) {
+export function generarDiseno({ vinos, porSesion, reps, nPanelistas, parejo, semilla, repetirCodigos = false }) {
   const r = rng(semilla);
   const tam = tamaniosSesiones(vinos.length * reps, porSesion, parejo);
 
@@ -55,15 +55,18 @@ export function generarDiseno({ vinos, porSesion, reps, nPanelistas, parejo, sem
     return barajar(elegidos, r).map(v => { restan[v]--; usadas[v]++; return { vino: v, rep: usadas[v] }; });
   });
 
-  // códigos de 3 dígitos únicos en todo el estudio
+  // códigos de 3 dígitos únicos en todo el estudio; con repetirCodigos, el mismo juego de códigos en cada sesión
+  // (se usan las mismas copas): únicos dentro de la sesión, repartidos al azar entre los vinos de cada sesión
   const codigos = barajar(Array.from({ length: 900 }, (_, i) => String(100 + i)), r);
   let ic = 0;
+  const juego = repetirCodigos ? codigos.slice(0, Math.max(...tam)) : null;
 
   const panelistas = Array.from({ length: nPanelistas }, (_, i) => 'V' + (i + 1));
   const sesiones = [], diseno = [];
   contenidos.forEach((muestras, si) => {
     const sesion = 'S' + (si + 1);
-    muestras.forEach(m => { m.codigo = codigos[ic++]; });
+    if (juego) { const cs = barajar(juego.slice(0, muestras.length), r); muestras.forEach((m, k) => { m.codigo = cs[k]; }); }
+    else muestras.forEach(m => { m.codigo = codigos[ic++]; });
     const W = williams(muestras.length);
     const mapeos = {}; // un orden aleatorio de muestras por cada bloque de panelistas
     panelistas.forEach((v, pi) => {

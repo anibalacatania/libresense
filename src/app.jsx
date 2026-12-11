@@ -2130,7 +2130,7 @@ function formDesde(est, priv) {
   const prefijo = P.prefijo || (est.ordenFijo && est.tecnica !== 'napping' && fila1 ? String(fila1.CodigoProducto).replace(/\s*\d+$/, '') : 'Vino');
   return {
     nombre: est.nombre, descripcion: est.descripcion || '', cuestionario: est.cuestionario || null, vinosTxt: vinos.join('\n'), porSesion: P.porSesion ?? 8, reps: P.reps ?? (est.sesiones || []).length ?? 1,
-    nPan: P.nPanelistas ?? (est.panelistas || []).length, parejo: !!P.parejo, semilla: P.semilla ?? 1, atrTxt, tecnica: est.tecnica || 'descriptiva',
+    nPan: P.nPanelistas ?? (est.panelistas || []).length, parejo: !!P.parejo, repetirCodigos: !!P.repetirCodigos, semilla: P.semilla ?? 1, atrTxt, tecnica: est.tecnica || 'descriptiva',
     escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugTxt: (est.sugerencias || []).join('\n'), dupTxt: (P.duplicados || []).join('\n'),
     hoja: (est.napping && est.napping.hoja) || 'rect', parcial, focosTxt: parcial ? tareas.join('\n') : 'Aspecto\nAroma\nBoca',
     palabras: (est.napping && est.napping.palabras) || (est.sorting && est.sorting.palabras) || 'opcional',
@@ -2522,6 +2522,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   const [reps, setReps] = useState(F.reps ?? 3);
   const [nPan, setNPan] = useState(F.nPan ?? 16);
   const [parejo, setParejo] = useState(F.parejo ?? false);
+  const [repetirCodigos, setRepetirCodigos] = useState(F.repetirCodigos ?? false);   // RATA: mismo juego de códigos (mismas copas) en todas las sesiones
   const [semilla, setSemilla] = useState(() => F.semilla ?? (Math.floor(Math.random() * 99999) + 1));
   const [atrTxt, setAtrTxt] = useState(F.atrTxt ?? '');
   const [tecnica, setTecnica] = useState((!editar && !base && tecnicaElegida) || (F.tecnica ?? 'descriptiva'));
@@ -2547,6 +2548,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   useEffect(() => { if (editar || base) return; LS.set('pf_form', { nombre, vinosTxt, porSesion, reps, nPan, parejo, semilla, atrTxt, tecnica, escala, ordenAzar, sugTxt, hoja, parcial, focosTxt, palabras, gusto, conIdeal, fijo, prefijo }); },
     [nombre, vinosTxt, porSesion, reps, nPan, parejo, semilla, atrTxt, tecnica, escala, ordenAzar, sugTxt, hoja, parcial, focosTxt, palabras, gusto, conIdeal, fijo, prefijo]);
   const [prev, setPrev] = useState(null);
+  useEffect(() => { setPrev(null); }, [repetirCodigos]);
   const [msg, setMsg] = useState(null);
   const [ocupado, setOcupado] = useState(false);
 
@@ -2566,6 +2568,9 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   const porSesionEf = esFlash ? Math.max(1, vinos.length) : esNap || esSort ? Math.max(1, vinos.length + duplicados.length) : Number(porSesion);
   const dup = vinos.filter((v, i) => vinos.indexOf(v) !== i);
   const conFijo = fijo && (!juntas || esNap);   // orden fijo: "Vino 1, Vino 2…" (ADC, RATA, CATA) o letras A, B, C… (Napping)
+  const nSesionesPrev = !juntas && vinos.length && Number(porSesion) > 0 ? tamaniosSesiones(vinos.length * Number(reps || 1), Number(porSesion), parejo).length : 0;
+  const puedeRepetir = esRata && !conFijo && nSesionesPrev > 1;
+  const conRepetir = puedeRepetir && repetirCodigos;
   const pref = prefijo.replace(/[|]/g, '').replace(/\s+/g, ' ').trim() || 'Vino';
 
   const generar = () => {
@@ -2601,7 +2606,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
       ? generarDiseno({ vinos: [...vinos, ...duplicados.map(d => `${d} (dup)`)], porSesion: porSesionEf, reps: Number(reps), nPanelistas: Number(nPan), parejo: false, semilla: Number(semilla) })
       : conFijo
       ? generarDisenoFijo({ vinos, porSesion: porSesionEf, reps: Number(reps), nPanelistas: Number(nPan), parejo, prefijo: pref })
-      : generarDiseno({ vinos, porSesion: porSesionEf, reps: Number(reps), nPanelistas: Number(nPan), parejo, semilla: Number(semilla) }));
+      : generarDiseno({ vinos, porSesion: porSesionEf, reps: Number(reps), nPanelistas: Number(nPan), parejo, semilla: Number(semilla), repetirCodigos: conRepetir }));
   };
 
   const guardar = async () => {
@@ -2622,7 +2627,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
         sesiones: prev.sesiones.map(s => ({ Sesion: s.Sesion, NMuestras: s.NMuestras, Vinos: s.Vinos })),
         panelistas: Array.from({ length: Number(nPan) }, (_, i) => 'V' + (i + 1)),
         diseno: prev.diseno,
-        parametros: { vinos, duplicados: juntas ? duplicados : [], reps: Number(reps), porSesion: porSesionEf, nPanelistas: Number(nPan), parejo, semilla: Number(semilla), ...(conFijo && !esNap ? { prefijo: pref } : {}) },
+        parametros: { vinos, duplicados: juntas ? duplicados : [], reps: Number(reps), porSesion: porSesionEf, nPanelistas: Number(nPan), parejo, semilla: Number(semilla), ...(conFijo && !esNap ? { prefijo: pref } : {}), ...(conRepetir ? { repetirCodigos: true } : {}) },
       };
       if (editar) { await datos.editarEstudio(editar.eid, campos); creado(editar.eid); return; }
       const id = await datos.crearEstudio(campos);
@@ -2787,6 +2792,15 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
             <input type="checkbox" checked={parejo} onChange={e => setParejo(e.target.checked)} className="w-4 h-4" />
             Repartir parejo entre sesiones (ej. 24 muestras de a 7 → 6+6+6+6 en vez de 7+7+7+3)
           </label>}
+          {puedeRepetir && (
+            <div className={`rounded-lg p-3 ${repetirCodigos ? 'bg-amber-50 border border-amber-200' : ''}`} data-repetir-codigos>
+              <label className="flex items-start gap-2 text-sm text-gray-700">
+                <input type="checkbox" checked={repetirCodigos} onChange={e => setRepetirCodigos(e.target.checked)} className="w-4 h-4 mt-0.5" />
+                <span><b>Repetir los códigos en todas las sesiones</b> (se usan las mismas copas): cada sesión usa el mismo juego de códigos de 3 cifras, repartidos entre sus vinos.</span>
+              </label>
+              {repetirCodigos && <p className="mt-2 ml-6 text-xs text-amber-800">Un mismo código va a corresponder a vinos distintos en cada sesión: en la planilla de servicio y en los resultados,
+                el vino se identifica por la sesión y el código (o por la columna NombreProducto). Si un vino se repite en otra sesión, puede tocarle el mismo código o uno distinto.</p>}
+            </div>)}
           {(!juntas || esNap) && (
             <div className={`rounded-lg p-3 ${fijo ? 'bg-amber-50 border border-amber-200' : ''}`}>
               <label className="flex items-start gap-2 text-sm text-gray-700">
@@ -3314,6 +3328,8 @@ function Servicio({ est, priv }) {
             </div>)))}</div>
         </div>
       ) : (<>
+      {priv.parametros && priv.parametros.repetirCodigos && est.sesiones.length > 1 &&
+        <p className="mt-3 text-sm rounded-lg bg-amber-50 border border-amber-200 text-amber-900 p-2">Los códigos se repiten en todas las sesiones con <b>otros vinos</b>: usá esta planilla solo para esta sesión, y vaciá y enjuagá las copas antes de servir la siguiente.</p>}
       <h3 className="font-semibold mt-4 mb-2">{est.ordenFijo ? 'Orden de servicio (igual para todos los panelistas)' : 'Orden de servicio (vino → código)'}</h3>
       <table className="text-sm border mb-6">
         <thead className="bg-gray-100"><tr><th className="p-2 border">Vino</th><th className="p-2 border">Repetición</th><th className="p-2 border">Código</th></tr></thead>
