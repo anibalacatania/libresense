@@ -209,7 +209,7 @@ function limpiarEstudio(d) {
   return {
     nombre: d.nombre || 'Estudio', descripcion: d.descripcion || '', tecnica: d.tecnica || 'descriptiva', activo: !!d.activo,
     atributos: d.atributos || [], sesiones: d.sesiones || [], panelistas: d.panelistas || [],
-    estructura: d.estructura || null, escala: d.escala || 3, ordenAzar: !!d.ordenAzar, sugerencias: d.sugerencias || [], napping: d.napping || null, cata: d.cata || null, sorting: d.sorting || null, concurso: d.concurso || null, triangular: d.triangular || null, cuestionario: d.cuestionario || null, conNombre: !!d.conNombre, ordenFijo: !!d.ordenFijo, compartido: d.compartido || [], accesoHash: d.accesoHash || '', carpeta: d.carpeta || '', reinicio: d.reinicio || 0, dueno: d.dueno || '',
+    estructura: d.estructura || null, escala: d.escala || 3, ordenAzar: !!d.ordenAzar, sugerencias: d.sugerencias || [], napping: d.napping || null, cata: d.cata || null, sorting: d.sorting || null, concurso: d.concurso || null, triangular: d.triangular || null, cuestionario: d.cuestionario || null, conNombre: !!d.conNombre, github: d.github || null, ordenFijo: !!d.ordenFijo, compartido: d.compartido || [], accesoHash: d.accesoHash || '', carpeta: d.carpeta || '', reinicio: d.reinicio || 0, dueno: d.dueno || '',
     creado: d.creado && d.creado.toDate ? d.creado.toDate().toISOString() : null,
   };
 }

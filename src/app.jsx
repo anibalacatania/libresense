@@ -11,6 +11,7 @@ import { resultadosConcurso } from './concurso.js';
 import { TECNICAS, nombreTecnica, palabraLista, etiquetasRata, parsearDescriptores, bloquesDe, rangosDesdePosiciones, HOJAS, claveX, claveY } from './tecnicas.js';
 import { analizar, afm } from './analisis.js';
 import { LIMITE_GRATIS, LIMITE_ESCRITURAS } from './tamanio.js';
+import { configGithub, guardarConfigGithub, probarGithub, subirAGithub } from './github.js';
 
 // ---- almacenamiento local seguro (copias para mostrar la app al instante)
 // manual de uso (PDF), publicado junto con la app
@@ -1840,7 +1841,7 @@ function AdminApp() {
           </div>
         </div>
         {vista.tipo === 'lista' && <ListaEstudios rol={rol} yo={usuario.email} donde={vista.donde} setDonde={(d, rep) => setVista({ tipo: 'lista', donde: d }, rep)}
-          abrir={id => setVista({ tipo: 'estudio', id })} nuevo={() => setVista({ tipo: 'nuevo' })} editar={id => setVista({ tipo: 'editar', id, desde: 'lista' })} duplicar={id => setVista({ tipo: 'duplicar', id })} />}
+          abrir={id => setVista({ tipo: 'estudio', id })} nuevo={() => setVista({ tipo: 'nuevo' })} editar={id => setVista({ tipo: 'editar', id, desde: 'lista' })} duplicar={id => setVista({ tipo: 'duplicar', id })} irAUso={() => setVista({ tipo: 'uso' })} />}
         {vista.tipo === 'duplicar' && <DuplicarEstudio key={vista.id} eid={vista.id} creado={id => setVista({ tipo: 'estudio', id }, true)}
           cancelar={() => navegoEnApp ? history.back() : setVista({ tipo: 'lista' }, true)} />}
         {vista.tipo === 'editar' && <EditarEstudio key={vista.id} eid={vista.id} listo={id => setVista({ tipo: 'estudio', id }, true)}
@@ -1850,7 +1851,7 @@ function AdminApp() {
         {vista.tipo === 'estudio' && <EstudioAdmin key={vista.id} eid={vista.id} rol={rol} yo={usuario.email} tab={vista.tab} setTab={t => setVista({ ...vista, tab: t })}
           volver={(carpeta, rep) => setVista({ tipo: 'lista', donde: carpeta || '' }, rep)} editar={() => setVista({ tipo: 'editar', id: vista.id, desde: 'estudio' })} />}
         {vista.tipo === 'admins' && rol === 'super' && <Administradores yo={usuario.email} />}
-        {vista.tipo === 'uso' && rol === 'super' && <div><h2 className="text-xl font-bold text-gray-800 mb-4">Uso de Firebase</h2><Almacenamiento grande /></div>}
+        {vista.tipo === 'uso' && rol === 'super' && <div><h2 className="text-xl font-bold text-gray-800 mb-4">Uso de Firebase</h2><Almacenamiento grande /><ConfigGithub /></div>}
       </div>
     </div>
   );
@@ -1874,6 +1875,7 @@ function MenuEstudio({ e, acciones }) {
         <div role="menu" className="absolute right-0 bottom-9 z-40 w-56 bg-white rounded-xl shadow-xl border border-gray-200 py-1">
           {item('✏️ Editar', acciones.editar)}
           {item('⧉ Duplicar', acciones.duplicar)}
+          {acciones.github && item('📦 Guardar en GitHub', acciones.github)}
           {e.carpeta
             ? <>{item('📁 Mover a otra carpeta', acciones.archivar)}{item('↩ Desarchivar', acciones.desarchivar)}</>
             : item('🗄 Archivar', acciones.archivar)}
@@ -1933,7 +1935,11 @@ function TarjetaEstudio({ e, rol, yo, abrir, acciones }) {
       <div className="flex items-end justify-between gap-2 mt-1">
         <p className="text-xs text-gray-400">{e.creado && <>Creado {new Date(e.creado).toLocaleDateString('es-AR')}</>}
           {rol === 'super' && (e.dueno ? <> · por <b className="text-gray-500">{e.dueno === yo ? 'vos' : e.dueno}</b></> : <span title="Creado antes de que existieran los roles"> · creador sin registrar</span>)}</p>
-        {editable && <MenuEstudio e={e} acciones={acciones} />}
+        <span className="flex items-center gap-1">
+          {e.github && rol === 'super' && <a href={e.github.url} target="_blank" rel="noopener" onClick={ev => ev.stopPropagation()} title={`Respaldado en GitHub el ${new Date(e.github.fecha).toLocaleString('es-AR')}`}
+            className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-900 text-white hover:bg-black" data-github>📦 {new Date(e.github.fecha).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })}</a>}
+          {editable && <MenuEstudio e={e} acciones={acciones} />}
+        </span>
       </div>
       {rol === 'super' && (e.compartido || []).length > 0 && <p className="text-xs text-sky-700 mt-1">Compartido con {e.compartido.join(', ')}</p>}
       {rol !== 'super' && e.dueno !== yo && <p className="text-xs mt-1"><span className="bg-sky-100 text-sky-800 font-semibold rounded-full px-2 py-0.5">Compartido con vos · solo lectura</span></p>}
@@ -2043,13 +2049,14 @@ function Almacenamiento({ grande = false }) {
   );
 }
 
-function ListaEstudios({ abrir, nuevo, editar, duplicar, rol, yo, donde = '', setDonde }) {
+function ListaEstudios({ abrir, nuevo, editar, duplicar, irAUso, rol, yo, donde = '', setDonde }) {
   const [lista, setLista] = useState(null);
   const [msg, setMsg] = useState(null);
   // donde (viene de la ruta): '' = principal · '*' = archivados · nombre de carpeta
   const [dialogo, setDialogo] = useState(null);
   const [renombrando, setRenombrando] = useState(null);
   const [borrarDe, setBorrarDe] = useState(null);
+  const [githubDe, setGithubDe] = useState(null);
   // el administrador total ve todos; los demás, solo los que crearon (además lo controlan las reglas de Firebase)
   // y los que el administrador total compartió con ellos (solo lectura)
   const cargar = () => datos.listarEstudios().then(l => setLista(rol === 'super' ? l : l.filter(e => e.dueno === yo || (e.compartido || []).includes(yo)))).catch(e => setMsg({ t: 'error', m: textoError(e) }));
@@ -2061,7 +2068,7 @@ function ListaEstudios({ abrir, nuevo, editar, duplicar, rol, yo, donde = '', se
       setRenombrando(null); setDonde(n, true); cargar(); } catch (er) { setMsg({ t: 'error', m: textoError(er) }); }
   };
   const activar = async e => { try { await datos.actualizarEstudio(e.id, { activo: !e.activo }); setMsg({ t: 'ok', m: `“${e.nombre}” ${e.activo ? 'quedó cerrado: ya no aparece para los panelistas.' : 'está abierto de nuevo para los panelistas.'}` }); cargar(); } catch (er) { setMsg({ t: 'error', m: textoError(er) }); } };
-  const acciones = { editar: e => editar(e.id), duplicar: e => duplicar(e.id), archivar: setDialogo, desarchivar, activar, borrarDatos: setBorrarDe };
+  const acciones = { ...(rol === 'super' ? { github: setGithubDe } : {}), editar: e => editar(e.id), duplicar: e => duplicar(e.id), archivar: setDialogo, desarchivar, activar, borrarDatos: setBorrarDe };
   const tarjetas = l => <div className="grid sm:grid-cols-2 gap-3">{l.map(e => <TarjetaEstudio key={e.id} e={e} rol={rol} yo={yo} abrir={abrir} acciones={acciones} />)}</div>;
   if (!lista) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
   const carpetas = carpetasDe(lista);
@@ -2111,6 +2118,7 @@ function ListaEstudios({ abrir, nuevo, editar, duplicar, rol, yo, donde = '', se
         </div>
         {tarjetas(enCarpeta)}
       </>)}
+      {githubDe && <GuardarGithubDialogo estudio={githubDe} cerrar={() => setGithubDe(null)} listo={() => cargar()} irAConfig={() => { setGithubDe(null); irAUso && irAUso(); }} />}
       {borrarDe && <BorrarDatosDialogo estudio={borrarDe} cerrar={() => setBorrarDe(null)}
         listo={n => { setMsg({ t: 'ok', m: `Se borraron ${n} respuestas de “${borrarDe.nombre}”. El estudio quedó vacío y listo para usar.` }); setBorrarDe(null); cargar(); }} />}
       {dialogo && <ArchivarDialogo estudio={dialogo} carpetas={carpetas.filter(c => c !== dialogo.carpeta)} cerrar={() => setDialogo(null)}
@@ -3874,6 +3882,151 @@ function columnasResultados(est) {
   const conGusto = est.tecnica === 'cata' && !(est.cata && est.cata.gusto === false);
   const esCon = est.tecnica === 'concurso';
   return ['Estudio', 'Sesion', 'Valuador', ...(est.ordenFijo || esCon || est.conNombre ? ['Nombre'] : []), 'Orden', 'NombreProducto', 'Rep', 'CodigoProducto', ...(esCon ? ['Categoria'] : []), 'timestamp', ...(conGusto ? [GUSTO] : []), ...est.atributos, ...(esCon ? ['Total', 'Eliminado', 'Observaciones'] : [])];
+}
+
+// ---- respaldo de un estudio en GitHub: una carpeta con README.md (qué es el estudio), los datos y una copia completa
+const slugCarpeta = e => `${nombreArchivo(e.nombre).toLowerCase()}-${e.id.slice(0, 6)}`;
+async function armarRespaldo(e) {
+  const [priv, resp, nombres] = await Promise.all([datos.disenoPrivado(e.id), datos.respuestasEstudio(e.id), datos.nombresPanelistas(e.id).catch(() => ({}))]);
+  const perf = e.cuestionario ? await datos.perfilesEstudio(e.id).catch(() => []) : [];
+  let filas, cols;
+  if (e.tecnica === 'triangular') { filas = filasTriangular(e, priv, resp, nombres); cols = COLS_TRIANGULAR; }
+  else if (['descriptiva', 'rata', 'cata', 'concurso'].includes(e.tecnica)) { filas = filasResultados(e, priv, resp, nombres); cols = columnasResultados(e); }
+  else {
+    const prod = {}; priv.filas.forEach(f => { prod[`${f.Sesion}|${f.Valuador}|${f.Orden}`] = f; });
+    const claves = [...new Set(resp.flatMap(r => Object.keys(r.valores || {})))].sort();
+    filas = resp.map(r => { const f = prod[`${r.Sesion}|${r.Valuador}|${r.Orden}`] || {};
+      return { Estudio: e.nombre, Sesion: r.Sesion, Valuador: r.Valuador, Nombre: nombres[r.Valuador] || '', Orden: r.Orden, CodigoProducto: r.CodigoProducto,
+        NombreProducto: f.NombreProducto || '', Rep: f.Rep || '', timestamp: r.ts, ...Object.fromEntries(claves.map(k => [k, textoValor((r.valores || {})[k])])) }; });
+    cols = ['Estudio', 'Sesion', 'Valuador', 'Nombre', 'Orden', 'CodigoProducto', 'NombreProducto', 'Rep', 'timestamp', ...claves];
+  }
+  const diseno = [...priv.filas].sort((a, b) => ordenNatural(a.Sesion, b.Sesion) || ordenNatural(a.Valuador, b.Valuador) || a.Orden - b.Orden)
+    .map(f => ({ Sesion: f.Sesion, Valuador: f.Valuador, Nombre: nombres[f.Valuador] || '', Orden: f.Orden, CodigoProducto: f.CodigoProducto, NombreProducto: f.NombreProducto, Rep: f.Rep }));
+  const P = priv.parametros || {};
+  const vinos = P.vinos || [...new Set(priv.filas.map(f => f.NombreProducto))];
+  const hoy = new Date();
+  const fecha = d => (d ? new Date(d).toLocaleDateString('es-AR') : '—');
+  const bloque = (...l) => l.filter(x => x != null && x !== false && x !== '').join('\n');
+  const md = [
+    `# ${e.nombre}`,
+    e.descripcion || '',
+    bloque('| | |', '|---|---|',
+      `| Técnica | ${nombreTecnica(e.tecnica)} |`,
+      `| Estado | ${e.activo ? 'Activo' : 'Cerrado'}${e.carpeta ? ` · archivado en “${e.carpeta}”` : ''} |`,
+      `| Creado | ${fecha(e.creado)}${e.dueno ? ` por ${e.dueno}` : ''} |`,
+      `| Sesiones | ${e.sesiones.length} |`, `| Panelistas | ${e.panelistas.length}${Object.keys(nombres).length ? ` (${Object.keys(nombres).length} con nombre)` : ''} |`,
+      `| Muestras | ${vinos.length}${P.reps > 1 ? ` × ${P.reps} repeticiones` : ''} |`,
+      `| Respuestas | ${resp.length} |`, e.cuestionario && `| Cuestionario del consumidor | ${perf.length} ${perf.length === 1 ? 'persona respondió' : 'personas respondieron'} |`,
+      `| Respaldo | ${hoy.toLocaleString('es-AR')} |`),
+    '## Muestras', vinos.map(v => `- ${v}`).join('\n'),
+    e.atributos && e.atributos.length ? `## ${e.tecnica === 'concurso' ? 'Criterios de la ficha' : 'Atributos'}\n\n${e.atributos.map(a => `- ${a}`).join('\n')}` : '',
+    P.pares ? `## Pares\n\n${P.pares.map((p, i) => `${i + 1}. ${p.a} vs ${p.b}`).join('\n')}` : '',
+    e.cuestionario ? `## Cuestionario del consumidor\n\n${e.cuestionario.preguntas.map(q => `- ${q.texto}${q.opciones.length ? ` (${q.opciones.join(' / ')})` : ''}`).join('\n')}` : '',
+    '## Archivos',
+    bloque('- `respuestas.csv`: las respuestas (el mismo archivo de la pestaña Resultados; separador coma, para R).',
+      '- `diseno.csv`: el orden de servicio (sesión, panelista, orden, código y vino).',
+      perf.length && '- `cuestionario.csv`: respuestas al cuestionario del consumidor.',
+      '- `respaldo.json`: copia completa del estudio (para restaurar o para otro análisis).'),
+    '_Generado por LibreSense · desarrollada por Aníbal Catania._',
+  ].filter(Boolean).join('\n\n') + '\n';
+  const carpeta = `estudios/${slugCarpeta(e)}`;
+  const archivos = {
+    [`${carpeta}/README.md`]: md,
+    [`${carpeta}/respuestas.csv`]: aCSV(filas, cols, ',', false),
+    [`${carpeta}/diseno.csv`]: aCSV(diseno, ['Sesion', 'Valuador', 'Nombre', 'Orden', 'CodigoProducto', 'NombreProducto', 'Rep'], ',', false),
+    [`${carpeta}/respaldo.json`]: JSON.stringify({ app: 'LibreSense', fecha: hoy.toISOString(), estudio: e, diseno: priv, respuestas: resp, cuestionario: perf, nombres }, null, 1),
+  };
+  if (perf.length) archivos[`${carpeta}/cuestionario.csv`] = aCSV(perf.map(p => ({ Valuador: p.Valuador, Nombre: nombres[p.Valuador] || '', ...Object.fromEntries(e.cuestionario.preguntas.map(q => [q.texto, p.valores[q.id] || ''])) })),
+    ['Valuador', 'Nombre', ...e.cuestionario.preguntas.map(q => q.texto)], ',', false);
+  const resumen = { id: e.id, nombre: e.nombre, carpeta, tecnica: nombreTecnica(e.tecnica), descripcion: e.descripcion || '', creado: e.creado || '', dueno: e.dueno || '', respuestas: resp.length, respaldo: hoy.toISOString() };
+  return { carpeta, archivos, resumen };
+}
+const readmeGeneral = indice => ['# Respaldos de LibreSense', '', 'Una carpeta por estudio, con su README, las respuestas, el diseño y una copia completa. Este archivo se actualiza solo en cada respaldo.', '',
+  '| Estudio | Técnica | Creado | Respuestas | Último respaldo |', '|---|---|---|---|---|',
+  ...[...indice].sort((a, b) => String(b.respaldo).localeCompare(String(a.respaldo))).map(x =>
+    `| [${x.nombre.replace(/\|/g, '/')}](${encodeURI(x.carpeta)}/) | ${x.tecnica} | ${x.creado ? new Date(x.creado).toLocaleDateString('es-AR') : ''} | ${x.respuestas} | ${new Date(x.respaldo).toLocaleString('es-AR')} |`), ''].join('\n');
+
+function GuardarGithubDialogo({ estudio, cerrar, listo, irAConfig }) {
+  const cfg = configGithub();
+  const [estado, setEstado] = useState(cfg ? 'listo' : 'sinConfig');
+  const [res, setRes] = useState(null);
+  const [error, setError] = useState('');
+  const subir = async () => {
+    setEstado('subiendo'); setError('');
+    try {
+      const { carpeta, archivos, resumen } = await armarRespaldo(estudio);
+      const r = await subirAGithub(cfg, archivos, `Respaldo: ${estudio.nombre} (${resumen.respuestas} respuestas)`,
+        indice => { const nuevo = [...indice.filter(x => x.id !== estudio.id), resumen]; return { archivosExtra: { 'estudios.json': JSON.stringify(nuevo, null, 1), 'README.md': readmeGeneral(nuevo) } }; });
+      const enlace = `${r.url}/tree/${r.rama}/${carpeta}`;
+      await datos.actualizarEstudio(estudio.id, { github: { url: enlace, fecha: Date.now() } }).catch(() => {});
+      setRes({ ...r, enlace, n: resumen.respuestas }); setEstado('hecho'); listo && listo();
+    } catch (e) { setError(e.message || String(e)); setEstado('listo'); }
+  };
+  return (
+    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={cerrar}>
+      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md" onClick={e => e.stopPropagation()} role="dialog" aria-label="Guardar en GitHub">
+        <h3 className="text-lg font-bold text-gray-800 mb-2">📦 Guardar en GitHub: {estudio.nombre}</h3>
+        {estado === 'sinConfig' && <>
+          <p className="text-sm text-gray-700">Primero hay que conectar LibreSense con tu repositorio de respaldos (se hace una sola vez en cada computadora).</p>
+          <div className="flex justify-end gap-2 mt-4"><button onClick={cerrar} className={btn + ' bg-gray-100'}>Cancelar</button>
+            <button onClick={irAConfig} className={btn + ' bg-purple-600 text-white'}>Configurar GitHub</button></div>
+        </>}
+        {(estado === 'listo' || estado === 'subiendo') && <>
+          <p className="text-sm text-gray-700">Se guarda en <b>{cfg.repo}</b>, en la carpeta <code className="text-xs bg-gray-100 px-1 rounded">estudios/{slugCarpeta(estudio)}</code>: un README con la descripción,
+            la técnica y los datos del estudio, las respuestas y el diseño en CSV, y una copia completa. Si ya estaba guardado, se actualiza (GitHub conserva las versiones anteriores).</p>
+          {estudio.github && <p className="text-xs text-gray-500 mt-2">Último respaldo: {new Date(estudio.github.fecha).toLocaleString('es-AR')}.</p>}
+          {error && <p className="text-sm text-red-600 mt-3">{error}</p>}
+          <div className="flex justify-end gap-2 mt-4"><button onClick={cerrar} className={btn + ' bg-gray-100'}>Cancelar</button>
+            <button onClick={subir} disabled={estado === 'subiendo'} className={btn + ' bg-gray-900 hover:bg-black text-white'}>{estado === 'subiendo' ? 'Guardando…' : 'Guardar en GitHub'}</button></div>
+        </>}
+        {estado === 'hecho' && res && <>
+          <p className="text-sm text-gray-700">Listo: se guardaron el estudio y sus {res.n} respuestas{res.privado ? ' en el repositorio privado' : ''}.</p>
+          {!res.privado && <p className="text-sm text-amber-700 mt-2">⚠️ El repositorio es <b>público</b>: cualquiera puede ver estos datos. Conviene hacerlo privado en GitHub (Settings → Change visibility).</p>}
+          <a href={res.enlace} target="_blank" rel="noopener" className="inline-block mt-3 text-purple-700 hover:underline text-sm" data-enlace-github>Ver la carpeta en GitHub ↗</a>
+          <div className="flex justify-end mt-4"><button onClick={cerrar} className={btn + ' bg-gray-100'}>Cerrar</button></div>
+        </>}
+      </div>
+    </div>
+  );
+}
+
+function ConfigGithub() {
+  const cfg0 = configGithub();
+  const [repo, setRepo] = useState((cfg0 && cfg0.repo) || 'libresense-respaldos');
+  const [token, setToken] = useState('');
+  const [info, setInfo] = useState(cfg0 && cfg0.usuario ? cfg0 : null);
+  const [msg, setMsg] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+  const probar = async () => {
+    setOcupado(true); setMsg(null);
+    const tk = token.trim() || (cfg0 && cfg0.token);
+    try { const r = await probarGithub({ token: tk, repo: repo.trim() }); const c = { token: tk, repo: r.repo, usuario: r.usuario, url: r.url, privado: r.privado };
+      guardarConfigGithub(c); setInfo(c); setToken('');
+      setMsg({ t: r.privado ? 'ok' : 'error', m: r.privado ? `Conectado con ${r.usuario}/${r.repo} (privado). Ya podés usar “Guardar en GitHub” en el menú ⋮ de cada estudio.` : `Conectado, pero ${r.usuario}/${r.repo} es PÚBLICO: hacelo privado en GitHub antes de guardar datos.` }); }
+    catch (e) { setMsg({ t: 'error', m: e.message }); }
+    finally { setOcupado(false); }
+  };
+  return (
+    <section className="mt-10 pt-6 border-t max-w-4xl" data-config-github>
+      <h2 className="text-xl font-bold text-gray-800 mb-1">Respaldo en GitHub</h2>
+      <p className="text-sm text-gray-600 mb-3">Guarda los estudios importantes en un repositorio privado tuyo, con una carpeta por estudio. Se usa desde el menú ⋮ de cada estudio → <b>Guardar en GitHub</b>.</p>
+      {info && <p className="text-sm mb-3">Conectado con <a href={info.url} target="_blank" rel="noopener" className="text-purple-700 hover:underline font-semibold">{info.usuario}/{info.repo}</a>
+        {info.privado ? ' · privado' : <b className="text-amber-700"> · público</b>} · el token está guardado solo en este navegador.</p>}
+      <ol className="text-sm text-gray-700 list-decimal ml-5 space-y-1 mb-3">
+        <li>Creá un repositorio <b>privado</b> llamado <code>libresense-respaldos</code> en <a href="https://github.com/new" target="_blank" rel="noopener" className="text-purple-700 hover:underline">github.com/new</a>.</li>
+        <li>Creá un token en <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" className="text-purple-700 hover:underline">GitHub → tokens fine-grained</a>: en <i>Repository access</i> elegí <i>Only select repositories</i> → ese repositorio, y en <i>Permissions → Contents</i> elegí <i>Read and write</i>.</li>
+        <li>Pegá el token acá y tocá <b>Probar y guardar</b>.</li>
+      </ol>
+      <div className="grid sm:grid-cols-[1fr_2fr_auto] gap-2 items-end">
+        <label className="text-sm">Repositorio<input className={inp} value={repo} onChange={e => setRepo(e.target.value)} /></label>
+        <label className="text-sm">Token {info && <span className="text-gray-400">(dejalo vacío para usar el guardado)</span>}
+          <input className={inp + ' font-mono'} type="password" autoComplete="off" value={token} onChange={e => setToken(e.target.value)} placeholder="github_pat_…" /></label>
+        <button onClick={probar} disabled={ocupado || !repo.trim() || (!token.trim() && !info)} className={btn + ' bg-gray-900 hover:bg-black text-white'}>{ocupado ? 'Probando…' : 'Probar y guardar'}</button>
+      </div>
+      {info && <button onClick={() => { guardarConfigGithub(null); setInfo(null); setMsg({ t: 'ok', m: 'Se borró el token de este navegador.' }); }} className="text-sm text-red-600 hover:underline mt-2">Olvidar el token en este navegador</button>}
+      <Mensaje msg={msg}/>
+    </section>
+  );
 }
 
 // ---- descargar los datos de todos los estudios (los que este administrador puede ver) en un ZIP
