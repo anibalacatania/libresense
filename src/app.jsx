@@ -191,8 +191,17 @@ function PanelApp() {
   // para mostrarle sus puntajes y dejarlo volver a cualquier muestra y corregirla
   const claveFichas = s => `pf_con_${eid}_${(estudio && estudio.reinicio) || 0}.${(progreso && progreso._reinicio) || 0}_${valuador}_${s}`;
 
+  // opción "Sesiones en orden": una sesión se habilita cuando están completas todas las anteriores
+  // (si ya la había empezado antes de que se activara la opción, la puede terminar)
+  const sesionPendienteAntes = s => {
+    if (!estudio || !estudio.sesionesEnOrden) return null;
+    const i = misSesiones.findIndex(x => x.Sesion === s.Sesion);
+    if (i <= 0 || respondidas(s.Sesion).size > 0) return null;
+    return misSesiones.slice(0, i).find(x => respondidas(x.Sesion).size < x.filas.length) || null;
+  };
   const abrirSesion = (s, saltarPerfil = false) => {
     setAviso('');
+    if (sesionPendienteAntes(s)) return;
     if (cuest && cuest.momento === 'inicio' && !perfilHecho && !saltarPerfil) { setSesionTrasPerfil(s); setVista('cuestionario'); window.scrollTo(0, 0); return; }
     const hechas = respondidas(s.Sesion);
     const primera = s.filas.findIndex(f => !hechas.has(f.Orden));
@@ -369,10 +378,12 @@ function PanelApp() {
               {misSesiones.map(s => {
                 const n = s.filas.length, h = respondidas(s.Sesion).size;
                 const completa = h >= n, enCurso = h > 0 && !completa;
+                const antes = !completa && !enCurso ? sesionPendienteAntes(s) : null;
                 return (
-                  <button key={s.Sesion} disabled={completa && !esConcurso} onClick={() => abrirSesion(s)}
+                  <button key={s.Sesion} disabled={(completa && !esConcurso) || !!antes} onClick={() => abrirSesion(s)} data-sesion={s.Sesion}
                     className={`w-full text-left rounded-xl p-4 border-2 flex items-center justify-between transition-all ${
-                      completa ? `bg-gray-100 border-gray-200 text-gray-400 ${esConcurso ? 'hover:border-emerald-400' : 'cursor-not-allowed'}`
+                      antes ? 'bg-gray-50 border-gray-200 text-gray-400 cursor-not-allowed'
+                      : completa ? `bg-gray-100 border-gray-200 text-gray-400 ${esConcurso ? 'hover:border-emerald-400' : 'cursor-not-allowed'}`
                       : enCurso ? 'bg-amber-50 border-amber-300 hover:border-amber-500'
                       : 'bg-white border-purple-200 hover:border-purple-500 hover:shadow'}`}>
                     <div>
@@ -380,7 +391,8 @@ function PanelApp() {
                       <p className="text-sm">{n} {esTriangular ? (n === 1 ? 'tríada' : 'tríadas') : 'muestras'}</p>
                     </div>
                     <div className="text-right">
-                      {completa ? <span className="flex items-center gap-1 font-semibold text-emerald-600"><span className="w-6 h-6 inline-block"><Check/></span> Completada{esConcurso && <span className="text-xs font-normal text-gray-500 ml-1">· revisar</span>}</span>
+                      {antes ? <span className="text-sm font-semibold text-gray-500">🔒 Primero terminá la {esConcurso ? 'serie' : 'sesión'} {antes.Sesion.replace(/^S/, '')}</span>
+                        : completa ? <span className="flex items-center gap-1 font-semibold text-emerald-600"><span className="w-6 h-6 inline-block"><Check/></span> Completada{esConcurso && <span className="text-xs font-normal text-gray-500 ml-1">· revisar</span>}</span>
                         : enCurso ? <span className="font-semibold text-amber-600">En curso {h}/{n}</span>
                         : <span className="font-semibold text-purple-600">Comenzar →</span>}
                     </div>
@@ -4847,6 +4859,30 @@ res <- fast(f, sep.words = " ")                # FAST: MCA + análisis de las pa
 }
 
 // Código de acceso del estudio (opcional; por defecto no se pide)
+function SesionesEnOrdenConfig({ eid, est, recargar }) {
+  const [ocupado, setOcupado] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const cambiar = async v => {
+    setOcupado(true); setMsg(null);
+    try { await datos.actualizarEstudio(eid, { sesionesEnOrden: v }); await recargar();
+      setMsg({ t: 'ok', m: v ? 'Listo: cada panelista va a poder abrir una sesión solo cuando haya terminado las anteriores.' : 'Listo: los panelistas pueden hacer las sesiones en cualquier orden.' }); }
+    catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
+    finally { setOcupado(false); }
+  };
+  const palabra = est.tecnica === 'concurso' ? 'serie' : 'sesión';
+  return (
+    <section data-sesiones-en-orden>
+      <h3 className="font-bold text-gray-800 mb-2">Orden de las {palabra === 'serie' ? 'series' : 'sesiones'}</h3>
+      <label className="flex items-start gap-2 text-sm text-gray-700">
+        <input type="checkbox" checked={!!est.sesionesEnOrden} disabled={ocupado} onChange={e => cambiar(e.target.checked)} className="w-4 h-4 mt-0.5" />
+        <span><b>Hacer las {palabra === 'serie' ? 'series' : 'sesiones'} en orden</b>: un panelista no puede empezar la {palabra} 2 sin haber terminado la 1, ni la 3 sin la 2, y así.
+          <span className="block text-xs text-gray-500 mt-1">Se puede activar o desactivar en cualquier momento, sin borrar respuestas. Si alguien ya había empezado una {palabra} más adelante, la puede terminar.</span></span>
+      </label>
+      <Mensaje msg={msg}/>
+    </section>
+  );
+}
+
 function AccesoConfig({ eid, est, recargar }) {
   const activo = !!est.accesoHash;
   const [codigo, setCodigo] = useState('');
@@ -5022,6 +5058,7 @@ function Configuracion({ eid, est, rol, recargar, borrado, editar }) {
         <p className="text-sm text-gray-600 mb-2">Guarda este estudio en tu repositorio privado de respaldos (una carpeta con su README, las respuestas, el diseño y una copia completa).</p>
         <BarraGithub est={est} recargar={recargar} simple />
       </section>}
+      {est.sesiones.length > 1 && <SesionesEnOrdenConfig eid={eid} est={est} recargar={recargar} />}
       {est.tecnica !== 'concurso' && <CuestionarioConfig eid={eid} est={est} recargar={recargar} />}
       <AccesoConfig eid={eid} est={est} recargar={recargar} />
       <section>
