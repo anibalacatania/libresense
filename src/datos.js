@@ -231,7 +231,7 @@ function docsDiseno(est) {
   return {
     estudio: {
       nombre: est.nombre, descripcion: est.descripcion || '', tecnica: est.tecnica || 'descriptiva', atributos: est.atributos,
-      estructura: est.estructura || null, escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugerencias: est.sugerencias || [], napping: est.napping || null, cata: est.cata || null, sorting: est.sorting || null, concurso: est.concurso || null, triangular: est.triangular || null, cuestionario: est.cuestionario || null, conNombre: !!est.conNombre, ordenFijo: !!est.ordenFijo,
+      estructura: est.estructura || null, escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugerencias: est.sugerencias || [], napping: est.napping || null, cata: est.cata || null, sorting: est.sorting || null, concurso: est.concurso || null, triangular: est.triangular || null, cuestionario: est.cuestionario || null, conNombre: !!est.conNombre, sesionesEnOrden: !!est.sesionesEnOrden, ordenFijo: !!est.ordenFijo,
       sesiones: est.sesiones.map(s => ({ Sesion: s.Sesion, NMuestras: s.NMuestras })),
       panelistas: est.panelistas,
     },
