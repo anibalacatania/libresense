@@ -2796,10 +2796,15 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
             <div className={`rounded-lg p-3 ${repetirCodigos ? 'bg-amber-50 border border-amber-200' : ''}`} data-repetir-codigos>
               <label className="flex items-start gap-2 text-sm text-gray-700">
                 <input type="checkbox" checked={repetirCodigos} onChange={e => setRepetirCodigos(e.target.checked)} className="w-4 h-4 mt-0.5" />
-                <span><b>Repetir los códigos en todas las sesiones</b> (se usan las mismas copas): cada sesión usa el mismo juego de códigos de 3 cifras, repartidos entre sus vinos.</span>
+                <span><b>Repetir los códigos en todas las sesiones</b> (se usan las mismas copas): todas las sesiones usan el mismo juego de códigos de 3 cifras.
+                  Un vino que se repite conserva su código; los vinos nuevos toman los códigos libres.</span>
               </label>
-              {repetirCodigos && <p className="mt-2 ml-6 text-xs text-amber-800">Un mismo código va a corresponder a vinos distintos en cada sesión: en la planilla de servicio y en los resultados,
-                el vino se identifica por la sesión y el código (o por la columna NombreProducto). Si un vino se repite en otra sesión, puede tocarle el mismo código o uno distinto.</p>}
+              {repetirCodigos && <div className="mt-2 ml-6 text-xs text-amber-800 space-y-1">
+                {Number(reps) > 1 && <p>Con repeticiones, el panelista sabe que la misma copa es el mismo vino que en la sesión anterior y puede tender a repetir el puntaje:
+                  sirve para fines prácticos o didácticos, pero la repetibilidad del panel va a quedar sobrestimada.</p>}
+                {vinos.length > Math.max(1, Number(porSesion)) && <p>Como no todos los vinos entran en una sesión, un mismo código puede corresponder a vinos distintos en distintas sesiones:
+                  en los resultados, el vino se identifica por la sesión y el código (o por la columna NombreProducto).</p>}
+              </div>}
             </div>)}
           {(!juntas || esNap) && (
             <div className={`rounded-lg p-3 ${fijo ? 'bg-amber-50 border border-amber-200' : ''}`}>
@@ -3329,7 +3334,8 @@ function Servicio({ est, priv }) {
         </div>
       ) : (<>
       {priv.parametros && priv.parametros.repetirCodigos && est.sesiones.length > 1 &&
-        <p className="mt-3 text-sm rounded-lg bg-amber-50 border border-amber-200 text-amber-900 p-2">Los códigos se repiten en todas las sesiones con <b>otros vinos</b>: usá esta planilla solo para esta sesión, y vaciá y enjuagá las copas antes de servir la siguiente.</p>}
+        <p className="mt-3 text-sm rounded-lg bg-amber-50 border border-amber-200 text-amber-900 p-2">Los códigos se repiten en todas las sesiones: cada vino que se repite conserva su código y,
+          si en otra sesión hay vinos distintos, reutilizan los mismos códigos. Revisá esta planilla para cada sesión antes de servir.</p>}
       <h3 className="font-semibold mt-4 mb-2">{est.ordenFijo ? 'Orden de servicio (igual para todos los panelistas)' : 'Orden de servicio (vino → código)'}</h3>
       <table className="text-sm border mb-6">
         <thead className="bg-gray-100"><tr><th className="p-2 border">Vino</th><th className="p-2 border">Repetición</th><th className="p-2 border">Código</th></tr></thead>

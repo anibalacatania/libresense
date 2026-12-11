@@ -60,12 +60,19 @@ export function generarDiseno({ vinos, porSesion, reps, nPanelistas, parejo, sem
   const codigos = barajar(Array.from({ length: 900 }, (_, i) => String(100 + i)), r);
   let ic = 0;
   const juego = repetirCodigos ? codigos.slice(0, Math.max(...tam)) : null;
+  const codigoDe = {};   // repetirCodigos: el código que ya tuvo cada vino, para que lo conserve en las sesiones siguientes
 
   const panelistas = Array.from({ length: nPanelistas }, (_, i) => 'V' + (i + 1));
   const sesiones = [], diseno = [];
   contenidos.forEach((muestras, si) => {
     const sesion = 'S' + (si + 1);
-    if (juego) { const cs = barajar(juego.slice(0, muestras.length), r); muestras.forEach((m, k) => { m.codigo = cs[k]; }); }
+    if (juego) {
+      // un vino que ya apareció conserva su código (si no lo tomó otro en esta sesión); los demás reciben códigos libres del juego, al azar
+      const usados = new Set();
+      muestras.forEach(m => { const c = codigoDe[m.vino]; if (c && !usados.has(c)) { m.codigo = c; usados.add(c); } });
+      const libres = barajar(juego.filter(c => !usados.has(c)), r);
+      muestras.forEach(m => { if (!m.codigo) { m.codigo = libres.shift(); usados.add(m.codigo); } if (!codigoDe[m.vino]) codigoDe[m.vino] = m.codigo; });
+    }
     else muestras.forEach(m => { m.codigo = codigos[ic++]; });
     const W = williams(muestras.length);
     const mapeos = {}; // un orden aleatorio de muestras por cada bloque de panelistas
