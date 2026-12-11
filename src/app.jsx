@@ -3073,44 +3073,17 @@ function Progreso({ eid, est, editable = false }) {
   );
 }
 
-// ---- descargar el orden de servicio de todas las sesiones: una fila por copa (panelista, sesión, orden, código y vino)
-function DescargarOrdenServicio({ est, priv }) {
-  const [abierto, setAbierto] = useState(false);
-  const bajar = async excel => {
-    setAbierto(false);
-    const conNom = est.ordenFijo || est.conNombre || est.tecnica === 'concurso';
-    const nombres = conNom ? await datos.nombresPanelistas(est.id).catch(() => ({})) : {};
-    const tri = est.tecnica === 'triangular', con = est.tecnica === 'concurso';
-    const cats = (est.concurso && est.concurso.categorias) || {};
-    const pares = (priv.parametros && priv.parametros.pares) || [];
-    const distinta = {};
-    if (tri) analizarTriangular(priv, []).triadas.forEach(t => { distinta[`${t.Valuador}|${t.t}`] = t.distinta && t.distinta.codigo; });
-    const filas = [...priv.filas].sort((a, b) => ordenNatural(a.Sesion, b.Sesion) || ordenNatural(a.Valuador, b.Valuador) || a.Orden - b.Orden).map(f => {
-      const o = { Estudio: est.nombre, Sesion: f.Sesion, Valuador: f.Valuador };
-      if (Object.keys(nombres).length) o.Nombre = nombres[f.Valuador] || '';
-      if (tri) { const t = Math.ceil(f.Orden / 3); Object.assign(o, { Triada: t, Copa: (f.Orden - 1) % 3 + 1, Par: f.Rep, CodigoProducto: f.CodigoProducto, NombreProducto: f.NombreProducto,
-        Letra: (pares[f.Rep - 1] || {}).a === f.NombreProducto ? 'A' : 'B', EsLaDistinta: distinta[`${f.Valuador}|${t}`] === f.CodigoProducto ? 1 : 0 }); }
-      else Object.assign(o, { Orden: f.Orden, CodigoProducto: f.CodigoProducto, NombreProducto: f.NombreProducto, Rep: f.Rep, ...(con ? { Categoria: cats[f.CodigoProducto] || '' } : {}) });
-      return o;
-    });
-    const cols = Object.keys(filas[0] || {});
-    const base = est.nombre.replace(/[^\w\-]+/g, '_');
-    descargar(`${base}_orden_de_servicio${excel ? '_excel' : ''}.csv`, aCSV(filas, cols, excel ? ';' : ',', excel));
-  };
+// ---- botones para descargar una tabla de la planilla de servicio (tal como se ve), para Excel o para R
+function DescargarTabla({ archivo, filas, cols }) {
+  const bajar = excel => descargar(`${archivo}${excel ? '_excel' : ''}.csv`, aCSV(filas, cols, excel ? ';' : ',', excel));
   return (
-    <span className="relative no-print" data-descargar-servicio>
-      <button onClick={() => setAbierto(!abierto)} className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white'}>⬇ Descargar orden de servicio</button>
-      {abierto && <>
-        <div className="fixed inset-0 z-30" onClick={() => setAbierto(false)} />
-        <div className="absolute right-0 mt-1 z-40 w-64 bg-white rounded-xl shadow-xl border py-1 text-sm">
-          <button onClick={() => bajar(true)} className="block w-full text-left px-4 py-2 hover:bg-emerald-50">CSV para Excel (en español)</button>
-          <button onClick={() => bajar(false)} className="block w-full text-left px-4 py-2 hover:bg-emerald-50">CSV para R</button>
-          <p className="px-4 py-1 text-xs text-gray-500">Todas las sesiones, una fila por copa{est.tecnica === 'triangular' ? ' (con cuál es la distinta)' : ''}.</p>
-        </div>
-      </>}
+    <span className="inline-flex gap-1 no-print text-sm" data-descargar-tabla={archivo}>
+      <button onClick={() => bajar(true)} disabled={!filas.length} className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-50" title="CSV con punto y coma, para Excel en español">⬇ Excel</button>
+      <button onClick={() => bajar(false)} disabled={!filas.length} className="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-semibold disabled:opacity-50" title="CSV con coma, para R">⬇ R</button>
     </span>
   );
 }
+const nombreBase = est => est.nombre.replace(/[^\w\-]+/g, '_');
 
 // ---- Prueba triangular: planilla de servicio, análisis y resultados
 function ServicioTriangular({ est, priv }) {
@@ -3122,9 +3095,14 @@ function ServicioTriangular({ est, priv }) {
       <div className="flex items-start justify-between gap-4 mb-3 no-print">
         <p className="text-sm text-gray-600 max-w-2xl">Cada panelista recibe sus tríadas en este orden; dentro de cada tríada, las copas van de izquierda a derecha. Marcá cada copa con su código antes de servir.
           <b> La columna “Distinta” es solo para quien sirve</b>: el panelista no la ve.</p>
-        <span className="flex gap-2 shrink-0 items-start"><DescargarOrdenServicio est={est} priv={priv} /><button onClick={() => window.print()} className={btn + ' bg-gray-100 hover:bg-gray-200'}>Imprimir</button></span>
+        <button onClick={() => window.print()} className={btn + ' bg-gray-100 hover:bg-gray-200 shrink-0'}>Imprimir</button>
       </div>
-      <p className="text-sm mb-3">{pares.map((p, i) => <span key={i} className="mr-4"><b>Par {i + 1}:</b> A = {p.a} · B = {p.b}</span>)}</p>
+      <div className="flex flex-wrap items-center gap-3 mb-3">
+        <p className="text-sm">{pares.map((p, i) => <span key={i} className="mr-4"><b>Par {i + 1}:</b> A = {p.a} · B = {p.b}</span>)}</p>
+        <DescargarTabla archivo={`${nombreBase(est)}_orden_de_servicio`} cols={['Estudio', 'Panelista', 'Triada', 'Par', 'Copa1', 'Copa1_vino', 'Copa2', 'Copa2_vino', 'Copa3', 'Copa3_vino', 'Distinta']}
+          filas={porPan.flatMap(({ v, ts }) => ts.map(t => ({ Estudio: est.nombre, Panelista: v, Triada: t.t, Par: t.par,
+            ...Object.fromEntries(t.copas.flatMap((c, k) => [[`Copa${k + 1}`, c.codigo], [`Copa${k + 1}_vino`, `${t.patron[k]} - ${c.producto}`]])), Distinta: t.distinta && t.distinta.codigo })))} />
+      </div>
       <table className="text-sm border" data-servicio-triangular>
         <thead className="bg-gray-100"><tr><th className="p-2 border">Panelista</th><th className="p-2 border">Tríada</th><th className="p-2 border">Par</th><th className="p-2 border">1ª copa</th><th className="p-2 border">2ª copa</th><th className="p-2 border">3ª copa</th><th className="p-2 border">Distinta</th></tr></thead>
         <tbody>{porPan.flatMap(({ v, ts }) => ts.map((t, i) => (
@@ -3240,8 +3218,11 @@ function ServicioConcurso({ est, priv }) {
       <div className="flex items-center justify-between mb-3 no-print">
         <p className="text-sm text-gray-600 max-w-2xl">Todos los jurados reciben las muestras <b>en el mismo orden</b>, de a una. Cada botella va enfundada y marcada con su <b>número de servicio</b>
           (distinto del de inscripción); las copas se llenan delante de cada jurado. Temperaturas de la norma: blancos y rosados 10–12 °C, tintos 15–18 °C, espumosos 8–10 °C, espirituosas 12–16 °C.</p>
-        <span className="flex gap-2 shrink-0 items-start"><DescargarOrdenServicio est={est} priv={priv} /><button onClick={() => window.print()} className={btn + ' bg-gray-100 hover:bg-gray-200'}>Imprimir</button></span>
+        <button onClick={() => window.print()} className={btn + ' bg-gray-100 hover:bg-gray-200 shrink-0'}>Imprimir</button>
       </div>
+      <div className="flex flex-wrap items-center gap-3 mb-3"><span className="text-sm font-semibold text-gray-700">Orden de servicio de todas las series</span>
+        <DescargarTabla archivo={`${nombreBase(est)}_orden_de_servicio`} cols={['Estudio', 'Serie', 'Orden', 'NumeroServicio', 'Muestra', 'Categoria']}
+          filas={series.flatMap(s => s.filas.map(f => ({ Estudio: est.nombre, Serie: s.Sesion.replace(/^S/, ''), Orden: f.Orden, NumeroServicio: f.CodigoProducto, Muestra: f.NombreProducto, Categoria: cats[f.CodigoProducto] || '' })))} /></div>
       {series.map(s => (
         <div key={s.Sesion} className="mb-6 break-inside-avoid">
           <h3 className="font-semibold mb-2">Serie {s.Sesion.replace(/^S/, '')} · {s.filas.length} muestras</h3>
@@ -3342,13 +3323,22 @@ function AnalisisConcurso({ eid, est, priv }) {
 function Servicio({ est, priv }) {
   const [s, setS] = useState('');
   const [codigoServ, setCodigoServ] = useState('');
+  const [nombres, setNombres] = useState({});
   useEffect(() => { if (est.accesoHash) datos.leerCodigoAcceso(est.id).then(setCodigoServ).catch(() => {}); }, [est.id, est.accesoHash]);
+  useEffect(() => { if (est.ordenFijo || est.conNombre) datos.nombresPanelistas(est.id).then(setNombres).catch(() => {}); }, [est.id]);
   if (!est.sesiones.length) return <p className="text-gray-500">El estudio no tiene sesiones.</p>;
   const sel = s || est.sesiones[0].Sesion;
   const ses = est.sesiones.find(x => x.Sesion === sel);
   const filas = priv.filas.filter(d => d.Sesion === sel);
   const pans = [...new Set(filas.map(d => d.Valuador))].sort(ordenNatural);
-  const clave = {}; filas.forEach(d => { clave[d.NombreProducto] = { codigo: d.CodigoProducto, rep: d.Rep }; });
+  // una entrada por vino y repetición (si un vino se repite dentro de la sesión, cada copia tiene su código)
+  const clave = {}; filas.forEach(d => { clave[`${d.NombreProducto}|${d.Rep}`] = { vino: d.NombreProducto, codigo: d.CodigoProducto, rep: d.Rep }; });
+  const conNom = Object.keys(nombres).length > 0;
+  const ordenClave = (a, b) => est.ordenFijo ? ordenNatural(clave[a].codigo, clave[b].codigo) : ordenNatural(clave[a].vino, clave[b].vino) || Number(clave[a].rep) - Number(clave[b].rep);
+  const filasOrden = Object.keys(clave).sort(ordenClave).map(k => ({ Estudio: est.nombre, Sesion: sel, Vino: clave[k].vino, Repeticion: clave[k].rep, Codigo: clave[k].codigo }));
+  const filasBandeja = pans.map(v => { const o = { Estudio: est.nombre, Sesion: sel, Panelista: v, ...(conNom ? { Nombre: nombres[v] || '' } : {}) };
+    filas.filter(d => d.Valuador === v).sort((a, b) => a.Orden - b.Orden).forEach(d => { o[`${d.Orden}º`] = `${d.CodigoProducto} - ${d.NombreProducto}`; }); return o; });
+  const colsBandeja = ['Estudio', 'Sesion', 'Panelista', ...(conNom ? ['Nombre'] : []), ...Array.from({ length: ses ? ses.NMuestras : 0 }, (_, i) => `${i + 1}º`)];
   return (
     <div>
       <div className="flex flex-wrap gap-3 items-center mb-4 no-print">
@@ -3357,7 +3347,6 @@ function Servicio({ est, priv }) {
           {est.sesiones.map(x => <option key={x.Sesion} value={x.Sesion}>{x.Sesion} — {x.NMuestras} muestras</option>)}
         </select>
         <button onClick={() => window.print()} className="bg-gray-800 text-white px-4 py-2 rounded-lg font-semibold">Imprimir</button>
-        <DescargarOrdenServicio est={est} priv={priv} />
       </div>
       <div className="flex items-start justify-between gap-4">
         <h2 className="text-xl font-bold mb-1">{est.nombre} — Sesión {sel} ({ses.NMuestras} muestras)</h2>
@@ -3384,18 +3373,24 @@ function Servicio({ est, priv }) {
       {priv.parametros && priv.parametros.repetirCodigos && est.sesiones.length > 1 &&
         <p className="mt-3 text-sm rounded-lg bg-amber-50 border border-amber-200 text-amber-900 p-2">Los códigos se repiten en todas las sesiones: cada vino que se repite conserva su código y,
           si en otra sesión hay vinos distintos, reutilizan los mismos códigos. Revisá esta planilla para cada sesión antes de servir.</p>}
-      <h3 className="font-semibold mt-4 mb-2">{est.ordenFijo ? 'Orden de servicio (igual para todos los panelistas)' : 'Orden de servicio (vino → código)'}</h3>
+      <div className="flex flex-wrap items-center gap-3 mt-4 mb-2">
+        <h3 className="font-semibold">{est.ordenFijo ? 'Orden de servicio (igual para todos los panelistas)' : 'Orden de servicio (vino → código)'}</h3>
+        <DescargarTabla archivo={`${nombreBase(est)}_${sel}_orden_de_servicio`} filas={filasOrden} cols={['Estudio', 'Sesion', 'Vino', 'Repeticion', 'Codigo']} />
+      </div>
       <table className="text-sm border mb-6">
         <thead className="bg-gray-100"><tr><th className="p-2 border">Vino</th><th className="p-2 border">Repetición</th><th className="p-2 border">Código</th></tr></thead>
-        <tbody>{Object.keys(clave).sort((a, b) => est.ordenFijo ? ordenNatural(clave[a].codigo, clave[b].codigo) : ordenNatural(a, b)).map(v => (
-          <tr key={v}><td className="p-2 border">{v}</td><td className="p-2 border text-center">{clave[v].rep}</td><td className="p-2 border text-center font-bold text-lg">{clave[v].codigo}</td></tr>))}
+        <tbody>{Object.keys(clave).sort(ordenClave).map(k => (
+          <tr key={k}><td className="p-2 border">{clave[k].vino}</td><td className="p-2 border text-center">{clave[k].rep}</td><td className="p-2 border text-center font-bold text-lg">{clave[k].codigo}</td></tr>))}
         </tbody>
       </table>
-      <h3 className="font-semibold mb-2">Bandeja por panelista (orden de presentación)</h3>
+      <div className="flex flex-wrap items-center gap-3 mb-2">
+        <h3 className="font-semibold">Bandeja por panelista (orden de presentación)</h3>
+        <DescargarTabla archivo={`${nombreBase(est)}_${sel}_bandejas`} filas={filasBandeja} cols={colsBandeja} />
+      </div>
       <table className="text-sm border">
         <thead className="bg-gray-100"><tr><th className="p-2 border">Panelista</th>{Array.from({ length: ses.NMuestras }, (_, i) => <th key={i} className="p-2 border">{i + 1}º</th>)}</tr></thead>
         <tbody>{pans.map(v => (
-          <tr key={v}><td className="p-2 border font-bold">{v}</td>
+          <tr key={v}><td className="p-2 border font-bold">{v}{nombres[v] && <div className="text-xs font-normal text-gray-600">{nombres[v]}</div>}</td>
             {filas.filter(d => d.Valuador === v).sort((a, b) => a.Orden - b.Orden).map(d =>
               <td key={d.Orden} className="p-2 border text-center"><div className="font-bold text-base">{d.CodigoProducto}</div><div className="text-xs text-gray-500">{d.NombreProducto}</div></td>)}
           </tr>))}
