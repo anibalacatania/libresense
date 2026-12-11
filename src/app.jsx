@@ -2981,6 +2981,7 @@ function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }
       {tab === 'progreso' && <Progreso eid={eid} est={est} editable={!soloLectura} />}
       {tab === 'servicio' && (est.tecnica === 'triangular' ? <ServicioTriangular est={est} priv={priv} /> : est.tecnica === 'concurso' ? <ServicioConcurso est={est} priv={priv} /> : <Servicio est={est} priv={priv} />)}
       {tab === 'analisis' && (est.tecnica === 'triangular' ? <AnalisisTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'concurso' ? <AnalisisConcurso eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <Analisis eid={eid} est={est} priv={priv} />)}
+      {tab === 'resultados' && rol === 'super' && <BarraGithub est={est} recargar={recargar} />}
       {tab === 'resultados' && est.cuestionario && <PerfilConsumidores eid={eid} est={est} />}
       {tab === 'resultados' && (est.tecnica === 'triangular' ? <ResultadosTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
       {tab === 'config' && !soloLectura && <Configuracion eid={eid} est={est} rol={rol} recargar={recargar} borrado={() => volver(est.carpeta, true)} editar={editar} />}
@@ -3986,6 +3987,22 @@ function GuardarGithubDialogo({ estudio, cerrar, listo, irAConfig }) {
           <div className="flex justify-end mt-4"><button onClick={cerrar} className={btn + ' bg-gray-100'}>Cerrar</button></div>
         </>}
       </div>
+    </div>
+  );
+}
+
+// botón de respaldo dentro del estudio (pestaña Resultados y Configuración), con la fecha del último respaldo
+function BarraGithub({ est, recargar, simple = false }) {
+  const [abierto, setAbierto] = useState(false);
+  const g = est.github;
+  return (
+    <div className={simple ? '' : 'mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 no-print'} data-barra-github>
+      <span className={simple ? 'flex flex-wrap items-center gap-3' : 'contents'}>
+        <button onClick={() => setAbierto(true)} className={btn + ' bg-gray-900 hover:bg-black text-white py-1.5 text-sm'}>📦 Guardar en GitHub</button>
+        <span className="text-sm text-gray-600">{g ? <>Último respaldo: {new Date(g.fecha).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })} ·{' '}
+          <a href={g.url} target="_blank" rel="noopener" className="text-purple-700 hover:underline">ver en GitHub ↗</a></> : 'Todavía no se guardó en GitHub.'}</span>
+      </span>
+      {abierto && <GuardarGithubDialogo estudio={est} cerrar={() => setAbierto(false)} listo={() => recargar && recargar()} irAConfig={() => { setAbierto(false); location.hash = '#admin/uso'; }} />}
     </div>
   );
 }
@@ -4999,6 +5016,11 @@ function Configuracion({ eid, est, rol, recargar, borrado, editar }) {
         <p className="text-sm text-gray-600 mb-2">Cambiar vinos, descriptores o términos, repeticiones, panelistas y demás opciones. Se mantienen el link, el QR y el código de acceso.
           {nResp > 0 && <> Como ya tiene respuestas, para guardar los cambios hay que borrarlas.</>}</p>
         <button onClick={editar} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>✏️ Editar el estudio</button>
+      </section>}
+      {rol === 'super' && <section>
+        <h3 className="font-bold text-gray-800 mb-2">Respaldo en GitHub</h3>
+        <p className="text-sm text-gray-600 mb-2">Guarda este estudio en tu repositorio privado de respaldos (una carpeta con su README, las respuestas, el diseño y una copia completa).</p>
+        <BarraGithub est={est} recargar={recargar} simple />
       </section>}
       {est.tecnica !== 'concurso' && <CuestionarioConfig eid={eid} est={est} recargar={recargar} />}
       <AccesoConfig eid={eid} est={est} recargar={recargar} />
