@@ -1945,7 +1945,7 @@ function TarjetaEstudio({ e, rol, yo, abrir, acciones }) {
         <span className="flex gap-1 items-center shrink-0">{e.accesoHash && <span className="text-xs font-bold px-2 py-1 rounded-full bg-purple-100 text-purple-700" title="Pide código de acceso">🔒 Código</span>}
           <span className={`text-xs font-bold px-2 py-1 rounded-full ${e.activo ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'}`}>{e.activo ? 'Activo' : 'Cerrado'}</span></span>
       </div>
-      <p className="text-sm text-gray-600"><span className={`text-xs font-bold px-2 py-0.5 rounded-full mr-1 ${(TECNICAS[e.tecnica] || TECNICAS.descriptiva).color}`}>{(TECNICAS[e.tecnica] || TECNICAS.descriptiva).corto}</span>
+      <p className="text-sm text-gray-600"><span className={`inline-flex items-center gap-1 align-middle text-xs font-bold px-2 py-0.5 rounded-full mr-1 ${(TECNICAS[e.tecnica] || TECNICAS.descriptiva).color}`}><IconoTecnica k={e.tecnica} className="w-3.5 h-3.5" />{(TECNICAS[e.tecnica] || TECNICAS.descriptiva).corto}</span>
         {e.tecnica === 'formulario' ? <>{((e.formulario && e.formulario.preguntas) || []).filter(esPregunta).length} preguntas</> : e.tecnica === 'concurso' ? <>{e.sesiones.length} serie{e.sesiones.length === 1 ? '' : 's'} · {e.panelistas.length} jurados ·</> : <>{e.sesiones.length} sesiones · {e.panelistas.length} panelistas ·</>} {e.tecnica === 'formulario' ? '' : e.tecnica === 'triangular' ? `${(e.triangular && e.triangular.pares) || 1} par${(e.triangular && e.triangular.pares) > 1 ? 'es' : ''} de muestras` : e.tecnica === 'concurso' ? `ficha ${fichaDe(e).nombre.toLowerCase()}` : e.tecnica === 'flash' ? 'descriptores propios' : e.tecnica === 'napping' ? 'mapeo' : e.tecnica === 'sorting' ? 'agrupamiento' : `${e.atributos.length} ${palabraLista(e.tecnica)}`}</p>
       {e.descripcion && <p className="text-sm text-gray-500 mt-1 line-clamp-2 whitespace-pre-line" title={e.descripcion}>{e.descripcion}</p>}
       <div className="flex items-end justify-between gap-2 mt-1">
@@ -2249,28 +2249,53 @@ const CATALOGO_TECNICAS = [
     panel: 'Cualquiera, sin límite de respuestas', muestras: 'No hace falta', sale: 'Resumen con gráficos, respuestas individuales y planilla' },
 ];
 
+// logo de cada técnica (SVG propio, en el color de la técnica: usa currentColor)
+const TRAZOS_TECNICA = {
+  descriptiva: <><path d="M12 3l8 5.8-3 9.4H7L4 8.8z" opacity=".35"/><path d="M12 7l4.5 3.3-1.6 5.2H9.3l-2-5.6z" fill="currentColor" fillOpacity=".25"/><path d="M12 3v9M20 8.8L12 12M17 18.2L12 12M7 18.2L12 12M4 8.8L12 12" opacity=".35"/></>,
+  rata: <><rect x="3" y="3.5" width="7" height="7" rx="1.5"/><path d="M4.8 7l1.6 1.6L9 5.6"/><path d="M13 20v-4M17 20v-8M21 20V8" strokeWidth="2.6"/><path d="M3 14.5h7M3 18.5h5"/></>,
+  cata: <><rect x="3" y="4" width="5" height="5" rx="1"/><path d="M4.2 6.6l1 1 1.8-2"/><rect x="3" y="13" width="5" height="5" rx="1"/><path d="M11 6.5h3M11 15.5h2"/><path d="M18 20.5s-4.5-2.8-4.5-5.7a2.3 2.3 0 014.5-.7 2.3 2.3 0 014.5.7c0 2.9-4.5 5.7-4.5 5.7z" fill="currentColor" fillOpacity=".25"/></>,
+  flash: <path d="M13.5 2.5L5 13.5h6l-1.5 8 8.5-11h-6z" fill="currentColor" fillOpacity=".25"/>,
+  sorting: <><ellipse cx="7" cy="8" rx="4.5" ry="4"/><ellipse cx="17" cy="7" rx="4" ry="3.5"/><ellipse cx="12" cy="17.5" rx="5" ry="3.8"/><g fill="currentColor" stroke="none"><circle cx="5.6" cy="7.2" r="1.2"/><circle cx="8.4" cy="9" r="1.2"/><circle cx="16" cy="6.4" r="1.2"/><circle cx="18.2" cy="7.8" r="1.2"/><circle cx="9.8" cy="17.2" r="1.2"/><circle cx="12.6" cy="18.6" r="1.2"/><circle cx="14.6" cy="16.6" r="1.2"/></g></>,
+  napping: <><rect x="2.5" y="4" width="19" height="16" rx="2"/><g fill="currentColor" stroke="none"><circle cx="7" cy="8.5" r="1.4"/><circle cx="9.5" cy="10.5" r="1.4"/><circle cx="16.5" cy="9" r="1.4"/><circle cx="14" cy="16" r="1.4"/><circle cx="6.5" cy="15.5" r="1.4"/></g></>,
+  concurso: <><path d="M8 2.5l2.5 6M16 2.5l-2.5 6" /><circle cx="12" cy="14.5" r="6" fill="currentColor" fillOpacity=".2"/><path d="M12 11.3l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="currentColor" stroke="none"/></>,
+  triangular: <><path d="M12 6.5L5.5 17.5h13z" opacity=".35" strokeDasharray="2 2"/><path d="M9.5 2.5h5l-.6 4.2a1.9 1.9 0 01-3.8 0z"/><path d="M3 13.5h5l-.6 4.2a1.9 1.9 0 01-3.8 0z"/><path d="M16 13.5h5l-.6 4.2a1.9 1.9 0 01-3.8 0z" fill="currentColor" fillOpacity=".35"/><path d="M12 9v1.5M5.5 20v1.5M18.5 20v1.5"/></>,
+  formulario: <><rect x="4.5" y="3.5" width="15" height="18" rx="2"/><path d="M9 3.5V2.5h6v1"/><circle cx="8.5" cy="9" r="1.2"/><path d="M11.5 9h5"/><rect x="7.3" y="12.8" width="2.4" height="2.4" rx=".4"/><path d="M11.5 14h5M8 18.5h8.5"/></>,
+};
+function IconoTecnica({ k, className = 'w-6 h-6' }) {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">{TRAZOS_TECNICA[k] || TRAZOS_TECNICA.descriptiva}</svg>;
+}
+
 function ElegirTecnica({ elegir, cancelar }) {
+  const [info, setInfo] = useState(null);   // en pantallas táctiles, la ⓘ muestra la explicación
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
         <h2 className="text-xl font-bold text-gray-800">Nuevo estudio</h2>
         <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">Cancelar</button>
       </div>
-      <p className="text-gray-600 mb-4">¿Qué técnica vas a usar? Después se cargan el nombre, los vinos, los atributos y las demás opciones.</p>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3" data-elegir-tecnica>
-        {CATALOGO_TECNICAS.map(x => (
-          <button key={x.k} type="button" onClick={() => elegir(x.k)} data-tecnica={x.k}
-            className="text-left rounded-2xl border-2 border-gray-200 hover:border-purple-500 hover:shadow-md p-4 flex flex-col transition">
-            <span className={`self-start text-xs font-bold px-2 py-0.5 rounded-full ${TECNICAS[x.k].color}`}>{TECNICAS[x.k].corto}</span>
-            <p className="font-bold text-gray-800 mt-2">{x.t}</p>
-            <p className="text-sm text-gray-600 mt-1 flex-1">{x.d}</p>
-            <dl className="mt-3 text-xs text-gray-500 space-y-0.5">
-              <div><dt className="inline font-semibold text-gray-600">Panel: </dt><dd className="inline">{x.panel}</dd></div>
-              <div><dt className="inline font-semibold text-gray-600">Muestras: </dt><dd className="inline">{x.muestras}</dd></div>
-              <div><dt className="inline font-semibold text-gray-600">Resultado: </dt><dd className="inline">{x.sale}</dd></div>
-            </dl>
-            <span className="mt-3 text-sm font-semibold text-purple-700">Elegir →</span>
-          </button>))}
+      <p className="text-gray-600 mb-4">¿Qué técnica vas a usar? Pasá el mouse sobre cada una (o tocá la ⓘ) para ver de qué se trata.</p>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pb-40" data-elegir-tecnica>
+        {CATALOGO_TECNICAS.map((x, n) => (
+          <div key={x.k} className="relative group" onMouseLeave={() => info === x.k && setInfo(null)}>
+            <button type="button" onClick={() => elegir(x.k)} data-tecnica={x.k} title=""
+              className="w-full h-full rounded-2xl border-2 border-gray-200 hover:border-purple-500 hover:shadow-md focus:border-purple-500 outline-none p-4 flex flex-col items-center text-center gap-2 transition bg-white">
+              <span className={`w-16 h-16 rounded-2xl grid place-items-center ${TECNICAS[x.k].color}`}><IconoTecnica k={x.k} className="w-10 h-10" /></span>
+              <span className="font-bold text-gray-800 text-sm leading-tight">{TECNICAS[x.k].corto}</span>
+            </button>
+            <button type="button" onClick={() => setInfo(info === x.k ? null : x.k)} aria-label={`Qué es ${TECNICAS[x.k].corto}`}
+              className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full text-gray-400 hover:text-purple-700 text-sm leading-none" data-info-tecnica={x.k}>ⓘ</button>
+            <div role="tooltip" data-detalle-tecnica={x.k}
+              className={`${info === x.k ? 'block' : 'hidden'} group-hover:block group-focus-within:block absolute z-30 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-gray-200 bg-white shadow-xl p-4 text-left pointer-events-none
+                ${n % 2 ? 'right-0' : 'left-0'} sm:left-1/2 sm:right-auto sm:-translate-x-1/2`}>
+              <p className="font-bold text-gray-800">{x.t}</p>
+              <p className="text-sm text-gray-600 mt-1">{x.d}</p>
+              <dl className="mt-2 text-xs text-gray-500 space-y-0.5">
+                <div><dt className="inline font-semibold text-gray-600">Panel: </dt><dd className="inline">{x.panel}</dd></div>
+                <div><dt className="inline font-semibold text-gray-600">Muestras: </dt><dd className="inline">{x.muestras}</dd></div>
+                <div><dt className="inline font-semibold text-gray-600">Resultado: </dt><dd className="inline">{x.sale}</dd></div>
+              </dl>
+            </div>
+          </div>))}
       </div>
     </div>
   );
@@ -2999,7 +3024,7 @@ function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }
       <div className="flex flex-wrap items-center gap-3 mb-3 no-print">
         <button onClick={() => volver(est.carpeta)} className="text-sm text-purple-700 hover:underline">← {est.carpeta ? '📁 ' + est.carpeta : 'Estudios'}</button>
         <h2 className="text-xl font-bold text-gray-800">{est.nombre}</h2>
-        <span className={`text-xs font-bold px-2 py-1 rounded-full ${(TECNICAS[est.tecnica] || TECNICAS.descriptiva).color}`}>{nombreTecnica(est.tecnica)}</span>
+        <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full ${(TECNICAS[est.tecnica] || TECNICAS.descriptiva).color}`}><IconoTecnica k={est.tecnica} className="w-4 h-4" />{nombreTecnica(est.tecnica)}</span>
         {est.ordenFijo && <span className="text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title="Sin Williams ni códigos: todos prueban en el mismo orden">Orden fijo (didáctico)</span>}
         <span className={`text-xs font-bold px-2 py-1 rounded-full ${est.activo ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'}`}>{est.activo ? 'Activo' : 'Cerrado'}</span>
         {est.carpeta && <span className="text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title="Para desarchivarlo, usá el botón en su tarjeta de la lista de estudios">🗄 Archivado en {est.carpeta}</span>}
