@@ -7092,6 +7092,8 @@ const Firma = () => (
     LibreSense · desarrollada por {AUTOR} ·{' '}
     <a href={`mailto:${CORREO}`} className="underline decoration-white/30 hover:text-white/80">{CORREO}</a> ·{' '}
     <a href="web/" className="underline decoration-white/30 hover:text-white/80">Qué es LibreSense</a>
+    {/* solo en la administración: a los panelistas no se los distrae mientras evalúan */}
+    {location.hash.startsWith('#admin') && <> ·{' '}<a href="https://cafecito.app/acatania77" target="_blank" rel="noopener" className="underline decoration-white/30 hover:text-white/80" data-cafecito>☕ Invitame un café</a></>}
   </footer>
 );
 

@@ -122,6 +122,10 @@ The manual is generated from `manual/fuente/` with `node manual/fuente/generar_p
 
 Developed by Aníbal Catania — anibalacatania@gmail.com. Questions, suggestions and collaborations are welcome.
 
+## Support
+
+LibreSense is free. If it is useful for your work or your teaching, you can buy me a coffee at **[cafecito.app/acatania77](https://cafecito.app/acatania77)** (Mercado Pago, Argentine pesos).
+
 ## License
 
 Copyright © 2026 Aníbal Catania.

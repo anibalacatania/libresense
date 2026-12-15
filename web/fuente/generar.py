@@ -9,6 +9,7 @@ URL = 'https://anibalacatania.github.io/libresense/'
 WEB = URL + 'web/'
 EMAIL = 'anibalacatania@gmail.com'
 REPO = 'https://github.com/anibalacatania/libresense'
+CAFECITO = 'https://cafecito.app/acatania77'
 
 def icono(k, clase='ico'):
     return f'<svg class="{clase}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONOS[k]}</svg>'
@@ -68,6 +69,8 @@ T = {
              ('¿Qué pasa si se corta internet en la sala?', 'Cada celular guarda las respuestas y las sube cuando vuelve la conexión. El panelista ve si quedó algo pendiente.'),
              ('¿Hace falta saber estadística o R?', 'No para empezar: el análisis en vivo ya muestra las pruebas y los gráficos, explicados. Para ir más lejos, los datos salen listos para R.'),
              ('¿Dónde quedan los datos?', 'En Firebase, el servicio de Google. Cada administrador ve solo sus estudios, y los nombres de los vinos nunca llegan a los panelistas.')],
+  apoyoTit='Apoyá LibreSense', apoyoTxt='LibreSense es gratis y la desarrollo en mi tiempo libre. Si te resulta útil en tu trabajo o en tus clases, podés invitarme un café: ayuda a seguir sumando técnicas y a mantenerla.',
+  apoyoBtn='Invitame un cafecito', apoyoNota='Por Cafecito, con Mercado Pago.', pieApoyo='Invitame un café',
   pie='Desarrollada por Aníbal Catania.', pieContacto='Contacto', pieManual='Manual', pieCodigo='Código', idiomaTxt='English',
  ),
  'en': dict(
@@ -124,6 +127,8 @@ T = {
              ('What if the internet drops during a session?', 'Each phone keeps the answers and uploads them when the connection comes back. Panelists can see if anything is still pending.'),
              ('Do I need to know statistics or R?', 'Not to get started: the live analysis already shows the tests and charts, with explanations. To go further, the data comes out ready for R.'),
              ('Where is the data stored?', 'In Firebase, Google\'s service. Each administrator sees only their own studies, and wine names never reach the panelists.')],
+  apoyoTit='Support LibreSense', apoyoTxt='LibreSense is free and I build it in my spare time. If it helps your work or your teaching, you can buy me a coffee: it helps add new methods and keep it running.',
+  apoyoBtn='Buy me a coffee', apoyoNota='Through Cafecito, an Argentine platform (Mercado Pago; amounts in Argentine pesos).', pieApoyo='Buy me a coffee',
   pie='Built by Aníbal Catania.', pieContacto='Contact', pieManual='Manual', pieCodigo='Code', idiomaTxt='Español',
  ),
 }
@@ -233,7 +238,12 @@ section{padding:4.5rem 0}
 details{border-bottom:1px solid var(--borde);padding:1rem 0}
 summary{cursor:pointer;font-weight:700;font-size:1.08rem;list-style-position:outside}
 details p{margin:.6rem 0 0;color:var(--gris)}
-.preguntas>div{max-width:760px}
+.preguntas .ancho>div{max-width:760px}
+.apoyo{background:var(--rosado);padding:3.5rem 0}
+.apoyo-caja{display:grid;grid-template-columns:5.5rem 1fr;gap:2rem;align-items:start}
+.taza{width:5.5rem;height:5.5rem}
+.apoyo h2{margin-bottom:.75rem}
+.apoyo .nota{color:var(--gris);font-size:.92rem;margin-top:.75rem}
 footer{padding:2.5rem 0;color:var(--gris);font-size:.95rem;border-top:1px solid var(--borde)}
 footer .ancho{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center}
 footer .ancho span{margin-right:auto}
@@ -247,7 +257,7 @@ footer .ancho span{margin-right:auto}
   .barra nav a:not(.idioma){display:none}
   section{padding:3.25rem 0}
 }
-@media (max-width:520px){.para{grid-template-columns:1fr}.heroe{padding-top:1rem}}
+@media (max-width:520px){.apoyo-caja{grid-template-columns:1fr}.taza{width:4rem;height:4rem}.para{grid-template-columns:1fr}.heroe{padding-top:1rem}}
 '''
 
 def pagina(L):
@@ -316,9 +326,11 @@ def pagina(L):
     </div>
     <div class="manual"><p>{e(t['manualTxt'])}</p><a class="boton contorno" href="{manual}">{e(t['manualBtn'])}</a></div>
   </div></section>
+  <section class="apoyo"><div class="ancho apoyo-caja"><svg class="taza" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 24h34v14a15 15 0 01-15 15h-4a15 15 0 01-15-15z" fill="var(--orujo)"/><path d="M46 28h4a7 7 0 010 14h-5" fill="none" stroke="var(--orujo)" stroke-width="4"/><path d="M22 8c-3 4 3 6 0 10M30 6c-3 4 3 6 0 10M38 8c-3 4 3 6 0 10" fill="none" stroke="var(--torrontes)" stroke-width="3" stroke-linecap="round"/><path d="M8 57h44" stroke="var(--orujo)" stroke-width="4" stroke-linecap="round"/></svg>
+    <div><h2>{e(t['apoyoTit'])}</h2><p>{e(t['apoyoTxt'])}</p><a class="boton vinoso" href="{CAFECITO}" rel="noopener" data-cafecito>☕ {e(t['apoyoBtn'])}</a><p class="nota">{e(t['apoyoNota'])}</p></div></div></section>
   <section class="preguntas"><div class="ancho"><div><h2>{e(t['preguntasTit'])}</h2>{preg}</div></div></section>
 </main>
-<footer><div class="ancho"><span>LibreSense · {e(t['pie'])} <a href="{REPO}/blob/main/LICENSE">GPL-3.0</a></span><a href="mailto:{EMAIL}">{e(t['pieContacto'])}</a><a href="{manual}">{e(t['pieManual'])}</a><a href="{REPO}">{e(t['pieCodigo'])}</a><a href="{t['rutaOtro']}" hreflang="{t['otro']}">{e(t['idiomaTxt'])}</a></div></footer>
+<footer><div class="ancho"><span>LibreSense · {e(t['pie'])} <a href="{REPO}/blob/main/LICENSE">GPL-3.0</a></span><a href="{CAFECITO}" rel="noopener">☕ {e(t['pieApoyo'])}</a><a href="mailto:{EMAIL}">{e(t['pieContacto'])}</a><a href="{manual}">{e(t['pieManual'])}</a><a href="{REPO}">{e(t['pieCodigo'])}</a><a href="{t['rutaOtro']}" hreflang="{t['otro']}">{e(t['idiomaTxt'])}</a></div></footer>
 </body>
 </html>
 '''
