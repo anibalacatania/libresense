@@ -35,6 +35,10 @@ The user interface and the user manual are in **Spanish** (rioplatense); this RE
 Methods follow *Novel Techniques in Sensory Characterization and Consumer Profiling* (Varela & Ares, eds.) and related literature; the in-browser analyses were validated against R (FactoMineR and base R).
 
 
+## Automatic report
+
+Each study has a **📄 Informe** button that builds a report (design, participation and the main results of its technique: means and ANOVA, panel performance, CATA frequencies, JAR penalties, difference-test conclusions, TDS/TCATA curves, contest medals…). Download it as **Word (.docx)** to edit, or print it / save it as **PDF** from the browser.
+
 ## Panelist file and performance
 
 - **Panelist file** (*Panelistas* in the top bar): people in your panel with group, optional contact details and notes; add one by one or paste a list. Each admin sees only their own people; the super-admin sees all.

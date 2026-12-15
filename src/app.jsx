@@ -1791,6 +1791,7 @@ function leerRuta(h) {
   if (tipo === 'nuevo') return { tipo: 'nuevo', tecnica: TECNICAS[a] ? a : '' };
   if (tipo === 'admins') return { tipo: 'admins' };
   if (tipo === 'uso') return { tipo: 'uso' };
+  if (tipo === 'informe' && a) return { tipo: 'informe', id: a };
   if (tipo === 'fichero') return a ? { tipo: 'persona', id: a } : { tipo: 'fichero' };
   if (tipo === 'e' && a) return { tipo: 'estudio', id: a, tab: b || 'progreso' };
   if (tipo === 'duplicar' && a) return { tipo: 'duplicar', id: a };
@@ -1804,6 +1805,7 @@ function armarRuta(v) {
   if (v.tipo === 'duplicar') return `#admin/duplicar/${c(v.id)}`;
   if (v.tipo === 'editar') return `#admin/editar/${c(v.id)}${v.desde === 'estudio' ? '/estudio' : ''}`;
   if (v.tipo === 'nuevo' && v.tecnica) return '#admin/nuevo/' + v.tecnica;
+  if (v.tipo === 'informe') return '#admin/informe/' + c(v.id);
   if (v.tipo === 'persona') return '#admin/fichero/' + c(v.id);
   return '#admin/' + v.tipo;
 }
@@ -1912,6 +1914,7 @@ function AdminApp() {
         {vista.tipo === 'estudio' && <EstudioAdmin key={vista.id} eid={vista.id} rol={rol} yo={usuario.email} tab={vista.tab} setTab={t => setVista({ ...vista, tab: t })}
           volver={(carpeta, rep) => setVista({ tipo: 'lista', donde: carpeta || '' }, rep)} editar={() => setVista({ tipo: 'editar', id: vista.id, desde: 'estudio' })} />}
         {vista.tipo === 'admins' && rol === 'super' && <Administradores yo={usuario.email} />}
+        {vista.tipo === 'informe' && <InformeEstudio key={vista.id} eid={vista.id} rol={rol} volver={() => (navegoEnApp ? history.back() : setVista({ tipo: 'estudio', id: vista.id }, true))} />}
         {vista.tipo === 'fichero' && <Fichero rol={rol} abrir={id => setVista({ tipo: 'persona', id })} />}
         {vista.tipo === 'persona' && <PersonaFichero key={vista.id} id={vista.id} rol={rol} volver={() => setVista({ tipo: 'fichero' })} abrirEstudio={id => setVista({ tipo: 'estudio', id })} />}
         {vista.tipo === 'uso' && rol === 'super' && <div><h2 className="text-xl font-bold text-gray-800 mb-4">Uso de Firebase</h2><Almacenamiento grande /><ConfigGithub /></div>}
@@ -3124,6 +3127,7 @@ function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }
         {est.ordenFijo && <span className="text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title="Sin Williams ni códigos: todos prueban en el mismo orden">Orden fijo (didáctico)</span>}
         <span className={`text-xs font-bold px-2 py-1 rounded-full ${est.activo ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'}`}>{est.activo ? 'Activo' : 'Cerrado'}</span>
         {est.carpeta && <span className="text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title="Para desarchivarlo, usá el botón en su tarjeta de la lista de estudios">🗄 Archivado en {est.carpeta}</span>}
+        <a href={`#admin/informe/${encodeURIComponent(eid)}`} className="ml-auto text-sm font-semibold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-800 hover:bg-blue-100" data-abrir-informe>📄 Informe</a>
         {soloLectura && <span className="text-xs font-bold px-2 py-1 rounded-full bg-sky-100 text-sky-800" title={`Compartido por el administrador total${est.dueno ? '; creado por ' + est.dueno : ''}`}>Compartido con vos · solo lectura</span>}
       </div>
       <p className="text-xs text-gray-500 mb-2 no-print" data-creador>
@@ -6796,6 +6800,241 @@ function DesempenoPanel({ eid, est, priv, rol }) {
       </div>
       <p className="text-xs text-gray-500">Acuerdo: correlación entre las medias por vino del panelista y las del resto del panel (verde ≥ 0,7; rojo &lt; 0,5). Discrimina: porcentaje de atributos en que sus puntajes separan los vinos
         (ANOVA de un factor con sus repeticiones, p ≤ 0,05). Repetibilidad: su cuadrado medio del error dividido por la mediana del panel (1 = como el panel; más de 1,75 = poco repetible). Mismo enfoque que PanelCheck y SensoMineR::panelperf.</p>
+    </div>);
+}
+
+// =====================================================================
+// Informe automático de un estudio: un mismo contenido (bloques) se muestra en pantalla (imprimible como PDF) y se exporta a Word.
+//   bloque: { t: 'h2' | 'h3' | 'p' | 'lista' | 'tabla' | 'fig', ... }
+// =====================================================================
+const fx = (x, d = 2) => (x == null || !isFinite(x) ? '—' : x.toFixed(d).replace('.', ','));
+const PALETA_INF = ['#7c3aed', '#db2777', '#0891b2', '#ea580c', '#16a34a', '#ca8a04', '#2563eb', '#dc2626', '#0d9488', '#9333ea', '#65a30d', '#475569'];
+
+// figuras en SVG puro (con su leyenda adentro), para poder pasarlas a imagen en el Word
+function svgBarrasInf(items, max, titulo = '') {
+  const W = 640, fila = 26, H = 20 + items.length * fila, l = 170;
+  return <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} xmlns="http://www.w3.org/2000/svg" fontFamily="Arial, sans-serif">
+    {items.map((it, i) => <g key={i} transform={`translate(0 ${10 + i * fila})`}>
+      <text x={l - 8} y={15} textAnchor="end" fontSize="12" fill="#111827">{String(it.label).slice(0, 26)}</text>
+      <rect x={l} y={3} width={W - l - 70} height={16} fill="#f3f4f6" rx="3" />
+      <rect x={l} y={3} width={Math.max(0, (W - l - 70) * (it.valor || 0) / max)} height={16} fill="#7c3aed" rx="3" />
+      <text x={W - 62} y={15} fontSize="12" fill="#111827">{fx(it.valor)}</text></g>)}
+  </svg>;
+}
+function svgCurvasInf(x, series, { estd, lineas = [], yMax = 1, yMin = 0 }) {
+  const W = 680, m = { l: 44, r: 12, t: 10, b: 34 }, Hp = 240, leyFilas = Math.ceil(series.length / 4), H = Hp + 8 + leyFilas * 18;
+  const X = i => m.l + (i / (x.length - 1)) * (W - m.l - m.r), Y = v => m.t + (1 - (v - yMin) / (yMax - yMin)) * (Hp - m.t - m.b);
+  const camino = v => v.map((y, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join('');
+  const ticks = []; for (let v = Math.ceil(yMin * 10) / 10; v <= yMax + 1e-9; v += yMax - yMin > 0.6 ? 0.2 : 0.1) ticks.push(Math.round(v * 100) / 100);
+  return <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} xmlns="http://www.w3.org/2000/svg" fontFamily="Arial, sans-serif">
+    <rect width={W} height={H} fill="white" />
+    {ticks.map(v => <g key={v}><line x1={m.l} x2={W - m.r} y1={Y(v)} y2={Y(v)} stroke={v === 0 ? '#9ca3af' : '#e5e7eb'} /><text x={m.l - 5} y={Y(v) + 4} textAnchor="end" fontSize="10" fill="#6b7280">{Math.round(v * 100)}%</text></g>)}
+    {[0, 0.25, 0.5, 0.75, 1].map(f => { const i = Math.round(f * (x.length - 1)); return <text key={f} x={X(i)} y={Hp - m.b + 14} textAnchor="middle" fontSize="10" fill="#6b7280">{estd ? `${Math.round(x[i] * 100)}%` : `${Math.round(x[i])} s`}</text>; })}
+    <text x={(W + m.l) / 2} y={Hp - 6} textAnchor="middle" fontSize="10" fill="#374151">{estd ? 'Tiempo estandarizado' : 'Segundos'}</text>
+    {lineas.map((l, k) => <g key={k}><line x1={m.l} x2={W - m.r} y1={Y(l.y)} y2={Y(l.y)} stroke={l.color} strokeDasharray="5 4" /><text x={W - m.r - 3} y={Y(l.y) - 3} textAnchor="end" fontSize="9.5" fill={l.color}>{l.etiqueta}</text></g>)}
+    {series.map(s => <path key={s.nombre} d={camino(s.valores)} fill="none" stroke={s.color} strokeWidth="2" />)}
+    {series.map((s, i) => <g key={'l' + i} transform={`translate(${m.l + (i % 4) * 155} ${Hp + 8 + Math.floor(i / 4) * 18})`}><rect width="14" height="4" y="5" fill={s.color} /><text x="19" y="11" fontSize="11" fill="#111827">{s.nombre.slice(0, 20)}</text></g>)}
+  </svg>;
+}
+
+function bloquesInforme(est, priv, resp, nombres = {}) {
+  const B = [], tec = TECNICAS[est.tecnica] || TECNICAS.descriptiva, P = priv.parametros || {};
+  const vinos = P.vinos || [...new Set(priv.filas.map(f => f.NombreProducto))];
+  const reales = resp.filter(r => r.CodigoProducto !== 'PERFIL');
+  // ---- 1. el estudio
+  B.push({ t: 'h2', x: '1. El estudio' });
+  B.push({ t: 'tabla', cols: ['', ''], sinEncabezado: true, filas: [
+    ['Técnica', tec.nombre], ['Fecha de creación', est.creado ? new Date(est.creado).toLocaleDateString('es-AR') : '—'], ['Estado', est.activo ? 'Activo' : 'Cerrado'],
+    ...(est.tecnica === 'formulario' ? [] : [['Muestras', vinos.join(', ') || '—'], ['Panelistas', String(est.panelistas.length)], ['Sesiones', String(est.sesiones.length)],
+      ...(P.reps > 1 ? [['Repeticiones', String(P.reps)]] : [])]),
+    ...(est.atributos && est.atributos.length ? [[`${palabraLista(est.tecnica)[0].toUpperCase()}${palabraLista(est.tecnica).slice(1)}`, est.atributos.join(', ')]] : []),
+    ...(est.temporal ? [['Duración de cada muestra', `${est.temporal.duracion} s (${est.temporal.fin === 'fijo' ? 'fija' : 'la termina el panelista'})`]] : []),
+  ] });
+  if (est.descripcion) B.push({ t: 'p', x: est.descripcion });
+  if (!['formulario', 'triangular', 'concurso'].includes(est.tecnica) && !esDiferencia(est.tecnica))
+    B.push({ t: 'p', chico: true, x: 'Las muestras se presentaron con códigos de tres cifras al azar, en un orden de presentación balanceado (diseño de Williams) para controlar los efectos de orden y de arrastre.' });
+  // ---- 2. participación
+  B.push({ t: 'h2', x: '2. Participación' });
+  if (est.tecnica === 'formulario') B.push({ t: 'p', x: `Se recibieron ${resp.filter(r => r.CodigoProducto === 'FORM').length} respuestas.` });
+  else {
+    const porV = {}; reales.forEach(r => { porV[r.Valuador] = (porV[r.Valuador] || 0) + 1; });
+    const esperadas = esDiferencia(est.tecnica) ? priv.filas.length / TAM_DIF[est.tecnica] : est.tecnica === 'triangular' ? priv.filas.length / 3 : priv.filas.length;
+    B.push({ t: 'p', x: `Se recibieron ${reales.length} de ${Math.round(esperadas)} evaluaciones previstas (${esperadas ? pct(reales.length / esperadas) : '—'}), de ${Object.keys(porV).length} de ${est.panelistas.length} panelistas.` });
+  }
+  // ---- 3. resultados
+  B.push({ t: 'h2', x: '3. Resultados' });
+  const t = est.tecnica;
+  if (t === 'descriptiva' || t === 'rata') {
+    const filas = filasResultados(est, priv, resp), R = analizar(filas, est.atributos, { rata: t === 'rata' });
+    B.push({ t: 'p', x: `Medias por muestra (${t === 'rata' ? `escala 0–${est.escala || 3}, 0 = no marcado` : 'escala 0–10'}) y ANOVA de dos factores (muestra + panelista) por atributo.` });
+    B.push({ t: 'tabla', cols: ['Atributo', ...R.vinos, 'F', 'p'], filas: est.atributos.map(a => [a, ...R.vinos.map(v => fx(R.medias[v][a], 1)), fx(R.anova[a].F), `${fP(R.anova[a].p)} ${estrellas(R.anova[a].p)}`]) });
+    const sig = est.atributos.filter(a => R.anova[a].p != null && R.anova[a].p <= 0.05);
+    B.push({ t: 'p', x: sig.length ? `Las muestras difieren significativamente (p ≤ 0,05) en: ${sig.join(', ')}.` : 'No se encontraron diferencias significativas entre las muestras (p ≤ 0,05).' });
+    const D = desempenoPanel(filas, est.atributos);
+    B.push({ t: 'h3', x: 'Desempeño de los panelistas' });
+    B.push({ t: 'tabla', cols: ['Panelista', 'Acuerdo (r)', ...(D.conReps ? ['Discrimina', 'Repetibilidad'] : []), 'Atención'],
+      filas: D.panelistas.map(V => { const x = D.res[V]; return [nombres[V] ? `${V} (${nombres[V]})` : V, fx(x.acuerdo), ...(D.conReps ? [x.discrimina == null ? '—' : pct(x.discrimina), fx(x.repetibilidad)] : []), x.alertas.join(', ')]; }) });
+    B.push({ t: 'p', chico: true, x: 'Acuerdo: correlación de las medias del panelista con las del resto del panel. Discrimina: porcentaje de atributos en que separa las muestras (ANOVA con sus repeticiones). Repetibilidad: su error relativo a la mediana del panel (1 = igual).' });
+  } else if (t === 'cata') {
+    const conG = !(est.cata && est.cata.gusto === false), filas = filasResultados(est, priv, resp).filter(f => f.CodigoProducto !== 'IDEAL');
+    const R = analizarCata(filas, est.atributos, { gusto: conG });
+    if (conG && R.agrado) {
+      B.push({ t: 'h3', x: 'Aceptabilidad (1 a 9)' });
+      B.push({ t: 'fig', titulo: 'Aceptabilidad media por muestra', svg: svgBarrasInf(R.agrado.vinos.map(x => ({ label: x.v, valor: x.media })), 9) });
+      B.push({ t: 'p', chico: true, x: `ANOVA (muestra + consumidor): F = ${fx(R.agrado.F)}, p = ${fP(R.agrado.p)}.` });
+    }
+    B.push({ t: 'h3', x: 'Frecuencia de citación de los términos' });
+    B.push({ t: 'tabla', cols: ['Término', ...R.vinos, 'p (Q de Cochran)'], filas: est.atributos.map(a => [a, ...R.vinos.map(v => (R.n[v] ? pct(R.tabla[v][a] / R.n[v]) : '—')), fP(R.q && R.q.porTermino && R.q.porTermino[a] ? R.q.porTermino[a].p : null)]) });
+  } else if (t === 'jar') {
+    const escala = est.escala === 3 ? 3 : 5, R = analizarJar(filasResultados(est, priv, resp), est.atributos, escala);
+    B.push({ t: 'h3', x: 'Aceptabilidad (1 a 9)' });
+    B.push({ t: 'fig', titulo: 'Aceptabilidad media por muestra', svg: svgBarrasInf(R.agrado.vinos.map(x => ({ label: x.v, valor: x.media })), 9) });
+    B.push({ t: 'tabla', cols: ['Muestra', 'n', 'Media', 'Desvío', 'Les gusta (6–9)'], filas: R.agrado.vinos.map(x => [x.v, String(x.n), fx(x.media), fx(x.sd), x.n ? pct(x.gustan / x.n) : '—']) });
+    B.push({ t: 'p', chico: true, x: `ANOVA (muestra + consumidor): F = ${fx(R.agrado.F)}, p = ${fP(R.agrado.p)}.` });
+    B.push({ t: 'h3', x: 'Distribución JAR (le falta / justo / le sobra)' });
+    B.push({ t: 'tabla', cols: ['Característica', ...R.vinos], filas: est.atributos.map(a => [a, ...R.vinos.map(v => { const d = R.porVino[v][a]; return d.n ? `${pct(d.poco.pct)} / ${pct(d.pJusto)} / ${pct(d.mucho.pct)}` : '—'; })]) });
+    B.push({ t: 'h3', x: 'Penalidades (todas las muestras juntas)' });
+    const pen = est.atributos.flatMap(a => ['poco', 'mucho'].map(gr => ({ a, gr, ...R.todos[a][gr] }))).filter(x => x.n && x.caida != null).sort((a, b) => (b.ponderada || 0) - (a.ponderada || 0));
+    B.push({ t: 'tabla', cols: ['Característica', 'Grupo', '% consumidores', 'Caída', 'Ponderada', 'p'], filas: pen.map(x => [x.a, x.gr === 'poco' ? 'le falta' : 'le sobra', pct(x.pct), fx(x.caida), fx(x.ponderada), fP(x.p)]) });
+    const graves = pen.filter(x => x.pct >= 0.2 && x.caida >= 1);
+    B.push({ t: 'p', x: graves.length ? `Conviene revisar: ${graves.map(x => `${x.a} (${x.gr === 'poco' ? 'le falta' : 'le sobra'} para el ${pct(x.pct)}, con una caída de ${fx(x.caida)} puntos)`).join('; ')}.` : 'Ninguna característica supera a la vez el 20 % de consumidores y una caída de 1 punto.' });
+  } else if (t === 'triangular' || esDiferencia(t)) {
+    const esTri = t === 'triangular', p0 = esTri ? 1 / 3 : P0_DIF[t];
+    const pares = esTri ? analizarTriangular(priv, resp).porPar : analizarDiferencia(t, priv, resp).porPar;
+    if (t === 'igualdif') B.push({ t: 'tabla', cols: ['Par', 'Distintos dichos “distintos”', 'Iguales dichos “distintos”', 'p (Fisher)', 'Conclusión'],
+      filas: pares.map(p => [`${p.a} vs ${p.b}`, `${p.hD} de ${p.nD}`, `${p.fS} de ${p.nS}`, fP(p.p), p.p != null && p.p <= 0.05 ? 'Hay diferencia' : 'No se demostró diferencia']) });
+    else B.push({ t: 'tabla', cols: ['Par', 'Aciertos', 'Mínimo (α = 0,05)', 'p', 'pd (lím. sup. 95 %)', 'Conclusión'],
+      filas: pares.map(p => { const min = p.n ? minimoCorrectasP(p.n, 0.05, p0) : null, d = discriminadoresP(p.x, p.n, p0, 0.05);
+        return [`${p.a} vs ${p.b}`, `${p.x} de ${p.n}`, min == null ? '—' : String(min), fP(p.p), `${pct(d.pd)} (${pct(d.limSup)})`, p.p != null && p.p <= 0.05 ? 'Hay diferencia' : 'No se demostró diferencia']; }) });
+    B.push({ t: 'p', chico: true, x: t === 'igualdif' ? 'Prueba exacta de Fisher unilateral sobre la tabla tipo de par × respuesta.' : `Binomial exacta con p₀ = ${p0 === 0.5 ? '1/2' : '1/3'}. pd: proporción estimada de personas que perciben la diferencia.` });
+  } else if (esTemporal(t)) {
+    const regs = registrosTemporales(priv, resp), esT = t === 'tds', tMax = Math.max(1, (est.temporal && est.temporal.duracion) || 0, ...regs.map(r => r.dur));
+    const usados = new Set(regs.map(r => r.vino)), vs = [...vinos.filter(v => usados.has(v)), ...[...usados].filter(v => !vinos.includes(v))];
+    vs.forEach(v => {
+      const c = curvas(regs.filter(r => r.vino === v), est.atributos, t, { estandarizar: esT, puntos: 101, tMax }), niv = nivelesTDS(est.atributos.length, c.n);
+      const yMax = Math.max(0.4, Math.min(1, Math.ceil(Math.max(...est.atributos.map(a => Math.max(...c.prop[a])), niv.ps || 0) * 10 + 0.5) / 10));
+      B.push({ t: 'fig', titulo: `${v}: ${esT ? 'tasa de dominancia' : 'proporción de citación'} (${c.n} evaluaciones)`,
+        svg: svgCurvasInf(c.x, est.atributos.map((a, i) => ({ nombre: a, color: PALETA_INF[i % PALETA_INF.length], valores: suavizar(c.prop[a], 7) })), { estd: esT, yMax,
+          lineas: esT && c.n ? [{ y: niv.p0, etiqueta: 'azar', color: '#9ca3af' }, { y: niv.ps, etiqueta: 'significación', color: '#111827' }] : [] }) });
+    });
+    const porV = Object.fromEntries(vs.map(v => [v, resumen(regs.filter(r => r.vino === v), est.atributos, t)]));
+    B.push({ t: 'tabla', cols: ['Atributo', ...vs], filas: est.atributos.map(a => [a, ...vs.map(v => pct(porV[v].porAtributo[a].fracMedia))]) });
+    B.push({ t: 'p', chico: true, x: `Porcentaje medio del tiempo en que cada atributo fue ${esT ? 'dominante (tiempo estandarizado; Pineau et al., 2009)' : 'marcado (Castura et al., 2016)'}.` });
+  } else if (t === 'concurso') {
+    const R = resultadosConcurso(est, priv, resp);
+    B.push({ t: 'tabla', cols: ['Muestra', 'Vino', 'Categoría', 'Nota', 'Medalla'], filas: R.muestras.map(m => [m.codigo, m.vino, m.categoria || '', fx(m.nota, 1), m.medalla || m.motivo || '']) });
+    B.push({ t: 'p', chico: true, x: 'Nota: promedio de los jurados después de descartar las notas que se apartan 7 puntos o más; medallas según la norma OIV, con el límite del 30 % de las muestras.' });
+  } else if (t === 'formulario') {
+    const fr = resp.filter(r => r.CodigoProducto === 'FORM');
+    ((est.formulario && est.formulario.preguntas) || []).filter(q => ['multiple', 'casillas', 'desplegable'].includes(q.tipo)).forEach(q => {
+      const vals = fr.map(r => (r.valores || {})[q.id]).filter(v => v != null && v !== '');
+      const cuenta = Object.fromEntries(q.opciones.map(o => [o, 0])); let otras = 0;
+      vals.forEach(v => (Array.isArray(v) ? v : [v]).forEach(x => { if (x in cuenta) cuenta[x]++; else otras++; }));
+      B.push({ t: 'h3', x: q.titulo });
+      B.push({ t: 'tabla', cols: ['Opción', 'Respuestas', '%'], filas: [...Object.entries(cuenta), ...(otras ? [['Otra', otras]] : [])].map(([o, k]) => [o, String(k), vals.length ? pct(k / vals.length) : '—']) });
+    });
+    ((est.formulario && est.formulario.preguntas) || []).filter(q => ['escala', 'numero'].includes(q.tipo)).forEach(q => {
+      const vals = fr.map(r => Number((r.valores || {})[q.id])).filter(x => isFinite(x));
+      B.push({ t: 'p', x: `${q.titulo}: media ${fx(vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null)} (${vals.length} respuestas).` });
+    });
+  } else {
+    B.push({ t: 'p', x: `Los resultados de ${tec.nombre} (mapas y grupos) se ven en el Análisis en vivo de LibreSense y en la app de análisis en R; este informe resume el diseño y la participación.` });
+  }
+  // ---- 4. método y datos
+  B.push({ t: 'h2', x: '4. Datos' });
+  B.push({ t: 'p', chico: true, x: `Datos recogidos y analizados con LibreSense (https://anibalacatania.github.io/libresense/). Informe generado el ${new Date().toLocaleDateString('es-AR')}. Los datos completos se descargan desde la pestaña Resultados del estudio.` });
+  return B;
+}
+
+function BloqueInforme({ b, i }) {
+  if (b.t === 'h2') return <h2 className="text-xl font-bold text-gray-900 mt-6 mb-2 border-b pb-1">{b.x}</h2>;
+  if (b.t === 'h3') return <h3 className="text-base font-bold text-gray-800 mt-4 mb-1">{b.x}</h3>;
+  if (b.t === 'p') return <p className={`${b.chico ? 'text-xs text-gray-500' : 'text-sm text-gray-800'} my-2 whitespace-pre-line`}>{b.x}</p>;
+  if (b.t === 'lista') return <ul className="list-disc pl-5 text-sm my-2">{b.items.map((x, k) => <li key={k}>{x}</li>)}</ul>;
+  if (b.t === 'tabla') return (
+    <div className="overflow-x-auto my-2"><table className="text-xs border border-gray-300 border-collapse">
+      {!b.sinEncabezado && <thead><tr className="bg-gray-100">{b.cols.map((c, k) => <th key={k} className="border border-gray-300 px-2 py-1 text-left">{c}</th>)}</tr></thead>}
+      <tbody>{b.filas.map((f, r) => <tr key={r}>{f.map((c, k) => <td key={k} className={`border border-gray-300 px-2 py-1 ${b.sinEncabezado && k === 0 ? 'font-semibold bg-gray-50' : ''}`}>{c}</td>)}</tr>)}</tbody>
+    </table></div>);
+  if (b.t === 'fig') return <figure className="my-3 break-inside-avoid" data-fig={i}><div className="max-w-full overflow-x-auto">{b.svg}</div><figcaption className="text-xs text-gray-500 mt-1">{b.titulo}</figcaption></figure>;
+  return null;
+}
+
+// SVG del informe → PNG (para el Word)
+function svgAPng(svg) {
+  return new Promise((res, rej) => {
+    const w = Number(svg.getAttribute('width')) || 600, h = Number(svg.getAttribute('height')) || 300, esc = 2;
+    const xml = new XMLSerializer().serializeToString(svg);
+    const img = new Image();
+    img.onload = () => { const c = document.createElement('canvas'); c.width = w * esc; c.height = h * esc; const x = c.getContext('2d'); x.fillStyle = 'white'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b.arrayBuffer().then(buf => res({ datos: new Uint8Array(buf), w, h })), 'image/png'); };
+    img.onerror = rej;
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+  });
+}
+async function informeWord(est, bloques, raiz) {
+  const D = await import('docx');
+  const { Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType, ImageRun, ShadingType, AlignmentType } = D;
+  const hijos = [
+    new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun(est.nombre)] }),
+    new Paragraph({ children: [new TextRun({ text: `Informe de LibreSense · ${(TECNICAS[est.tecnica] || TECNICAS.descriptiva).nombre}`, color: '6B7280' })] }),
+  ];
+  for (const [i, b] of bloques.entries()) {
+    if (b.t === 'h2') hijos.push(new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(b.x)] }));
+    else if (b.t === 'h3') hijos.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun(b.x)] }));
+    else if (b.t === 'p') hijos.push(new Paragraph({ children: [new TextRun({ text: b.x, size: b.chico ? 18 : 22, color: b.chico ? '6B7280' : '111827' })] }));
+    else if (b.t === 'lista') b.items.forEach(x => hijos.push(new Paragraph({ bullet: { level: 0 }, children: [new TextRun(x)] })));
+    else if (b.t === 'tabla') {
+      const celda = (x, enc) => new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: String(x ?? ''), bold: enc, size: 18 })] })],
+        ...(enc ? { shading: { type: ShadingType.CLEAR, color: 'auto', fill: 'F3F4F6' } } : {}) });
+      const filas = [...(b.sinEncabezado ? [] : [new TableRow({ tableHeader: true, children: b.cols.map(c => celda(c, true)) })]),
+        ...b.filas.map(f => new TableRow({ children: f.map((c, k) => celda(c, b.sinEncabezado && k === 0)) }))];
+      hijos.push(new Table({ rows: filas, width: { size: 100, type: WidthType.PERCENTAGE } }));
+      hijos.push(new Paragraph(''));
+    } else if (b.t === 'fig') {
+      const svg = raiz.querySelector(`[data-fig="${i}"] svg`);
+      if (svg) {
+        const img = await svgAPng(svg), ancho = Math.min(600, img.w);
+        hijos.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ type: 'png', data: img.datos, transformation: { width: ancho, height: Math.round(img.h * ancho / img.w) } })] }));
+      }
+      hijos.push(new Paragraph({ children: [new TextRun({ text: b.titulo, italics: true, size: 18, color: '6B7280' })] }));
+    }
+  }
+  const doc = new Document({ creator: 'LibreSense', title: est.nombre, styles: { default: { document: { run: { font: 'Calibri' } } } }, sections: [{ children: hijos }] });
+  const blob = await Packer.toBlob(doc);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${nombreArchivo(est.nombre)}_informe.docx`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function InformeEstudio({ eid, rol, volver }) {
+  const [x, setX] = useState(null);
+  const [msg, setMsg] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+  const raiz = useRef(null);
+  useEffect(() => { (async () => {
+    try {
+      const [est, priv, resp] = await Promise.all([datos.leerEstudio(eid), datos.disenoPrivado(eid), datos.respuestasEstudio(eid)]);
+      const nombres = { ...(await datos.nombresPanelistas(eid).catch(() => ({}))) };
+      (await datos.fichero(rol === 'super').catch(() => [])).forEach(p => { if (p.estudios && p.estudios[eid]) nombres[p.estudios[eid]] = p.nombre; });
+      setX({ est: { ...est, id: eid }, bloques: bloquesInforme({ ...est, id: eid }, priv, resp, nombres) });
+    } catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
+  })(); }, [eid]);
+  if (!x) return <div><Mensaje msg={msg}/><p className="text-gray-500">Armando el informe…</p></div>;
+  const word = async () => { setOcupado(true); setMsg(null); try { await informeWord(x.est, x.bloques, raiz.current); } catch (e) { setMsg({ t: 'error', m: 'No se pudo armar el Word: ' + textoError(e) }); } setOcupado(false); };
+  return (
+    <div data-informe>
+      <div className="flex flex-wrap items-center gap-2 mb-4 no-print">
+        <button onClick={volver} className="text-sm text-purple-700 hover:underline mr-2">← Volver al estudio</button>
+        <button onClick={word} disabled={ocupado} className={btn + ' bg-blue-700 hover:bg-blue-800 text-white'} data-informe-word>{ocupado ? 'Armando…' : '⬇ Descargar Word (.docx)'}</button>
+        <button onClick={() => window.print()} className={btn + ' bg-gray-800 hover:bg-gray-900 text-white'} data-informe-pdf>🖨 Imprimir o guardar PDF</button>
+        <span className="text-xs text-gray-500">Para el PDF, elegí “Guardar como PDF” en la ventana de impresión.</span>
+      </div>
+      <Mensaje msg={msg}/>
+      <article ref={raiz} className="max-w-3xl mx-auto bg-white">
+        <h1 className="text-3xl font-bold text-gray-900">{x.est.nombre}</h1>
+        <p className="text-sm text-gray-500 mb-2">Informe de LibreSense · {(TECNICAS[x.est.tecnica] || TECNICAS.descriptiva).nombre}</p>
+        {x.bloques.map((b, i) => <BloqueInforme key={i} b={b} i={i} />)}
+      </article>
     </div>);
 }
 
