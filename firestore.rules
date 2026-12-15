@@ -85,6 +85,16 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // ---- fichero de panelistas (datos personales): cada administrador ve y maneja las personas que cargó; el total, todas
+    match /fichero/{p} {
+      allow read, delete: if esSuper() || (esAdmin() && resource.data.get('dueno', '') == request.auth.token.email);
+      allow create: if esAdmin() && request.resource.data.get('dueno', '') == request.auth.token.email
+        && request.resource.data.size() <= 20 && request.resource.data.get('estudios', {}) is map;
+      allow update: if (esSuper() || (esAdmin() && resource.data.get('dueno', '') == request.auth.token.email))
+        && request.resource.data.get('dueno', '') == resource.data.get('dueno', '')
+        && request.resource.data.size() <= 20 && request.resource.data.get('estudios', {}).size() <= 1000;
+    }
+
     // ---- estudios
     match /estudios/{e} {
       allow read: if true;

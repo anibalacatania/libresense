@@ -124,7 +124,7 @@ rsconnect::deployApp(file.path(d, "libresense-main/shiny/rata"),        appName 
 <p>Si R pide actualizar paquetes, conviene aceptar. Si un paquete no compila, actualizarlo primero con <code>install.packages()</code> y volver a publicar.</p>
 
 <!-- ===================================================================== 14 CONFIGURACION -->
-<h1 id="c16"><span class="num">18</span>Configuración y buenas prácticas</h1>
+<h1 id="c16"><span class="num">18</span>Configuración, fichero de panelistas y buenas prácticas</h1>
 <figure class="medio"><img src="img/config.jpg"><figcaption>Configuración de un estudio.</figcaption></figure>
 <table>
   <tr><th style="width:30%">Opción</th><th>Qué hace</th></tr>
@@ -135,6 +135,26 @@ rsconnect::deployApp(file.path(d, "libresense-main/shiny/rata"),        appName 
   <tr><td><b>Borrar los datos (empezar de cero)</b></td><td>Borra todas las respuestas y el progreso, pero deja el estudio con su diseño y sus códigos. Hay que escribir BORRAR para confirmar. Los dispositivos de los panelistas también se reinician.</td></tr>
   <tr><td><b>Borrar estudio</b></td><td>Borra el estudio y todas sus respuestas, sin vuelta atrás. Hay que escribir el nombre del estudio para confirmar.</td></tr>
 </table>
+<h2 id="fichero">Fichero de panelistas</h2>
+<p>En la barra de arriba, <b>Panelistas</b> abre el fichero: la lista de personas de tu panel con su grupo (entrenado, consumidor…), datos de contacto opcionales y notas.
+Se cargan de a una (<b>+ Persona</b>) o pegando una lista (<code>Nombre ; email ; teléfono ; grupo</code>, también desde Excel). Son datos personales: cada administrador ve solo las personas que cargó;
+el administrador total ve todas. Los panelistas no ven nada de esto.</p>
+<p>En cada estudio, en <b>Configuración → ¿Quién es quién?</b>, se elige qué persona fue cada número (V1, V2…). Si los panelistas escribieron su nombre (modo didáctico, RATA con nombre, concursos),
+el botón <b>Vincular por el nombre que escribieron</b> lo hace solo: busca el nombre en el fichero (sin importar tildes ni mayúsculas) y, si no está, lo agrega.</p>
+<p>Al tocar una persona se abre su ficha, con su <b>historial</b>: en qué estudios participó, con qué número, cuántas muestras evaluó y su desempeño en cada uno.</p>
+<figure><img src="img/fichero_persona.jpg"><figcaption>Ficha de un panelista: historial y desempeño en cada estudio.</figcaption></figure>
+<p><b>Para usar el fichero hay que publicar una vez las reglas nuevas de Firebase</b>: en la consola de Firebase, Firestore Database → Reglas, pegar el contenido del archivo
+<code>firestore.rules</code> del repositorio y tocar Publicar. Ese archivo ya incluye las reglas de la app panel; hay que copiarlo también al repositorio del panel para que los dos queden iguales.</p>
+<h2>Desempeño de los panelistas</h2>
+<p>En ADC y RATA, <b>Análisis en vivo → Desempeño de los panelistas</b> muestra, para cada panelista, tres indicadores (el mismo enfoque que PanelCheck y SensoMineR::panelperf):</p>
+<ul>
+  <li><b>Acuerdo</b>: correlación entre sus medias por vino y las del resto del panel, promedio de los atributos. Cerca de 1, ordena los vinos como los demás; menos de 0,5 es una alerta.</li>
+  <li><b>Discriminación</b>: en qué parte de los atributos sus puntajes separan los vinos (ANOVA de un factor con sus repeticiones, p ≤ 0,05).</li>
+  <li><b>Repetibilidad</b>: su error entre repeticiones, comparado con la mediana del panel (1 = como el panel; más de 1,75 = poco repetible).</li>
+</ul>
+<p>Discriminación y repetibilidad necesitan <b>repeticiones</b> (cada panelista prueba cada vino al menos dos veces); sin ellas solo se calcula el acuerdo. Debajo hay un mapa de acuerdo por atributo,
+para ver en qué atributo conviene reforzar el entrenamiento. En las pruebas de diferencia, la ficha de cada persona muestra sus aciertos.</p>
+<figure><img src="img/desempeno_panel.jpg"><figcaption>Desempeño: V4 responde distinto que el resto, no discrimina y no repite sus puntajes.</figcaption></figure>
 <h2>Buenas prácticas</h2>
 <ol>
   <li><b>Probá el estudio antes</b>: entrá como panelista desde un celular, hacé una sesión completa y mirá el análisis en vivo y los resultados. Después, <b>Borrar los datos</b> y queda listo para la evaluación real.</li>

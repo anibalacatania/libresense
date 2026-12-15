@@ -261,3 +261,25 @@ export async function borrarRespuestas(eid) {
   ks.forEach(del); s('estudios/' + eid, { ...g('estudios/' + eid), reinicio: Date.now() });
   return n;
 }
+
+// ---- Fichero de panelistas (ver datos.js)
+const camposPersona = p => ({ nombre: String(p.nombre || '').trim(), email: String(p.email || '').trim(), telefono: String(p.telefono || '').trim(), grupo: p.grupo || '', notas: p.notas || '', activo: p.activo !== false });
+const idNuevo = () => 'p' + Math.random().toString(36).slice(2, 10);
+export async function fichero(todos = false) {
+  if (!esAdmin()) denegar();
+  return Object.keys(st.docs).filter(k => k.startsWith('fichero/')).map(k => ({ id: k.slice(8), ...st.docs[k] }))
+    .filter(p => (todos && esSuper()) || p.dueno === st.usuario.email);
+}
+const miPersona = id => { const p = g('fichero/' + id); if (!p || !(esSuper() || p.dueno === st.usuario.email)) denegar(); return p; };
+export async function guardarPersona(p) {
+  if (!esAdmin()) denegar();
+  if (p.id) { s('fichero/' + p.id, { ...miPersona(p.id), ...camposPersona(p) }); notificar(); return p.id; }
+  const id = idNuevo(); s('fichero/' + id, { ...camposPersona(p), estudios: {}, dueno: st.usuario.email, alta: new Date().toISOString() }); notificar(); return id;
+}
+export async function guardarPersonas(lista) { const ids = []; for (const p of lista) ids.push(await guardarPersona(p)); return ids; }
+export async function borrarPersona(id) { miPersona(id); del('fichero/' + id); notificar(); }
+export async function asignarPersona(eid, V, pid, anterior = null) {
+  if (anterior && anterior !== pid) { const a = miPersona(anterior); const e = { ...(a.estudios || {}) }; delete e[eid]; s('fichero/' + anterior, { ...a, estudios: e }); }
+  if (pid) { const p = miPersona(pid); s('fichero/' + pid, { ...p, estudios: { ...(p.estudios || {}), [eid]: V } }); }
+  notificar();
+}

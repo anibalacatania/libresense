@@ -6,6 +6,7 @@ import { analizarTriangular, panelistasNecesarios, minimoCorrectas } from './tri
 import { analizarDiferencia, INFO_DIF, P0_DIF, minimoCorrectasP, discriminadoresP, panelistasNecesariosP } from './diferencia.js';
 import { GUSTO, HEDONICA, analizarCata } from './cata.js';
 import { analizarJar, ETIQUETAS_JAR } from './jar.js';
+import { desempenoPanel } from './desempeno.js';
 import { codigoCorrecto, normalizarCodigo, generarCodigo } from './acceso.js';
 import { hojasSorting, coocurrencias, mdsSorting, palabrasSorting, palabrasEnMapa, grupos as gruposSorting } from './sorting.js';
 import { FICHAS_OIV, NIVELES_FICHA, fichaDe, MEDALLAS_OIV, PREGUNTAS_PERFIL, PERFIL_POR_DEFECTO, parsearPreguntasPropias, TIPOS_PREGUNTA, nuevaPregunta, cambiarTipo, duplicarPregunta, esPregunta, tipoPregunta, paginasFormulario, OTRA, respondida } from './tecnicas.js';
@@ -1790,6 +1791,7 @@ function leerRuta(h) {
   if (tipo === 'nuevo') return { tipo: 'nuevo', tecnica: TECNICAS[a] ? a : '' };
   if (tipo === 'admins') return { tipo: 'admins' };
   if (tipo === 'uso') return { tipo: 'uso' };
+  if (tipo === 'fichero') return a ? { tipo: 'persona', id: a } : { tipo: 'fichero' };
   if (tipo === 'e' && a) return { tipo: 'estudio', id: a, tab: b || 'progreso' };
   if (tipo === 'duplicar' && a) return { tipo: 'duplicar', id: a };
   if (tipo === 'editar' && a) return { tipo: 'editar', id: a, desde: b === 'estudio' ? 'estudio' : 'lista' };
@@ -1802,6 +1804,7 @@ function armarRuta(v) {
   if (v.tipo === 'duplicar') return `#admin/duplicar/${c(v.id)}`;
   if (v.tipo === 'editar') return `#admin/editar/${c(v.id)}${v.desde === 'estudio' ? '/estudio' : ''}`;
   if (v.tipo === 'nuevo' && v.tecnica) return '#admin/nuevo/' + v.tecnica;
+  if (v.tipo === 'persona') return '#admin/fichero/' + c(v.id);
   return '#admin/' + v.tipo;
 }
 
@@ -1889,6 +1892,7 @@ function AdminApp() {
           <h1 className="text-2xl font-bold text-gray-800 cursor-pointer" onClick={() => setVista({ tipo: 'lista' })}>LibreSense <span className="text-base font-normal text-gray-500">· Administración</span></h1>
           <div className="flex gap-3 items-center text-sm">
             <button onClick={() => setVista({ tipo: 'lista' })} className={vista.tipo === 'lista' ? 'font-bold text-purple-700' : 'text-purple-700 hover:underline'}>Estudios</button>
+            <button onClick={() => setVista({ tipo: 'fichero' })} className={vista.tipo === 'fichero' || vista.tipo === 'persona' ? 'font-bold text-purple-700' : 'text-purple-700 hover:underline'} data-nav-fichero>Panelistas</button>
             {rol === 'super' && <button onClick={() => setVista({ tipo: 'admins' })} className={vista.tipo === 'admins' ? 'font-bold text-purple-700' : 'text-purple-700 hover:underline'}>Administradores</button>}
             <a href="#" className="text-purple-700 hover:underline">App de panelistas</a>
             <a href={MANUAL} target="_blank" rel="noopener" className="text-purple-700 hover:underline">Manual (PDF)</a>
@@ -1908,6 +1912,8 @@ function AdminApp() {
         {vista.tipo === 'estudio' && <EstudioAdmin key={vista.id} eid={vista.id} rol={rol} yo={usuario.email} tab={vista.tab} setTab={t => setVista({ ...vista, tab: t })}
           volver={(carpeta, rep) => setVista({ tipo: 'lista', donde: carpeta || '' }, rep)} editar={() => setVista({ tipo: 'editar', id: vista.id, desde: 'estudio' })} />}
         {vista.tipo === 'admins' && rol === 'super' && <Administradores yo={usuario.email} />}
+        {vista.tipo === 'fichero' && <Fichero rol={rol} abrir={id => setVista({ tipo: 'persona', id })} />}
+        {vista.tipo === 'persona' && <PersonaFichero key={vista.id} id={vista.id} rol={rol} volver={() => setVista({ tipo: 'fichero' })} abrirEstudio={id => setVista({ tipo: 'estudio', id })} />}
         {vista.tipo === 'uso' && rol === 'super' && <div><h2 className="text-xl font-bold text-gray-800 mb-4">Uso de Firebase</h2><Almacenamiento grande /><ConfigGithub /></div>}
       </div>
     </div>
@@ -3136,7 +3142,7 @@ function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }
       {esForm && tab === 'preguntas' && <FormFormulario key={eid} editar={{ eid, est }} embebido creado={() => recargar()} cancelar={() => {}} />}
       {tab === 'progreso' && <Progreso eid={eid} est={est} editable={!soloLectura} />}
       {tab === 'servicio' && (esDiferencia(est.tecnica) ? <ServicioDiferencia est={est} priv={priv} /> : est.tecnica === 'triangular' ? <ServicioTriangular est={est} priv={priv} /> : est.tecnica === 'concurso' ? <ServicioConcurso est={est} priv={priv} /> : <Servicio est={est} priv={priv} />)}
-      {tab === 'analisis' && (est.tecnica === 'jar' ? <AnalisisJar eid={eid} est={est} priv={priv} /> : esDiferencia(est.tecnica) ? <AnalisisDiferencia eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <AnalisisTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <AnalisisTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'concurso' ? <AnalisisConcurso eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <Analisis eid={eid} est={est} priv={priv} />)}
+      {tab === 'analisis' && (est.tecnica === 'jar' ? <AnalisisJar eid={eid} est={est} priv={priv} /> : esDiferencia(est.tecnica) ? <AnalisisDiferencia eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <AnalisisTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <AnalisisTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'concurso' ? <AnalisisConcurso eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <AnalisisConDesempeno eid={eid} est={est} priv={priv} rol={rol} />)}
       {tab === 'resultados' && rol === 'super' && <BarraGithub est={est} recargar={recargar} />}
       {tab === 'resultados' && est.cuestionario && <PerfilConsumidores eid={eid} est={est} />}
       {tab === 'resultados' && (esDiferencia(est.tecnica) ? <ResultadosDiferencia eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <ResultadosTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <ResultadosTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
@@ -5210,6 +5216,7 @@ function Configuracion({ eid, est, rol, recargar, borrado, editar }) {
       </section>}
       {est.sesiones.length > 1 && <SesionesEnOrdenConfig eid={eid} est={est} recargar={recargar} />}
       {!['concurso', 'formulario'].includes(est.tecnica) && <CuestionarioConfig eid={eid} est={est} recargar={recargar} />}
+      {est.tecnica !== 'formulario' && <QuienEsQuien eid={eid} est={est} rol={rol} />}
       <AccesoConfig eid={eid} est={est} recargar={recargar} />
       <section>
         <h3 className="font-bold text-gray-800 mb-2">Estado</h3>
@@ -6502,6 +6509,293 @@ function AnalisisJar({ eid, est, priv }) {
         <p className="text-xs text-gray-500 mt-2">Caída = media de los que dicen “justo” menos media del grupo. Ponderada = caída × proporción del grupo. p: prueba t de Welch entre el grupo y los que dicen “justo”.
           El análisis de penalidades muestra asociaciones: confirmá los cambios con una prueba nueva (Rothman y Parker, 2009).</p>
       </section>
+    </div>);
+}
+
+// =====================================================================
+// Fichero de panelistas: personas, su participación en los estudios y su desempeño (ver desempeno.js)
+// =====================================================================
+const GRUPOS_FICHERO = ['Entrenado', 'Semientrenado', 'Consumidor', 'Experto / enólogo', 'Estudiante'];
+const normNombre = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const errorFichero = e => (e && e.code === 'permission-denied'
+  ? 'Firebase no deja leer el fichero: hay que publicar las reglas nuevas (firestore.rules) en la consola de Firebase. Está explicado en el manual, en “Configuración, fichero de panelistas y buenas prácticas”.'
+  : textoError(e));
+
+function FormPersona({ inicial = {}, guardar, cancelar, boton = 'Guardar' }) {
+  const [p, setP] = useState({ nombre: '', email: '', telefono: '', grupo: '', notas: '', activo: true, ...inicial });
+  const c = (k, v) => setP(x => ({ ...x, [k]: v }));
+  return (
+    <div className="grid sm:grid-cols-2 gap-3" data-form-persona>
+      <Campo label="Nombre y apellido"><input className={inp} value={p.nombre} onChange={e => c('nombre', e.target.value)} maxLength={120} /></Campo>
+      <Campo label="Grupo"><select className={inp} value={p.grupo} onChange={e => c('grupo', e.target.value)}><option value="">—</option>{GRUPOS_FICHERO.map(g => <option key={g}>{g}</option>)}</select></Campo>
+      <Campo label="Email (opcional)"><input className={inp} value={p.email} onChange={e => c('email', e.target.value)} maxLength={120} /></Campo>
+      <Campo label="Teléfono (opcional)"><input className={inp} value={p.telefono} onChange={e => c('telefono', e.target.value)} maxLength={40} /></Campo>
+      <div className="sm:col-span-2"><Campo label="Notas (opcional)" ayuda="Entrenamiento, alergias, disponibilidad…"><textarea className={inp + ' h-16 text-sm'} value={p.notas} onChange={e => c('notas', e.target.value)} maxLength={2000} /></Campo></div>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.activo} onChange={e => c('activo', e.target.checked)} /> Activo (sigue en el panel)</label>
+      <div className="flex gap-2 justify-end sm:col-span-1">
+        {cancelar && <button type="button" onClick={cancelar} className={btn + ' bg-gray-100'}>Cancelar</button>}
+        <button type="button" disabled={!p.nombre.trim()} onClick={() => guardar(p)} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'} data-guardar-persona>{boton}</button>
+      </div>
+    </div>);
+}
+
+function Fichero({ rol, abrir }) {
+  const [lista, setLista] = useState(null);
+  const [msg, setMsg] = useState(null);
+  const [busca, setBusca] = useState('');
+  const [grupo, setGrupo] = useState('');
+  const [modo, setModo] = useState('');      // '' | 'nueva' | 'importar'
+  const [txt, setTxt] = useState('');
+  const cargar = () => datos.fichero(rol === 'super').then(setLista).catch(e => { setLista([]); setMsg({ t: 'error', m: errorFichero(e) }); });
+  useEffect(() => { cargar(); }, []);
+  const importar = async () => {
+    const filas = txt.split(/\r?\n/).map(l => l.split(/;|\t/).map(x => x.trim())).filter(x => x[0]);
+    if (!filas.length) return;
+    try { await datos.guardarPersonas(filas.map(([nombre, email = '', telefono = '', g = '']) => ({ nombre, email, telefono, grupo: GRUPOS_FICHERO.find(x => normNombre(x) === normNombre(g)) || '' })));
+      setMsg({ t: 'ok', m: `Se agregaron ${filas.length} personas.` }); setTxt(''); setModo(''); cargar(); }
+    catch (e) { setMsg({ t: 'error', m: errorFichero(e) }); }
+  };
+  if (!lista) return <p className="text-gray-500">Cargando…</p>;
+  const vistos = lista.filter(p => (!grupo || p.grupo === grupo) && (!busca || normNombre(`${p.nombre} ${p.email}`).includes(normNombre(busca))))
+    .sort((a, b) => (b.activo !== false) - (a.activo !== false) || a.nombre.localeCompare(b.nombre, 'es'));
+  return (
+    <div data-fichero>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+        <h2 className="text-xl font-bold text-gray-800">Fichero de panelistas <span className="text-base font-normal text-gray-500">({lista.length})</span></h2>
+        <div className="flex gap-2">
+          <button onClick={() => setModo(modo === 'nueva' ? '' : 'nueva')} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'} data-nueva-persona>+ Persona</button>
+          <button onClick={() => setModo(modo === 'importar' ? '' : 'importar')} className={btn + ' bg-purple-100 hover:bg-purple-200 text-purple-800'}>Pegar una lista</button>
+        </div>
+      </div>
+      <p className="text-sm text-gray-600 mb-4 max-w-3xl">Las personas de tu panel, con su historial. En cada estudio, en <b>Configuración → ¿Quién es quién?</b>, se indica qué número (V1, V2…) fue cada una;
+        así se arma su historial y su desempeño. {rol === 'super' ? 'Ves las personas de todos los administradores.' : 'Solo vos ves las personas que cargás.'}</p>
+      <Mensaje msg={msg}/>
+      {modo === 'nueva' && <div className="border rounded-2xl p-4 mb-4 bg-purple-50/40"><FormPersona boton="Agregar" cancelar={() => setModo('')}
+        guardar={async p => { try { await datos.guardarPersona(p); setModo(''); cargar(); } catch (e) { setMsg({ t: 'error', m: errorFichero(e) }); } }} /></div>}
+      {modo === 'importar' && (
+        <div className="border rounded-2xl p-4 mb-4 bg-purple-50/40 space-y-2">
+          <p className="text-sm text-gray-700">Una persona por línea: <code>Nombre ; email ; teléfono ; grupo</code> (solo el nombre es obligatorio). Se puede pegar desde Excel.</p>
+          <textarea className={inp + ' h-32 font-mono text-sm'} value={txt} onChange={e => setTxt(e.target.value)} placeholder={'Ana Pérez ; ana@mail.com ; 261 555 1234 ; Entrenado\nJuan Gómez'} />
+          <div className="flex gap-2 justify-end"><button onClick={() => setModo('')} className={btn + ' bg-gray-100'}>Cancelar</button>
+            <button onClick={importar} className={btn + ' bg-purple-600 text-white'}>Agregar {txt.split(/\r?\n/).filter(l => l.trim()).length || ''} personas</button></div>
+        </div>)}
+      <div className="flex flex-wrap gap-2 mb-3">
+        <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar por nombre o email" className="border-2 border-gray-200 rounded-lg px-3 py-1.5 text-sm w-64" />
+        <select value={grupo} onChange={e => setGrupo(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1.5 text-sm"><option value="">Todos los grupos</option>{GRUPOS_FICHERO.map(g => <option key={g}>{g}</option>)}</select>
+      </div>
+      {!lista.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Todavía no hay personas en el fichero.</p> : (
+        <table className="text-sm w-full">
+          <thead className="bg-gray-50 text-gray-600"><tr><th className="p-2 text-left">Nombre</th><th className="p-2 text-left">Grupo</th><th className="p-2 text-left">Email</th><th className="p-2 text-center">Estudios</th><th className="p-2" /></tr></thead>
+          <tbody>{vistos.map(p => (
+            <tr key={p.id} onClick={() => abrir(p.id)} className={`border-t cursor-pointer hover:bg-purple-50 ${p.activo === false ? 'text-gray-400' : ''}`} data-persona={p.nombre}>
+              <td className="p-2 font-medium">{p.nombre}</td><td className="p-2">{p.grupo || '—'}</td><td className="p-2">{p.email}</td>
+              <td className="p-2 text-center">{Object.keys(p.estudios || {}).length}</td><td className="p-2 text-xs">{p.activo === false ? 'inactivo' : ''}</td></tr>))}</tbody>
+        </table>)}
+    </div>);
+}
+
+// desempeño de una persona en un estudio (según la técnica)
+async function desempenoEnEstudio(est, V) {
+  const [priv, resp] = await Promise.all([datos.disenoPrivado(est.id), datos.respuestasEstudio(est.id)]);
+  const mias = resp.filter(r => r.Valuador === V);
+  const out = { evaluaciones: mias.length, esperadas: priv.filas.filter(f => f.Valuador === V).length };
+  if (est.tecnica === 'descriptiva' || est.tecnica === 'rata') {
+    const D = desempenoPanel(filasResultados(est, priv, resp), est.atributos);
+    out.panel = D.res[V] || null; out.conReps = D.conReps;
+  } else if (est.tecnica === 'triangular') {
+    const ts = analizarTriangular(priv, resp).triadas.filter(t => t.Valuador === V && t.elegida);
+    out.aciertos = { x: ts.filter(t => t.correcta).length, n: ts.length }; out.esperadas = priv.filas.filter(f => f.Valuador === V).length / 3;
+  } else if (esDiferencia(est.tecnica)) {
+    const js = analizarDiferencia(est.tecnica, priv, resp).juegos.filter(t => t.Valuador === V);
+    out.aciertos = { x: js.filter(t => t.respondida && t.correcta).length, n: js.filter(t => t.respondida).length }; out.esperadas = js.length;
+  }
+  return out;
+}
+const textoDesempeno = d => {
+  if (!d) return '';
+  const partes = [];
+  if (d.aciertos) partes.push(`acertó ${d.aciertos.x} de ${d.aciertos.n}`);
+  if (d.panel) {
+    if (d.panel.acuerdo != null) partes.push(`acuerdo r = ${d.panel.acuerdo.toFixed(2).replace('.', ',')}`);
+    if (d.panel.discrimina != null) partes.push(`discrimina en el ${pct(d.panel.discrimina)} de los atributos`);
+    if (d.panel.repetibilidad != null) partes.push(`repetibilidad ${d.panel.repetibilidad.toFixed(2).replace('.', ',')} × la mediana`);
+  }
+  return partes.join(' · ');
+};
+
+function PersonaFichero({ id, rol, volver, abrirEstudio }) {
+  const [p, setP] = useState(null);
+  const [estudios, setEstudios] = useState(null);
+  const [desemp, setDesemp] = useState({});
+  const [editando, setEditando] = useState(false);
+  const [borrar, setBorrar] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const cargar = async () => {
+    try {
+      const lista = await datos.fichero(rol === 'super'); const x = lista.find(q => q.id === id) || null; setP(x);
+      if (!x) return;
+      const ids = Object.keys(x.estudios || {});
+      const ests = (await Promise.all(ids.map(e => datos.leerEstudio(e).then(est => ({ ...est, id: e })).catch(() => null)))).filter(Boolean);
+      setEstudios(ests.sort((a, b) => String(b.creado || '').localeCompare(String(a.creado || ''))));
+      ests.forEach(est => desempenoEnEstudio(est, x.estudios[est.id]).then(d => setDesemp(m => ({ ...m, [est.id]: d }))).catch(() => setDesemp(m => ({ ...m, [est.id]: { error: true } }))));
+    } catch (e) { setMsg({ t: 'error', m: errorFichero(e) }); setP(false); }
+  };
+  useEffect(() => { cargar(); }, [id]);
+  if (p === null) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
+  if (p === false || !p) return <div><Mensaje msg={msg}/><button onClick={volver} className="text-purple-700 hover:underline">← Fichero</button><p className="text-gray-500 mt-3">No se encontró la persona.</p></div>;
+  const acuerdos = Object.values(desemp).map(d => d.panel && d.panel.acuerdo).filter(x => x != null);
+  const aciertos = Object.values(desemp).filter(d => d.aciertos);
+  return (
+    <div data-ficha-persona>
+      <button onClick={volver} className="text-sm text-purple-700 hover:underline mb-2">← Fichero</button>
+      <Mensaje msg={msg}/>
+      {editando ? <div className="border rounded-2xl p-4 mb-4"><FormPersona inicial={p} cancelar={() => setEditando(false)}
+          guardar={async x => { try { await datos.guardarPersona({ ...x, id }); setEditando(false); cargar(); } catch (e) { setMsg({ t: 'error', m: errorFichero(e) }); } }} /></div>
+        : <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-800">{p.nombre} {p.activo === false && <span className="text-sm font-normal text-gray-400">(inactivo)</span>}</h2>
+              <p className="text-sm text-gray-600">{[p.grupo, p.email, p.telefono].filter(Boolean).join(' · ') || 'Sin datos de contacto'}</p>
+              {p.notas && <p className="text-sm text-gray-500 mt-1 whitespace-pre-line">{p.notas}</p>}
+              {rol === 'super' && p.dueno && <p className="text-xs text-gray-400 mt-1">Cargada por {p.dueno}</p>}
+            </div>
+            <div className="flex gap-2 text-sm">
+              <button onClick={() => setEditando(true)} className={btn + ' bg-gray-100'}>Editar</button>
+              {borrar ? <span className="flex items-center gap-2"><span className="text-red-700">¿Borrar del fichero? (sus respuestas en los estudios quedan)</span>
+                  <button onClick={async () => { try { await datos.borrarPersona(id); volver(); } catch (e) { setMsg({ t: 'error', m: errorFichero(e) }); } }} className={btn + ' bg-red-600 text-white'}>Sí, borrar</button>
+                  <button onClick={() => setBorrar(false)} className={btn + ' bg-gray-100'}>No</button></span>
+                : <button onClick={() => setBorrar(true)} className={btn + ' bg-red-50 text-red-700'}>Borrar</button>}
+            </div>
+          </div>}
+      <div className="grid sm:grid-cols-3 gap-3 mb-5">
+        <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">Estudios</p><p className="text-2xl font-black">{(estudios || []).length}</p></div>
+        <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">Acuerdo medio con el panel (ADC, RATA)</p><p className="text-2xl font-black">{acuerdos.length ? (acuerdos.reduce((a, b) => a + b, 0) / acuerdos.length).toFixed(2).replace('.', ',') : '—'}</p><p className="text-xs text-gray-400">correlación: 1 = igual que el resto</p></div>
+        <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">Aciertos en pruebas de diferencia</p><p className="text-2xl font-black">{aciertos.length ? `${aciertos.reduce((a, d) => a + d.aciertos.x, 0)} de ${aciertos.reduce((a, d) => a + d.aciertos.n, 0)}` : '—'}</p></div>
+      </div>
+      <h3 className="font-bold text-gray-800 mb-2">Historial</h3>
+      {!estudios ? <p className="text-gray-500">Cargando estudios…</p> : !estudios.length ? <p className="text-gray-500 text-sm">Todavía no está vinculada a ningún estudio. Se hace en cada estudio, en Configuración → ¿Quién es quién?</p> : (
+        <table className="text-sm w-full" data-historial>
+          <thead className="bg-gray-50 text-gray-600"><tr><th className="p-2 text-left">Estudio</th><th className="p-2 text-left">Técnica</th><th className="p-2">Número</th><th className="p-2">Evaluó</th><th className="p-2 text-left">Desempeño</th></tr></thead>
+          <tbody>{estudios.map(e => { const d = desemp[e.id]; return (
+            <tr key={e.id} className="border-t align-top">
+              <td className="p-2"><button onClick={() => abrirEstudio(e.id)} className="text-purple-700 hover:underline text-left font-medium">{e.nombre}</button><div className="text-xs text-gray-400">{e.creado ? new Date(e.creado).toLocaleDateString('es-AR') : ''}</div></td>
+              <td className="p-2"><span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${(TECNICAS[e.tecnica] || TECNICAS.descriptiva).color}`}><IconoTecnica k={e.tecnica} className="w-3.5 h-3.5" />{(TECNICAS[e.tecnica] || TECNICAS.descriptiva).corto}</span></td>
+              <td className="p-2 text-center font-mono">{p.estudios[e.id]}</td>
+              <td className="p-2 text-center">{d ? (d.error ? '—' : `${d.evaluaciones} de ${d.esperadas}`) : '…'}</td>
+              <td className="p-2 text-xs text-gray-700">{d ? (d.error ? 'no se pudo leer' : textoDesempeno(d) || '—') : 'calculando…'}
+                {d && d.panel && d.panel.alertas.length > 0 && <div className="text-amber-700 font-semibold mt-0.5">⚠ {d.panel.alertas.join(', ')}</div>}</td>
+            </tr>); })}</tbody>
+        </table>)}
+      <p className="text-xs text-gray-500 mt-3">Acuerdo: correlación entre sus medias por vino y las del resto del panel, promedio de los atributos. Discriminación: en qué parte de los atributos sus puntajes separan los vinos (ANOVA con sus repeticiones, p ≤ 0,05).
+        Repetibilidad: su error entre repeticiones comparado con la mediana del panel (1 = igual; más de 1,75 = poco repetible). Sin repeticiones solo se calcula el acuerdo.</p>
+    </div>);
+}
+
+// en cada estudio: qué persona del fichero fue cada número
+function QuienEsQuien({ eid, est, rol }) {
+  const [lista, setLista] = useState(null);
+  const [nombres, setNombres] = useState({});
+  const [msg, setMsg] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+  const cargar = () => Promise.all([datos.fichero(rol === 'super'), datos.nombresPanelistas(eid).catch(() => ({}))])
+    .then(([l, n]) => { setLista(l); setNombres(n); }).catch(e => { setLista([]); setMsg({ t: 'error', m: errorFichero(e) }); });
+  useEffect(() => { cargar(); }, [eid]);
+  if (!lista) return <section><h3 className="font-bold text-gray-800 mb-2">¿Quién es quién?</h3><p className="text-gray-500 text-sm">Cargando el fichero…</p></section>;
+  const deV = Object.fromEntries(lista.filter(p => p.estudios && p.estudios[eid]).map(p => [p.estudios[eid], p]));
+  const asignar = async (V, pid) => { setMsg(null); try { await datos.asignarPersona(eid, V, pid || null, deV[V] ? deV[V].id : null); await cargar(); } catch (e) { setMsg({ t: 'error', m: errorFichero(e) }); } };
+  const conNombre = est.panelistas.filter(V => nombres[V] && !deV[V]);
+  const vincular = async () => {
+    setOcupado(true); setMsg(null);
+    try {
+      let n = 0, nuevos = 0;
+      const usados = new Set(Object.values(deV).map(p => p.id));
+      for (const V of conNombre) {
+        let p = lista.find(q => normNombre(q.nombre) === normNombre(nombres[V]) && !usados.has(q.id) && !(q.estudios && q.estudios[eid]));
+        let pid = p && p.id;
+        if (!pid) { pid = await datos.guardarPersona({ nombre: nombres[V] }); nuevos++; }
+        usados.add(pid); await datos.asignarPersona(eid, V, pid, null); n++;
+      }
+      setMsg({ t: 'ok', m: `${n === 1 ? 'Se vinculó 1 panelista' : `Se vincularon ${n} panelistas`}${nuevos ? ` (${nuevos === 1 ? '1 se agregó' : `${nuevos} se agregaron`} al fichero)` : ''}.` }); await cargar();
+    } catch (e) { setMsg({ t: 'error', m: errorFichero(e) }); }
+    setOcupado(false);
+  };
+  const ordenados = [...lista].filter(p => p.activo !== false || Object.values(deV).includes(p)).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  return (
+    <section data-quien-es-quien>
+      <h3 className="font-bold text-gray-800 mb-1">¿Quién es quién? <span className="font-normal text-gray-500 text-sm">(fichero de panelistas)</span></h3>
+      <p className="text-sm text-gray-600 mb-3">Indicá qué persona del fichero fue cada número. Sirve para su historial y su desempeño; los panelistas no lo ven.</p>
+      <Mensaje msg={msg}/>
+      {conNombre.length > 0 && <button onClick={vincular} disabled={ocupado} className={btn + ' bg-purple-100 hover:bg-purple-200 text-purple-800 mb-3'} data-vincular-nombres>
+        {ocupado ? 'Vinculando…' : `Vincular por el nombre que escribieron (${conNombre.length})`}</button>}
+      {!lista.length && !conNombre.length ? <p className="text-sm text-gray-500">El fichero está vacío: cargá personas en <b>Panelistas</b> (arriba).</p> : (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          {est.panelistas.map(V => (
+            <label key={V} className="flex items-center gap-2 text-sm border rounded-lg px-2 py-1.5" data-asignar={V}>
+              <b className="w-10 font-mono">{V}</b>
+              <select value={deV[V] ? deV[V].id : ''} onChange={e => asignar(V, e.target.value)} className="flex-1 min-w-0 border rounded px-1 py-1 bg-white">
+                <option value="">{nombres[V] ? `— (escribió “${nombres[V]}”)` : '— sin asignar —'}</option>
+                {ordenados.map(p => <option key={p.id} value={p.id} disabled={!!(p.estudios && p.estudios[eid] && p.estudios[eid] !== V)}>{p.nombre}{p.estudios && p.estudios[eid] && p.estudios[eid] !== V ? ` (es ${p.estudios[eid]})` : ''}</option>)}
+              </select>
+            </label>))}
+        </div>)}
+    </section>);
+}
+
+// desempeño del panel en ADC y RATA (dentro de Análisis en vivo)
+function AnalisisConDesempeno({ eid, est, priv, rol }) {
+  const [ver, setVer] = useState('panel');
+  return (<div>
+    <div className="inline-flex rounded-lg bg-gray-100 p-1 text-sm mb-4">
+      {[['panel', 'Resultados del panel'], ['desempeno', 'Desempeño de los panelistas']].map(([k, t]) => <button key={k} onClick={() => setVer(k)} data-ver={k}
+        className={`px-3 py-1 rounded-md font-semibold ${ver === k ? 'bg-white shadow text-purple-700' : 'text-gray-600'}`}>{t}</button>)}
+    </div>
+    {ver === 'panel' ? <Analisis eid={eid} est={est} priv={priv} /> : <DesempenoPanel eid={eid} est={est} priv={priv} rol={rol} />}
+  </div>);
+}
+function DesempenoPanel({ eid, est, priv, rol }) {
+  const [resp, setResp] = useState(null);
+  const [personas, setPersonas] = useState({});
+  const [msg, setMsg] = useState(null);
+  const [atr, setAtr] = useState('');
+  useEffect(() => datos.observarRespuestas(eid, setResp, e => setMsg({ t: 'error', m: textoError(e) })), [eid]);
+  useEffect(() => { Promise.all([datos.fichero(rol === 'super').catch(() => []), datos.nombresPanelistas(eid).catch(() => ({}))]).then(([l, n]) => {
+    const m = { ...n }; l.forEach(p => { if (p.estudios && p.estudios[eid]) m[p.estudios[eid]] = p.nombre; }); setPersonas(m); }); }, [eid]);
+  const D = useMemo(() => (resp ? desempenoPanel(filasResultados(est, priv, resp), est.atributos) : null), [resp]);
+  if (!D) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
+  if (!D.panelistas.length) return <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Todavía no hay evaluaciones.</p>;
+  const f2 = x => (x == null ? '—' : x.toFixed(2).replace('.', ','));
+  const colorR = r => (r == null ? '' : r >= 0.7 ? 'bg-emerald-100 text-emerald-900' : r >= 0.5 ? 'bg-amber-50 text-amber-900' : 'bg-red-100 text-red-900');
+  const colorP = p => (p == null ? '' : p <= 0.05 ? 'bg-emerald-100 text-emerald-900' : p <= 0.2 ? 'bg-amber-50 text-amber-900' : 'bg-gray-50 text-gray-500');
+  return (
+    <div className="space-y-5" data-desempeno>
+      <Mensaje msg={msg}/>
+      {!D.conReps && <p className="text-sm bg-sky-50 text-sky-900 rounded-lg p-3">Este estudio no tiene repeticiones: se puede medir el <b>acuerdo</b> de cada panelista con el panel, pero no su discriminación ni su repetibilidad (para eso, cada panelista tiene que probar cada vino al menos dos veces).</p>}
+      <table className="text-sm" data-tabla-desempeno>
+        <thead className="bg-gray-50 text-gray-600"><tr><th className="p-2 text-left">Panelista</th><th className="p-2">Evaluaciones</th><th className="p-2">Acuerdo (r)</th>{D.conReps && <><th className="p-2">Discrimina</th><th className="p-2">Repetibilidad</th></>}<th className="p-2 text-left">Atención</th></tr></thead>
+        <tbody>{D.panelistas.map(V => { const R = D.res[V]; return (
+          <tr key={V} className="border-t">
+            <td className="p-2"><b className="font-mono">{V}</b> {personas[V] && <span className="text-gray-600">· {personas[V]}</span>}</td>
+            <td className="p-2 text-center">{R.evaluaciones}</td>
+            <td className={`p-2 text-center font-semibold ${colorR(R.acuerdo)}`}>{f2(R.acuerdo)}</td>
+            {D.conReps && <><td className="p-2 text-center">{R.discrimina == null ? '—' : pct(R.discrimina)}</td>
+              <td className={`p-2 text-center ${R.repetibilidad > 1.75 ? 'bg-red-100 text-red-900' : ''}`}>{f2(R.repetibilidad)}</td></>}
+            <td className="p-2 text-xs text-amber-800 font-semibold">{R.alertas.join(', ')}</td>
+          </tr>); })}</tbody>
+      </table>
+      <div>
+        <div className="flex items-center gap-2 mb-2"><h3 className="font-bold text-gray-800">Por atributo</h3>
+          <select value={atr} onChange={e => setAtr(e.target.value)} className="border rounded px-2 py-1 text-sm"><option value="">Acuerdo en todos los atributos</option>{est.atributos.map(a => <option key={a}>{a}</option>)}</select></div>
+        {!atr ? (
+          <div className="overflow-x-auto"><table className="text-xs">
+            <thead><tr><th className="p-1 text-left">Atributo</th>{D.panelistas.map(V => <th key={V} className="p-1 font-mono">{V}</th>)}</tr></thead>
+            <tbody>{est.atributos.map(a => <tr key={a}><td className="p-1 pr-3 whitespace-nowrap">{a}</td>{D.panelistas.map(V => { const r = D.res[V].porAtr[a].r; return <td key={V} className={`p-1 text-center rounded ${colorR(r)}`}>{f2(r)}</td>; })}</tr>)}</tbody>
+          </table></div>
+        ) : (
+          <table className="text-sm"><thead className="bg-gray-50 text-gray-600"><tr><th className="p-2 text-left">Panelista</th><th className="p-2">Acuerdo (r)</th>{D.conReps && <><th className="p-2">F</th><th className="p-2">p</th><th className="p-2">MSE</th></>}</tr></thead>
+            <tbody>{D.panelistas.map(V => { const x = D.res[V].porAtr[atr]; return <tr key={V} className="border-t"><td className="p-2 font-mono">{V}</td><td className={`p-2 text-center ${colorR(x.r)}`}>{f2(x.r)}</td>
+              {D.conReps && <><td className="p-2 text-center">{f2(x.F)}</td><td className={`p-2 text-center ${colorP(x.p)}`}>{fP(x.p)}</td><td className="p-2 text-center">{f2(x.mse)}</td></>}</tr>; })}</tbody></table>)}
+      </div>
+      <p className="text-xs text-gray-500">Acuerdo: correlación entre las medias por vino del panelista y las del resto del panel (verde ≥ 0,7; rojo &lt; 0,5). Discrimina: porcentaje de atributos en que sus puntajes separan los vinos
+        (ANOVA de un factor con sus repeticiones, p ≤ 0,05). Repetibilidad: su cuadrado medio del error dividido por la mediana del panel (1 = como el panel; más de 1,75 = poco repetible). Mismo enfoque que PanelCheck y SensoMineR::panelperf.</p>
     </div>);
 }
 

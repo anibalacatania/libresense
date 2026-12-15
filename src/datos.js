@@ -459,3 +459,38 @@ export async function borrarEstudio(eid) {
   }
   const b = writeBatch(db); b.delete(ses(eid)); await b.commit();
 }
+
+// ---- Fichero de panelistas: fichero/{id} = { nombre, email, telefono, grupo, notas, activo, dueno, alta, estudios: { [idEstudio]: 'V3' } }
+// Son datos personales: cada administrador ve solo las personas que cargó; el administrador total, todas.
+const camposPersona = p => ({
+  nombre: String(p.nombre || '').trim().slice(0, 120), email: String(p.email || '').trim().slice(0, 120), telefono: String(p.telefono || '').trim().slice(0, 40),
+  grupo: String(p.grupo || '').slice(0, 30), notas: String(p.notas || '').slice(0, 2000), activo: p.activo !== false,
+});
+export async function fichero(todos = false) {
+  const ref = collection(db, 'fichero');
+  const q = todos ? ref : query(ref, where('dueno', '==', auth.currentUser.email));
+  return (await getDocs(q)).docs.map(d => ({ id: d.id, ...d.data(), alta: d.data().alta && d.data().alta.toDate ? d.data().alta.toDate().toISOString() : d.data().alta || null }));
+}
+export async function guardarPersona(p) {
+  if (p.id) { await updateDoc(doc(db, 'fichero', p.id), camposPersona(p)); return p.id; }
+  const ref = doc(collection(db, 'fichero'));
+  await setDoc(ref, { ...camposPersona(p), estudios: {}, dueno: auth.currentUser.email, alta: serverTimestamp() });
+  return ref.id;
+}
+export async function guardarPersonas(lista) {   // alta de varias juntas (importar una lista)
+  const ids = [];
+  for (let i = 0; i < lista.length; i += 400) {
+    const b = writeBatch(db);
+    lista.slice(i, i + 400).forEach(p => { const ref = doc(collection(db, 'fichero')); ids.push(ref.id); b.set(ref, { ...camposPersona(p), estudios: {}, dueno: auth.currentUser.email, alta: serverTimestamp() }); });
+    await b.commit();
+  }
+  return ids;
+}
+export async function borrarPersona(id) { const b = writeBatch(db); b.delete(doc(db, 'fichero', id)); await b.commit(); }
+// asigna el número V del estudio a una persona (pid = null para dejarlo libre); "anterior" = quien lo tenía
+export async function asignarPersona(eid, V, pid, anterior = null) {
+  const b = writeBatch(db);
+  if (anterior && anterior !== pid) b.update(doc(db, 'fichero', anterior), { [`estudios.${eid}`]: deleteField() });
+  if (pid) b.update(doc(db, 'fichero', pid), { [`estudios.${eid}`]: V });
+  await b.commit();
+}
