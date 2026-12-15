@@ -7090,7 +7090,8 @@ const AUTOR = 'Aníbal Catania', CORREO = 'anibalacatania@gmail.com';
 const Firma = () => (
   <footer className="no-print text-center text-xs text-white/50 px-4 pb-4 leading-relaxed">
     LibreSense · desarrollada por {AUTOR} ·{' '}
-    <a href={`mailto:${CORREO}`} className="underline decoration-white/30 hover:text-white/80">{CORREO}</a>
+    <a href={`mailto:${CORREO}`} className="underline decoration-white/30 hover:text-white/80">{CORREO}</a> ·{' '}
+    <a href="web/" className="underline decoration-white/30 hover:text-white/80">Qué es LibreSense</a>
   </footer>
 );
 

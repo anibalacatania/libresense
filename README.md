@@ -1,5 +1,7 @@
 # LibreSense
 
+**Website:** [anibalacatania.github.io/libresense/web](https://anibalacatania.github.io/libresense/web/) (English: [/web/en](https://anibalacatania.github.io/libresense/web/en/)) · **App:** [anibalacatania.github.io/libresense](https://anibalacatania.github.io/libresense/)
+
 **Free web app for sensory analysis of wine (and other products), with several studies running at once.**
 
 LibreSense handles the whole workflow of a sensory panel: designing the study (sessions, replicates, Williams Latin-square serving order, blind 3-digit codes), collecting the panelists' answers on their own phones, tablets or laptops, monitoring progress live, and analysing the results — in the browser and, in depth, in companion R/Shiny apps.
