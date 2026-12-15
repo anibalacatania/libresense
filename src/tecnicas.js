@@ -13,6 +13,7 @@ export const TECNICAS = {
   duotrio: { nombre: 'Prueba dúo-trío (ISO 10399)', corto: 'Dúo-trío', color: 'bg-emerald-100 text-emerald-800' },
   tetrada: { nombre: 'Prueba de tétrada', corto: 'Tétrada', color: 'bg-blue-100 text-blue-800' },
   igualdif: { nombre: 'Prueba igual-diferente', corto: 'Igual-diferente', color: 'bg-stone-200 text-stone-800' },
+  jar: { nombre: 'Aceptabilidad con JAR (justo como me gusta)', corto: 'JAR', color: 'bg-yellow-100 text-yellow-800' },
   tds: { nombre: 'TDS (dominancia temporal de las sensaciones)', corto: 'TDS', color: 'bg-orange-100 text-orange-800' },
   tcata: { nombre: 'TCATA (CATA temporal)', corto: 'TCATA', color: 'bg-cyan-100 text-cyan-800' },
   formulario: { nombre: 'Cuestionario', corto: 'Cuestionario', color: 'bg-lime-100 text-lime-800' },
@@ -46,7 +47,7 @@ export const fichaDe = est => FICHAS_OIV[(est && est.concurso && est.concurso.fi
 // recompensas (art. 14): umbrales mínimos de la nota final
 export const MEDALLAS_OIV = [['Gran Oro', 92], ['Oro', 85], ['Plata', 82], ['Bronce', 80]];
 // palabra para la lista fija de cada técnica
-export const palabraLista = t => (t === 'rata' ? 'descriptores' : t === 'cata' ? 'términos' : 'atributos');
+export const palabraLista = t => (t === 'rata' ? 'descriptores' : t === 'cata' ? 'términos' : t === 'jar' ? 'atributos JAR' : 'atributos');
 export const nombreTecnica = t => (TECNICAS[t] || TECNICAS.descriptiva).nombre;
 
 export const ESCALAS_RATA = {

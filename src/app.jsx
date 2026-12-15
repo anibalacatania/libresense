@@ -5,6 +5,7 @@ import { ordenNatural, tamaniosSesiones, generarDiseno, generarDisenoFlash, gene
 import { analizarTriangular, panelistasNecesarios, minimoCorrectas } from './triangular.js';
 import { analizarDiferencia, INFO_DIF, P0_DIF, minimoCorrectasP, discriminadoresP, panelistasNecesariosP } from './diferencia.js';
 import { GUSTO, HEDONICA, analizarCata } from './cata.js';
+import { analizarJar, ETIQUETAS_JAR } from './jar.js';
 import { codigoCorrecto, normalizarCodigo, generarCodigo } from './acceso.js';
 import { hojasSorting, coocurrencias, mdsSorting, palabrasSorting, palabrasEnMapa, grupos as gruposSorting } from './sorting.js';
 import { FICHAS_OIV, NIVELES_FICHA, fichaDe, MEDALLAS_OIV, PREGUNTAS_PERFIL, PERFIL_POR_DEFECTO, parsearPreguntasPropias, TIPOS_PREGUNTA, nuevaPregunta, cambiarTipo, duplicarPregunta, esPregunta, tipoPregunta, paginasFormulario, OTRA, respondida } from './tecnicas.js';
@@ -93,11 +94,12 @@ function PanelApp() {
   const unicoEstudio = estudios && estudios.length === 1;
   const esRata = estudio && estudio.tecnica === 'rata';
   const esCata = estudio && estudio.tecnica === 'cata';
+  const esJar = !!(estudio && estudio.tecnica === 'jar');
   const conGusto = esCata && !(estudio.cata && estudio.cata.gusto === false);
   const conIdeal = esCata && !!(estudio.cata && estudio.cata.ideal);
   const [idealLocal, setIdealLocal] = useState(false);
   const idealHecho = idealLocal || !!(progreso && progreso._ideal && progreso._ideal.length);
-  const claves = conGusto ? [GUSTO, ...atributos] : atributos;
+  const claves = conGusto || esJar ? [GUSTO, ...atributos] : atributos;
   const bloques = useMemo(() => (estudio ? bloquesDe(estudio, `${eid}|${valuador}`) : []), [estudio, eid, valuador]);
   // código de acceso: si el estudio lo pide, se ingresa una vez y queda recordado en el dispositivo
   const [, setAccesoTick] = useState(0);
@@ -269,6 +271,14 @@ function PanelApp() {
       if (sin.length) {
         setFaltan(sin);
         const el = document.getElementById('attr-' + sin[0]); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+    }
+    if (esJar) {
+      const sin = [...(valores[GUSTO] >= 1 ? [] : [GUSTO]), ...atributos.filter(a => !(Number(valores[a]) >= 1))];
+      if (sin.length) {
+        setFaltan(sin);
+        const el = document.getElementById(sin[0] === GUSTO ? 'gusto' : 'attr-' + sin[0]); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
     }
@@ -583,6 +593,8 @@ function PanelApp() {
             ? <EvaluacionTriangular copas={f.copas} valores={valores} cambiar={cambiar} faltan={faltan} comentario={!(estudio.triangular && estudio.triangular.comentario === false)} />
             : esConcurso
             ? <FichaConcurso ficha={fichaDe(estudio)} valores={valores} cambiar={cambiar} faltan={faltan} />
+            : esJar
+            ? <EvaluacionJar bloques={bloques} escala={estudio.escala === 3 ? 3 : 5} valores={valores} cambiar={cambiar} faltan={faltan} />
             : esCata
             ? <EvaluacionCata bloques={bloques} valores={valores} cambiar={cambiar} gusto={conGusto} faltan={faltan} />
             : esRata
@@ -591,7 +603,7 @@ function PanelApp() {
         </div>
         {faltan.length > 0 && (
           <p className="mb-3 bg-red-500/90 text-white font-semibold p-3 rounded-xl text-center">
-            {esDif ? (estudio.tecnica === 'duotrio' ? 'Elegí cuál copa es igual a la referencia (aunque no estés seguro)' : estudio.tecnica === 'tetrada' ? 'Elegí las dos copas que van juntas (aunque no estés seguro)' : 'Indicá si las copas son iguales o distintas') : esTempo ? (faltan[0] === '_vacio' ? 'No elegiste ninguna sensación dominante: tocá “Repetir esta muestra” y volvé a probarla' : 'Primero tocá Empezar y registrá la muestra hasta el final') : esTriangular ? 'Elegí cuál es la copa distinta (aunque no estés seguro)' : esCata ? 'Falta indicar cuánto te gustó la muestra' : esConcurso ? (faltan.length > 3 ? <>Faltan puntuar {faltan.length} criterios (marcados en rojo)</> : <>Falta puntuar: {faltan.join(', ')}</>) : <>Falta indicar la intensidad de: {faltan.join(', ')}</>}
+            {esJar ? (faltan.includes(GUSTO) ? 'Falta indicar cuánto te gusta la muestra' : <>Falta responder: {faltan.join(', ')}</>) : esDif ? (estudio.tecnica === 'duotrio' ? 'Elegí cuál copa es igual a la referencia (aunque no estés seguro)' : estudio.tecnica === 'tetrada' ? 'Elegí las dos copas que van juntas (aunque no estés seguro)' : 'Indicá si las copas son iguales o distintas') : esTempo ? (faltan[0] === '_vacio' ? 'No elegiste ninguna sensación dominante: tocá “Repetir esta muestra” y volvé a probarla' : 'Primero tocá Empezar y registrá la muestra hasta el final') : esTriangular ? 'Elegí cuál es la copa distinta (aunque no estés seguro)' : esCata ? 'Falta indicar cuánto te gustó la muestra' : esConcurso ? (faltan.length > 3 ? <>Faltan puntuar {faltan.length} criterios (marcados en rojo)</> : <>Falta puntuar: {faltan.join(', ')}</>) : <>Falta indicar la intensidad de: {faltan.join(', ')}</>}
           </p>
         )}
 
@@ -2281,6 +2293,8 @@ const CATALOGO_TECNICAS = [
     panel: 'De 18 a 30 (múltiplo de 6)', muestras: '4 copas con códigos', sale: 'Binomial (p₀ = 1/3), mínimo de aciertos, similitud' },
   { k: 'igualdif', t: 'Prueba igual-diferente', d: 'Dos copas: ¿son iguales o distintas? Cada panelista recibe un par igual y uno distinto. Útil con muestras intensas o que cansan.',
     panel: '30 o más (múltiplo de 4)', muestras: 'Pares de copas con códigos', sale: 'Prueba exacta de Fisher (distintas vs iguales)' },
+  { k: 'jar', t: 'Aceptabilidad con JAR', d: 'Consumidores: cuánto les gusta cada muestra (escala de 9 puntos) y, para cada característica, si le falta, está justa o le sobra. Con análisis de penalidades.',
+    panel: 'Consumidores, 60 a 100 o más', muestras: 'De a una, orden de Williams', sale: 'Medias de agrado, distribución JAR, penalidades' },
   { k: 'tds', t: 'TDS (dominancia temporal de las sensaciones)', d: 'Mientras prueba la muestra, el panelista toca en cada momento la sensación dominante, con un cronómetro. Muestra cómo evoluciona la sensación en la boca.',
     panel: 'Entrenado o semientrenado, 10 a 20 (también consumidores)', muestras: 'De a una, orden de Williams; hasta 10 atributos', sale: 'Curvas de dominancia con niveles de azar y significación, comparación entre vinos' },
   { k: 'tcata', t: 'TCATA (CATA temporal)', d: 'Mientras prueba la muestra, el panelista marca todo lo que percibe y lo desmarca cuando deja de percibirlo, con un cronómetro.',
@@ -2302,6 +2316,7 @@ const TRAZOS_TECNICA = {
   duotrio: <><path d="M9.5 2.5h5l-.6 4.2a1.9 1.9 0 01-3.8 0z" fill="currentColor" fillOpacity=".35"/><path d="M12 9v1.5"/><path d="M3 13.5h5l-.6 4.2a1.9 1.9 0 01-3.8 0z" fill="currentColor" fillOpacity=".35"/><path d="M16 13.5h5l-.6 4.2a1.9 1.9 0 01-3.8 0z"/><path d="M5.5 20v1.5M18.5 20v1.5"/><path d="M10 9.5L6.5 12" strokeDasharray="1.5 1.5"/></>,
   tetrada: <><path d="M3 4h5l-.6 4.2a1.9 1.9 0 01-3.8 0z" fill="currentColor" fillOpacity=".35"/><path d="M16 4h5l-.6 4.2a1.9 1.9 0 01-3.8 0z"/><path d="M3 14h5l-.6 4.2a1.9 1.9 0 01-3.8 0z"/><path d="M16 14h5l-.6 4.2a1.9 1.9 0 01-3.8 0z" fill="currentColor" fillOpacity=".35"/><path d="M5.5 10.5v1.5M18.5 10.5v1.5M5.5 20.5v1M18.5 20.5v1"/><path d="M8 6.5c4 0 4 10 8 10" strokeDasharray="1.5 1.5" opacity=".6"/></>,
   igualdif: <><path d="M3.5 5h6l-.7 5a2.3 2.3 0 01-4.6 0z" fill="currentColor" fillOpacity=".3"/><path d="M14.5 5h6l-.7 5a2.3 2.3 0 01-4.6 0z"/><path d="M6.5 12.5v4M17.5 12.5v4"/><path d="M9.5 19.5h5M9.5 21.5h5" /><path d="M13 18.5l-2 4" /></>,
+  jar: <><path d="M3 12h18" opacity=".4"/><path d="M12 7v10" strokeWidth="2.4"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M4 9.5l-1.5 2.5L4 14.5M20 9.5l1.5 2.5-1.5 2.5"/><path d="M7 4.5c1.5-1.2 3.2-1.8 5-1.8s3.5.6 5 1.8" opacity=".6"/></>,
   tds: <><path d="M3 20.5h18M3 20.5V3.5" opacity=".45"/><path d="M5 17c2-1 3-9 5.5-9S13 15 15 15s3-6 5-6.5" strokeWidth="2"/><circle cx="10.5" cy="8" r="1.6" fill="currentColor"/><path d="M10.5 3v2" /></>,
   tcata: <><path d="M3 20.5h18M3 20.5V3.5" opacity=".45"/><rect x="6" y="5.5" width="8" height="3" rx="1" fill="currentColor" fillOpacity=".3"/><rect x="9" y="10.5" width="10" height="3" rx="1" fill="currentColor" fillOpacity=".3"/><rect x="5.5" y="15.5" width="6" height="3" rx="1" fill="currentColor" fillOpacity=".3"/></>,
   formulario: <><rect x="4.5" y="3.5" width="15" height="18" rx="2"/><path d="M9 3.5V2.5h6v1"/><circle cx="8.5" cy="9" r="1.2"/><path d="M11.5 9h5"/><rect x="7.3" y="12.8" width="2.4" height="2.4" rx=".4"/><path d="M11.5 14h5M8 18.5h8.5"/></>,
@@ -2633,6 +2648,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   // nuevo estudio: la técnica se elige en el primer paso (viene de la ruta #admin/nuevo/<técnica>)
   useEffect(() => { if (elegirTecnica && tecnicaElegida && tecnicaElegida !== tecnica) { setTecnica(tecnicaElegida); if (tecnicaElegida === 'cata') setOrdenAzar(true); } }, [tecnicaElegida]);
   const [escala, setEscala] = useState(F.escala ?? 3);
+  useEffect(() => { if (tecnica === 'jar' && !editar && !base && escala !== 3 && escala !== 5) setEscala(5); if (tecnica === 'jar' && !editar && !base && F.tecnica !== 'jar') setEscala(5); }, [tecnica]);
   const [ordenAzar, setOrdenAzar] = useState(F.ordenAzar ?? false);
   const [sugTxt, setSugTxt] = useState(F.sugTxt ?? '');
   const [dupTxt, setDupTxt] = useState(F.dupTxt ?? '');
@@ -2728,7 +2744,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
         conNombre: esRata && !conFijo && pideNombre,
         sesionesEnOrden: (juntas ? Number(reps) : nSesionesPrev) > 1 && enOrden,
         atributos: juntas ? [] : atributos, estructura: juntas ? null : desc.estructura,
-        escala: esRata ? Number(escala) : 3, ordenAzar: juntas ? false : ordenAzar,
+        escala: esRata || tecnica === 'jar' ? Number(escala) : 3, ordenAzar: juntas ? false : ordenAzar,
         sugerencias: esFlash || ((esNap || esSort) && palabras !== 'no') ? sugerencias : [],
         napping: esNap ? { hoja, tareas, palabras } : null,
         sorting: esSort ? { palabras } : null,
@@ -2978,7 +2994,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
                 <textarea className={inp + ' h-32 text-sm font-mono'} value={sugTxt} onChange={e => setSugTxt(e.target.value)} placeholder={'# Aroma\nFrutos rojos\nVainilla\n# Boca\nAstringencia'} />
               </Campo>
             : <>
-          <Campo label={`${esRata ? 'Descriptores' : esCata ? 'Términos' : 'Atributos'} (${atributos.length})`}
+          <Campo label={`${esRata ? 'Descriptores' : esCata ? 'Términos' : tecnica === 'jar' ? 'Características JAR' : 'Atributos'} (${atributos.length})`}
             ayuda={<>Uno por línea. Opcional: agrupá con títulos — <code># Aroma</code> para la modalidad y <code>## Cítricos</code> para una categoría.
               Si un descriptor se repite en distintos grupos (ej. Limón en Aroma y en Sabor) la columna se llama “Aroma: Limón”.</>}>
             <textarea className={inp + ' h-56 text-sm font-mono'} value={atrTxt} onChange={e => setAtrTxt(e.target.value)}
@@ -2995,6 +3011,14 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
               <label className="flex items-start gap-2"><input type="radio" name="finT" checked={finT === 'fijo'} onChange={() => setFinTemp('fijo')} className="mt-1" />
                 <span>Duración <b>fija</b>: el cronómetro corre y termina solo.{tecnica === 'tcata' && <span className="text-gray-500"> Lo habitual en TCATA.</span>}</span></label>
             </div>)}
+          {tecnica === 'jar' && (
+            <Campo label="Escala JAR" ayuda="El centro es “justo como me gusta”. La de 5 puntos es la más usada.">
+              <select className={inp} value={escala} onChange={e => setEscala(Number(e.target.value))} data-escala-jar>
+                <option value={5}>5 puntos: mucho menos · algo menos · justo · algo más · mucho más</option>
+                <option value={3}>3 puntos: menos · justo · más</option>
+              </select>
+            </Campo>
+          )}
           {esRata && (
             <Campo label="Escala de intensidad" ayuda="Resultados: 0 = no marcado; 1, 2, 3… = intensidad elegida.">
               <select className={inp} value={escala} onChange={e => setEscala(Number(e.target.value))}>
@@ -3112,7 +3136,7 @@ function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }
       {esForm && tab === 'preguntas' && <FormFormulario key={eid} editar={{ eid, est }} embebido creado={() => recargar()} cancelar={() => {}} />}
       {tab === 'progreso' && <Progreso eid={eid} est={est} editable={!soloLectura} />}
       {tab === 'servicio' && (esDiferencia(est.tecnica) ? <ServicioDiferencia est={est} priv={priv} /> : est.tecnica === 'triangular' ? <ServicioTriangular est={est} priv={priv} /> : est.tecnica === 'concurso' ? <ServicioConcurso est={est} priv={priv} /> : <Servicio est={est} priv={priv} />)}
-      {tab === 'analisis' && (esDiferencia(est.tecnica) ? <AnalisisDiferencia eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <AnalisisTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <AnalisisTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'concurso' ? <AnalisisConcurso eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <Analisis eid={eid} est={est} priv={priv} />)}
+      {tab === 'analisis' && (est.tecnica === 'jar' ? <AnalisisJar eid={eid} est={est} priv={priv} /> : esDiferencia(est.tecnica) ? <AnalisisDiferencia eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <AnalisisTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <AnalisisTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'concurso' ? <AnalisisConcurso eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <Analisis eid={eid} est={est} priv={priv} />)}
       {tab === 'resultados' && rol === 'super' && <BarraGithub est={est} recargar={recargar} />}
       {tab === 'resultados' && est.cuestionario && <PerfilConsumidores eid={eid} est={est} />}
       {tab === 'resultados' && (esDiferencia(est.tecnica) ? <ResultadosDiferencia eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <ResultadosTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <ResultadosTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
@@ -3550,7 +3574,7 @@ function filasResultados(est, priv, respuestas, nombres = {}) {
     const ideal = r.CodigoProducto === 'IDEAL';
     const o = { Estudio: est.nombre, Sesion: r.Sesion, Valuador: r.Valuador, Nombre: nombres[r.Valuador] || '', Orden: r.Orden,
       NombreProducto: ideal ? 'IDEAL' : d.NombreProducto || '', Rep: d.Rep || '', CodigoProducto: r.CodigoProducto, timestamp: r.ts || '' };
-    if (est.tecnica === 'cata') o[GUSTO] = ideal || !r.valores || r.valores[GUSTO] == null ? '' : r.valores[GUSTO];
+    if (est.tecnica === 'cata' || est.tecnica === 'jar') o[GUSTO] = ideal || !r.valores || r.valores[GUSTO] == null ? '' : r.valores[GUSTO];
     est.atributos.forEach(a => { o[a] = r.valores ? r.valores[a] : ''; });
     if (est.tecnica === 'concurso') {
       const v = r.valores || {}, elim = Number(v._elim) === 1;
@@ -4012,7 +4036,7 @@ function PerfilConsumidores({ eid, est }) {
 }
 
 function columnasResultados(est) {
-  const conGusto = est.tecnica === 'cata' && !(est.cata && est.cata.gusto === false);
+  const conGusto = (est.tecnica === 'cata' && !(est.cata && est.cata.gusto === false)) || est.tecnica === 'jar';
   const esCon = est.tecnica === 'concurso';
   return ['Estudio', 'Sesion', 'Valuador', ...(est.ordenFijo || esCon || est.conNombre ? ['Nombre'] : []), 'Orden', 'NombreProducto', 'Rep', 'CodigoProducto', ...(esCon ? ['Categoria'] : []), 'timestamp', ...(conGusto ? [GUSTO] : []), ...est.atributos, ...(esCon ? ['Total', 'Eliminado', 'Observaciones'] : [])];
 }
@@ -6362,6 +6386,122 @@ function ResultadosDiferencia({ eid, est, priv }) {
         <thead className="bg-gray-50"><tr>{COLS_DIF.filter(c => !['Estudio', 'Nombre', 'Prueba'].includes(c)).map(c => <th key={c} className="px-2 py-2 text-left">{c}</th>)}</tr></thead>
         <tbody>{filas.slice(0, 200).map((f, i) => <tr key={i} className="border-t">{COLS_DIF.filter(c => !['Estudio', 'Nombre', 'Prueba'].includes(c)).map(c => <td key={c} className="px-2 py-1">{String(f[c] ?? '')}</td>)}</tr>)}</tbody>
       </table></div>
+    </div>);
+}
+
+// =====================================================================
+// Aceptabilidad con JAR: pantalla del panelista y análisis de penalidades (ver jar.js)
+// =====================================================================
+function EvaluacionJar({ bloques, escala = 5, valores, cambiar, faltan }) {
+  const g = valores[GUSTO] || 0, faltaG = faltan.includes(GUSTO);
+  const et = ETIQUETAS_JAR[escala] || ETIQUETAS_JAR[5], centro = (escala + 1) / 2;
+  return (
+    <div>
+      <div id="gusto" className={`mb-6 rounded-xl p-4 bg-slate-800/70 border-2 ${faltaG ? 'border-red-500 ring-4 ring-red-500' : 'border-slate-600/60'}`}>
+        <h3 className="text-xl font-bold text-white mb-1">¿Cuánto te gusta esta muestra?</h3>
+        <p className="text-purple-200 text-sm mb-3">Elegí una opción.</p>
+        <div className="grid gap-1.5">
+          {HEDONICA.map((_, i) => { const v = 9 - i, txt = HEDONICA[v - 1]; return (
+            <button key={v} type="button" onClick={() => cambiar(GUSTO, v)} data-agrado={v}
+              className={`flex items-center gap-3 text-left px-3 py-2 rounded-lg border-2 font-semibold ${g === v ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white border-transparent' : 'bg-white/90 text-gray-800 border-transparent hover:border-purple-400'}`}>
+              <span className={`w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-sm font-black ${g === v ? 'bg-white text-purple-700' : 'bg-purple-100 text-purple-700'}`}>{v}</span>{txt}
+            </button>); })}
+        </div>
+      </div>
+      <h3 className="text-xl font-bold text-white mb-1">Para cada característica, ¿cómo está?</h3>
+      <p className="text-purple-100 text-sm mb-4">Compará con lo que a vos te gusta: ¿le falta, está justo o le sobra?</p>
+      {bloques.map((b, bi) => (
+        <div key={bi}>
+          <TituloGrupo b={b}/>
+          {b.attrs.map(({ k, n }) => {
+            const v = Number(valores[k]) || 0, falta = faltan.includes(k);
+            return (
+              <div key={k} id={'attr-' + k} className={`mb-4 rounded-xl p-3 bg-slate-800/70 border-2 ${falta ? 'border-red-500 ring-2 ring-red-500' : 'border-slate-600/60'}`} data-jar={k}>
+                <p className="text-white font-bold text-lg mb-2">{n}</p>
+                <div className={`grid gap-1.5 ${escala === 3 ? 'grid-cols-3' : 'grid-cols-1 sm:grid-cols-5'}`}>
+                  {et.map((t, i) => { const x = i + 1, sel = v === x, esC = x === centro; return (
+                    <button key={x} type="button" onClick={() => cambiar(k, x)} data-jar-valor={x}
+                      className={`px-2 py-2 rounded-lg text-sm font-semibold border-2 text-center ${sel ? (esC ? 'bg-emerald-500 border-emerald-300 text-white' : 'bg-yellow-400 border-yellow-200 text-gray-900') : esC ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-white/90 border-transparent text-gray-800 hover:border-purple-400'}`}>{t}</button>); })}
+                </div>
+              </div>);
+          })}
+        </div>))}
+    </div>);
+}
+
+function AnalisisJar({ eid, est, priv }) {
+  const escala = est.escala === 3 ? 3 : 5;
+  const [resp, setResp] = useState(null);
+  const [msg, setMsg] = useState(null);
+  const [vino, setVino] = useState('__todos');
+  useEffect(() => datos.observarRespuestas(eid, setResp, e => setMsg({ t: 'error', m: textoError(e) })), [eid]);
+  const R = useMemo(() => (resp ? analizarJar(filasResultados(est, priv, resp), est.atributos, escala) : null), [resp]);
+  if (!R) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando respuestas…</p></div>;
+  if (!R.n) return <div><Mensaje msg={msg}/><p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Todavía no hay evaluaciones.</p></div>;
+  const P = vino === '__todos' ? R.todos : R.porVino[vino] || R.todos;
+  const f1 = x => (x == null ? '—' : x.toFixed(2).replace('.', ','));
+  const puntos = est.atributos.flatMap(a => ['poco', 'mucho'].map(gr => ({ a, gr, ...P[a][gr] }))).filter(x => x.n > 0 && x.caida != null);
+  const maxC = Math.max(1.5, ...puntos.map(x => x.caida)), minC = Math.min(-0.5, ...puntos.map(x => x.caida));
+  const W = 640, H = 340, m = { l: 48, r: 16, t: 14, b: 40 };
+  const X = v => m.l + v * (W - m.l - m.r), Y = v => m.t + (1 - (v - minC) / (maxC - minC)) * (H - m.t - m.b);
+  const nombreGr = gr => (gr === 'poco' ? 'le falta' : 'le sobra');
+  return (
+    <div className="space-y-6" data-analisis-jar>
+      <Mensaje msg={msg}/>
+      <div className="flex items-center gap-3 text-sm"><span className="text-xs text-emerald-600">● en vivo</span><span className="text-gray-600"><b>{R.n}</b> evaluaciones</span></div>
+      <section className="border rounded-2xl p-5">
+        <h3 className="font-bold text-gray-800 mb-2">Aceptabilidad (1 a 9)</h3>
+        <table className="text-sm"><thead><tr className="text-gray-500"><th className="text-left pr-6">Vino</th><th className="px-3">n</th><th className="px-3">Media</th><th className="px-3">Desvío</th><th className="px-3">Les gusta (6 a 9)</th><th /></tr></thead>
+          <tbody>{[...R.agrado.vinos].sort((a, b) => (b.media || 0) - (a.media || 0)).map(x => (
+            <tr key={x.v} className="border-t"><td className="pr-6 py-1.5 font-medium">{x.v}</td><td className="px-3 text-center">{x.n}</td><td className="px-3 text-center font-bold">{f1(x.media)}</td><td className="px-3 text-center">{f1(x.sd)}</td>
+              <td className="px-3 text-center">{x.n ? pct(x.gustan / x.n) : '—'}</td><td className="w-48"><div className="h-3 bg-gray-100 rounded"><div className="h-full bg-purple-500 rounded" style={{ width: `${((x.media || 0) / 9) * 100}%` }} /></div></td></tr>))}</tbody></table>
+        <p className="text-xs text-gray-500 mt-2">ANOVA (vino + consumidor): F = {R.agrado.F == null ? '—' : f1(R.agrado.F)}, p = {fP(R.agrado.p)} {estrellas(R.agrado.p)}</p>
+      </section>
+      <section className="border rounded-2xl p-5">
+        <h3 className="font-bold text-gray-800 mb-1">¿Cómo está cada característica?</h3>
+        <p className="text-xs text-gray-500 mb-3">Porcentaje de consumidores para los que le falta (naranja), está justo (verde) o le sobra (rojo). Como referencia, se busca que “justo” supere el 70 %.</p>
+        <div className="space-y-4">{est.atributos.map(a => (
+          <div key={a}>
+            <p className="font-semibold text-gray-800 text-sm mb-1">{a}</p>
+            {R.vinos.map(v => { const d = R.porVino[v][a]; if (!d.n) return null; const poco = d.poco.pct, mucho = d.mucho.pct, justo = d.pJusto; return (
+              <div key={v} className="grid grid-cols-[minmax(0,10rem)_1fr] items-center gap-2 text-xs mb-1" data-dist-jar={`${a}|${v}`}>
+                <span className="truncate text-gray-600" title={v}>{v}</span>
+                <div className="flex h-5 rounded overflow-hidden text-white font-semibold">
+                  <div className="bg-orange-400 flex items-center justify-center" style={{ width: `${poco * 100}%` }}>{poco >= 0.08 ? pct(poco) : ''}</div>
+                  <div className={`flex items-center justify-center ${justo >= 0.7 ? 'bg-emerald-500' : 'bg-emerald-400'}`} style={{ width: `${justo * 100}%` }}>{justo >= 0.08 ? pct(justo) : ''}</div>
+                  <div className="bg-red-500 flex items-center justify-center" style={{ width: `${mucho * 100}%` }}>{mucho >= 0.08 ? pct(mucho) : ''}</div>
+                </div>
+              </div>); })}
+          </div>))}</div>
+      </section>
+      <section className="border rounded-2xl p-5" data-penalidades>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h3 className="font-bold text-gray-800">Penalidades</h3>
+          <select value={vino} onChange={e => setVino(e.target.value)} className="border rounded px-2 py-1 text-sm"><option value="__todos">Todos los vinos juntos</option>{R.vinos.map(v => <option key={v}>{v}</option>)}</select>
+        </div>
+        <p className="text-xs text-gray-500 mb-3">Para cada característica, cuánto baja la aceptabilidad de los que dicen que le falta o le sobra, comparados con los que dicen que está justo.
+          Lo que conviene corregir está <b>arriba a la derecha</b>: muchos consumidores (20 % o más) y una caída grande (1 punto o más en la escala de 9).</p>
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-2xl h-auto">
+          <rect x={X(0.2)} y={m.t} width={X(1) - X(0.2)} height={Y(1) - m.t} fill="#fee2e2" opacity=".6" />
+          {[0, 0.2, 0.4, 0.6, 0.8, 1].map(v => <g key={v}><line x1={X(v)} x2={X(v)} y1={m.t} y2={H - m.b} stroke="#f3f4f6" /><text x={X(v)} y={H - m.b + 15} textAnchor="middle" fontSize="11" fill="#6b7280">{Math.round(v * 100)}%</text></g>)}
+          {[...Array(Math.floor(maxC) - Math.ceil(minC) + 1)].map((_, i) => Math.ceil(minC) + i).map(v => <g key={v}><line x1={m.l} x2={W - m.r} y1={Y(v)} y2={Y(v)} stroke={v === 0 ? '#9ca3af' : '#f3f4f6'} /><text x={m.l - 6} y={Y(v) + 4} textAnchor="end" fontSize="11" fill="#6b7280">{v}</text></g>)}
+          <line x1={X(0.2)} x2={X(0.2)} y1={m.t} y2={H - m.b} stroke="#ef4444" strokeDasharray="4 3" /><line x1={m.l} x2={W - m.r} y1={Y(1)} y2={Y(1)} stroke="#ef4444" strokeDasharray="4 3" />
+          <text x={(W + m.l) / 2} y={H - 6} textAnchor="middle" fontSize="11" fill="#374151">% de consumidores en el grupo</text>
+          <text x={12} y={(H - m.b + m.t) / 2} textAnchor="middle" fontSize="11" fill="#374151" transform={`rotate(-90 12 ${(H - m.b + m.t) / 2})`}>Caída de aceptabilidad</text>
+          {puntos.map((x, i) => <g key={i}><circle cx={X(x.pct)} cy={Y(x.caida)} r="5" fill={x.gr === 'poco' ? '#fb923c' : '#ef4444'} stroke="white" />
+            <text x={X(x.pct) + 7} y={Y(x.caida) + 4} fontSize="11" fill="#111827">{x.a} ({nombreGr(x.gr)})</text></g>)}
+        </svg>
+        <div className="overflow-x-auto mt-3"><table className="text-sm">
+          <thead><tr className="text-gray-500 text-xs"><th className="text-left pr-4">Característica</th><th className="px-2">Grupo</th><th className="px-2">% consumidores</th><th className="px-2">Media del grupo</th><th className="px-2">Media “justo”</th><th className="px-2">Caída</th><th className="px-2">Ponderada</th><th className="px-2">p</th><th /></tr></thead>
+          <tbody>{[...puntos].sort((a, b) => (b.ponderada || 0) - (a.ponderada || 0)).map((x, i) => {
+            const grave = x.pct >= 0.2 && x.caida >= 1;
+            return <tr key={i} className={`border-t ${grave ? 'bg-red-50' : ''}`}><td className="pr-4 py-1 font-medium">{x.a}</td><td className="px-2">{nombreGr(x.gr)}</td><td className="px-2 text-center">{pct(x.pct)}</td>
+              <td className="px-2 text-center">{f1(x.media)}</td><td className="px-2 text-center">{f1(P[x.a].mediaJusto)}</td><td className="px-2 text-center font-bold">{f1(x.caida)}</td><td className="px-2 text-center">{f1(x.ponderada)}</td>
+              <td className="px-2 text-center">{fP(x.p)}</td><td className="px-2 text-xs text-red-700 font-semibold">{grave ? 'a corregir' : ''}</td></tr>;
+          })}</tbody></table></div>
+        <p className="text-xs text-gray-500 mt-2">Caída = media de los que dicen “justo” menos media del grupo. Ponderada = caída × proporción del grupo. p: prueba t de Welch entre el grupo y los que dicen “justo”.
+          El análisis de penalidades muestra asociaciones: confirmá los cambios con una prueba nueva (Rothman y Parker, 2009).</p>
+      </section>
     </div>);
 }
 
