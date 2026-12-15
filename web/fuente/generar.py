@@ -10,6 +10,7 @@ WEB = URL + 'web/'
 EMAIL = 'anibalacatania@gmail.com'
 REPO = 'https://github.com/anibalacatania/libresense'
 CAFECITO = 'https://cafecito.app/acatania77'
+PAYPAL = 'anibalacatania@gmail.com'
 
 def icono(k, clase='ico'):
     return f'<svg class="{clase}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONOS[k]}</svg>'
@@ -70,7 +71,7 @@ T = {
              ('¿Hace falta saber estadística o R?', 'No para empezar: el análisis en vivo ya muestra las pruebas y los gráficos, explicados. Para ir más lejos, los datos salen listos para R.'),
              ('¿Dónde quedan los datos?', 'En Firebase, el servicio de Google. Cada administrador ve solo sus estudios, y los nombres de los vinos nunca llegan a los panelistas.')],
   apoyoTit='Apoyá LibreSense', apoyoTxt='LibreSense es gratis y la desarrollo en mi tiempo libre. Si te resulta útil en tu trabajo o en tus clases, podés invitarme un café: ayuda a seguir sumando técnicas y a mantenerla.',
-  apoyoBtn='Invitame un cafecito', apoyoNota='Por Cafecito, con Mercado Pago.', pieApoyo='Invitame un café',
+  apoyoBtn='Invitame un cafecito', apoyoNota='Por Cafecito, con Mercado Pago.', paypalTxt='Desde otros países, por PayPal: enviá tu aporte a', copiar='Copiar', copiado='Copiado', pieApoyo='Invitame un café',
   pie='Desarrollada por Aníbal Catania.', pieContacto='Contacto', pieManual='Manual', pieCodigo='Código', idiomaTxt='English',
  ),
  'en': dict(
@@ -128,7 +129,7 @@ T = {
              ('Do I need to know statistics or R?', 'Not to get started: the live analysis already shows the tests and charts, with explanations. To go further, the data comes out ready for R.'),
              ('Where is the data stored?', 'In Firebase, Google\'s service. Each administrator sees only their own studies, and wine names never reach the panelists.')],
   apoyoTit='Support LibreSense', apoyoTxt='LibreSense is free and I build it in my spare time. If it helps your work or your teaching, you can buy me a coffee: it helps add new methods and keep it running.',
-  apoyoBtn='Buy me a coffee', apoyoNota='Through Cafecito, an Argentine platform (Mercado Pago; amounts in Argentine pesos).', pieApoyo='Buy me a coffee',
+  apoyoBtn='Buy me a coffee', apoyoNota='Through Cafecito, an Argentine platform (Mercado Pago; amounts in Argentine pesos).', paypalTxt='From outside Argentina, use PayPal: send your contribution to', copiar='Copy', copiado='Copied', pieApoyo='Buy me a coffee',
   pie='Built by Aníbal Catania.', pieContacto='Contact', pieManual='Manual', pieCodigo='Code', idiomaTxt='Español',
  ),
 }
@@ -244,6 +245,9 @@ details p{margin:.6rem 0 0;color:var(--gris)}
 .taza{width:5.5rem;height:5.5rem}
 .apoyo h2{margin-bottom:.75rem}
 .apoyo .nota{color:var(--gris);font-size:.92rem;margin-top:.75rem}
+.apoyo .paypal{margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--borde)}
+.copiar{margin-left:.4rem;font:inherit;font-size:.85rem;font-weight:700;color:var(--orujo);background:#fff;border:1.5px solid var(--borde);border-radius:999px;padding:.2rem .75rem;cursor:pointer}
+.copiar:hover{border-color:var(--orujo)}
 footer{padding:2.5rem 0;color:var(--gris);font-size:.95rem;border-top:1px solid var(--borde)}
 footer .ancho{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center}
 footer .ancho span{margin-right:auto}
@@ -327,10 +331,12 @@ def pagina(L):
     <div class="manual"><p>{e(t['manualTxt'])}</p><a class="boton contorno" href="{manual}">{e(t['manualBtn'])}</a></div>
   </div></section>
   <section class="apoyo"><div class="ancho apoyo-caja"><svg class="taza" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 24h34v14a15 15 0 01-15 15h-4a15 15 0 01-15-15z" fill="var(--orujo)"/><path d="M46 28h4a7 7 0 010 14h-5" fill="none" stroke="var(--orujo)" stroke-width="4"/><path d="M22 8c-3 4 3 6 0 10M30 6c-3 4 3 6 0 10M38 8c-3 4 3 6 0 10" fill="none" stroke="var(--torrontes)" stroke-width="3" stroke-linecap="round"/><path d="M8 57h44" stroke="var(--orujo)" stroke-width="4" stroke-linecap="round"/></svg>
-    <div><h2>{e(t['apoyoTit'])}</h2><p>{e(t['apoyoTxt'])}</p><a class="boton vinoso" href="{CAFECITO}" rel="noopener" data-cafecito>☕ {e(t['apoyoBtn'])}</a><p class="nota">{e(t['apoyoNota'])}</p></div></div></section>
+    <div><h2>{e(t['apoyoTit'])}</h2><p>{e(t['apoyoTxt'])}</p><a class="boton vinoso" href="{CAFECITO}" rel="noopener" data-cafecito>☕ {e(t['apoyoBtn'])}</a><p class="nota">{e(t['apoyoNota'])}</p>
+      <p class="paypal">{e(t['paypalTxt'])} <b>{PAYPAL}</b> <button type="button" class="copiar" data-copiar="{PAYPAL}" data-ok="{e(t['copiado'])}">{e(t['copiar'])}</button></p></div></div></section>
   <section class="preguntas"><div class="ancho"><div><h2>{e(t['preguntasTit'])}</h2>{preg}</div></div></section>
 </main>
 <footer><div class="ancho"><span>LibreSense · {e(t['pie'])} <a href="{REPO}/blob/main/LICENSE">GPL-3.0</a></span><a href="{CAFECITO}" rel="noopener">☕ {e(t['pieApoyo'])}</a><a href="mailto:{EMAIL}">{e(t['pieContacto'])}</a><a href="{manual}">{e(t['pieManual'])}</a><a href="{REPO}">{e(t['pieCodigo'])}</a><a href="{t['rutaOtro']}" hreflang="{t['otro']}">{e(t['idiomaTxt'])}</a></div></footer>
+<script>document.querySelectorAll('[data-copiar]').forEach(b=>b.addEventListener('click',()=>{{navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copiar).then(()=>{{const t=b.textContent;b.textContent=b.dataset.ok;setTimeout(()=>{{b.textContent=t}},1800)}})}}))</script>
 </body>
 </html>
 '''

@@ -124,7 +124,7 @@ Developed by Aníbal Catania — anibalacatania@gmail.com. Questions, suggestion
 
 ## Support
 
-LibreSense is free. If it is useful for your work or your teaching, you can buy me a coffee at **[cafecito.app/acatania77](https://cafecito.app/acatania77)** (Mercado Pago, Argentine pesos).
+LibreSense is free. If it is useful for your work or your teaching, you can buy me a coffee at **[cafecito.app/acatania77](https://cafecito.app/acatania77)** (Mercado Pago, Argentine pesos), or from abroad send it with **PayPal** to **anibalacatania@gmail.com**.
 
 ## License
 

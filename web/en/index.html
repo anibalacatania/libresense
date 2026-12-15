@@ -118,6 +118,9 @@ details p{margin:.6rem 0 0;color:var(--gris)}
 .taza{width:5.5rem;height:5.5rem}
 .apoyo h2{margin-bottom:.75rem}
 .apoyo .nota{color:var(--gris);font-size:.92rem;margin-top:.75rem}
+.apoyo .paypal{margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--borde)}
+.copiar{margin-left:.4rem;font:inherit;font-size:.85rem;font-weight:700;color:var(--orujo);background:#fff;border:1.5px solid var(--borde);border-radius:999px;padding:.2rem .75rem;cursor:pointer}
+.copiar:hover{border-color:var(--orujo)}
 footer{padding:2.5rem 0;color:var(--gris);font-size:.95rem;border-top:1px solid var(--borde)}
 footer .ancho{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center}
 footer .ancho span{margin-right:auto}
@@ -174,9 +177,11 @@ footer .ancho span{margin-right:auto}
     <div class="manual"><p>The manual (in Spanish) covers each method, how to set up a study and how to read the results.</p><a class="boton contorno" href="../../manual/LibreSense-manual.pdf">Read the manual (PDF)</a></div>
   </div></section>
   <section class="apoyo"><div class="ancho apoyo-caja"><svg class="taza" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 24h34v14a15 15 0 01-15 15h-4a15 15 0 01-15-15z" fill="var(--orujo)"/><path d="M46 28h4a7 7 0 010 14h-5" fill="none" stroke="var(--orujo)" stroke-width="4"/><path d="M22 8c-3 4 3 6 0 10M30 6c-3 4 3 6 0 10M38 8c-3 4 3 6 0 10" fill="none" stroke="var(--torrontes)" stroke-width="3" stroke-linecap="round"/><path d="M8 57h44" stroke="var(--orujo)" stroke-width="4" stroke-linecap="round"/></svg>
-    <div><h2>Support LibreSense</h2><p>LibreSense is free and I build it in my spare time. If it helps your work or your teaching, you can buy me a coffee: it helps add new methods and keep it running.</p><a class="boton vinoso" href="https://cafecito.app/acatania77" rel="noopener" data-cafecito>☕ Buy me a coffee</a><p class="nota">Through Cafecito, an Argentine platform (Mercado Pago; amounts in Argentine pesos).</p></div></div></section>
+    <div><h2>Support LibreSense</h2><p>LibreSense is free and I build it in my spare time. If it helps your work or your teaching, you can buy me a coffee: it helps add new methods and keep it running.</p><a class="boton vinoso" href="https://cafecito.app/acatania77" rel="noopener" data-cafecito>☕ Buy me a coffee</a><p class="nota">Through Cafecito, an Argentine platform (Mercado Pago; amounts in Argentine pesos).</p>
+      <p class="paypal">From outside Argentina, use PayPal: send your contribution to <b>anibalacatania@gmail.com</b> <button type="button" class="copiar" data-copiar="anibalacatania@gmail.com" data-ok="Copied">Copy</button></p></div></div></section>
   <section class="preguntas"><div class="ancho"><div><h2>Questions</h2><details><summary>Does it cost anything?</summary><p>No. LibreSense is free and open source (GPL-3.0 license), and runs on Firebase&#x27;s free plan.</p></details><details><summary>Is it only for wine?</summary><p>No. The methods work for anything people taste, smell or look at: beer, olive oil, coffee, food or cosmetics.</p></details><details><summary>What if the internet drops during a session?</summary><p>Each phone keeps the answers and uploads them when the connection comes back. Panelists can see if anything is still pending.</p></details><details><summary>Do I need to know statistics or R?</summary><p>Not to get started: the live analysis already shows the tests and charts, with explanations. To go further, the data comes out ready for R.</p></details><details><summary>Where is the data stored?</summary><p>In Firebase, Google&#x27;s service. Each administrator sees only their own studies, and wine names never reach the panelists.</p></details></div></div></section>
 </main>
 <footer><div class="ancho"><span>LibreSense · Built by Aníbal Catania. <a href="https://github.com/anibalacatania/libresense/blob/main/LICENSE">GPL-3.0</a></span><a href="https://cafecito.app/acatania77" rel="noopener">☕ Buy me a coffee</a><a href="mailto:anibalacatania@gmail.com">Contact</a><a href="../../manual/LibreSense-manual.pdf">Manual</a><a href="https://github.com/anibalacatania/libresense">Code</a><a href="../" hreflang="es">Español</a></div></footer>
+<script>document.querySelectorAll('[data-copiar]').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copiar).then(()=>{const t=b.textContent;b.textContent=b.dataset.ok;setTimeout(()=>{b.textContent=t},1800)})}))</script>
 </body>
 </html>
