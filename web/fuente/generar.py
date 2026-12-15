@@ -272,6 +272,7 @@ def pagina(L):
 <html lang="{t['lang']}">
 <head>
 <meta charset="utf-8">
+<meta name="google-site-verification" content="q_yZZcmjtWqi0FUbpWwdL8bTq27HqCD4Mmn6EE3MuZI">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(t['titulo'])}</title>
 <meta name="description" content="{e(t['desc'])}">
