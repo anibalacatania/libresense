@@ -121,3 +121,12 @@ The manual is generated from `manual/fuente/` with `node manual/fuente/generar_p
 ## Contact
 
 Developed by Aníbal Catania — anibalacatania@gmail.com. Questions, suggestions and collaborations are welcome.
+
+## License
+
+Copyright © 2026 Aníbal Catania.
+
+LibreSense is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License version 3** as published by the Free Software Foundation, or (at your option) any later version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full text.
+
+This covers the web app, the R/Shiny apps in `shiny/` and the website in `web/`. The fonts in `web/fuentes/` (Young Serif and Atkinson Hyperlegible) keep their own SIL Open Font License; their license files are in that folder.
+

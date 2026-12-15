@@ -59,11 +59,11 @@ T = {
   empTit='Cómo empezar',
   usarTit='Usar LibreSense', usarTxt=f'Los panelistas no necesitan cuenta. Para crear estudios hace falta una cuenta de administrador: pedila por email.',
   usarBtn='Pedir una cuenta', usarAsunto='Cuenta de administrador en LibreSense',
-  propiaTit='Tener tu propia copia', propiaTxt='El código está en GitHub. Con un proyecto de Firebase en el plan gratuito tenés tu propia LibreSense, con los datos en tu cuenta.',
+  propiaTit='Tener tu propia copia', propiaTxt='LibreSense es software libre (licencia GPL-3.0) y el código está en GitHub. Con un proyecto de Firebase en el plan gratuito tenés tu propia copia, con los datos en tu cuenta.',
   propiaBtn='Ver el código en GitHub',
   manualTxt='El manual explica cada técnica, cómo armar un estudio y cómo leer los resultados.', manualBtn='Leer el manual (PDF)',
   preguntasTit='Preguntas frecuentes',
-  preguntas=[('¿Cuesta algo?', 'No. LibreSense es gratuita y funciona con el plan gratuito de Firebase.'),
+  preguntas=[('¿Cuesta algo?', 'No. LibreSense es gratuita y de código abierto (licencia GPL-3.0), y funciona con el plan gratuito de Firebase.'),
              ('¿Sirve solo para vino?', 'No. Las técnicas sirven para cualquier producto que se pruebe, se huela o se mire: cerveza, aceite de oliva, café, alimentos o cosmética.'),
              ('¿Qué pasa si se corta internet en la sala?', 'Cada celular guarda las respuestas y las sube cuando vuelve la conexión. El panelista ve si quedó algo pendiente.'),
              ('¿Hace falta saber estadística o R?', 'No para empezar: el análisis en vivo ya muestra las pruebas y los gráficos, explicados. Para ir más lejos, los datos salen listos para R.'),
@@ -115,11 +115,11 @@ T = {
   empTit='Get started',
   usarTit='Use LibreSense', usarTxt='Panelists need no account. To create studies you need an administrator account: ask for one by email.',
   usarBtn='Ask for an account', usarAsunto='LibreSense administrator account',
-  propiaTit='Run your own copy', propiaTxt='The code is on GitHub. With a Firebase project on the free plan you get your own LibreSense, with the data in your own account.',
+  propiaTit='Run your own copy', propiaTxt='LibreSense is free software (GPL-3.0 license) and the code is on GitHub. With a Firebase project on the free plan you get your own copy, with the data in your own account.',
   propiaBtn='See the code on GitHub',
   manualTxt='The manual (in Spanish) covers each method, how to set up a study and how to read the results.', manualBtn='Read the manual (PDF)',
   preguntasTit='Questions',
-  preguntas=[('Does it cost anything?', 'No. LibreSense is free and runs on Firebase\'s free plan.'),
+  preguntas=[('Does it cost anything?', 'No. LibreSense is free and open source (GPL-3.0 license), and runs on Firebase\'s free plan.'),
              ('Is it only for wine?', 'No. The methods work for anything people taste, smell or look at: beer, olive oil, coffee, food or cosmetics.'),
              ('What if the internet drops during a session?', 'Each phone keeps the answers and uploads them when the connection comes back. Panelists can see if anything is still pending.'),
              ('Do I need to know statistics or R?', 'Not to get started: the live analysis already shows the tests and charts, with explanations. To go further, the data comes out ready for R.'),
@@ -317,7 +317,7 @@ def pagina(L):
   </div></section>
   <section class="preguntas"><div class="ancho"><div><h2>{e(t['preguntasTit'])}</h2>{preg}</div></div></section>
 </main>
-<footer><div class="ancho"><span>LibreSense · {e(t['pie'])}</span><a href="mailto:{EMAIL}">{e(t['pieContacto'])}</a><a href="{manual}">{e(t['pieManual'])}</a><a href="{REPO}">{e(t['pieCodigo'])}</a><a href="{t['rutaOtro']}" hreflang="{t['otro']}">{e(t['idiomaTxt'])}</a></div></footer>
+<footer><div class="ancho"><span>LibreSense · {e(t['pie'])} <a href="{REPO}/blob/main/LICENSE">GPL-3.0</a></span><a href="mailto:{EMAIL}">{e(t['pieContacto'])}</a><a href="{manual}">{e(t['pieManual'])}</a><a href="{REPO}">{e(t['pieCodigo'])}</a><a href="{t['rutaOtro']}" hreflang="{t['otro']}">{e(t['idiomaTxt'])}</a></div></footer>
 </body>
 </html>
 '''
