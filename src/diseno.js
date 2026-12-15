@@ -209,3 +209,42 @@ export function generarDisenoTriangular({ pares, nPanelistas, semilla }) {
   const sesiones = [{ Sesion: 'S1', NMuestras: pares.length, Vinos: pares.map((p, i) => `Par ${i + 1}: ${p.a} vs ${p.b}`).join(' | ') }];
   return { sesiones, diseno, pares };
 }
+
+// ---- Otras pruebas de diferencia (dúo-trío ISO 10399, tétrada, igual-diferente). Cada "juego" son tam copas seguidas
+// en el diseño (Orden = juego·tam + k + 1); Patron dice qué muestra (A o B) va en cada copa.
+//   dúo-trío: la 1ª copa es la referencia (código REF) y las otras dos se codifican; referencia balanceada (A y B) o constante (A)
+//   tétrada: 4 copas, 2 de cada muestra, en los 6 órdenes posibles
+//   igual-diferente: por cada par, cada panelista recibe un par igual (AA o BB) y uno distinto (AB o BA), en orden al azar
+export const TAM_DIF = { duotrio: 3, tetrada: 4, igualdif: 2 };
+export const PATRONES_DIF = {
+  duotrio: ['AAB', 'ABA', 'BAB', 'BBA'], duotrioConstante: ['AAB', 'ABA'],
+  tetrada: ['AABB', 'ABAB', 'ABBA', 'BBAA', 'BABA', 'BAAB'],
+  igualdif: [['AA', 'AB'], ['AA', 'BA'], ['BB', 'AB'], ['BB', 'BA']],
+};
+export function generarDisenoDiferencia({ tipo, pares, nPanelistas, semilla, refConstante = false }) {
+  const r = rng(semilla);
+  const tam = TAM_DIF[tipo];
+  const lista = tipo === 'duotrio' && refConstante ? PATRONES_DIF.duotrioConstante : PATRONES_DIF[tipo];
+  const porPan = tipo === 'igualdif' ? 2 : 1;
+  const total = pares.length * nPanelistas * tam * porPan;
+  const codigos = barajar(Array.from({ length: 900 }, (_, i) => String(100 + i)), r).slice(0, total);
+  const panelistas = Array.from({ length: nPanelistas }, (_, i) => 'V' + (i + 1));
+  const asignacion = pares.map(() => { const base = []; while (base.length < nPanelistas) base.push(...barajar([...lista], r)); return base.slice(0, nPanelistas); });
+  const diseno = []; let c = 0;
+  panelistas.forEach((v, pi) => {
+    const juegos = [];
+    barajar(pares.map((_, i) => i), r).forEach(iPar => {
+      const a = asignacion[iPar][pi];
+      if (tipo === 'igualdif') barajar([...a], r).forEach(p => juegos.push({ iPar, patron: p }));
+      else juegos.push({ iPar, patron: a });
+    });
+    juegos.forEach(({ iPar, patron }, t) => {
+      [...patron].forEach((letra, k) => diseno.push({ Sesion: 'S1', Valuador: v, Orden: t * tam + k + 1, Rep: iPar + 1,
+        NombreProducto: letra === 'A' ? pares[iPar].a : pares[iPar].b,
+        CodigoProducto: tipo === 'duotrio' && k === 0 ? 'REF' : codigos[c++], Patron: patron, Letra: letra }));
+    });
+  });
+  const nJuegos = pares.length * porPan;
+  const sesiones = [{ Sesion: 'S1', NMuestras: nJuegos, Vinos: pares.map((p, i) => `Par ${i + 1}: ${p.a} vs ${p.b}`).join(' | ') }];
+  return { sesiones, diseno, pares };
+}

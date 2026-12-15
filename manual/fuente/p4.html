@@ -174,7 +174,8 @@ El ranking se descarga en CSV, y en Resultados están todas las fichas (puntos p
 <div class="caja nota"><span class="tit">La app no reemplaza al reglamento</span><p>La norma deja decisiones al organizador (agrupar categorías con pocas muestras, desempates, recompensas complementarias, segunda degustación por otro jurado).
 La app calcula las notas y las medallas según los artículos 13 y 14; las decisiones finales y el uso del nombre de la OIV (solo con su patrocinio) quedan a cargo del organizador.</p></div>
 
-<h1 id="t-triangular"><span class="num">13</span>Prueba triangular (ISO 4120)</h1>
+<h1 id="t-triangular"><span class="num">13</span>Pruebas de diferencia</h1>
+<h2>Prueba triangular (ISO 4120)</h2>
 <div class="tecnica-cab"><p>Para saber si dos muestras se distinguen: un cambio de levadura, de corcho, de barrica o de proveedor. Cada panelista recibe tres copas, dos iguales y una distinta,
 y tiene que encontrar la distinta. Sigue la norma <b>ISO 4120:2021</b> (método triangular).</p></div>
 <div class="ficha">
@@ -198,6 +199,19 @@ personas percibe la diferencia, con su límite superior de confianza.</p>
 </ul>
 <figure><img src="img/triangular_analisis.jpg"><figcaption>Dos pares: uno con diferencia perceptible (p = 0,01) y otro sin diferencia demostrada.</figcaption></figure>
 <p>En <b>Resultados</b> se descarga una fila por tríada (orden de presentación, códigos, copa elegida y si acertó). En R: <code>binom.test(aciertos, n, p = 1/3, alternative = "greater")</code>.</p>
+
+<h2>Dúo-trío, tétrada e igual-diferente</h2>
+<p>Se arman igual que la triangular: pares de muestras (<code>Testigo ; Con levadura X</code>) y cantidad de panelistas. La planilla de servicio dice qué lleva cada copa y la respuesta correcta,
+y el análisis en vivo usa la misma lógica: aciertos, mínimo para el α elegido, valor p y, si no hay diferencia, hasta dónde se puede hablar de similitud.</p>
+<ul>
+  <li><b>Dúo-trío (ISO 10399)</b>: una copa de referencia (marcada <b>R</b>) y dos con códigos; el panelista marca cuál es igual a la referencia. Por azar acierta 1 de 2, así que hacen falta más
+  panelistas que en la triangular (unos 32 a 40), pero es más fácil de entender. La referencia puede ser <b>balanceada</b> (la mitad recibe A y la otra mitad B) o <b>constante</b> (siempre el producto conocido).</li>
+  <li><b>Tétrada</b>: cuatro copas, dos de cada muestra; el panelista forma los dos pares iguales. Por azar acierta 1 de 3, como en la triangular, pero es una tarea más sensible:
+  para la misma diferencia sensorial necesita bastantes menos panelistas (Ennis, 2012).</li>
+  <li><b>Igual-diferente</b>: dos copas, “¿son iguales o distintas?”. Cada panelista recibe, por cada par, un par igual y uno distinto. Se compara cuántas veces se dijo “distintas” en cada caso
+  (prueba exacta de Fisher). Conviene con muestras intensas o que cansan, porque se prueban solo dos copas por vez.</li>
+</ul>
+<figure class="medio"><img src="img/duotrio_panelista.jpg"><figcaption>Dúo-trío en el celular: la referencia R y las dos copas con códigos.</figcaption></figure>
 
 <h1 id="t-temporal"><span class="num">14</span>TDS y TCATA (técnicas temporales)</h1>
 <div class="tecnica-cab"><p>Las demás técnicas describen la muestra como un todo. Las temporales registran <b>cómo cambia la sensación mientras está en la boca</b>: qué aparece primero,
