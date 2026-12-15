@@ -8,6 +8,7 @@ import { codigoCorrecto, normalizarCodigo, generarCodigo } from './acceso.js';
 import { hojasSorting, coocurrencias, mdsSorting, palabrasSorting, palabrasEnMapa, grupos as gruposSorting } from './sorting.js';
 import { FICHAS_OIV, NIVELES_FICHA, fichaDe, MEDALLAS_OIV, PREGUNTAS_PERFIL, PERFIL_POR_DEFECTO, parsearPreguntasPropias, TIPOS_PREGUNTA, nuevaPregunta, cambiarTipo, duplicarPregunta, esPregunta, tipoPregunta, paginasFormulario, OTRA, respondida } from './tecnicas.js';
 import { resultadosConcurso } from './concurso.js';
+import { intervalos, ventana, curvas, suavizar, nivelesTDS, resumen, comparar } from './temporal.js';
 import { TECNICAS, nombreTecnica, palabraLista, etiquetasRata, parsearDescriptores, bloquesDe, rangosDesdePosiciones, HOJAS, claveX, claveY } from './tecnicas.js';
 import { analizar, afm } from './analisis.js';
 import { LIMITE_GRATIS, LIMITE_ESCRITURAS } from './tamanio.js';
@@ -104,6 +105,7 @@ function PanelApp() {
   if (estudio) datos.fijarCodigo(eid, estudio.accesoHash && accesoOk ? codGuardado : null);
 
   const esConcurso = !!(estudio && estudio.tecnica === 'concurso');
+  const esTempo = !!(estudio && esTemporal(estudio.tecnica));
   const esTriangular = !!(estudio && estudio.tecnica === 'triangular');
   const conNombre = !!(estudio && (estudio.ordenFijo || esConcurso || estudio.conNombre));   // opción didáctica y concursos: el panelista (jurado) pone su nombre
   const claveNombre = estudio ? `pf_nom_${eid}_${estudio.reinicio || 0}` : '';
@@ -217,6 +219,22 @@ function PanelApp() {
 
   const enviarMuestra = () => {
     const f = filas[idx];
+    if (esTempo) {   // TDS / TCATA: se guarda el registro del cronómetro tal cual
+      const reg = valores._reg;
+      if (!reg) { setFaltan(['_reg']); return; }
+      if (estudio.tecnica === 'tds' && !reg.t.length) { setFaltan(['_vacio']); return; }
+      setFaltan([]);
+      datos.guardarRespuesta(eid, { Sesion: sesion.Sesion, Valuador: valuador, Orden: f.Orden, CodigoProducto: f.CodigoProducto, valores: reg })
+        .catch(e => { if (e && e.code === 'permission-denied') setCerrado(true); });
+      const nb = { ...buffer, [f.Orden]: { ...valores } }; setBuffer(nb);
+      const hechas = new Set([...(hechasLocal[sesion.Sesion] || []), f.Orden]);
+      setHechasLocal(prev => ({ ...prev, [sesion.Sesion]: [...hechas] }));
+      const todas = respondidas(sesion.Sesion); hechas.forEach(o => todas.add(o));
+      let sig = filas.findIndex((x, i) => i > idx && !todas.has(x.Orden));
+      if (sig === -1) sig = filas.findIndex(x => !todas.has(x.Orden));
+      if (sig === -1) { setVista('finSesion'); window.scrollTo(0, 0); return; }
+      setIdx(sig); setValores(nb[filas[sig].Orden] || {}); window.scrollTo(0, 0); return;
+    }
     if (esTriangular) {
       if (!valores.elegida) { setFaltan(['elegida']); return; }
       setFaltan([]);
@@ -550,7 +568,11 @@ function PanelApp() {
         </div>
 
         <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-5 mb-5 border border-white/20">
-          {esTriangular
+          {esTempo
+            ? <EvaluacionTemporal key={sesion.Sesion + '_' + f.Orden} modo={estudio.tecnica} atributos={bloques.flatMap(b => b.attrs.map(x => x.k))}
+                duracion={(estudio.temporal && estudio.temporal.duracion) || 60} fin={(estudio.temporal && estudio.temporal.fin) || (estudio.tecnica === 'tcata' ? 'fijo' : 'libre')}
+                valores={valores} cambiar={(k, v) => { setValores(prev => { const n = { ...prev }; if (v === undefined) delete n[k]; else n[k] = v; return n; }); setFaltan([]); }} />
+            : esTriangular
             ? <EvaluacionTriangular copas={f.copas} valores={valores} cambiar={cambiar} faltan={faltan} comentario={!(estudio.triangular && estudio.triangular.comentario === false)} />
             : esConcurso
             ? <FichaConcurso ficha={fichaDe(estudio)} valores={valores} cambiar={cambiar} faltan={faltan} />
@@ -562,7 +584,7 @@ function PanelApp() {
         </div>
         {faltan.length > 0 && (
           <p className="mb-3 bg-red-500/90 text-white font-semibold p-3 rounded-xl text-center">
-            {esTriangular ? 'Elegí cuál es la copa distinta (aunque no estés seguro)' : esCata ? 'Falta indicar cuánto te gustó la muestra' : esConcurso ? (faltan.length > 3 ? <>Faltan puntuar {faltan.length} criterios (marcados en rojo)</> : <>Falta puntuar: {faltan.join(', ')}</>) : <>Falta indicar la intensidad de: {faltan.join(', ')}</>}
+            {esTempo ? (faltan[0] === '_vacio' ? 'No elegiste ninguna sensación dominante: tocá “Repetir esta muestra” y volvé a probarla' : 'Primero tocá Empezar y registrá la muestra hasta el final') : esTriangular ? 'Elegí cuál es la copa distinta (aunque no estés seguro)' : esCata ? 'Falta indicar cuánto te gustó la muestra' : esConcurso ? (faltan.length > 3 ? <>Faltan puntuar {faltan.length} criterios (marcados en rojo)</> : <>Falta puntuar: {faltan.join(', ')}</>) : <>Falta indicar la intensidad de: {faltan.join(', ')}</>}
           </p>
         )}
 
@@ -2159,6 +2181,7 @@ function formDesde(est, priv) {
     hoja: (est.napping && est.napping.hoja) || 'rect', parcial, focosTxt: parcial ? tareas.join('\n') : 'Aspecto\nAroma\nBoca',
     palabras: (est.napping && est.napping.palabras) || (est.sorting && est.sorting.palabras) || 'opcional',
     gusto: est.cata ? est.cata.gusto !== false : true, conIdeal: !!(est.cata && est.cata.ideal), fijo: !!est.ordenFijo, prefijo: prefijo || 'Vino',
+    durTemp: (est.temporal && est.temporal.duracion) || 60, finTemp: (est.temporal && est.temporal.fin) || (est.tecnica === 'tcata' ? 'fijo' : 'libre'),
   };
 }
 
@@ -2245,6 +2268,10 @@ const CATALOGO_TECNICAS = [
     panel: 'Jurados de 5 a 7 miembros', muestras: 'De a una, mismo orden, número de servicio', sale: 'Nota final, medallas y límite del 30 %' },
   { k: 'triangular', t: 'Prueba triangular (ISO 4120)', d: '¿Se nota la diferencia? Cada panelista recibe tres copas, dos iguales y una distinta, y tiene que encontrar la distinta.',
     panel: 'De 24 a 30 o más (múltiplo de 6)', muestras: 'Tríadas: 3 copas con códigos', sale: 'Binomial, mínimo de aciertos, similitud' },
+  { k: 'tds', t: 'TDS (dominancia temporal de las sensaciones)', d: 'Mientras prueba la muestra, el panelista toca en cada momento la sensación dominante, con un cronómetro. Muestra cómo evoluciona la sensación en la boca.',
+    panel: 'Entrenado o semientrenado, 10 a 20 (también consumidores)', muestras: 'De a una, orden de Williams; hasta 10 atributos', sale: 'Curvas de dominancia con niveles de azar y significación, comparación entre vinos' },
+  { k: 'tcata', t: 'TCATA (CATA temporal)', d: 'Mientras prueba la muestra, el panelista marca todo lo que percibe y lo desmarca cuando deja de percibirlo, con un cronómetro.',
+    panel: 'Consumidores o panel, 30 o más', muestras: 'De a una, orden de Williams', sale: 'Curvas de citación, comparación entre vinos (Fisher), tabla resumen' },
   { k: 'formulario', t: 'Cuestionario (como Google Forms)', d: 'Preguntas de opción múltiple, casillas, escalas, cuadrículas, texto, número o fecha, en una o varias páginas. Se responde con un link o un QR.',
     panel: 'Cualquiera, sin límite de respuestas', muestras: 'No hace falta', sale: 'Resumen con gráficos, respuestas individuales y planilla' },
 ];
@@ -2259,6 +2286,8 @@ const TRAZOS_TECNICA = {
   napping: <><rect x="2.5" y="4" width="19" height="16" rx="2"/><g fill="currentColor" stroke="none"><circle cx="7" cy="8.5" r="1.4"/><circle cx="9.5" cy="10.5" r="1.4"/><circle cx="16.5" cy="9" r="1.4"/><circle cx="14" cy="16" r="1.4"/><circle cx="6.5" cy="15.5" r="1.4"/></g></>,
   concurso: <><path d="M8 2.5l2.5 6M16 2.5l-2.5 6" /><circle cx="12" cy="14.5" r="6" fill="currentColor" fillOpacity=".2"/><path d="M12 11.3l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="currentColor" stroke="none"/></>,
   triangular: <><path d="M12 6.5L5.5 17.5h13z" opacity=".35" strokeDasharray="2 2"/><path d="M9.5 2.5h5l-.6 4.2a1.9 1.9 0 01-3.8 0z"/><path d="M3 13.5h5l-.6 4.2a1.9 1.9 0 01-3.8 0z"/><path d="M16 13.5h5l-.6 4.2a1.9 1.9 0 01-3.8 0z" fill="currentColor" fillOpacity=".35"/><path d="M12 9v1.5M5.5 20v1.5M18.5 20v1.5"/></>,
+  tds: <><path d="M3 20.5h18M3 20.5V3.5" opacity=".45"/><path d="M5 17c2-1 3-9 5.5-9S13 15 15 15s3-6 5-6.5" strokeWidth="2"/><circle cx="10.5" cy="8" r="1.6" fill="currentColor"/><path d="M10.5 3v2" /></>,
+  tcata: <><path d="M3 20.5h18M3 20.5V3.5" opacity=".45"/><rect x="6" y="5.5" width="8" height="3" rx="1" fill="currentColor" fillOpacity=".3"/><rect x="9" y="10.5" width="10" height="3" rx="1" fill="currentColor" fillOpacity=".3"/><rect x="5.5" y="15.5" width="6" height="3" rx="1" fill="currentColor" fillOpacity=".3"/></>,
   formulario: <><rect x="4.5" y="3.5" width="15" height="18" rx="2"/><path d="M9 3.5V2.5h6v1"/><circle cx="8.5" cy="9" r="1.2"/><path d="M11.5 9h5"/><rect x="7.3" y="12.8" width="2.4" height="2.4" rx=".4"/><path d="M11.5 14h5M8 18.5h8.5"/></>,
 };
 function IconoTecnica({ k, className = 'w-6 h-6' }) {
@@ -2599,6 +2628,8 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   const [conIdeal, setConIdeal] = useState(F.conIdeal ?? false);
   const [fijo, setFijo] = useState(F.fijo ?? false);
   const [prefijo, setPrefijo] = useState(F.prefijo ?? 'Vino');
+  const [durTemp, setDurTemp] = useState(F.durTemp ?? 60);
+  const [finTemp, setFinTemp] = useState(F.finTemp ?? null);   // null = lo habitual de la técnica (TDS: lo termina el panelista; TCATA: duración fija)
   const [pideCodigo, setPideCodigo] = useState(false);          // por defecto no se pide código
   const [codigoNuevo, setCodigoNuevo] = useState(() => generarCodigo());
   const [nResp, setNResp] = useState(editar ? null : 0);
@@ -2616,6 +2647,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   const desc = useMemo(() => parsearDescriptores(atrTxt), [atrTxt]);
   const atributos = desc.claves;
   const esRata = tecnica === 'rata', esFlash = tecnica === 'flash', esNap = tecnica === 'napping', esCata = tecnica === 'cata', esSort = tecnica === 'sorting';
+  const esTemp = esTemporal(tecnica), finT = finTemp || (tecnica === 'tcata' ? 'fijo' : 'libre');
   const juntas = esFlash || esNap || esSort;   // todas las muestras en la misma sesión, sin lista fija de atributos
   const focos = [...new Set(lineas(focosTxt).map(f => f.replace(/[_|]/g, ' ').slice(0, 30)))].slice(0, 6);
   const tareas = esNap ? (parcial ? focos : ['Global']) : [];
@@ -2650,6 +2682,8 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
     if (!juntas && desc.malos.length) return setMsg({ t: 'error', m: 'Descriptores con el carácter | o demasiado largos: ' + desc.malos.join(', ') });
     if (esCata && atributos.some(a => a.toLowerCase() === GUSTO.toLowerCase())) return setMsg({ t: 'error', m: `“${GUSTO}” está reservado para la escala de agrado: usá otro nombre de término.` });
     if (pideCodigo && normalizarCodigo(codigoNuevo).length < 4) return setMsg({ t: 'error', m: 'El código de acceso tiene que tener al menos 4 letras o números.' });
+    if (esTemp && atributos.length > 20) return setMsg({ t: 'error', m: `En ${TECNICAS[tecnica].corto} los atributos tienen que entrar en una pantalla: máximo 20 (lo habitual es de 6 a 10).` });
+    if (esTemp && !(Number(durTemp) >= 10 && Number(durTemp) <= 600)) return setMsg({ t: 'error', m: 'La duración tiene que estar entre 10 y 600 segundos.' });
     if (atributos.length > 300) return setMsg({ t: 'error', m: 'Máximo 300 descriptores por estudio.' });
     if (!juntas && Number(porSesion) > vinos.length) return setMsg({ t: 'error', m: `No puede haber más vinos por sesión (${porSesion}) que vinos distintos (${vinos.length}): un vino no se repite dentro de una sesión.` });
     if (conFijo && esNap && vinos.length + duplicados.length > 26) return setMsg({ t: 'error', m: 'Con letras hay un máximo de 26 muestras (A–Z), duplicados incluidos.' });
@@ -2685,6 +2719,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
         ordenFijo: conFijo,
         codigoAcceso: pideCodigo ? normalizarCodigo(codigoNuevo) : '',
         cata: esCata ? { gusto, ideal: conIdeal } : null,
+        temporal: esTemp ? { duracion: Number(durTemp), fin: finT } : null,
         sesiones: prev.sesiones.map(s => ({ Sesion: s.Sesion, NMuestras: s.NMuestras, Vinos: s.Vinos })),
         panelistas: Array.from({ length: Number(nPan) }, (_, i) => 'V' + (i + 1)),
         diseno: prev.diseno,
@@ -2929,6 +2964,17 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
             <textarea className={inp + ' h-56 text-sm font-mono'} value={atrTxt} onChange={e => setAtrTxt(e.target.value)}
               placeholder={'# Aroma\n## Frutal\nFrutos rojos\nCiruela\n## Especiado\nPimienta\n# Boca\nAcidez\nAmargor\nAstringencia'} />
           </Campo>
+          {esTemp && (
+            <div className="rounded-lg border border-gray-200 p-3 space-y-2 text-sm" data-opciones-temporal>
+              <p className="font-semibold text-gray-700">Tiempo de cada muestra</p>
+              {tecnica === 'tds' && atributos.length > 10 && <p className="text-amber-700 text-xs">En TDS se recomiendan hasta 10 atributos: con más, cuesta elegir el dominante a tiempo.</p>}
+              <label className="flex items-center gap-2">Duración {finT === 'fijo' ? '' : 'máxima'}
+                <input type="number" min={10} max={600} value={durTemp} onChange={e => setDurTemp(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1 w-24" /> segundos</label>
+              <label className="flex items-start gap-2"><input type="radio" name="finT" checked={finT === 'libre'} onChange={() => setFinTemp('libre')} className="mt-1" />
+                <span>El panelista toca <b>Terminar</b> cuando ya no siente nada (o se corta sola en la duración máxima).{tecnica === 'tds' && <span className="text-gray-500"> Lo habitual en TDS.</span>}</span></label>
+              <label className="flex items-start gap-2"><input type="radio" name="finT" checked={finT === 'fijo'} onChange={() => setFinTemp('fijo')} className="mt-1" />
+                <span>Duración <b>fija</b>: el cronómetro corre y termina solo.{tecnica === 'tcata' && <span className="text-gray-500"> Lo habitual en TCATA.</span>}</span></label>
+            </div>)}
           {esRata && (
             <Campo label="Escala de intensidad" ayuda="Resultados: 0 = no marcado; 1, 2, 3… = intensidad elegida.">
               <select className={inp} value={escala} onChange={e => setEscala(Number(e.target.value))}>
@@ -3046,10 +3092,10 @@ function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }
       {esForm && tab === 'preguntas' && <FormFormulario key={eid} editar={{ eid, est }} embebido creado={() => recargar()} cancelar={() => {}} />}
       {tab === 'progreso' && <Progreso eid={eid} est={est} editable={!soloLectura} />}
       {tab === 'servicio' && (est.tecnica === 'triangular' ? <ServicioTriangular est={est} priv={priv} /> : est.tecnica === 'concurso' ? <ServicioConcurso est={est} priv={priv} /> : <Servicio est={est} priv={priv} />)}
-      {tab === 'analisis' && (est.tecnica === 'triangular' ? <AnalisisTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'concurso' ? <AnalisisConcurso eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <Analisis eid={eid} est={est} priv={priv} />)}
+      {tab === 'analisis' && (esTemporal(est.tecnica) ? <AnalisisTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <AnalisisTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'concurso' ? <AnalisisConcurso eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <Analisis eid={eid} est={est} priv={priv} />)}
       {tab === 'resultados' && rol === 'super' && <BarraGithub est={est} recargar={recargar} />}
       {tab === 'resultados' && est.cuestionario && <PerfilConsumidores eid={eid} est={est} />}
-      {tab === 'resultados' && (est.tecnica === 'triangular' ? <ResultadosTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
+      {tab === 'resultados' && (esTemporal(est.tecnica) ? <ResultadosTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <ResultadosTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
       {tab === 'config' && !soloLectura && <Configuracion eid={eid} est={est} rol={rol} recargar={recargar} borrado={() => volver(est.carpeta, true)} editar={editar} />}
     </div>
   );
@@ -3958,6 +4004,7 @@ async function armarRespaldo(e) {
   const perf = e.cuestionario ? await datos.perfilesEstudio(e.id).catch(() => []) : [];
   let filas, cols;
   if (e.tecnica === 'formulario') ({ filas, cols } = filasFormulario(e, resp));
+  else if (esTemporal(e.tecnica)) { filas = filasTemporal(e, priv, resp, nombres); cols = COLS_TEMPORAL(e); }
   else if (e.tecnica === 'triangular') { filas = filasTriangular(e, priv, resp, nombres); cols = COLS_TRIANGULAR; }
   else if (['descriptiva', 'rata', 'cata', 'concurso'].includes(e.tecnica)) { filas = filasResultados(e, priv, resp, nombres); cols = columnasResultados(e); }
   else {
@@ -4135,6 +4182,7 @@ function DescargarTodo({ lista }) {
         // para Flash, Napping y Sorting, una fila por respuesta con una columna por dato
         let filas, cols;
         if (e.tecnica === 'formulario') ({ filas, cols } = filasFormulario(e, resp));
+        else if (esTemporal(e.tecnica)) { filas = filasTemporal(e, priv, resp, nombres); cols = COLS_TEMPORAL(e); }
         else if (e.tecnica === 'triangular') { filas = filasTriangular(e, priv, resp, nombres); cols = COLS_TRIANGULAR; }
         else if (['descriptiva', 'rata', 'cata', 'concurso'].includes(e.tecnica)) { filas = filasResultados(e, priv, resp, nombres); cols = columnasResultados(e); }
         else {
@@ -4152,7 +4200,7 @@ function DescargarTodo({ lista }) {
         const porCodigo = {}; priv.filas.forEach(f => { porCodigo[f.CodigoProducto] = f; });
         const nomVar = e.tecnica === 'formulario' ? Object.fromEntries(columnasFormulario(e).map(m => [m.clave, m.col])) : {};
         resp.forEach(r => { const f = (e.tecnica === 'triangular' ? porCodigo[r.CodigoProducto] : prod[`${r.Sesion}|${r.Valuador}|${r.Orden}`]) || {};
-          Object.entries(r.valores || {}).forEach(([k, v]) => todas.push({ EstudioId: e.id, Estudio: e.nombre, Tecnica: e.tecnica, Sesion: r.Sesion, Valuador: r.Valuador,
+          (esTemporal(e.tecnica) && r.valores && Array.isArray(r.valores.t) ? intervalos(r.valores, e.tecnica).map(iv => [iv.a, `${r2(iv.ini)}-${r2(iv.fin)} s`]) : Object.entries(r.valores || {})).forEach(([k, v]) => todas.push({ EstudioId: e.id, Estudio: e.nombre, Tecnica: e.tecnica, Sesion: r.Sesion, Valuador: r.Valuador,
             Nombre: nombres[r.Valuador] || '', Orden: r.Orden, CodigoProducto: r.CodigoProducto, NombreProducto: f.NombreProducto || (r.CodigoProducto === 'IDEAL' ? 'IDEAL' : ''),
             Rep: f.Rep || '', Variable: nomVar[k] || k, Valor: textoValor(v), timestamp: r.ts })); });
         indice.push({ Id: e.id, Estudio: e.nombre, Archivo: `por_estudio/${nom}.csv`, Tecnica: nombreTecnica(e.tecnica), Descripcion: e.descripcion || '', Activo: e.activo ? 'sí' : 'no',
@@ -5680,6 +5728,282 @@ function RespuestasFormulario({ eid, est, editable, recargar }) {
               <thead className="bg-gray-100 sticky top-0"><tr>{cols.filter(c => c !== 'Id').map(c => <th key={c} className="p-2 text-left max-w-[16rem] truncate" title={c}>{c}</th>)}</tr></thead>
               <tbody>{filas.map(f => <tr key={f.Id} className="border-t">{cols.filter(c => c !== 'Id').map(c => <td key={c} className="p-2 max-w-[16rem] truncate" title={f[c]}>{f[c]}</td>)}</tr>)}</tbody>
             </table></div>}
+    </div>);
+}
+
+// =====================================================================
+// TDS y TCATA: la evaluación con cronómetro (panelista) y el análisis con curvas (sin Shiny; ver temporal.js)
+// =====================================================================
+const COLORES_CURVAS = ['#7c3aed', '#db2777', '#0891b2', '#ea580c', '#16a34a', '#ca8a04', '#2563eb', '#dc2626', '#0d9488', '#9333ea', '#65a30d', '#c026d3', '#475569', '#b45309', '#0284c7', '#be123c'];
+const esTemporal = t => t === 'tds' || t === 'tcata';
+const r2 = x => Math.round(x * 100) / 100;
+
+function EvaluacionTemporal({ modo, atributos, duracion = 60, fin = 'libre', valores, cambiar, faltan = [] }) {
+  const previo = valores._reg || null;
+  const [estado, setEstado] = useState(previo ? 'terminado' : 'listo');
+  const [ahora, setAhora] = useState(0);
+  const [activos, setActivos] = useState([]);     // TDS: [dominante]; TCATA: marcados
+  const t0 = useRef(0), ev = useRef({ t: [], a: [], on: [] }), act = useRef([]);
+  const transcurrido = () => r2((performance.now() - t0.current) / 1000);
+  const terminar = () => {
+    const dur = Math.min(duracion, transcurrido());
+    const reg = { dur, t: ev.current.t, a: ev.current.a };
+    if (modo === 'tcata') reg.on = ev.current.on;
+    setEstado('terminado'); cambiar('_reg', reg);
+  };
+  useEffect(() => {
+    if (estado !== 'corriendo') return;
+    const id = setInterval(() => { const s = transcurrido(); setAhora(s); if (s >= duracion) terminar(); }, 100);
+    return () => clearInterval(id);
+  }, [estado]);
+  const empezar = () => { t0.current = performance.now(); ev.current = { t: [], a: [], on: [] }; act.current = []; setActivos([]); setAhora(0); setEstado('corriendo'); cambiar('_reg', undefined); };
+  const tocar = a => {
+    if (estado !== 'corriendo') return;
+    const t = Math.min(duracion, transcurrido());
+    if (modo === 'tds') {
+      if (act.current[0] === a) return;
+      act.current = [a];
+    } else {
+      const on = !act.current.includes(a);
+      act.current = on ? [...act.current, a] : act.current.filter(x => x !== a);
+      ev.current.on.push(on);
+    }
+    ev.current.t.push(t); ev.current.a.push(a);
+    setActivos(act.current);
+  };
+  const repetir = () => { setEstado('listo'); setActivos([]); setAhora(0); cambiar('_reg', undefined); };
+  const esTds = modo === 'tds';
+  const conBoton = !(modo === 'tcata' && fin === 'fijo');
+  return (
+    <div data-temporal={modo}>
+      {estado === 'listo' && (
+        <div className="text-white mb-4">
+          <p className="font-bold text-lg">{esTds ? 'Sensación dominante en el tiempo' : 'Todo lo que percibís, en el tiempo'}</p>
+          <p className="text-purple-100 text-sm mt-1">{esTds
+            ? <>Llevá la muestra a la boca y tocá <b>Empezar</b>. En cada momento tocá la sensación <b>dominante</b>: la que más te llama la atención en ese instante. Podés cambiarla cuantas veces quieras. Cuando ya no sientas nada, tocá <b>Terminar</b>.</>
+            : <>Llevá la muestra a la boca y tocá <b>Empezar</b>. Marcá <b>todas</b> las sensaciones que percibís y desmarcalas cuando dejes de percibirlas. {fin === 'fijo' ? <>Termina sola a los {duracion} segundos.</> : <>Cuando ya no sientas nada, tocá <b>Terminar</b>.</>}</>}</p>
+          <button type="button" onClick={empezar} className="mt-4 w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xl py-4 rounded-xl shadow-lg" data-empezar>▶ Empezar</button>
+        </div>)}
+      {estado === 'corriendo' && (
+        <div className="flex items-center gap-3 mb-4">
+          <span className="text-white font-black text-3xl tabular-nums w-24" data-cronometro>{Math.floor(ahora)} s</span>
+          <div className="flex-1 h-3 bg-white/20 rounded-full overflow-hidden"><div className="h-full bg-emerald-400" style={{ width: `${Math.min(100, (ahora / duracion) * 100)}%` }} /></div>
+          {conBoton && <button type="button" onClick={terminar} className="bg-red-500 hover:bg-red-600 text-white font-bold px-5 py-3 rounded-xl" data-terminar>■ Terminar</button>}
+        </div>)}
+      {estado === 'terminado' && (
+        <div className="mb-4 rounded-xl bg-emerald-500/20 border-2 border-emerald-300/60 p-4 text-white flex flex-wrap items-center gap-3" data-registrado>
+          <span className="text-2xl">✓</span>
+          <span className="flex-1">Registrado: {(valores._reg && valores._reg.t.length) || 0} {esTds ? 'cambios de sensación dominante' : 'marcas'} en {Math.round((valores._reg && valores._reg.dur) || 0)} s.
+            {esTds && valores._reg && !valores._reg.t.length && <b className="text-amber-200"> No elegiste ninguna sensación.</b>}</span>
+          <button type="button" onClick={repetir} className="text-sm underline text-purple-100 hover:text-white" data-repetir-temporal>↺ Repetir esta muestra</button>
+        </div>)}
+      <div className={`grid grid-cols-2 sm:grid-cols-3 gap-3 ${estado === 'corriendo' ? '' : 'opacity-60'}`}>
+        {atributos.map(a => {
+          const on = activos.includes(a);
+          return (
+            <button key={a} type="button" onClick={() => tocar(a)} disabled={estado !== 'corriendo'} data-atributo-temporal={a} aria-pressed={on}
+              className={`min-h-[4rem] rounded-xl border-2 px-3 py-3 font-bold text-base sm:text-lg transition select-none ${on ? 'bg-yellow-400 border-yellow-300 text-gray-900 shadow-lg scale-[1.02]' : 'bg-white/10 border-white/40 text-white'} ${estado === 'corriendo' ? 'active:scale-95' : 'cursor-default'}`}>
+              {esTds ? '' : on ? '☑ ' : '☐ '}{a}</button>);
+        })}
+      </div>
+    </div>);
+}
+
+// ---- gráfico de curvas (SVG), con línea que sigue al mouse
+function GraficoCurvas({ x, series, yMin = 0, yMax = 1, lineas = [], xFormato = v => v, xTitulo = '', alto = 320, pct = true }) {
+  const [hover, setHover] = useState(null);
+  const W = 760, H = alto, m = { l: 48, r: 26, t: 12, b: 38 };
+  const X = i => m.l + (i / (x.length - 1)) * (W - m.l - m.r);
+  const Y = v => m.t + (1 - (v - yMin) / (yMax - yMin)) * (H - m.t - m.b);
+  const ticksY = []; const paso = (yMax - yMin) > 0.6 ? 0.2 : 0.1; for (let v = Math.ceil(yMin / paso) * paso; v <= yMax + 1e-9; v += paso) ticksY.push(Math.round(v * 100) / 100);
+  const ticksX = [0, 0.25, 0.5, 0.75, 1].map(f => Math.round(f * (x.length - 1)));
+  const camino = (vals, desde = 0, hasta = vals.length - 1) => vals.slice(desde, hasta + 1).map((v, j) => `${j ? 'L' : 'M'}${X(desde + j).toFixed(1)},${Y(v).toFixed(1)}`).join('');
+  const tramos = s => { // tramos significativos (más gruesos) para las comparaciones
+    if (!s.sig) return [];
+    const out = []; let ini = null;
+    s.sig.forEach((g, i) => { if (g && ini == null) ini = i; if ((!g || i === s.sig.length - 1) && ini != null) { out.push([ini, g ? i : i - 1]); ini = null; } });
+    return out;
+  };
+  const mover = e => { const r = e.currentTarget.getBoundingClientRect(); const px = ((e.clientX - r.left) / r.width) * W; const i = Math.round(((px - m.l) / (W - m.l - m.r)) * (x.length - 1)); setHover(i >= 0 && i < x.length ? i : null); };
+  const f = v => (pct ? `${Math.round(v * 100)} %` : v.toFixed(2));
+  return (
+    <div className="relative">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto select-none" onMouseMove={mover} onMouseLeave={() => setHover(null)} role="img">
+        {ticksY.map(v => <g key={v}><line x1={m.l} x2={W - m.r} y1={Y(v)} y2={Y(v)} stroke={v === 0 ? '#9ca3af' : '#e5e7eb'} /><text x={m.l - 6} y={Y(v) + 4} textAnchor="end" fontSize="11" fill="#6b7280">{pct ? `${Math.round(v * 100)}%` : v}</text></g>)}
+        {ticksX.map(i => <text key={i} x={X(i)} y={H - m.b + 16} textAnchor="middle" fontSize="11" fill="#6b7280">{xFormato(x[i])}</text>)}
+        {xTitulo && <text x={(W + m.l) / 2} y={H - 4} textAnchor="middle" fontSize="11" fill="#374151">{xTitulo}</text>}
+        {lineas.map((l, k) => <g key={k}><line x1={m.l} x2={W - m.r} y1={Y(l.y)} y2={Y(l.y)} stroke={l.color || '#6b7280'} strokeDasharray={l.guiones || '5 4'} /><text x={W - m.r - 4} y={Y(l.y) - 4} textAnchor="end" fontSize="10.5" fill={l.color || '#6b7280'}>{l.etiqueta}</text></g>)}
+        {series.map(s => <path key={s.nombre} d={camino(s.valores)} fill="none" stroke={s.color} strokeWidth={s.sig ? 1.2 : 2.2} strokeOpacity={s.sig ? 0.45 : 1} strokeLinejoin="round" />)}
+        {series.map(s => tramos(s).map(([a, b]) => <path key={s.nombre + a} d={camino(s.valores, Math.max(0, a - (a === b ? 1 : 0)), b)} fill="none" stroke={s.color} strokeWidth="4" strokeLinecap="round" />))}
+        {hover != null && <line x1={X(hover)} x2={X(hover)} y1={m.t} y2={H - m.b} stroke="#111827" strokeOpacity=".3" />}
+      </svg>
+      {hover != null && (
+        <div className="absolute top-2 left-14 bg-white/95 border rounded-lg shadow px-3 py-2 text-xs pointer-events-none max-h-[85%] overflow-hidden">
+          <p className="font-semibold text-gray-700 mb-1">{xFormato(x[hover])}</p>
+          {[...series].sort((a, b) => b.valores[hover] - a.valores[hover]).slice(0, 10).map(s => <p key={s.nombre} className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: s.color }} />{s.nombre}: <b>{f(s.valores[hover])}</b>{s.sig && s.sig[hover] ? ' *' : ''}</p>)}
+        </div>)}
+      <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-xs">
+        {series.map(s => <span key={s.nombre} className="flex items-center gap-1.5"><span className="w-4 h-1 rounded inline-block" style={{ background: s.color }} />{s.nombre}</span>)}
+      </div>
+    </div>);
+}
+
+// registros temporales de un estudio, unidos al diseño (vino, repetición)
+function registrosTemporales(priv, resp) {
+  const info = {}; priv.filas.forEach(d => { info[`${d.Valuador}_${d.Sesion}_${d.Orden}`] = d; });
+  return resp.filter(r => r.valores && r.valores.dur != null && Array.isArray(r.valores.t)).map(r => {
+    const d = info[`${r.Valuador}_${r.Sesion}_${r.Orden}`] || {};
+    return { ...r.valores, Sesion: r.Sesion, Valuador: r.Valuador, Orden: r.Orden, CodigoProducto: r.CodigoProducto, vino: d.NombreProducto || r.CodigoProducto, Rep: d.Rep || '', ts: r.ts };
+  });
+}
+function filasTemporal(est, priv, resp, nombres = {}) {
+  const modo = est.tecnica, filas = [];
+  registrosTemporales(priv, resp).sort((a, b) => ordenNatural(a.Sesion, b.Sesion) || ordenNatural(a.Valuador, b.Valuador) || a.Orden - b.Orden).forEach(r => {
+    const [w0, w1] = ventana(r, modo === 'tds');
+    const ivs = intervalos(r, modo);
+    const base = { Estudio: est.nombre, Sesion: r.Sesion, Valuador: r.Valuador, Nombre: nombres[r.Valuador] || '', Orden: r.Orden, NombreProducto: r.vino, Rep: r.Rep, CodigoProducto: r.CodigoProducto, DuracionTotal: r2(r.dur) };
+    if (!ivs.length) filas.push({ ...base, Atributo: '', Inicio: '', Fin: '', Duracion: '', InicioEstd: '', FinEstd: '' });
+    ivs.forEach(iv => filas.push({ ...base, Atributo: iv.a, Inicio: r2(iv.ini), Fin: r2(iv.fin), Duracion: r2(iv.fin - iv.ini),
+      InicioEstd: w1 > w0 ? Math.round(1000 * Math.max(0, (iv.ini - w0) / (w1 - w0))) / 1000 : '', FinEstd: w1 > w0 ? Math.round(1000 * Math.min(1, (iv.fin - w0) / (w1 - w0))) / 1000 : '' }));
+  });
+  return filas;
+}
+const COLS_TEMPORAL = est => ['Estudio', 'Sesion', 'Valuador', ...(est.conNombre || est.ordenFijo ? ['Nombre'] : []), 'Orden', 'NombreProducto', 'Rep', 'CodigoProducto', 'DuracionTotal', 'Atributo', 'Inicio', 'Fin', 'Duracion', 'InicioEstd', 'FinEstd'];
+
+function AnalisisTemporal({ eid, est, priv }) {
+  const modo = est.tecnica, esTds = modo === 'tds';
+  const [resp, setResp] = useState(null);
+  const [msg, setMsg] = useState(null);
+  const [estd, setEstd] = useState(esTds);
+  const [suave, setSuave] = useState(true);
+  const [vista, setVista] = useState('curvas');
+  const [vA, setVA] = useState(''), [vB, setVB] = useState('');
+  const [ocultos, setOcultos] = useState([]);
+  const [alfa, setAlfa] = useState(0.05);
+  useEffect(() => datos.observarRespuestas(eid, setResp, e => setMsg({ t: 'error', m: textoError(e) })), [eid]);
+  const regs = useMemo(() => (resp ? registrosTemporales(priv, resp) : []), [resp]);
+  const vinos = useMemo(() => { const P = priv.parametros || {}; const usados = [...new Set(regs.map(r => r.vino))]; return [...(P.vinos || []).filter(v => usados.includes(v)), ...usados.filter(v => !(P.vinos || []).includes(v))]; }, [regs]);
+  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando respuestas…</p></div>;
+  const attrs = est.atributos;
+  const color = Object.fromEntries(attrs.map((a, i) => [a, COLORES_CURVAS[i % COLORES_CURVAS.length]]));
+  const tMax = Math.max(1, ...(est.temporal && est.temporal.duracion ? [est.temporal.duracion] : []), ...regs.map(r => Number(r.dur) || 0));
+  const opc = { estandarizar: estd, puntos: 101, tMax };
+  const k = suave ? 7 : 1;
+  const xFmt = v => (estd ? `${Math.round(v * 100)}%` : `${Math.round(v * 10) / 10} s`.replace('.', ','));
+  const xTit = estd ? 'Tiempo estandarizado (del primer toque al final)' : 'Segundos desde “Empezar”';
+  const visibles = attrs.filter(a => !ocultos.includes(a));
+  const A = vA || vinos[0] || '', B = vB || vinos[1] || '';
+  const res = resumen(regs, attrs, modo);
+  return (
+    <div className="space-y-5" data-analisis-temporal={modo}>
+      <Mensaje msg={msg}/>
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <span className="text-xs text-emerald-600">● en vivo</span>
+        <span className="text-gray-600"><b>{regs.length}</b> evaluaciones de {priv.filas.length}</span>
+        <div className="inline-flex rounded-lg bg-gray-100 p-1">
+          {[['curvas', esTds ? 'Curvas TDS' : 'Curvas TCATA'], ['comparar', 'Comparar dos vinos'], ['tabla', 'Tabla']].map(([v, t]) =>
+            <button key={v} onClick={() => setVista(v)} className={`px-3 py-1 rounded-md font-semibold ${vista === v ? 'bg-white shadow text-purple-700' : 'text-gray-600'}`}>{t}</button>)}
+        </div>
+        {vista !== 'tabla' && <>
+          <label className="flex items-center gap-1"><input type="checkbox" checked={estd} onChange={e => setEstd(e.target.checked)} /> Tiempo estandarizado</label>
+          <label className="flex items-center gap-1"><input type="checkbox" checked={suave} onChange={e => setSuave(e.target.checked)} /> Suavizar</label>
+        </>}
+      </div>
+      {!regs.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Todavía no hay evaluaciones.</p> : <>
+      {vista !== 'tabla' && (
+        <div className="flex flex-wrap gap-1.5 text-xs">
+          {attrs.map(a => <button key={a} onClick={() => setOcultos(o => (o.includes(a) ? o.filter(x => x !== a) : [...o, a]))}
+            className={`px-2 py-1 rounded-full border flex items-center gap-1 ${ocultos.includes(a) ? 'opacity-40 border-gray-200' : 'border-gray-300'}`}><span className="w-2.5 h-2.5 rounded-full" style={{ background: color[a] }} />{a}</button>)}
+          <span className="text-gray-400 self-center ml-1">tocá un atributo para ocultarlo o mostrarlo</span>
+        </div>)}
+      {vista === 'curvas' && vinos.map(v => {
+        const rv = regs.filter(r => r.vino === v);
+        const c = curvas(rv, attrs, modo, opc);
+        const niv = nivelesTDS(attrs.length, c.n);
+        const yMax = Math.max(0.4, Math.min(1, Math.ceil(Math.max(...visibles.map(a => Math.max(...c.prop[a])), niv.ps || 0) * 10 + 0.5) / 10));
+        return (
+          <div key={v} className="border rounded-2xl p-4" data-curvas-vino={v}>
+            <h3 className="font-bold text-gray-800">{v} <span className="text-sm font-normal text-gray-500">· {c.n} evaluaciones</span></h3>
+            <GraficoCurvas x={c.x} xFormato={xFmt} xTitulo={xTit} yMax={yMax}
+              series={visibles.map(a => ({ nombre: a, color: color[a], valores: suavizar(c.prop[a], k) }))}
+              lineas={esTds && c.n ? [{ y: niv.p0, etiqueta: `azar (1/${attrs.length})`, color: '#9ca3af' }, { y: niv.ps, etiqueta: 'significación (α = 0,05)', color: '#111827' }] : []} />
+          </div>);
+      })}
+      {vista === 'curvas' && <p className="text-xs text-gray-500">{esTds
+        ? <>Tasa de dominancia: porcentaje de evaluaciones en que cada atributo es el dominante en cada instante. Por encima de la línea negra, la dominancia es mayor que la que se esperaría por azar (Pineau et al., 2009: P₀ = 1/k atributos; Pₛ = P₀ + 1,645·√(P₀(1−P₀)/n)). En TDS se acostumbra estandarizar el tiempo de cada evaluación, del primer toque al final.</>
+        : <>Proporción de citación: porcentaje de evaluaciones en que cada atributo estaba marcado en cada instante (Castura, Antúnez, Giménez y Ares, 2016).</>}</p>}
+      {vista === 'comparar' && (() => {
+        if (vinos.length < 2) return <p className="text-gray-500">Hacen falta al menos dos vinos con evaluaciones.</p>;
+        const cA = curvas(regs.filter(r => r.vino === A), attrs, modo, opc), cB = curvas(regs.filter(r => r.vino === B), attrs, modo, opc);
+        const cmp = comparar(cA, cB, attrs, modo, alfa);
+        const lim = Math.max(0.3, Math.min(1, Math.ceil(Math.max(...visibles.map(a => Math.max(...cmp[a].d.map(Math.abs)))) * 10 + 0.5) / 10));
+        return (
+          <div className="border rounded-2xl p-4 space-y-3" data-comparar>
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <select value={A} onChange={e => setVA(e.target.value)} className="border rounded px-2 py-1">{vinos.map(v => <option key={v}>{v}</option>)}</select>
+              <span className="text-gray-500">menos</span>
+              <select value={B} onChange={e => setVB(e.target.value)} className="border rounded px-2 py-1">{vinos.map(v => <option key={v}>{v}</option>)}</select>
+              <label className="ml-3">α <select value={alfa} onChange={e => setAlfa(Number(e.target.value))} className="border rounded px-1 py-0.5">{[0.1, 0.05, 0.01].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
+              <span className="text-gray-500">({cA.n} y {cB.n} evaluaciones)</span>
+            </div>
+            {A === B ? <p className="text-gray-500">Elegí dos vinos distintos.</p> : <>
+              <GraficoCurvas x={cA.x} xFormato={xFmt} xTitulo={xTit} yMin={-lim} yMax={lim}
+                series={visibles.map(a => ({ nombre: a, color: color[a], valores: suavizar(cmp[a].d, k), sig: cmp[a].sig }))}
+                lineas={[{ y: 0, etiqueta: '', color: '#6b7280', guiones: '0' }]} />
+              <p className="text-xs text-gray-500">Diferencia de {esTds ? 'dominancia' : 'citación'}: por encima de 0, el atributo aparece más en {A}; por debajo, más en {B}. Los tramos gruesos son los instantes con diferencia significativa
+                ({esTds ? 'prueba z de dos proporciones' : 'prueba exacta de Fisher'}, α = {alfa}, sin corrección por comparaciones múltiples).</p>
+              <p className="text-sm"><b>Con diferencias significativas:</b> {attrs.filter(a => cmp[a].algun).join(', ') || 'ninguno'}</p>
+            </>}
+          </div>);
+      })()}
+      {vista === 'tabla' && (() => {
+        const porVino = Object.fromEntries(vinos.map(v => [v, resumen(regs.filter(r => r.vino === v), attrs, modo)]));
+        return (
+          <div className="overflow-x-auto" data-tabla-temporal>
+            <table className="text-sm border">
+              <thead className="bg-gray-100"><tr><th className="p-2 text-left">Atributo</th>{vinos.map(v => <th key={v} className="p-2 text-center">{v}<br/><span className="font-normal text-xs text-gray-500">n = {porVino[v].n}</span></th>)}<th className="p-2 text-center">Todos</th></tr></thead>
+              <tbody>{attrs.map(a => <tr key={a} className="border-t"><td className="p-2 font-medium"><span className="inline-block w-2.5 h-2.5 rounded-full mr-1.5" style={{ background: color[a] }} />{a}</td>
+                {[...vinos.map(v => porVino[v]), res].map((R, i) => { const o = R.porAtributo[a]; return <td key={i} className="p-2 text-center tabular-nums">{Math.round(o.fracMedia * 100)} %<span className="text-xs text-gray-400"> · {Math.round(o.pVeces * 100)} %</span></td>; })}</tr>)}</tbody>
+            </table>
+            <p className="text-xs text-gray-500 mt-2">Primer número: porcentaje medio del tiempo en que el atributo fue {esTds ? 'dominante (tiempo estandarizado)' : 'marcado'}. Segundo: porcentaje de evaluaciones en que {esTds ? 'fue dominante al menos una vez' : 'se marcó al menos una vez'}.</p>
+          </div>);
+      })()}
+      </>}
+    </div>);
+}
+
+function ResultadosTemporal({ eid, est, priv }) {
+  const [filas, setFilas] = useState(null), [curv, setCurv] = useState(null);
+  const [msg, setMsg] = useState(null);
+  useEffect(() => { (async () => {
+    try {
+      const [resp, nombres] = await Promise.all([datos.respuestasEstudio(eid), est.conNombre || est.ordenFijo ? datos.nombresPanelistas(eid) : {}]);
+      setFilas(filasTemporal(est, priv, resp, nombres));
+      const regs = registrosTemporales(priv, resp), modo = est.tecnica, out = [];
+      [...new Set(regs.map(r => r.vino))].forEach(v => [true, false].forEach(estd => {
+        const c = curvas(regs.filter(r => r.vino === v), est.atributos, modo, { estandarizar: estd, puntos: 101, tMax: Math.max(1, (est.temporal && est.temporal.duracion) || 0, ...regs.map(r => r.dur)) });
+        c.x.forEach((x, i) => est.atributos.forEach(a => out.push({ Vino: v, Tiempo: estd ? 'estandarizado' : 'segundos', x: estd ? Math.round(x * 100) / 100 : r2(x), Atributo: a, Proporcion: Math.round(c.prop[a][i] * 10000) / 10000, n: c.n })));
+      }));
+      setCurv(out);
+    } catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
+  })(); }, [eid]);
+  const base = nombreArchivo(est.nombre);
+  return (
+    <div className="space-y-5 max-w-3xl">
+      <Mensaje msg={msg}/>
+      {!filas ? <p className="text-gray-500">Cargando…</p> : <>
+        <div className="border rounded-2xl p-4">
+          <h3 className="font-bold text-gray-800">Intervalos: una fila por {est.tecnica === 'tds' ? 'período de dominancia' : 'período marcado'}</h3>
+          <p className="text-sm text-gray-600 mb-3">Para cada evaluación (panelista, vino, repetición): el atributo, cuándo empezó y terminó en segundos y en tiempo estandarizado (0 a 1). {filas.length} filas.</p>
+          <DescargarTabla archivo={base + '_intervalos'} filas={filas} cols={COLS_TEMPORAL(est)} />
+        </div>
+        <div className="border rounded-2xl p-4">
+          <h3 className="font-bold text-gray-800">Curvas</h3>
+          <p className="text-sm text-gray-600 mb-3">La proporción de {est.tecnica === 'tds' ? 'dominancia' : 'citación'} de cada atributo en 101 puntos del tiempo, por vino, estandarizado y en segundos: sirve para hacer los gráficos en Excel o en R.</p>
+          {curv && <DescargarTabla archivo={base + '_curvas'} filas={curv} cols={['Vino', 'Tiempo', 'x', 'Atributo', 'Proporcion', 'n']} />}
+        </div>
+        <p className="text-sm text-gray-500">Las curvas, las comparaciones y la tabla resumen se ven en <b>Análisis en vivo</b>; no hace falta Shiny. Para análisis más avanzados en R está el paquete <code>tempR</code> (Castura), que trabaja con estos mismos datos.</p>
+      </>}
     </div>);
 }
 

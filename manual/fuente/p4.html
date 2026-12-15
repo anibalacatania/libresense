@@ -199,7 +199,42 @@ personas percibe la diferencia, con su límite superior de confianza.</p>
 <figure><img src="img/triangular_analisis.jpg"><figcaption>Dos pares: uno con diferencia perceptible (p = 0,01) y otro sin diferencia demostrada.</figcaption></figure>
 <p>En <b>Resultados</b> se descarga una fila por tríada (orden de presentación, códigos, copa elegida y si acertó). En R: <code>binom.test(aciertos, n, p = 1/3, alternative = "greater")</code>.</p>
 
-<h1 id="t-formulario"><span class="num">14</span>Cuestionario</h1>
+<h1 id="t-temporal"><span class="num">14</span>TDS y TCATA (técnicas temporales)</h1>
+<div class="tecnica-cab"><p>Las demás técnicas describen la muestra como un todo. Las temporales registran <b>cómo cambia la sensación mientras está en la boca</b>: qué aparece primero,
+qué domina después y qué queda en el final. Sirven, por ejemplo, para comparar la evolución de la acidez, el amargor y la astringencia, o el efecto de la madera.
+Todo el análisis se hace en LibreSense, sin apps de Shiny.</p></div>
+<div class="ficha">
+  <b>TDS</b><span>Dominancia temporal de las sensaciones (Pineau et al., 2009). En cada momento el panelista toca <b>una sola</b> sensación: la dominante, la que más le llama la atención. Panel entrenado o semientrenado, 10 a 20 personas, hasta 10 atributos.</span>
+  <b>TCATA</b><span>CATA temporal (Castura et al., 2016). El panelista marca <b>todas</b> las sensaciones que percibe y las desmarca cuando dejan de estar. Consumidores o panel, 30 o más.</span>
+  <b>Muestras</b><span>De a una, con códigos de 3 cifras y orden de Williams, como en ADC y RATA.</span>
+  <b>Datos</b><span>Para cada evaluación, cada toque con su segundo. De ahí salen los intervalos y las curvas.</span>
+</div>
+<h2>Armar el estudio</h2>
+<p>En <b>+ Nuevo estudio</b> elegí <b>TDS</b> o <b>TCATA</b> y cargá los vinos, las sesiones y los atributos como en ADC. En <b>Tiempo de cada muestra</b> se elige la duración y cómo termina:
+lo termina el panelista con <b>Terminar</b> cuando ya no siente nada (lo habitual en TDS; igual se corta sola en la duración máxima) o dura un tiempo <b>fijo</b> (lo habitual en TCATA).
+Para TDS conviene una lista corta, de 6 a 10 atributos, con términos que el panel conozca. El orden de los atributos al azar para cada panelista reduce el sesgo de posición.</p>
+<h2>Cómo lo hace el panelista</h2>
+<p>Para cada muestra ve la lista de atributos como botones grandes. Cuando lleva la muestra a la boca toca <b>Empezar</b> y corre el cronómetro. En TDS toca la sensación dominante
+(queda resaltada) y la cambia cada vez que domina otra; en TCATA marca y desmarca. Al terminar ve cuántos toques registró y puede <b>repetir la muestra</b> antes de enviarla.
+No se puede enviar sin haberla registrado.</p>
+<figure><img src="img/tds_panelista.jpg"><figcaption>TDS en marcha: el cronómetro, el botón Terminar y la sensación dominante resaltada.</figcaption></figure>
+<h2>Las curvas</h2>
+<p>En <b>Análisis en vivo</b>, la vista <b>Curvas</b> muestra un gráfico por vino. Cada línea es un atributo: en TDS, el porcentaje de evaluaciones en que fue el dominante en cada instante
+(<b>tasa de dominancia</b>); en TCATA, el porcentaje en que estaba marcado (<b>proporción de citación</b>). Al pasar el mouse se ven los valores; tocando un atributo arriba se oculta o se muestra.</p>
+<ul>
+  <li><b>Tiempo estandarizado</b>: cada evaluación se lleva de 0 a 100 %, del primer toque al final, para que las personas que tardan más o menos sean comparables. Es lo habitual en TDS. Sin tildarlo, el eje es en segundos desde <b>Empezar</b>.</li>
+  <li><b>Suavizar</b>: media móvil corta, para leer mejor la forma de las curvas.</li>
+  <li>En TDS hay dos líneas de referencia: el <b>azar</b> (1 dividido la cantidad de atributos) y la <b>significación</b>. Un atributo cuya curva pasa la línea de significación es dominante en ese momento más de lo que se esperaría por azar.</li>
+</ul>
+<figure><img src="img/tds_curvas.jpg"><figcaption>Curvas TDS de un vino: el frutado domina al principio y después la madera y el amargor.</figcaption></figure>
+<p><b>Comparar dos vinos</b> muestra la diferencia A − B de cada atributo en el tiempo. Los tramos gruesos son los instantes en que la diferencia es significativa
+(TDS: prueba z de dos proporciones; TCATA: prueba exacta de Fisher, como proponen Castura et al.). Debajo se listan los atributos con alguna diferencia. La vista <b>Tabla</b> resume,
+por vino y atributo, el porcentaje medio del tiempo en que fue dominante (o estuvo marcado) y en qué porcentaje de evaluaciones apareció.</p>
+<figure><img src="img/tds_comparar.jpg"><figcaption>Comparación de dos vinos: arriba de 0, más en el primero; los tramos gruesos son significativos.</figcaption></figure>
+<p>En <b>Resultados</b> se descargan los <b>intervalos</b> (una fila por período: panelista, vino, repetición, atributo, inicio y fin en segundos y estandarizados) y las <b>curvas</b>
+en 101 puntos, para Excel o R. Para análisis más avanzados en R existe el paquete <code>tempR</code>.</p>
+
+<h1 id="t-formulario"><span class="num">15</span>Cuestionario</h1>
 <div class="tecnica-cab"><p>Un cuestionario como los formularios de Google, sin muestras ni códigos: encuestas en una feria o un stand, preguntas a consumidores, inscripciones,
 evaluaciones de un curso. Se responde con un link o un QR y las respuestas se ven en vivo, con gráficos.</p></div>
 <div class="ficha">

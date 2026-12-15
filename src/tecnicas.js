@@ -10,6 +10,8 @@ export const TECNICAS = {
   sorting: { nombre: 'Sorting (agrupamiento libre)', corto: 'Sorting', color: 'bg-violet-100 text-violet-800' },
   concurso: { nombre: 'Concurso de vinos (ficha OIV-UIOE)', corto: 'Concurso', color: 'bg-rose-100 text-rose-800' },
   triangular: { nombre: 'Prueba triangular (ISO 4120)', corto: 'Triangular', color: 'bg-teal-100 text-teal-800' },
+  tds: { nombre: 'TDS (dominancia temporal de las sensaciones)', corto: 'TDS', color: 'bg-orange-100 text-orange-800' },
+  tcata: { nombre: 'TCATA (CATA temporal)', corto: 'TCATA', color: 'bg-cyan-100 text-cyan-800' },
   formulario: { nombre: 'Cuestionario', corto: 'Cuestionario', color: 'bg-lime-100 text-lime-800' },
 };
 
