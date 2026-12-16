@@ -1,5 +1,6 @@
 // Técnicas sensoriales y lista de descriptores (con grupos opcionales)
 import { rng, barajar } from './diseno.js';
+import { txSiHay } from './i18n.js';
 
 export const TECNICAS = {
   descriptiva: { nombre: 'QDA (Quantitative Descriptive Analysis)', corto: 'QDA', color: 'bg-indigo-100 text-indigo-700' },
@@ -47,14 +48,14 @@ export const fichaDe = est => FICHAS_OIV[(est && est.concurso && est.concurso.fi
 // recompensas (art. 14): umbrales mínimos de la nota final
 export const MEDALLAS_OIV = [['Gran Oro', 92], ['Oro', 85], ['Plata', 82], ['Bronce', 80]];
 // palabra para la lista fija de cada técnica
-export const palabraLista = t => (t === 'rata' ? 'descriptores' : t === 'cata' ? 'términos' : t === 'jar' ? 'atributos JAR' : 'atributos');
-export const nombreTecnica = t => (TECNICAS[t] || TECNICAS.descriptiva).nombre;
+export const palabraLista = t => txSiHay(t === 'rata' ? 'descriptores' : t === 'cata' ? 'términos' : t === 'jar' ? 'atributos JAR' : 'atributos');
+export const nombreTecnica = t => txSiHay((TECNICAS[t] || TECNICAS.descriptiva).nombre);
 
 export const ESCALAS_RATA = {
   3: ['Bajo', 'Medio', 'Alto'],
   5: ['1', '2', '3', '4', '5'],
 };
-export const etiquetasRata = n => ESCALAS_RATA[n] || ESCALAS_RATA[3];
+export const etiquetasRata = n => (ESCALAS_RATA[n] || ESCALAS_RATA[3]).map(txSiHay);
 
 // Texto → estructura.
 //   "# Aroma"      título de modalidad (nivel 1)
