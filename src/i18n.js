@@ -29,3 +29,5 @@ export function tx(es, ...args) {
 }
 // para mostrar un texto que viene de los datos (escalas, preguntas predefinidas…) solo si hay traducción
 export const txSiHay = es => (idioma === 'en' && EN[es] != null ? EN[es] : es);
+// formato de números y fechas según el idioma
+export const loc = () => (idioma === 'en' ? 'en-US' : 'es-AR');

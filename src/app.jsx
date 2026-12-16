@@ -16,7 +16,7 @@ import { TECNICAS, nombreTecnica, palabraLista, etiquetasRata, parsearDescriptor
 import { analizar, afm } from './analisis.js';
 import { LIMITE_GRATIS, LIMITE_ESCRITURAS } from './tamanio.js';
 import { configGithub, guardarConfigGithub, probarGithub, subirAGithub } from './github.js';
-import { tx, txSiHay, getIdioma, setIdioma, alCambiarIdioma } from './i18n.js';
+import { tx, txSiHay, getIdioma, setIdioma, alCambiarIdioma, loc } from './i18n.js';
 
 // ---- almacenamiento local seguro (copias para mostrar la app al instante)
 // manual de uso (PDF), publicado junto con la app
@@ -1778,7 +1778,7 @@ const Campo = ({ label, children, ayuda }) => (
 const inp = 'mt-1 w-full border-2 border-gray-200 rounded-lg px-3 py-2 focus:border-purple-500 outline-none';
 const btn = 'px-4 py-2 rounded-lg font-semibold disabled:opacity-50';
 const Mensaje = ({ msg }) => msg ? <p className={`p-3 rounded-lg ${msg.t === 'ok' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>{msg.m}</p> : null;
-const textoError = e => (e && e.code === 'permission-denied') ? 'No tenés permiso para esta acción.' : ((e && e.message) || 'Error inesperado');
+const textoError = e => (e && e.code === 'permission-denied') ? tx('No tenés permiso para esta acción.') : ((e && e.message) || tx('Error inesperado'));
 
 // ---- rutas de la administración en el hash, para que funcionen "atrás" y "adelante" del navegador
 //   #admin · #admin/archivados · #admin/carpeta/<nombre> · #admin/nuevo · #admin/admins
@@ -1835,14 +1835,14 @@ function AdminApp() {
         setUsuario(u || null); setRol(null);
         if (u) { try { setRol(await datos.rolAdmin()); } catch (e) { setRol('no'); } }
       });
-    }).catch(() => setMsg({ t: 'error', m: 'No se pudo conectar con Firebase.' }));
+    }).catch(() => setMsg({ t: 'error', m: tx('No se pudo conectar con Firebase.') }));
     return () => off();
   }, []);
 
   const entrar = async () => {
     setMsg(null);
     try { await datos.entrarConGoogle(); }
-    catch (e) { if (!e || e.code !== 'auth/popup-closed-by-user') setMsg({ t: 'error', m: 'No se pudo entrar: ' + textoError(e) }); }
+    catch (e) { if (!e || e.code !== 'auth/popup-closed-by-user') setMsg({ t: 'error', m: tx('No se pudo entrar: ') + textoError(e) }); }
   };
 
   if (usuario === undefined || (usuario && !rol)) return <Cargando/>;
@@ -1852,14 +1852,14 @@ function AdminApp() {
       <Tarjeta>
         <div className="text-center mb-6">
           <div className="w-12 h-12 mx-auto text-purple-600 mb-3"><Lock/></div>
-          <h1 className="text-2xl font-bold text-gray-800">LibreSense <span className="text-base font-normal text-gray-500">· Administración</span></h1>
-          <p className="text-gray-600 text-sm">Entrá con tu cuenta de Google</p>
+          <h1 className="text-2xl font-bold text-gray-800">{tx('LibreSense')} <span className="text-base font-normal text-gray-500">{tx('· Administración')}</span></h1>
+          <p className="text-gray-600 text-sm">{tx('Entrá con tu cuenta de Google')}</p>
         </div>
         <button onClick={entrar} className="w-full bg-white border-2 border-gray-300 hover:border-purple-500 text-gray-800 font-bold py-3 rounded-lg flex items-center justify-center gap-2">
-          <span className="text-xl">G</span> Entrar con Google
+          <span className="text-xl">G</span> {tx('Entrar con Google')}
         </button>
         <div className="mt-3"><Mensaje msg={msg}/></div>
-        <p className="text-center mt-6"><a href="#" className="text-sm text-purple-700 hover:underline">← Ir a la app de panelistas</a></p>
+        <p className="text-center mt-6"><a href="#" className="text-sm text-purple-700 hover:underline">{tx('← Ir a la app de panelistas')}</a></p>
       </Tarjeta>
     );
   }
@@ -1867,13 +1867,13 @@ function AdminApp() {
   if (rol === 'registrable') {
     return (
       <Tarjeta>
-        <h1 className="text-2xl font-bold text-gray-800 mb-2">Primer ingreso</h1>
-        <p className="text-gray-600 mb-4">Todavía no hay ningún administrador. Podés registrarte como el primero con <b>{usuario.email}</b>.
-          Después vas a poder agregar a otras personas desde la pestaña Administradores.</p>
+        <h1 className="text-2xl font-bold text-gray-800 mb-2">{tx('Primer ingreso')}</h1>
+        <p className="text-gray-600 mb-4">{tx('Todavía no hay ningún administrador. Podés registrarte como el primero con')} <b>{usuario.email}</b>.
+          {tx('Después vas a poder agregar a otras personas desde la pestaña Administradores.')}</p>
         <button onClick={async () => { try { await datos.registrarPrimerAdmin(); setRol(await datos.rolAdmin()); } catch (e) { setMsg({ t: 'error', m: textoError(e) }); } }}
-          className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-lg">Registrarme como administrador</button>
+          className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-lg">{tx('Registrarme como administrador')}</button>
         <div className="mt-3"><Mensaje msg={msg}/></div>
-        <button onClick={datos.salir} className="w-full mt-3 text-sm text-gray-500 hover:underline">Salir</button>
+        <button onClick={datos.salir} className="w-full mt-3 text-sm text-gray-500 hover:underline">{tx('Salir')}</button>
       </Tarjeta>
     );
   }
@@ -1881,9 +1881,9 @@ function AdminApp() {
   if (rol !== 'admin' && rol !== 'super') {
     return (
       <Tarjeta>
-        <h1 className="text-2xl font-bold text-gray-800 mb-2">Sin permiso</h1>
-        <p className="text-gray-600 mb-4">La cuenta <b>{usuario.email}</b> no es administradora. Pedile a un administrador que la agregue.</p>
-        <button onClick={datos.salir} className="w-full bg-gray-200 hover:bg-gray-300 font-semibold py-3 rounded-lg">Salir</button>
+        <h1 className="text-2xl font-bold text-gray-800 mb-2">{tx('Sin permiso')}</h1>
+        <p className="text-gray-600 mb-4">{tx('La cuenta')} <b>{usuario.email}</b> {tx('no es administradora. Pedile a un administrador que la agregue.')}</p>
+        <button onClick={datos.salir} className="w-full bg-gray-200 hover:bg-gray-300 font-semibold py-3 rounded-lg">{tx('Salir')}</button>
       </Tarjeta>
     );
   }
@@ -1892,16 +1892,17 @@ function AdminApp() {
     <div className="min-h-screen py-6 px-4">
       <div className="max-w-6xl mx-auto bg-white rounded-2xl shadow-2xl p-5 sm:p-7 print-area">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5 no-print">
-          <h1 className="text-2xl font-bold text-gray-800 cursor-pointer" onClick={() => setVista({ tipo: 'lista' })}>LibreSense <span className="text-base font-normal text-gray-500">· Administración</span></h1>
+          <h1 className="text-2xl font-bold text-gray-800 cursor-pointer" onClick={() => setVista({ tipo: 'lista' })}>{tx('LibreSense')} <span className="text-base font-normal text-gray-500">{tx('· Administración')}</span></h1>
           <div className="flex gap-3 items-center text-sm">
-            <button onClick={() => setVista({ tipo: 'lista' })} className={vista.tipo === 'lista' ? 'font-bold text-purple-700' : 'text-purple-700 hover:underline'}>Estudios</button>
-            <button onClick={() => setVista({ tipo: 'fichero' })} className={vista.tipo === 'fichero' || vista.tipo === 'persona' ? 'font-bold text-purple-700' : 'text-purple-700 hover:underline'} data-nav-fichero>Panelistas</button>
-            {rol === 'super' && <button onClick={() => setVista({ tipo: 'admins' })} className={vista.tipo === 'admins' ? 'font-bold text-purple-700' : 'text-purple-700 hover:underline'}>Administradores</button>}
-            <a href="#" className="text-purple-700 hover:underline">App de panelistas</a>
-            <a href={MANUAL} target="_blank" rel="noopener" className="text-purple-700 hover:underline">Manual (PDF)</a>
-            {rol === 'super' && <button onClick={() => setVista({ tipo: 'uso' })} className={vista.tipo === 'uso' ? 'font-bold text-purple-700' : 'text-purple-700 hover:underline'}>Uso</button>}
-            <span className="text-gray-400">{usuario.email}{rol === 'admin' && <span className="ml-1 text-[11px] bg-gray-100 text-gray-600 rounded px-1.5 py-0.5">ve solo sus estudios</span>}</span>
-            <button onClick={datos.salir} className="text-gray-500 hover:underline">Salir</button>
+            <button onClick={() => setVista({ tipo: 'lista' })} className={vista.tipo === 'lista' ? 'font-bold text-purple-700' : 'text-purple-700 hover:underline'}>{tx('Estudios')}</button>
+            <button onClick={() => setVista({ tipo: 'fichero' })} className={vista.tipo === 'fichero' || vista.tipo === 'persona' ? 'font-bold text-purple-700' : 'text-purple-700 hover:underline'} data-nav-fichero>{tx('Panelistas')}</button>
+            {rol === 'super' && <button onClick={() => setVista({ tipo: 'admins' })} className={vista.tipo === 'admins' ? 'font-bold text-purple-700' : 'text-purple-700 hover:underline'}>{tx('Administradores')}</button>}
+            <a href="#" className="text-purple-700 hover:underline">{tx('App de panelistas')}</a>
+            <a href={MANUAL} target="_blank" rel="noopener" className="text-purple-700 hover:underline">{tx('Manual (PDF)')}</a>
+            {rol === 'super' && <button onClick={() => setVista({ tipo: 'uso' })} className={vista.tipo === 'uso' ? 'font-bold text-purple-700' : 'text-purple-700 hover:underline'}>{tx('Uso')}</button>}
+            <span className="text-gray-400">{usuario.email}{rol === 'admin' && <span className="ml-1 text-[11px] bg-gray-100 text-gray-600 rounded px-1.5 py-0.5">{tx('ve solo sus estudios')}</span>}</span>
+            <button onClick={datos.salir} className="text-gray-500 hover:underline">{tx('Salir')}</button>
+            <SelectorIdioma claro />
           </div>
         </div>
         {vista.tipo === 'lista' && <ListaEstudios rol={rol} yo={usuario.email} donde={vista.donde} setDonde={(d, rep) => setVista({ tipo: 'lista', donde: d }, rep)}
@@ -1918,7 +1919,7 @@ function AdminApp() {
         {vista.tipo === 'informe' && <InformeEstudio key={vista.id} eid={vista.id} rol={rol} volver={() => (navegoEnApp ? history.back() : setVista({ tipo: 'estudio', id: vista.id }, true))} />}
         {vista.tipo === 'fichero' && <Fichero rol={rol} abrir={id => setVista({ tipo: 'persona', id })} />}
         {vista.tipo === 'persona' && <PersonaFichero key={vista.id} id={vista.id} rol={rol} volver={() => setVista({ tipo: 'fichero' })} abrirEstudio={id => setVista({ tipo: 'estudio', id })} />}
-        {vista.tipo === 'uso' && rol === 'super' && <div><h2 className="text-xl font-bold text-gray-800 mb-4">Uso de Firebase</h2><Almacenamiento grande />{!__DEMO__ && <ConfigGithub />}</div>}
+        {vista.tipo === 'uso' && rol === 'super' && <div><h2 className="text-xl font-bold text-gray-800 mb-4">{tx('Uso de Firebase')}</h2><Almacenamiento grande />{!__DEMO__ && <ConfigGithub />}</div>}
       </div>
     </div>
   );
@@ -1935,20 +1936,20 @@ function MenuEstudio({ e, acciones }) {
     <button role="menuitem" onClick={() => { setAbierto(false); fn(e); }} className={`block w-full text-left px-4 py-2 text-sm hover:bg-purple-50 ${cls}`}>{txt}</button>);
   return (
     <div className="relative" onClick={ev => ev.stopPropagation()} onKeyDown={ev => ev.stopPropagation()}>
-      <button aria-label="Más opciones" title="Más opciones" onClick={() => setAbierto(!abierto)}
+      <button aria-label={tx('Más opciones')} title={tx('Más opciones')} onClick={() => setAbierto(!abierto)}
         className={`w-8 h-8 rounded-full flex items-center justify-center text-xl leading-none text-gray-500 hover:bg-gray-100 hover:text-gray-800 ${abierto ? 'bg-gray-100' : ''}`}>⋮</button>
       {abierto && <>
         <div className="fixed inset-0 z-30" onClick={() => setAbierto(false)} />
         <div role="menu" className="absolute right-0 bottom-9 z-40 w-56 bg-white rounded-xl shadow-xl border border-gray-200 py-1">
-          {item('✏️ Editar', acciones.editar)}
-          {item('⧉ Duplicar', acciones.duplicar)}
-          {acciones.github && item('📦 Guardar en GitHub', acciones.github)}
+          {item(tx('✏️ Editar'), acciones.editar)}
+          {item(tx('⧉ Duplicar'), acciones.duplicar)}
+          {acciones.github && item(tx('📦 Guardar en GitHub'), acciones.github)}
           {e.carpeta
-            ? <>{item('📁 Mover a otra carpeta', acciones.archivar)}{item('↩ Desarchivar', acciones.desarchivar)}</>
-            : item('🗄 Archivar', acciones.archivar)}
-          {item(e.activo ? '⏸ Cerrar el estudio' : '▶ Reabrir el estudio', acciones.activar)}
+            ? <>{item(tx('📁 Mover a otra carpeta'), acciones.archivar)}{item(tx('↩ Desarchivar'), acciones.desarchivar)}</>
+            : item(tx('🗄 Archivar'), acciones.archivar)}
+          {item(e.activo ? tx('⏸ Cerrar el estudio') : tx('▶ Reabrir el estudio'), acciones.activar)}
           <div className="border-t my-1" />
-          {item('🧹 Borrar datos…', acciones.borrarDatos, 'text-red-700')}
+          {item(tx('🧹 Borrar datos…'), acciones.borrarDatos, 'text-red-700')}
         </div>
       </>}
     </div>
@@ -1966,20 +1967,20 @@ function BorrarDatosDialogo({ estudio, cerrar, listo }) {
     try { const k = await datos.borrarRespuestas(estudio.id); listo(k); } catch (e) { setMsg({ t: 'error', m: textoError(e) }); setOcupado(false); } };
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={cerrar}>
-      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md" onClick={e => e.stopPropagation()} role="dialog" aria-label="Borrar datos">
-        <h3 className="text-lg font-bold text-gray-800 mb-2">Borrar datos: {estudio.nombre}</h3>
-        {n == null ? <p className="text-gray-500 text-sm">Contando respuestas…</p>
-          : n === 0 ? <p className="text-sm text-gray-700">Este estudio no tiene respuestas guardadas: no hay nada para borrar.</p>
+      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md" onClick={e => e.stopPropagation()} role="dialog" aria-label={tx('Borrar datos')}>
+        <h3 className="text-lg font-bold text-gray-800 mb-2">{tx('Borrar datos:')} {estudio.nombre}</h3>
+        {n == null ? <p className="text-gray-500 text-sm">{tx('Contando respuestas…')}</p>
+          : n === 0 ? <p className="text-sm text-gray-700">{tx('Este estudio no tiene respuestas guardadas: no hay nada para borrar.')}</p>
           : <>
-            <p className="text-sm text-gray-700 mb-2">Se van a borrar <b>{n}</b> respuesta{n === 1 ? '' : 's'} y el progreso de los panelistas. El estudio queda con el mismo diseño, códigos y link,
-              listo para usar de nuevo. <b>No se puede deshacer</b>: si las necesitás, descargalas antes en Resultados.</p>
-            <p className="text-sm text-gray-700">Para confirmar, escribí <b>BORRAR</b>:</p>
+            <p className="text-sm text-gray-700 mb-2">{tx('Se van a borrar')} <b>{n}</b> {tx('respuesta')}{n === 1 ? '' : 's'} {tx('y el progreso de los panelistas. El estudio queda con el mismo diseño, códigos y link,')}
+              {' '}{tx('listo para usar de nuevo.')} <b>{tx('No se puede deshacer')}</b>{tx(': si las necesitás, descargalas antes en Resultados.')}</p>
+            <p className="text-sm text-gray-700">{tx('Para confirmar, escribí')} <b>{tx('BORRAR')}</b>:</p>
             <input autoFocus className={inp} value={txt} onChange={e => setTxt(e.target.value)} placeholder="BORRAR" />
           </>}
         <Mensaje msg={msg}/>
         <div className="flex justify-end gap-2 mt-4">
-          <button onClick={cerrar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>{n === 0 ? 'Cerrar' : 'Cancelar'}</button>
-          {n > 0 && <button onClick={ok} disabled={txt.trim().toUpperCase() !== 'BORRAR' || ocupado} className={btn + ' bg-red-600 hover:bg-red-700 text-white'}>{ocupado ? 'Borrando…' : 'Sí, borrar los datos'}</button>}
+          <button onClick={cerrar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>{n === 0 ? tx('Cerrar') : tx('Cancelar')}</button>
+          {n > 0 && <button onClick={ok} disabled={txt.trim().toUpperCase() !== 'BORRAR' || ocupado} className={btn + ' bg-red-600 hover:bg-red-700 text-white'}>{ocupado ? tx('Borrando…') : tx('Sí, borrar los datos')}</button>}
         </div>
       </div>
     </div>
@@ -1993,23 +1994,23 @@ function TarjetaEstudio({ e, rol, yo, abrir, acciones }) {
       className="text-left border-2 border-gray-200 hover:border-purple-500 rounded-xl p-4 cursor-pointer flex flex-col">
       <div className="flex items-center justify-between gap-2">
         <p className="font-bold text-lg text-gray-800">{e.nombre}</p>
-        <span className="flex gap-1 items-center shrink-0">{e.accesoHash && <span className="text-xs font-bold px-2 py-1 rounded-full bg-purple-100 text-purple-700" title="Pide código de acceso">🔒 Código</span>}
-          <span className={`text-xs font-bold px-2 py-1 rounded-full ${e.activo ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'}`}>{e.activo ? 'Activo' : 'Cerrado'}</span></span>
+        <span className="flex gap-1 items-center shrink-0">{e.accesoHash && <span className="text-xs font-bold px-2 py-1 rounded-full bg-purple-100 text-purple-700" title={tx('Pide código de acceso')}>{tx('🔒 Código')}</span>}
+          <span className={`text-xs font-bold px-2 py-1 rounded-full ${e.activo ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'}`}>{e.activo ? tx('Activo') : tx('Cerrado')}</span></span>
       </div>
-      <p className="text-sm text-gray-600"><span className={`inline-flex items-center gap-1 align-middle text-xs font-bold px-2 py-0.5 rounded-full mr-1 ${(TECNICAS[e.tecnica] || TECNICAS.descriptiva).color}`}><IconoTecnica k={e.tecnica} className="w-3.5 h-3.5" />{(TECNICAS[e.tecnica] || TECNICAS.descriptiva).corto}</span>
-        {e.tecnica === 'formulario' ? <>{((e.formulario && e.formulario.preguntas) || []).filter(esPregunta).length} preguntas</> : e.tecnica === 'concurso' ? <>{e.sesiones.length} serie{e.sesiones.length === 1 ? '' : 's'} · {e.panelistas.length} jurados ·</> : <>{e.sesiones.length} sesiones · {e.panelistas.length} panelistas ·</>} {e.tecnica === 'formulario' ? '' : esDiferencia(e.tecnica) ? `${(e.diferencia && e.diferencia.pares) || 1} par${(e.diferencia && e.diferencia.pares) > 1 ? 'es' : ''} de muestras` : e.tecnica === 'triangular' ? `${(e.triangular && e.triangular.pares) || 1} par${(e.triangular && e.triangular.pares) > 1 ? 'es' : ''} de muestras` : e.tecnica === 'concurso' ? `ficha ${fichaDe(e).nombre.toLowerCase()}` : e.tecnica === 'flash' ? 'descriptores propios' : e.tecnica === 'napping' ? 'mapeo' : e.tecnica === 'sorting' ? 'agrupamiento' : `${e.atributos.length} ${palabraLista(e.tecnica)}`}</p>
+      <p className="text-sm text-gray-600"><span className={`inline-flex items-center gap-1 align-middle text-xs font-bold px-2 py-0.5 rounded-full mr-1 ${(TECNICAS[e.tecnica] || TECNICAS.descriptiva).color}`}><IconoTecnica k={e.tecnica} className="w-3.5 h-3.5" />{txSiHay((TECNICAS[e.tecnica] || TECNICAS.descriptiva).corto)}</span>
+        {e.tecnica === 'formulario' ? <>{((e.formulario && e.formulario.preguntas) || []).filter(esPregunta).length} {tx('preguntas')}</> : e.tecnica === 'concurso' ? <>{e.sesiones.length} {e.sesiones.length === 1 ? tx('serie') : tx('series')} · {e.panelistas.length} {tx('jurados ·')}</> : <>{e.sesiones.length} {e.sesiones.length === 1 ? tx('sesión') : tx('sesiones')} · {e.panelistas.length} {tx('panelistas ·')}</>} {e.tecnica === 'formulario' ? '' : esDiferencia(e.tecnica) ? tx((e.diferencia && e.diferencia.pares) > 1 ? '{0} pares de muestras' : '{0} par de muestras', (e.diferencia && e.diferencia.pares) || 1) : e.tecnica === 'triangular' ? tx((e.triangular && e.triangular.pares) > 1 ? '{0} pares de muestras' : '{0} par de muestras', (e.triangular && e.triangular.pares) || 1) : e.tecnica === 'concurso' ? tx('ficha {0}', txSiHay(fichaDe(e).nombre).toLowerCase()) : e.tecnica === 'flash' ? tx('descriptores propios') : e.tecnica === 'napping' ? tx('mapeo') : e.tecnica === 'sorting' ? tx('agrupamiento') : `${e.atributos.length} ${palabraLista(e.tecnica)}`}</p>
       {e.descripcion && <p className="text-sm text-gray-500 mt-1 line-clamp-2 whitespace-pre-line" title={e.descripcion}>{e.descripcion}</p>}
       <div className="flex items-end justify-between gap-2 mt-1">
-        <p className="text-xs text-gray-400">{e.creado && <>Creado {new Date(e.creado).toLocaleDateString('es-AR')}</>}
-          {rol === 'super' && (e.dueno ? <> · por <b className="text-gray-500">{e.dueno === yo ? 'vos' : e.dueno}</b></> : <span title="Creado antes de que existieran los roles"> · creador sin registrar</span>)}</p>
+        <p className="text-xs text-gray-400">{e.creado && <>{tx('Creado')} {new Date(e.creado).toLocaleDateString(loc())}</>}
+          {rol === 'super' && (e.dueno ? <> {tx('· por')} <b className="text-gray-500">{e.dueno === yo ? tx('vos') : e.dueno}</b></> : <span title={tx('Creado antes de que existieran los roles')}> {tx('· creador sin registrar')}</span>)}</p>
         <span className="flex items-center gap-1">
-          {e.github && rol === 'super' && <a href={e.github.url} target="_blank" rel="noopener" onClick={ev => ev.stopPropagation()} title={`Respaldado en GitHub el ${new Date(e.github.fecha).toLocaleString('es-AR')}`}
-            className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-900 text-white hover:bg-black" data-github>📦 {new Date(e.github.fecha).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })}</a>}
+          {e.github && rol === 'super' && <a href={e.github.url} target="_blank" rel="noopener" onClick={ev => ev.stopPropagation()} title={tx('Respaldado en GitHub el {0}', new Date(e.github.fecha).toLocaleString(loc()))}
+            className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-900 text-white hover:bg-black" data-github>📦 {new Date(e.github.fecha).toLocaleDateString(loc(), { day: '2-digit', month: '2-digit' })}</a>}
           {editable && <MenuEstudio e={e} acciones={acciones} />}
         </span>
       </div>
-      {rol === 'super' && (e.compartido || []).length > 0 && <p className="text-xs text-sky-700 mt-1">Compartido con {e.compartido.join(', ')}</p>}
-      {rol !== 'super' && e.dueno !== yo && <p className="text-xs mt-1"><span className="bg-sky-100 text-sky-800 font-semibold rounded-full px-2 py-0.5">Compartido con vos · solo lectura</span></p>}
+      {rol === 'super' && (e.compartido || []).length > 0 && <p className="text-xs text-sky-700 mt-1">{tx('Compartido con')} {e.compartido.join(', ')}</p>}
+      {rol !== 'super' && e.dueno !== yo && <p className="text-xs mt-1"><span className="bg-sky-100 text-sky-800 font-semibold rounded-full px-2 py-0.5">{tx('Compartido con vos · solo lectura')}</span></p>}
     </div>
   );
 }
@@ -2029,27 +2030,27 @@ function ArchivarDialogo({ estudio, carpetas, cerrar, listo }) {
   };
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={cerrar}>
-      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md" onClick={e => e.stopPropagation()} role="dialog" aria-label="Archivar estudio">
-        <h3 className="text-lg font-bold text-gray-800 mb-1">{estudio.carpeta ? 'Mover a otra carpeta' : 'Archivar'}: {estudio.nombre}</h3>
-        <p className="text-sm text-gray-600 mb-3">Deja de aparecer en la lista principal y queda guardado en la carpeta, con todos sus datos.</p>
+      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md" onClick={e => e.stopPropagation()} role="dialog" aria-label={tx('Archivar estudio')}>
+        <h3 className="text-lg font-bold text-gray-800 mb-1">{estudio.carpeta ? tx('Mover a otra carpeta') : tx('Archivar')}: {estudio.nombre}</h3>
+        <p className="text-sm text-gray-600 mb-3">{tx('Deja de aparecer en la lista principal y queda guardado en la carpeta, con todos sus datos.')}</p>
         {carpetas.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-2">
             {carpetas.map(c => (
               <button key={c} type="button" onClick={() => { setCarpeta(c); setNueva(false); }}
                 className={`px-3 py-1.5 rounded-lg border-2 text-sm ${!nueva && carpeta === c ? 'border-purple-600 bg-purple-50 font-semibold' : 'border-gray-200 hover:border-purple-300'}`}>📁 {c}</button>))}
             <button type="button" onClick={() => { setNueva(true); setCarpeta(''); }}
-              className={`px-3 py-1.5 rounded-lg border-2 border-dashed text-sm ${nueva ? 'border-purple-600 bg-purple-50 font-semibold' : 'border-gray-300'}`}>+ Carpeta nueva</button>
+              className={`px-3 py-1.5 rounded-lg border-2 border-dashed text-sm ${nueva ? 'border-purple-600 bg-purple-50 font-semibold' : 'border-gray-300'}`}>{tx('+ Carpeta nueva')}</button>
           </div>)}
-        {nueva && <input autoFocus value={carpeta} onChange={e => setCarpeta(e.target.value)} placeholder="Nombre de la carpeta (ej: Clases 2026)" className={inp + ' mb-2'} />}
+        {nueva && <input autoFocus value={carpeta} onChange={e => setCarpeta(e.target.value)} placeholder={tx('Nombre de la carpeta (ej: Clases 2026)')} className={inp + ' mb-2'} />}
         {estudio.activo && (
           <label className="flex items-start gap-2 text-sm text-gray-700 mt-2">
             <input type="checkbox" checked={cerrarEst} onChange={e => setCerrarEst(e.target.checked)} className="w-4 h-4 mt-0.5" />
-            <span>Cerrarlo también para los panelistas (recomendado: si no, sigue apareciendo en la app de panelistas)</span>
+            <span>{tx('Cerrarlo también para los panelistas (recomendado: si no, sigue apareciendo en la app de panelistas)')}</span>
           </label>)}
         <Mensaje msg={msg}/>
         <div className="flex justify-end gap-2 mt-4">
-          <button onClick={cerrar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>Cancelar</button>
-          <button onClick={ok} disabled={!nombre || ocupado} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>{ocupado ? 'Guardando…' : estudio.carpeta ? 'Mover' : 'Archivar'}</button>
+          <button onClick={cerrar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>{tx('Cancelar')}</button>
+          <button onClick={ok} disabled={!nombre || ocupado} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>{ocupado ? tx('Guardando…') : estudio.carpeta ? tx('Mover') : tx('Archivar')}</button>
         </div>
       </div>
     </div>
@@ -2057,8 +2058,8 @@ function ArchivarDialogo({ estudio, carpetas, cerrar, listo }) {
 }
 
 // barra con el espacio aproximado que ocupan los datos en Firebase (solo el administrador total, que puede leer todo)
-const fmtBytes = b => b < 1024 ** 2 ? `${(b / 1024).toLocaleString('es-AR', { maximumFractionDigits: 0 })} KB`
-  : b < 1024 ** 3 ? `${(b / 1024 ** 2).toLocaleString('es-AR', { maximumFractionDigits: 1 })} MB` : `${(b / 1024 ** 3).toLocaleString('es-AR', { maximumFractionDigits: 2 })} GB`;
+const fmtBytes = b => b < 1024 ** 2 ? tx('{0} KB', (b / 1024).toLocaleString(loc(), { maximumFractionDigits: 0 }))
+  : b < 1024 ** 3 ? tx('{0} MB', (b / 1024 ** 2).toLocaleString(loc(), { maximumFractionDigits: 1 })) : tx('{0} GB', (b / 1024 ** 3).toLocaleString(loc(), { maximumFractionDigits: 2 }));
 function Barra({ pct }) {
   const color = pct < 60 ? 'bg-emerald-500' : pct < 85 ? 'bg-amber-500' : 'bg-red-600';
   return (
@@ -2066,8 +2067,8 @@ function Barra({ pct }) {
       <div className={`h-full ${color} rounded-full`} style={{ width: `${Math.max(Math.min(pct, 100), pct > 0 ? 0.8 : 0)}%` }} />
     </div>);
 }
-const fmtPct = p => (p > 0 && p < 0.1 ? '< 0,1' : p.toLocaleString('es-AR', { maximumFractionDigits: 1 }));
-const hora = d => new Date(d).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+const fmtPct = p => (p > 0 && p < 0.1 ? '< 0,1' : p.toLocaleString(loc(), { maximumFractionDigits: 1 }));
+const hora = d => new Date(d).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' });
 function Almacenamiento({ grande = false }) {
   const [d, setD] = useState(() => LS.get('pf_almac2', null));
   const [w, setW] = useState(null);
@@ -2090,28 +2091,28 @@ function Almacenamiento({ grande = false }) {
   return (
     <div className={grande ? 'text-sm text-gray-500 max-w-4xl' : 'mt-8 pt-4 border-t border-gray-100 text-xs text-gray-500'} data-almacenamiento>
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <span className="font-semibold text-gray-600">{grande ? 'Plan gratuito (Spark) · LibreSense y paneles comparten el mismo Firebase' : <>Uso de Firebase <span className="font-normal">(plan gratuito · LibreSense y paneles)</span></>}</span>
+        <span className="font-semibold text-gray-600">{grande ? tx('Plan gratuito (Spark) · LibreSense y paneles comparten el mismo Firebase') : <>{tx('Uso de Firebase')} <span className="font-normal">{tx('(plan gratuito · LibreSense y paneles)')}</span></>}</span>
         <span className="flex gap-3">
-          <button onClick={calcular} disabled={ocupado} className="text-purple-700 hover:underline disabled:opacity-50">{ocupado ? 'Calculando…' : 'Recalcular'}</button>
-          {consola && <a href={consola} target="_blank" rel="noopener" className="text-purple-700 hover:underline">Uso real en Firebase</a>}
+          <button onClick={calcular} disabled={ocupado} className="text-purple-700 hover:underline disabled:opacity-50">{ocupado ? tx('Calculando…') : tx('Recalcular')}</button>
+          {consola && <a href={consola} target="_blank" rel="noopener" className="text-purple-700 hover:underline">{tx('Uso real en Firebase')}</a>}
         </span>
       </div>
       <div className="grid sm:grid-cols-2 gap-x-6 gap-y-3">
         <div data-barra="almacenamiento">
-          <div className="flex justify-between gap-2 mb-1"><span>Almacenamiento (estimado)</span>
-            <span>{d ? <>≈ <b className="text-gray-700">{fmtBytes(d.bytes)}</b> de 1 GB ({fmtPct(pa)} %)</> : ocupado ? 'Calculando…' : '—'}</span></div>
+          <div className="flex justify-between gap-2 mb-1"><span>{tx('Almacenamiento (estimado)')}</span>
+            <span>{d ? <>≈ <b className="text-gray-700">{fmtBytes(d.bytes)}</b> {tx('de 1 GB (')}{fmtPct(pa)} %)</> : ocupado ? tx('Calculando…') : '—'}</span></div>
           <Barra pct={pa} />
-          {d && <p className="mt-1">{d.docs.toLocaleString('es-AR')} documentos · estimado el {new Date(d.cuando).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })}{d.parcial ? ' · parcial: hubo datos que no se pudieron leer' : ''}</p>}
+          {d && <p className="mt-1">{tx('{0} documentos · estimado el {1}', d.docs.toLocaleString(loc()), new Date(d.cuando).toLocaleString(loc(), { dateStyle: 'short', timeStyle: 'short' }))}{d.parcial ? tx(' · parcial: hubo datos que no se pudieron leer') : ''}</p>}
         </div>
         <div data-barra="escrituras">
-          <div className="flex justify-between gap-2 mb-1"><span>Escrituras de hoy (aprox.)</span>
-            <span>{w ? <><b className="text-gray-700">{w.escrituras.toLocaleString('es-AR')}</b> de 20.000 ({fmtPct(pe)} %)</> : '—'}</span></div>
+          <div className="flex justify-between gap-2 mb-1"><span>{tx('Escrituras de hoy (aprox.)')}</span>
+            <span>{w ? <><b className="text-gray-700">{w.escrituras.toLocaleString(loc())}</b> {tx('de 20.000 (')}{fmtPct(pe)} %)</> : '—'}</span></div>
           <Barra pct={pe} />
-          {w && <p className="mt-1">Alcanza para unas {libres.toLocaleString('es-AR')} respuestas más hoy · el cupo se reinicia a las {hora(reinicio)}{w.parcial ? ' · parcial' : ''}</p>}
+          {w && <p className="mt-1">{tx('Alcanza para unas {0} respuestas más hoy · el cupo se reinicia a las {1}', libres.toLocaleString(loc()), hora(reinicio))}{w.parcial ? tx(' · parcial') : ''}</p>}
         </div>
       </div>
-      {error && <p className="text-red-600 mt-1">No se pudo calcular: {error}</p>}
-      <p className="mt-2 text-gray-400">Son estimaciones: Firebase no le informa a la página el uso exacto. El plan gratuito también limita las lecturas (50.000 por día); las cifras oficiales del día están en “Uso real en Firebase”.</p>
+      {error && <p className="text-red-600 mt-1">{tx('No se pudo calcular:')} {error}</p>}
+      <p className="mt-2 text-gray-400">{tx('Son estimaciones: Firebase no le informa a la página el uso exacto. El plan gratuito también limita las lecturas (50.000 por día); las cifras oficiales del día están en “Uso real en Firebase”.')}</p>
     </div>
   );
 }
@@ -2128,7 +2129,7 @@ function ListaEstudios({ abrir, nuevo, editar, duplicar, irAUso, rol, yo, donde 
   // y los que el administrador total compartió con ellos (solo lectura)
   const cargar = () => datos.listarEstudios().then(l => setLista(rol === 'super' ? l : l.filter(e => e.dueno === yo || (e.compartido || []).includes(yo)))).catch(e => setMsg({ t: 'error', m: textoError(e) }));
   useEffect(() => { cargar(); }, []);
-  const desarchivar = async e => { try { await datos.actualizarEstudio(e.id, { carpeta: '' }); setMsg({ t: 'ok', m: `“${e.nombre}” volvió a la lista principal.` }); cargar(); } catch (er) { setMsg({ t: 'error', m: textoError(er) }); } };
+  const desarchivar = async e => { try { await datos.actualizarEstudio(e.id, { carpeta: '' }); setMsg({ t: 'ok', m: tx('“{0}” volvió a la lista principal.', e.nombre) }); cargar(); } catch (er) { setMsg({ t: 'error', m: textoError(er) }); } };
   const renombrar = async (vieja, nueva) => {
     const n = nueva.replace(/\s+/g, ' ').trim().slice(0, 60); if (!n || n === vieja) { setRenombrando(null); return; }
     try { await Promise.all(lista.filter(e => e.carpeta === vieja && puedeEditar(e, rol, yo)).map(e => datos.actualizarEstudio(e.id, { carpeta: n })));
@@ -2137,7 +2138,7 @@ function ListaEstudios({ abrir, nuevo, editar, duplicar, irAUso, rol, yo, donde 
   const activar = async e => { try { await datos.actualizarEstudio(e.id, { activo: !e.activo }); setMsg({ t: 'ok', m: `“${e.nombre}” ${e.activo ? 'quedó cerrado: ya no aparece para los panelistas.' : 'está abierto de nuevo para los panelistas.'}` }); cargar(); } catch (er) { setMsg({ t: 'error', m: textoError(er) }); } };
   const acciones = { ...(rol === 'super' && !__DEMO__ ? { github: setGithubDe } : {}), editar: e => editar(e.id), duplicar: e => duplicar(e.id), archivar: setDialogo, desarchivar, activar, borrarDatos: setBorrarDe };
   const tarjetas = l => <div className="grid sm:grid-cols-2 gap-3">{l.map(e => <TarjetaEstudio key={e.id} e={e} rol={rol} yo={yo} abrir={abrir} acciones={acciones} />)}</div>;
-  if (!lista) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
+  if (!lista) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando…')}</p></div>;
   const carpetas = carpetasDe(lista);
   const principal = lista.filter(e => !e.carpeta), archivados = lista.filter(e => e.carpeta);
   const enCarpeta = donde && donde !== '*' ? lista.filter(e => e.carpeta === donde) : [];
@@ -2146,50 +2147,50 @@ function ListaEstudios({ abrir, nuevo, editar, duplicar, irAUso, rol, yo, donde 
     <div>
       <div className="flex items-center justify-between mb-4">
         {vista === ''
-          ? <h2 className="text-xl font-bold text-gray-800">Estudios</h2>
+          ? <h2 className="text-xl font-bold text-gray-800">{tx('Estudios')}</h2>
           : <div className="flex items-center gap-2 text-xl font-bold text-gray-800">
-              <button onClick={() => setDonde('')} className="text-sm font-normal text-purple-700 hover:underline">← Estudios</button>
-              {vista === '*' ? <span>🗄 Archivados</span>
-                : <><button onClick={() => setDonde('*')} className="text-sm font-normal text-purple-700 hover:underline">Archivados</button><span>/ 📁 {vista}</span></>}
+              <button onClick={() => setDonde('')} className="text-sm font-normal text-purple-700 hover:underline">{tx('← Estudios')}</button>
+              {vista === '*' ? <span>{tx('🗄 Archivados')}</span>
+                : <><button onClick={() => setDonde('*')} className="text-sm font-normal text-purple-700 hover:underline">{tx('Archivados')}</button><span>/ 📁 {vista}</span></>}
             </div>}
         <span className="flex items-start gap-2">
           {vista === '' && <DescargarTodo lista={lista} />}
-          <button onClick={nuevo} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>+ Nuevo estudio</button>
+          <button onClick={nuevo} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>{tx('+ Nuevo estudio')}</button>
         </span>
       </div>
       <Mensaje msg={msg}/>
       {vista === '' && (<>
         {archivados.length > 0 && (
           <button onClick={() => setDonde('*')} className="w-full flex items-center justify-between border-2 border-dashed border-gray-300 hover:border-purple-400 rounded-xl px-4 py-3 mb-3 text-left">
-            <span className="font-semibold text-gray-700">🗄 Archivados</span>
-            <span className="text-sm text-gray-500">{archivados.length} estudio{archivados.length === 1 ? '' : 's'} en {carpetas.length} carpeta{carpetas.length === 1 ? '' : 's'} →</span>
+            <span className="font-semibold text-gray-700">{tx('🗄 Archivados')}</span>
+            <span className="text-sm text-gray-500">{tx(archivados.length === 1 ? '1 estudio' : '{0} estudios', archivados.length)} {tx('en')} {tx(carpetas.length === 1 ? '1 carpeta' : '{0} carpetas', carpetas.length)} →</span>
           </button>)}
-        {!lista.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Todavía no hay estudios. Creá el primero con “Nuevo estudio”.</p>
-          : !principal.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Todos los estudios están archivados.</p>
+        {!lista.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">{tx('Todavía no hay estudios. Creá el primero con “Nuevo estudio”.')}</p>
+          : !principal.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">{tx('Todos los estudios están archivados.')}</p>
           : tarjetas(principal)}
       </>)}
       {vista === '*' && (
-        !carpetas.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">No hay estudios archivados. Para archivar uno, tocá “🗄 Archivar” en su tarjeta.</p>
+        !carpetas.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">{tx('No hay estudios archivados. Para archivar uno, tocá “🗄 Archivar” en su tarjeta.')}</p>
         : <div className="grid sm:grid-cols-3 gap-3">{carpetas.map(c => { const n = archivados.filter(e => e.carpeta === c).length; return (
             <button key={c} onClick={() => setDonde(c)} data-carpeta={c} className="text-left border-2 border-gray-200 hover:border-purple-500 rounded-xl p-4">
-              <p className="font-bold text-gray-800 text-lg">📁 {c}</p><p className="text-sm text-gray-500">{n} estudio{n === 1 ? '' : 's'}</p>
+              <p className="font-bold text-gray-800 text-lg">📁 {c}</p><p className="text-sm text-gray-500">{tx(n === 1 ? '1 estudio' : '{0} estudios', n)}</p>
             </button>); })}</div>)}
       {vista !== '' && vista !== '*' && (<>
         <div className="flex items-center gap-3 mb-3 text-sm">
           {renombrando !== null
             ? <form className="flex gap-2 items-center" onSubmit={e => { e.preventDefault(); renombrar(vista, renombrando); }}>
                 <input autoFocus value={renombrando} onChange={e => setRenombrando(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1" />
-                <button className={btn + ' bg-purple-600 text-white py-1'}>Guardar</button>
-                <button type="button" onClick={() => setRenombrando(null)} className="text-gray-500 hover:underline">Cancelar</button></form>
-            : <button onClick={() => setRenombrando(vista)} className="text-purple-700 hover:underline">Cambiar el nombre de la carpeta</button>}
+                <button className={btn + ' bg-purple-600 text-white py-1'}>{tx('Guardar')}</button>
+                <button type="button" onClick={() => setRenombrando(null)} className="text-gray-500 hover:underline">{tx('Cancelar')}</button></form>
+            : <button onClick={() => setRenombrando(vista)} className="text-purple-700 hover:underline">{tx('Cambiar el nombre de la carpeta')}</button>}
         </div>
         {tarjetas(enCarpeta)}
       </>)}
       {githubDe && <GuardarGithubDialogo estudio={githubDe} cerrar={() => setGithubDe(null)} listo={() => cargar()} irAConfig={() => { setGithubDe(null); irAUso && irAUso(); }} />}
       {borrarDe && <BorrarDatosDialogo estudio={borrarDe} cerrar={() => setBorrarDe(null)}
-        listo={n => { setMsg({ t: 'ok', m: `Se borraron ${n} respuestas de “${borrarDe.nombre}”. El estudio quedó vacío y listo para usar.` }); setBorrarDe(null); cargar(); }} />}
+        listo={n => { setMsg({ t: 'ok', m: tx('Se borraron {0} respuestas de “{1}”. El estudio quedó vacío y listo para usar.', n, borrarDe.nombre) }); setBorrarDe(null); cargar(); }} />}
       {dialogo && <ArchivarDialogo estudio={dialogo} carpetas={carpetas.filter(c => c !== dialogo.carpeta)} cerrar={() => setDialogo(null)}
-        listo={c => { setMsg({ t: 'ok', m: `“${dialogo.nombre}” quedó en la carpeta ${c}.` }); setDialogo(null); cargar(); }} />}
+        listo={c => { setMsg({ t: 'ok', m: tx('“{0}” quedó en la carpeta {1}.', dialogo.nombre, c) }); setDialogo(null); cargar(); }} />}
     </div>
   );
 }
@@ -2202,14 +2203,14 @@ function formDesde(est, priv) {
   const tareas = (est.napping && est.napping.tareas) || [];
   const parcial = tareas.length > 0 && !(tareas.length === 1 && tareas[0] === 'Global');
   const fila1 = priv.filas[0];
-  const prefijo = P.prefijo || (est.ordenFijo && est.tecnica !== 'napping' && fila1 ? String(fila1.CodigoProducto).replace(/\s*\d+$/, '') : 'Muestra');
+  const prefijo = P.prefijo || (est.ordenFijo && est.tecnica !== 'napping' && fila1 ? String(fila1.CodigoProducto).replace(/\s*\d+$/, '') : tx('Muestra'));
   return {
     nombre: est.nombre, descripcion: est.descripcion || '', cuestionario: est.cuestionario || null, vinosTxt: vinos.join('\n'), porSesion: P.porSesion ?? 8, reps: P.reps ?? (est.sesiones || []).length ?? 1,
     nPan: P.nPanelistas ?? (est.panelistas || []).length, parejo: !!P.parejo, repetirCodigos: !!P.repetirCodigos, conNombre: !!est.conNombre, sesionesEnOrden: !!est.sesionesEnOrden, semilla: P.semilla ?? 1, atrTxt, tecnica: est.tecnica || 'descriptiva',
     escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugTxt: (est.sugerencias || []).join('\n'), dupTxt: (P.duplicados || []).join('\n'),
     hoja: (est.napping && est.napping.hoja) || 'rect', parcial, focosTxt: parcial ? tareas.join('\n') : 'Aspecto\nAroma\nBoca',
     palabras: (est.napping && est.napping.palabras) || (est.sorting && est.sorting.palabras) || 'opcional',
-    gusto: est.cata ? est.cata.gusto !== false : true, conIdeal: !!(est.cata && est.cata.ideal), fijo: !!est.ordenFijo, prefijo: prefijo || 'Muestra',
+    gusto: est.cata ? est.cata.gusto !== false : true, conIdeal: !!(est.cata && est.cata.ideal), fijo: !!est.ordenFijo, prefijo: prefijo || tx('Muestra'),
     durTemp: (est.temporal && est.temporal.duracion) || 60, finTemp: (est.temporal && est.temporal.fin) || (est.tecnica === 'tcata' ? 'fijo' : 'libre'),
   };
 }
@@ -2219,7 +2220,8 @@ function EditarEstudio({ eid, listo, cancelar }) {
   const [x, setX] = useState(null);
   const [msg, setMsg] = useState(null);
   useEffect(() => { Promise.all([datos.leerEstudio(eid), datos.disenoPrivado(eid)]).then(([est, priv]) => setX({ est, priv })).catch(e => setMsg({ t: 'error', m: textoError(e) })); }, [eid]);
-  if (!x) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
+  if (!x) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando…')}</p></div>;
+  if (!x.est) return <p className="text-gray-500">{tx('No se encontró el estudio.')}</p>;
   return <NuevoEstudio editar={{ eid, ...x }} creado={listo} cancelar={cancelar} />;
 }
 
@@ -2229,10 +2231,10 @@ function DuplicarEstudio({ eid, creado, cancelar }) {
   const [msg, setMsg] = useState(null);
   useEffect(() => { Promise.all([datos.leerEstudio(eid), datos.disenoPrivado(eid), datos.listarEstudios().catch(() => [])]).then(([est, priv, todos]) => {
     const usados = new Set(todos.map(e => e.nombre));
-    let nombre = `${est.nombre} (copia)`; for (let i = 2; usados.has(nombre); i++) nombre = `${est.nombre} (copia ${i})`;
+    let nombre = tx('{0} (copia)', est.nombre); for (let i = 2; usados.has(nombre); i++) nombre = tx('{0} (copia {1})', est.nombre, i);
     setX({ est, priv, nombre });
   }).catch(e => setMsg({ t: 'error', m: textoError(e) })); }, [eid]);
-  if (!x) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
+  if (!x) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando…')}</p></div>;
   return <NuevoEstudio base={x} creado={creado} cancelar={cancelar} />;
 }
 
@@ -2250,7 +2252,7 @@ function EditorCuestionario({ valor, cambiar }) {
     <div className={`rounded-lg p-3 ${activo ? 'bg-sky-50 border border-sky-200' : ''}`} data-editor-cuestionario>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" checked={activo} onChange={e => cambiar(e.target.checked ? armar(new Set(PERFIL_POR_DEFECTO), txt, 'fin') : null)} className="w-4 h-4 mt-0.5" />
-        <span><b>Cuestionario del consumidor</b> (opcional): edad, género, consumo… Una sola vez por panelista; sirve para describir la muestra de consumidores y para segmentar los resultados.</span>
+        <span><b>{tx('Cuestionario del consumidor')}</b> {tx('(opcional): edad, género, consumo… Una sola vez por panelista; sirve para describir la muestra de consumidores y para segmentar los resultados.')}</span>
       </label>
       {activo && (
         <div className="mt-3 ml-6 space-y-3 text-sm">
@@ -2259,58 +2261,58 @@ function EditorCuestionario({ valor, cambiar }) {
               <label key={p.id} className="flex items-start gap-2">
                 <input type="checkbox" checked={sel.has(p.id)} className="mt-0.5"
                   onChange={e => { const n = new Set(sel); e.target.checked ? n.add(p.id) : n.delete(p.id); cambiar(armar(n, txt, momento)); }} />
-                <span>{p.texto} <span className="text-gray-400 text-xs">{p.opciones.length ? p.opciones.join(' · ') : 'respuesta libre'}</span></span>
+                <span>{txSiHay(p.texto)} <span className="text-gray-400 text-xs">{p.opciones.length ? p.opciones.map(txSiHay).join(' · ') : tx('respuesta libre')}</span></span>
               </label>))}
           </div>
           <div>
-            <p className="font-semibold text-gray-700">Preguntas propias (opcional)</p>
-            <p className="text-xs text-gray-500 mb-1">Una por línea. Para dar opciones, separalas con punto y coma; sin opciones, la respuesta es libre.</p>
-            <textarea className={inp + ' h-20 font-mono text-xs'} value={txt} placeholder={'¿Comprás yogur en el supermercado? ; Sí ; No\n¿Qué sabor preferís?'}
+            <p className="font-semibold text-gray-700">{tx('Preguntas propias (opcional)')}</p>
+            <p className="text-xs text-gray-500 mb-1">{tx('Una por línea. Para dar opciones, separalas con punto y coma; sin opciones, la respuesta es libre.')}</p>
+            <textarea className={inp + ' h-20 font-mono text-xs'} value={txt} placeholder={tx('¿Comprás yogur en el supermercado? ; Sí ; No\n¿Qué sabor preferís?')}
               onChange={e => { setTxt(e.target.value); cambiar(armar(sel, e.target.value, momento)); }} />
           </div>
           <div className="flex flex-wrap gap-4">
-            <span className="font-semibold text-gray-700">¿Cuándo?</span>
-            <label className="flex items-center gap-1"><input type="radio" checked={momento === 'inicio'} onChange={() => cambiar(armar(sel, txt, 'inicio'))} /> Antes de la primera muestra</label>
-            <label className="flex items-center gap-1"><input type="radio" checked={momento === 'fin'} onChange={() => cambiar(armar(sel, txt, 'fin'))} /> Al terminar la sesión (recomendado)</label>
+            <span className="font-semibold text-gray-700">{tx('¿Cuándo?')}</span>
+            <label className="flex items-center gap-1"><input type="radio" checked={momento === 'inicio'} onChange={() => cambiar(armar(sel, txt, 'inicio'))} /> {tx('Antes de la primera muestra')}</label>
+            <label className="flex items-center gap-1"><input type="radio" checked={momento === 'fin'} onChange={() => cambiar(armar(sel, txt, 'fin'))} /> {tx('Al terminar la sesión (recomendado)')}</label>
           </div>
-          {valor.preguntas.length === 0 && <p className="text-xs text-amber-700">Elegí al menos una pregunta.</p>}
+          {valor.preguntas.length === 0 && <p className="text-xs text-amber-700">{tx('Elegí al menos una pregunta.')}</p>}
         </div>)}
     </div>
   );
 }
 
 // catálogo para elegir la técnica (primer paso de "Nuevo estudio")
-const CATALOGO_TECNICAS = [
-  { k: 'descriptiva', t: 'QDA (Quantitative Descriptive Analysis)', d: 'Cada panelista puntúa la intensidad de cada atributo en una escala continua de 0 a 10.',
-    panel: 'Entrenado, 8 a 12', muestras: 'De a una, orden de Williams', sale: 'Medias, ANOVA, ACP' },
-  { k: 'rata', t: 'RATA (Rate-All-That-Apply)', d: 'Marca los descriptores presentes en cada muestra y su intensidad (bajo, medio, alto).',
-    panel: 'Entrenado o semientrenado; también consumidores', muestras: 'De a una, orden de Williams', sale: 'Frecuencias e intensidades, ACP' },
-  { k: 'cata', t: 'CATA con aceptabilidad', d: 'Para consumidores: cuánto les gusta cada muestra y qué términos la describen. Con producto ideal opcional.',
-    panel: 'Consumidores, 50 a 100 o más', muestras: 'De a una, orden de Williams', sale: 'Aceptabilidad, Q de Cochran, mapa, penalidades' },
-  { k: 'flash', t: 'Perfil Flash', d: 'Cada panelista crea sus propios descriptores y ordena todas las muestras juntas, de menos a más.',
-    panel: 'Semientrenado o expertos, 5 a 10', muestras: 'Todas juntas, con letras', sale: 'Mapa de consenso (AFM)' },
-  { k: 'sorting', t: 'Sorting (agrupamiento libre)', d: 'Cada panelista arma grupos con las muestras que le parecen parecidas. Con palabras por grupo opcionales.',
-    panel: 'Cualquiera, 15 a 30 o más', muestras: 'Todas juntas', sale: 'Mapa (MDS, DISTATIS), co-ocurrencias' },
-  { k: 'napping', t: 'Napping (mapeo proyectivo)', d: 'Cada panelista ubica las muestras en una hoja: parecidas cerca, distintas lejos. Con palabras opcionales.',
-    panel: 'Cualquiera, 10 a 30', muestras: 'De a una y después todas en la hoja', sale: 'Mapa de consenso (AFM)' },
-  { k: 'concurso', t: 'Concurso de vinos (ficha OIV-UIOE)', d: 'Cada jurado puntúa cada muestra con la ficha de la OIV (sobre 100): vinos tranquilos, espumosos y de aguja, o bebidas espirituosas.',
-    panel: 'Jurados de 5 a 7 miembros', muestras: 'De a una, mismo orden, número de servicio', sale: 'Nota final, medallas y límite del 30 %' },
-  { k: 'triangular', t: 'Prueba triangular (ISO 4120)', d: '¿Se nota la diferencia? Cada panelista recibe tres muestras, dos iguales y una distinta, y tiene que encontrar la distinta.',
-    panel: 'De 24 a 30 o más (múltiplo de 6)', muestras: 'Tríadas: 3 muestras con códigos', sale: 'Binomial, mínimo de aciertos, similitud' },
-  { k: 'duotrio', t: 'Prueba dúo-trío (ISO 10399)', d: 'Una muestra de referencia y dos con códigos: el panelista marca cuál es igual a la referencia. Simple y rápida, buena con productos que el panel conoce.',
-    panel: '32 a 40 o más', muestras: 'Referencia + 2 muestras con códigos', sale: 'Binomial (p₀ = 1/2), mínimo de aciertos, similitud' },
-  { k: 'tetrada', t: 'Prueba de tétrada', d: 'Cuatro muestras, dos de cada muestra: el panelista forma los dos pares iguales. Detecta la misma diferencia que la triangular con menos panelistas.',
-    panel: 'De 18 a 30 (múltiplo de 6)', muestras: '4 muestras con códigos', sale: 'Binomial (p₀ = 1/3), mínimo de aciertos, similitud' },
-  { k: 'igualdif', t: 'Prueba igual-diferente', d: 'Dos muestras: ¿son iguales o distintas? Cada panelista recibe un par igual y uno distinto. Útil con muestras intensas o que cansan.',
-    panel: '30 o más (múltiplo de 4)', muestras: 'Pares de muestras con códigos', sale: 'Prueba exacta de Fisher (distintas vs iguales)' },
-  { k: 'jar', t: 'Aceptabilidad con JAR', d: 'Consumidores: cuánto les gusta cada muestra (escala de 9 puntos) y, para cada característica, si le falta, está justa o le sobra. Con análisis de penalidades.',
-    panel: 'Consumidores, 60 a 100 o más', muestras: 'De a una, orden de Williams', sale: 'Medias de agrado, distribución JAR, penalidades' },
-  { k: 'tds', t: 'TDS (dominancia temporal de las sensaciones)', d: 'Mientras prueba la muestra, el panelista toca en cada momento la sensación dominante, con un cronómetro. Muestra cómo evoluciona la sensación en la boca.',
-    panel: 'Entrenado o semientrenado, 10 a 20 (también consumidores)', muestras: 'De a una, orden de Williams; hasta 10 atributos', sale: 'Curvas de dominancia con niveles de azar y significación, comparación entre productos' },
-  { k: 'tcata', t: 'TCATA (CATA temporal)', d: 'Mientras prueba la muestra, el panelista marca todo lo que percibe y lo desmarca cuando deja de percibirlo, con un cronómetro.',
-    panel: 'Consumidores o panel, 30 o más', muestras: 'De a una, orden de Williams', sale: 'Curvas de citación, comparación entre productos (Fisher), tabla resumen' },
-  { k: 'formulario', t: 'Cuestionario (como Google Forms)', d: 'Preguntas de opción múltiple, casillas, escalas, cuadrículas, texto, número o fecha, en una o varias páginas. Se responde con un link o un QR.',
-    panel: 'Cualquiera, sin límite de respuestas', muestras: 'No hace falta', sale: 'Resumen con gráficos, respuestas individuales y planilla' },
+const catalogoTecnicas = () => [
+  { k: 'descriptiva', t: tx('QDA (Quantitative Descriptive Analysis)'), d: tx('Cada panelista puntúa la intensidad de cada atributo en una escala continua de 0 a 10.'),
+    panel: tx('Entrenado, 8 a 12'), muestras: tx('De a una, orden de Williams'), sale: tx('Medias, ANOVA, ACP') },
+  { k: 'rata', t: tx('RATA (Rate-All-That-Apply)'), d: tx('Marca los descriptores presentes en cada muestra y su intensidad (bajo, medio, alto).'),
+    panel: tx('Entrenado o semientrenado; también consumidores'), muestras: tx('De a una, orden de Williams'), sale: tx('Frecuencias e intensidades, ACP') },
+  { k: 'cata', t: tx('CATA con aceptabilidad'), d: tx('Para consumidores: cuánto les gusta cada muestra y qué términos la describen. Con producto ideal opcional.'),
+    panel: tx('Consumidores, 50 a 100 o más'), muestras: tx('De a una, orden de Williams'), sale: tx('Aceptabilidad, Q de Cochran, mapa, penalidades') },
+  { k: 'flash', t: tx('Perfil Flash'), d: tx('Cada panelista crea sus propios descriptores y ordena todas las muestras juntas, de menos a más.'),
+    panel: tx('Semientrenado o expertos, 5 a 10'), muestras: tx('Todas juntas, con letras'), sale: tx('Mapa de consenso (AFM)') },
+  { k: 'sorting', t: tx('Sorting (agrupamiento libre)'), d: tx('Cada panelista arma grupos con las muestras que le parecen parecidas. Con palabras por grupo opcionales.'),
+    panel: tx('Cualquiera, 15 a 30 o más'), muestras: tx('Todas juntas'), sale: tx('Mapa (MDS, DISTATIS), co-ocurrencias') },
+  { k: 'napping', t: tx('Napping (mapeo proyectivo)'), d: tx('Cada panelista ubica las muestras en una hoja: parecidas cerca, distintas lejos. Con palabras opcionales.'),
+    panel: tx('Cualquiera, 10 a 30'), muestras: tx('De a una y después todas en la hoja'), sale: tx('Mapa de consenso (AFM)') },
+  { k: 'concurso', t: tx('Concurso de vinos (ficha OIV-UIOE)'), d: tx('Cada jurado puntúa cada muestra con la ficha de la OIV (sobre 100): vinos tranquilos, espumosos y de aguja, o bebidas espirituosas.'),
+    panel: tx('Jurados de 5 a 7 miembros'), muestras: tx('De a una, mismo orden, número de servicio'), sale: tx('Nota final, medallas y límite del 30 %') },
+  { k: 'triangular', t: tx('Prueba triangular (ISO 4120)'), d: tx('¿Se nota la diferencia? Cada panelista recibe tres muestras, dos iguales y una distinta, y tiene que encontrar la distinta.'),
+    panel: tx('De 24 a 30 o más (múltiplo de 6)'), muestras: tx('Tríadas: 3 muestras con códigos'), sale: tx('Binomial, mínimo de aciertos, similitud') },
+  { k: 'duotrio', t: tx('Prueba dúo-trío (ISO 10399)'), d: tx('Una muestra de referencia y dos con códigos: el panelista marca cuál es igual a la referencia. Simple y rápida, buena con productos que el panel conoce.'),
+    panel: tx('32 a 40 o más'), muestras: tx('Referencia + 2 muestras con códigos'), sale: tx('Binomial (p₀ = 1/2), mínimo de aciertos, similitud') },
+  { k: 'tetrada', t: tx('Prueba de tétrada'), d: tx('Cuatro muestras, dos de cada muestra: el panelista forma los dos pares iguales. Detecta la misma diferencia que la triangular con menos panelistas.'),
+    panel: tx('De 18 a 30 (múltiplo de 6)'), muestras: tx('4 muestras con códigos'), sale: tx('Binomial (p₀ = 1/3), mínimo de aciertos, similitud') },
+  { k: 'igualdif', t: tx('Prueba igual-diferente'), d: tx('Dos muestras: ¿son iguales o distintas? Cada panelista recibe un par igual y uno distinto. Útil con muestras intensas o que cansan.'),
+    panel: tx('30 o más (múltiplo de 4)'), muestras: tx('Pares de muestras con códigos'), sale: tx('Prueba exacta de Fisher (distintas vs iguales)') },
+  { k: 'jar', t: tx('Aceptabilidad con JAR'), d: tx('Consumidores: cuánto les gusta cada muestra (escala de 9 puntos) y, para cada característica, si le falta, está justa o le sobra. Con análisis de penalidades.'),
+    panel: tx('Consumidores, 60 a 100 o más'), muestras: tx('De a una, orden de Williams'), sale: tx('Medias de agrado, distribución JAR, penalidades') },
+  { k: 'tds', t: tx('TDS (dominancia temporal de las sensaciones)'), d: tx('Mientras prueba la muestra, el panelista toca en cada momento la sensación dominante, con un cronómetro. Muestra cómo evoluciona la sensación en la boca.'),
+    panel: tx('Entrenado o semientrenado, 10 a 20 (también consumidores)'), muestras: tx('De a una, orden de Williams; hasta 10 atributos'), sale: tx('Curvas de dominancia con niveles de azar y significación, comparación entre productos') },
+  { k: 'tcata', t: tx('TCATA (CATA temporal)'), d: tx('Mientras prueba la muestra, el panelista marca todo lo que percibe y lo desmarca cuando deja de percibirlo, con un cronómetro.'),
+    panel: tx('Consumidores o panel, 30 o más'), muestras: tx('De a una, orden de Williams'), sale: tx('Curvas de citación, comparación entre productos (Fisher), tabla resumen') },
+  { k: 'formulario', t: tx('Cuestionario (como Google Forms)'), d: tx('Preguntas de opción múltiple, casillas, escalas, cuadrículas, texto, número o fecha, en una o varias páginas. Se responde con un link o un QR.'),
+    panel: tx('Cualquiera, sin límite de respuestas'), muestras: tx('No hace falta'), sale: tx('Resumen con gráficos, respuestas individuales y planilla') },
 ];
 
 // logo de cada técnica (SVG propio, en el color de la técnica: usa currentColor)
@@ -2340,19 +2342,19 @@ function ElegirTecnica({ elegir, cancelar }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
-        <h2 className="text-xl font-bold text-gray-800">Nuevo estudio</h2>
-        <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">Cancelar</button>
+        <h2 className="text-xl font-bold text-gray-800">{tx('Nuevo estudio')}</h2>
+        <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">{tx('Cancelar')}</button>
       </div>
-      <p className="text-gray-600 mb-4">¿Qué técnica vas a usar? Pasá el mouse sobre cada una (o tocá la ⓘ) para ver de qué se trata.</p>
+      <p className="text-gray-600 mb-4">{tx('¿Qué técnica vas a usar? Pasá el mouse sobre cada una (o tocá la ⓘ) para ver de qué se trata.')}</p>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pb-40" data-elegir-tecnica>
-        {CATALOGO_TECNICAS.map((x, n) => (
+        {catalogoTecnicas().map((x, n) => (
           <div key={x.k} className="relative group" onMouseLeave={() => info === x.k && setInfo(null)}>
             <button type="button" onClick={() => elegir(x.k)} data-tecnica={x.k} title=""
               className="w-full h-full rounded-2xl border-2 border-gray-200 hover:border-purple-500 hover:shadow-md focus:border-purple-500 outline-none p-4 flex flex-col items-center text-center gap-2 transition bg-white">
               <span className={`w-16 h-16 rounded-2xl grid place-items-center ${TECNICAS[x.k].color}`}><IconoTecnica k={x.k} className="w-10 h-10" /></span>
-              <span className="font-bold text-gray-800 text-sm leading-tight">{TECNICAS[x.k].corto}</span>
+              <span className="font-bold text-gray-800 text-sm leading-tight">{txSiHay(TECNICAS[x.k].corto)}</span>
             </button>
-            <button type="button" onClick={() => setInfo(info === x.k ? null : x.k)} aria-label={`Qué es ${TECNICAS[x.k].corto}`}
+            <button type="button" onClick={() => setInfo(info === x.k ? null : x.k)} aria-label={tx('Qué es {0}', txSiHay(TECNICAS[x.k].corto))}
               className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full text-gray-400 hover:text-purple-700 text-sm leading-none" data-info-tecnica={x.k}>ⓘ</button>
             <div role="tooltip" data-detalle-tecnica={x.k}
               className={`${info === x.k ? 'block' : 'hidden'} group-hover:block group-focus-within:block absolute z-30 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-gray-200 bg-white shadow-xl p-4 text-left pointer-events-none
@@ -2360,9 +2362,9 @@ function ElegirTecnica({ elegir, cancelar }) {
               <p className="font-bold text-gray-800">{x.t}</p>
               <p className="text-sm text-gray-600 mt-1">{x.d}</p>
               <dl className="mt-2 text-xs text-gray-500 space-y-0.5">
-                <div><dt className="inline font-semibold text-gray-600">Panel: </dt><dd className="inline">{x.panel}</dd></div>
-                <div><dt className="inline font-semibold text-gray-600">Muestras: </dt><dd className="inline">{x.muestras}</dd></div>
-                <div><dt className="inline font-semibold text-gray-600">Resultado: </dt><dd className="inline">{x.sale}</dd></div>
+                <div><dt className="inline font-semibold text-gray-600">{tx('Panel:')} </dt><dd className="inline">{x.panel}</dd></div>
+                <div><dt className="inline font-semibold text-gray-600">{tx('Muestras:')} </dt><dd className="inline">{x.muestras}</dd></div>
+                <div><dt className="inline font-semibold text-gray-600">{tx('Resultado:')} </dt><dd className="inline">{x.sale}</dd></div>
               </dl>
             </div>
           </div>))}
@@ -2402,20 +2404,20 @@ function FormConcurso({ creado, cancelar, editar = null, base = null, cambiarTec
   useEffect(() => { setPrev(null); }, [vinosTxt, nJur, porSerie, ficha]);
   const generar = () => {
     setMsg(null);
-    if (!nombre.trim()) return setMsg({ t: 'error', m: 'Poné un nombre al concurso.' });
-    if (vinos.length < 2) return setMsg({ t: 'error', m: 'Cargá al menos 2 muestras.' });
+    if (!nombre.trim()) return setMsg({ t: 'error', m: tx('Poné un nombre al concurso.') });
+    if (vinos.length < 2) return setMsg({ t: 'error', m: tx('Cargá al menos 2 muestras.') });
     const rep = vinos.filter((v, i) => vinos.indexOf(v) !== i);
-    if (rep.length) return setMsg({ t: 'error', m: 'Hay muestras repetidas: ' + [...new Set(rep)].join(', ') + '. Si son productos distintos, agregales algo que las diferencie (marca, lote…).' });
-    if (vinos.some(v => v.includes('|') || v.length > 120)) return setMsg({ t: 'error', m: 'Los nombres no pueden tener el carácter | ni más de 120 caracteres.' });
-    if (vinos.length > 900) return setMsg({ t: 'error', m: 'Máximo 900 muestras (números de servicio de 3 cifras).' });
-    if (!(Number(nJur) >= 1 && Number(nJur) <= 60)) return setMsg({ t: 'error', m: 'La cantidad de jurados tiene que estar entre 1 y 60.' });
-    if (!(Number(porSerie) >= 1 && Number(porSerie) <= 50)) return setMsg({ t: 'error', m: 'Cada serie puede tener entre 1 y 50 muestras.' });
+    if (rep.length) return setMsg({ t: 'error', m: tx('Hay muestras repetidas: ') + [...new Set(rep)].join(', ') + tx('. Si son productos distintos, agregales algo que las diferencie (marca, lote…).') });
+    if (vinos.some(v => v.includes('|') || v.length > 120)) return setMsg({ t: 'error', m: tx('Los nombres no pueden tener el carácter | ni más de 120 caracteres.') });
+    if (vinos.length > 900) return setMsg({ t: 'error', m: tx('Máximo 900 muestras (números de servicio de 3 cifras).') });
+    if (!(Number(nJur) >= 1 && Number(nJur) <= 60)) return setMsg({ t: 'error', m: tx('La cantidad de jurados tiene que estar entre 1 y 60.') });
+    if (!(Number(porSerie) >= 1 && Number(porSerie) <= 50)) return setMsg({ t: 'error', m: tx('Cada serie puede tener entre 1 y 50 muestras.') });
     setPrev(generarDisenoConcurso({ vinos, porSesion: Number(porSerie), nPanelistas: Number(nJur), semilla }));
   };
   const guardar = async () => {
     setOcupado(true); setMsg(null);
     try {
-      if (editar && nResp > 0) { if (!aceptaBorrar) throw new Error('Para guardar los cambios hay que borrar las respuestas.'); await datos.borrarRespuestas(editar.eid); }
+      if (editar && nResp > 0) { if (!aceptaBorrar) throw new Error(tx('Para guardar los cambios hay que borrar las respuestas.')); await datos.borrarRespuestas(editar.eid); }
       const catDe = Object.fromEntries(lineas); const categorias = {};
       prev.sesiones.forEach(s => s.muestras.forEach(m => { if (catDe[m.vino]) categorias[m.codigo] = catDe[m.vino].slice(0, 40); }));
       const campos = {
@@ -2437,75 +2439,75 @@ function FormConcurso({ creado, cancelar, editar = null, base = null, cambiarTec
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold text-gray-800">{editar ? `Editar concurso: ${editar.est.nombre}` : base ? `Duplicar concurso: ${base.est.nombre}` : 'Nuevo concurso de vinos'}</h2>
-        <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">Cancelar</button>
+        <h2 className="text-xl font-bold text-gray-800">{editar ? tx('Editar concurso: {0}', editar.est.nombre) : base ? tx('Duplicar concurso: {0}', base.est.nombre) : tx('Nuevo concurso de vinos')}</h2>
+        <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">{tx('Cancelar')}</button>
       </div>
       {editar && nResp > 0 && (
         <div className="mb-4 rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 space-y-2">
-          <p>⚠️ Este concurso ya tiene <b>{nResp}</b> ficha{nResp === 1 ? '' : 's'} cargada{nResp === 1 ? '' : 's'}. Para guardar cambios en las muestras, la ficha o los jurados hay que borrarlas
+          <p>{tx('⚠️ Este concurso ya tiene')} <b>{nResp}</b> {nResp === 1 ? tx('ficha cargada') : tx('fichas cargadas')}{tx('. Para guardar cambios en las muestras, la ficha o los jurados hay que borrarlas')}
             (descargalas antes en Resultados). Para cambiar solo el nombre o la descripción, usá Configuración.</p>
           <label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={aceptaBorrar} onChange={e => setAceptaBorrar(e.target.checked)} className="w-4 h-4" />
-            Borrar las {nResp} fichas al guardar los cambios</label>
+            {tx('Borrar las')} {nResp} {tx('fichas al guardar los cambios')}</label>
         </div>)}
       <div className="grid lg:grid-cols-5 gap-6">
         <div className="lg:col-span-2 space-y-4">
           <div className="rounded-xl border-2 border-purple-200 bg-purple-50 p-3 flex items-center justify-between gap-2" data-tecnica-elegida="concurso">
-            <span className="text-sm text-gray-600">Técnica: <b className="text-gray-800">Concurso de vinos (ficha OIV-UIOE)</b></span>
-            {cambiarTecnica ? <button type="button" onClick={cambiarTecnica} className="text-sm text-purple-700 hover:underline shrink-0">Cambiar</button> : selectorTecnica}
+            <span className="text-sm text-gray-600">{tx('Técnica:')} <b className="text-gray-800">{tx('Concurso de vinos (ficha OIV-UIOE)')}</b></span>
+            {cambiarTecnica ? <button type="button" onClick={cambiarTecnica} className="text-sm text-purple-700 hover:underline shrink-0">{tx('Cambiar')}</button> : selectorTecnica}
           </div>
           <div>
-            <span className="text-sm font-semibold text-gray-700">¿Qué se evalúa? (define la ficha)</span>
+            <span className="text-sm font-semibold text-gray-700">{tx('¿Qué se evalúa? (define la ficha)')}</span>
             <div className="grid gap-2 mt-1" data-fichas>
               {Object.entries(FICHAS_OIV).map(([k, f]) => (
                 <button key={k} type="button" onClick={() => setFicha(k)} data-ficha={k}
                   className={`text-left rounded-xl border-2 p-3 ${ficha === k ? 'border-purple-600 bg-purple-50' : 'border-gray-200 hover:border-purple-300'}`}>
-                  <p className="font-bold text-gray-800 text-sm">{f.nombre}</p>
-                  <p className="text-xs text-gray-500 mt-0.5">Ficha OIV-UIOE (anexo {f.anexo}) · {f.filas.length} criterios · 100 puntos{k === 'espumosos' ? ' · incluye efervescencia' : k === 'espirituosas' ? ' · incluye tipicidad' : ''}</p>
+                  <p className="font-bold text-gray-800 text-sm">{txSiHay(f.nombre)}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{tx('Ficha OIV-UIOE (anexo {0}) · {1} criterios · 100 puntos', f.anexo, f.filas.length)}{k === 'espumosos' ? tx(' · incluye efervescencia') : k === 'espirituosas' ? tx(' · incluye tipicidad') : ''}</p>
                 </button>))}
             </div>
           </div>
-          <Campo label="Nombre del concurso"><input className={inp} value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Ej: Concurso Vendimia 2026 – Tintos" /></Campo>
-          <Campo label="Descripción (opcional)" ayuda="La ven solo los administradores, no los jurados.">
+          <Campo label={tx('Nombre del concurso')}><input className={inp} value={nombre} onChange={e => setNombre(e.target.value)} placeholder={tx('Ej: Concurso Vendimia 2026 – Tintos')} /></Campo>
+          <Campo label={tx('Descripción (opcional)')} ayuda={tx('La ven solo los administradores, no los jurados.')}>
             <textarea className={inp + ' h-16 text-sm'} value={descripcion} maxLength={2000} onChange={e => setDescripcion(e.target.value)} />
           </Campo>
-          <Campo label={`Muestras inscriptas (${vinos.length})`} ayuda="Una por línea, en el orden en que se van a degustar (la norma pide ordenarlas por categoría, cosecha y azúcar). Opcional: la categoría después de un punto y coma, por ejemplo “Malbec Reserva 2022 ; III-A-21”. Los jurados ven solo el número de servicio y la categoría.">
-            <textarea className={inp + ' h-48 font-mono text-sm'} value={vinosTxt} onChange={e => setVinosTxt(e.target.value)} placeholder={'Bodega A – Malbec 2023 ; III-A-21\nBodega B – Malbec 2022 ; III-A-21\nBodega C – Cabernet 2021 ; III-A-21\n…'} />
+          <Campo label={tx('Muestras inscriptas ({0})', vinos.length)} ayuda={tx('Una por línea, en el orden en que se van a degustar (la norma pide ordenarlas por categoría, cosecha y azúcar). Opcional: la categoría después de un punto y coma, por ejemplo “Malbec Reserva 2022 ; III-A-21”. Los jurados ven solo el número de servicio y la categoría.')}>
+            <textarea className={inp + ' h-48 font-mono text-sm'} value={vinosTxt} onChange={e => setVinosTxt(e.target.value)} placeholder={tx('Bodega A – Malbec 2023 ; III-A-21\nBodega B – Malbec 2022 ; III-A-21\nBodega C – Cabernet 2021 ; III-A-21\n…')} />
           </Campo>
           <div className="grid grid-cols-2 gap-3">
-            <Campo label="Jurados" ayuda="La norma: 7 por jurado, nunca menos de 5."><input type="number" min="1" className={inp} value={nJur} onChange={e => setNJur(e.target.value)} /></Campo>
-            <Campo label="Muestras por serie" ayuda="Series de 15; máximo 45 muestras por día."><input type="number" min="1" max="50" className={inp} value={porSerie} onChange={e => setPorSerie(e.target.value)} /></Campo>
+            <Campo label={tx('Jurados')} ayuda={tx('La norma: 7 por jurado, nunca menos de 5.')}><input type="number" min="1" className={inp} value={nJur} onChange={e => setNJur(e.target.value)} /></Campo>
+            <Campo label={tx('Muestras por serie')} ayuda={tx('Series de 15; máximo 45 muestras por día.')}><input type="number" min="1" max="50" className={inp} value={porSerie} onChange={e => setPorSerie(e.target.value)} /></Campo>
           </div>
           {vinos.length > Number(porSerie) && Number(porSerie) > 0 && (
             <label className="flex items-start gap-2 text-sm text-gray-700" data-en-orden-form>
               <input type="checkbox" checked={enOrden} onChange={e => setEnOrden(e.target.checked)} className="w-4 h-4 mt-0.5" />
-              <span><b>Hacer las series en orden</b>: un jurado no puede empezar la serie 2 sin haber terminado la 1. Se puede cambiar después en Configuración.</span>
+              <span><b>{tx('Hacer las series en orden')}</b>{tx(': un jurado no puede empezar la serie 2 sin haber terminado la 1. Se puede cambiar después en Configuración.')}</span>
             </label>)}
-          {Number(nJur) < 5 && <p className="text-xs text-amber-800">La norma OIV pide al menos 5 jurados (en principio 7). Con menos se puede usar igual, por ejemplo para practicar.</p>}
-          <button onClick={generar} className={btn + ' w-full bg-purple-600 hover:bg-purple-700 text-white'}>Generar vista previa</button>
+          {Number(nJur) < 5 && <p className="text-xs text-amber-800">{tx('La norma OIV pide al menos 5 jurados (en principio 7). Con menos se puede usar igual, por ejemplo para practicar.')}</p>}
+          <button onClick={generar} className={btn + ' w-full bg-purple-600 hover:bg-purple-700 text-white'}>{tx('Generar vista previa')}</button>
           <Mensaje msg={msg}/>
         </div>
         <div className="lg:col-span-3">
           {!prev ? (
             <div className="border-2 border-dashed rounded-xl p-6 text-sm text-gray-600 space-y-2">
-              <p className="font-semibold text-gray-800">Cómo funciona</p>
-              <p>Cada jurado escribe su nombre al entrar y degusta las muestras <b>de a una, en el orden de la lista</b>. Cada muestra tiene un <b>número de servicio</b> de 3 cifras al azar, el mismo para todos: es el que se pone en la botella enfundada.</p>
-              <p>Para cada muestra completa la ficha <b>{fichaSel.nombre}</b>: {fichaSel.filas.length} criterios con 5 casillas, de Excelente a Insuficiente, que suman hasta 100 puntos. Puede marcar <b>“Eliminado por defecto mayor”</b> y dejar observaciones.</p>
-              <p>En Análisis se calcula la nota de cada muestra (promedio de los jurados, descartando las notas que se apartan 7 puntos o más), las medallas (Gran Oro ≥ 92, Oro ≥ 85, Plata ≥ 82, Bronce ≥ 80) y el límite del 30 % de muestras premiadas.</p>
+              <p className="font-semibold text-gray-800">{tx('Cómo funciona')}</p>
+              <p>{tx('Cada jurado escribe su nombre al entrar y degusta las muestras')} <b>{tx('de a una, en el orden de la lista')}</b>{tx('. Cada muestra tiene un')} <b>{tx('número de servicio')}</b> {tx('de 3 cifras al azar, el mismo para todos: es el que se pone en la botella enfundada.')}</p>
+              <p>{tx('Para cada muestra completa la ficha')} <b>{fichaSel.nombre}</b>: {fichaSel.filas.length} {tx('criterios con 5 casillas, de Excelente a Insuficiente, que suman hasta 100 puntos. Puede marcar')} <b>{tx('“Eliminado por defecto mayor”')}</b> {tx('y dejar observaciones.')}</p>
+              <p>{tx('En Análisis se calcula la nota de cada muestra (promedio de los jurados, descartando las notas que se apartan 7 puntos o más), las medallas (Gran Oro ≥ 92, Oro ≥ 85, Plata ≥ 82, Bronce ≥ 80) y el límite del 30 % de muestras premiadas.')}</p>
             </div>
           ) : (
             <div>
-              <p className="text-sm text-gray-700 mb-2"><b>{prev.totalMuestras}</b> muestras en <b>{prev.sesiones.length}</b> serie{prev.sesiones.length === 1 ? '' : 's'} · <b>{nJur}</b> jurados · ficha {fichaSel.nombre}</p>
+              <p className="text-sm text-gray-700 mb-2"><b>{prev.totalMuestras}</b> {tx('muestras en')} <b>{prev.sesiones.length}</b> {tx('serie')}{prev.sesiones.length === 1 ? '' : 's'} · <b>{nJur}</b> {tx('jurados · ficha')} {fichaSel.nombre}</p>
               <div className="space-y-3 max-h-[28rem] overflow-y-auto pr-1" data-vista-previa>
                 {prev.sesiones.map(s => (
                   <div key={s.Sesion} className="border rounded-xl p-3">
-                    <p className="font-semibold text-gray-800 mb-1">Serie {s.Sesion.replace(/^S/, '')} · {s.NMuestras} muestras</p>
+                    <p className="font-semibold text-gray-800 mb-1">{tx('Serie')} {s.Sesion.replace(/^S/, '')} · {s.NMuestras} {tx('muestras')}</p>
                     <table className="text-sm w-full"><tbody>{s.muestras.map((m, i) => (
                       <tr key={m.codigo} className="border-t"><td className="py-1 pr-2 text-gray-400 w-8">{i + 1}º</td><td className="py-1 pr-3 font-bold">{m.codigo}</td><td className="py-1 pr-3">{m.vino}</td><td className="py-1 text-gray-500">{catDe[m.vino] || ''}</td></tr>))}
                     </tbody></table>
                   </div>))}
               </div>
               <button onClick={guardar} disabled={ocupado || (editar && (nResp == null || (nResp > 0 && !aceptaBorrar)))}
-                className={btn + ' w-full mt-3 bg-emerald-600 hover:bg-emerald-700 text-white py-3'}>{ocupado ? 'Guardando…' : editar ? 'Guardar los cambios' : 'Crear y publicar el concurso'}</button>
+                className={btn + ' w-full mt-3 bg-emerald-600 hover:bg-emerald-700 text-white py-3'}>{ocupado ? tx('Guardando…') : editar ? tx('Guardar los cambios') : tx('Crear y publicar el concurso')}</button>
             </div>)}
         </div>
       </div>
@@ -2540,21 +2542,21 @@ function FormTriangular({ creado, cancelar, editar = null, base = null, cambiarT
   useEffect(() => { setPrev(null); }, [paresTxt, nPan]);
   const generar = () => {
     setMsg(null);
-    if (!nombre.trim()) return setMsg({ t: 'error', m: 'Poné un nombre a la prueba.' });
-    if (!pares.length) return setMsg({ t: 'error', m: 'Cargá al menos un par de muestras: “Muestra A ; Muestra B”.' });
+    if (!nombre.trim()) return setMsg({ t: 'error', m: tx('Poné un nombre a la prueba.') });
+    if (!pares.length) return setMsg({ t: 'error', m: tx('Cargá al menos un par de muestras: “Muestra A ; Muestra B”.') });
     const malo = pares.find(p => !p.b || p.a === p.b);
-    if (malo) return setMsg({ t: 'error', m: `En la línea “${malo.a}” faltan las dos muestras separadas por punto y coma (y tienen que ser distintas).` });
-    if (pares.length > 10) return setMsg({ t: 'error', m: 'Como máximo 10 pares por estudio.' });
-    if (pares.some(p => (p.a + p.b).includes('|'))) return setMsg({ t: 'error', m: 'Los nombres no pueden tener el carácter |.' });
+    if (malo) return setMsg({ t: 'error', m: tx('En la línea “{0}” faltan las dos muestras separadas por punto y coma (y tienen que ser distintas).', malo.a) });
+    if (pares.length > 10) return setMsg({ t: 'error', m: tx('Como máximo 10 pares por estudio.') });
+    if (pares.some(p => (p.a + p.b).includes('|'))) return setMsg({ t: 'error', m: tx('Los nombres no pueden tener el carácter |.') });
     const n = Number(nPan);
-    if (!(n >= 2 && n <= 200)) return setMsg({ t: 'error', m: 'La cantidad de panelistas tiene que estar entre 2 y 200.' });
-    if (n * pares.length > 300) return setMsg({ t: 'error', m: 'Demasiadas muestras para códigos de 3 cifras: panelistas × pares tiene que ser 300 o menos.' });
+    if (!(n >= 2 && n <= 200)) return setMsg({ t: 'error', m: tx('La cantidad de panelistas tiene que estar entre 2 y 200.') });
+    if (n * pares.length > 300) return setMsg({ t: 'error', m: tx('Demasiadas muestras para códigos de 3 cifras: panelistas × pares tiene que ser 300 o menos.') });
     setPrev(generarDisenoTriangular({ pares, nPanelistas: n, semilla }));
   };
   const guardar = async () => {
     setOcupado(true); setMsg(null);
     try {
-      if (editar && nResp > 0) { if (!aceptaBorrar) throw new Error('Para guardar los cambios hay que borrar las respuestas.'); await datos.borrarRespuestas(editar.eid); }
+      if (editar && nResp > 0) { if (!aceptaBorrar) throw new Error(tx('Para guardar los cambios hay que borrar las respuestas.')); await datos.borrarRespuestas(editar.eid); }
       const campos = {
         nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000), tecnica: 'triangular',
         atributos: [], estructura: null, escala: 3, ordenAzar: false, sugerencias: [], napping: null, sorting: null, cata: null, concurso: null, ordenFijo: false, codigoAcceso: '',
@@ -2572,66 +2574,66 @@ function FormTriangular({ creado, cancelar, editar = null, base = null, cambiarT
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold text-gray-800">{editar ? `Editar prueba: ${editar.est.nombre}` : base ? `Duplicar prueba: ${base.est.nombre}` : 'Nueva prueba triangular'}</h2>
-        <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">Cancelar</button>
+        <h2 className="text-xl font-bold text-gray-800">{editar ? tx('Editar prueba: {0}', editar.est.nombre) : base ? tx('Duplicar prueba: {0}', base.est.nombre) : tx('Nueva prueba triangular')}</h2>
+        <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">{tx('Cancelar')}</button>
       </div>
       {editar && nResp > 0 && (
         <div className="mb-4 rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 space-y-2">
-          <p>⚠️ Esta prueba ya tiene <b>{nResp}</b> respuesta{nResp === 1 ? '' : 's'}. Para guardar cambios hay que borrarlas (descargalas antes en Resultados).</p>
-          <label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={aceptaBorrar} onChange={e => setAceptaBorrar(e.target.checked)} className="w-4 h-4" /> Borrar las respuestas al guardar</label>
+          <p>{tx('⚠️ Esta prueba ya tiene')} <b>{nResp}</b> {tx('respuesta')}{nResp === 1 ? '' : 's'}. Para guardar cambios hay que borrarlas (descargalas antes en Resultados).</p>
+          <label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={aceptaBorrar} onChange={e => setAceptaBorrar(e.target.checked)} className="w-4 h-4" /> {tx('Borrar las respuestas al guardar')}</label>
         </div>)}
       <div className="grid lg:grid-cols-5 gap-6">
         <div className="lg:col-span-2 space-y-4">
           <div className="rounded-xl border-2 border-purple-200 bg-purple-50 p-3 flex items-center justify-between gap-2" data-tecnica-elegida="triangular">
-            <span className="text-sm text-gray-600">Técnica: <b className="text-gray-800">Prueba triangular (ISO 4120)</b></span>
-            {cambiarTecnica ? <button type="button" onClick={cambiarTecnica} className="text-sm text-purple-700 hover:underline shrink-0">Cambiar</button> : selectorTecnica}
+            <span className="text-sm text-gray-600">{tx('Técnica:')} <b className="text-gray-800">{tx('Prueba triangular (ISO 4120)')}</b></span>
+            {cambiarTecnica ? <button type="button" onClick={cambiarTecnica} className="text-sm text-purple-700 hover:underline shrink-0">{tx('Cambiar')}</button> : selectorTecnica}
           </div>
-          <Campo label="Nombre de la prueba"><input className={inp} value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Ej: Corcho natural vs técnico" /></Campo>
-          <Campo label="Descripción (opcional)" ayuda="La ven solo los administradores.">
+          <Campo label={tx('Nombre de la prueba')}><input className={inp} value={nombre} onChange={e => setNombre(e.target.value)} placeholder={tx('Ej: Corcho natural vs técnico')} /></Campo>
+          <Campo label={tx('Descripción (opcional)')} ayuda={tx('La ven solo los administradores.')}>
             <textarea className={inp + ' h-16 text-sm'} value={descripcion} maxLength={2000} onChange={e => setDescripcion(e.target.value)} /></Campo>
-          <Campo label={`Pares de muestras (${pares.length})`} ayuda="Un par por línea: las dos muestras a comparar, separadas por punto y coma. Cada par es una tríada para cada panelista.">
-            <textarea className={inp + ' h-28 font-mono text-sm'} value={paresTxt} onChange={e => setParesTxt(e.target.value)} placeholder={'Yogur testigo ; Yogur con menos azúcar\nYogur testigo ; Yogur con otro cultivo'} />
+          <Campo label={tx('Pares de muestras ({0})', pares.length)} ayuda={tx('Un par por línea: las dos muestras a comparar, separadas por punto y coma. Cada par es una tríada para cada panelista.')}>
+            <textarea className={inp + ' h-28 font-mono text-sm'} value={paresTxt} onChange={e => setParesTxt(e.target.value)} placeholder={tx('Yogur testigo ; Yogur con menos azúcar\nYogur testigo ; Yogur con otro cultivo')} />
           </Campo>
-          <Campo label="Panelistas" ayuda="Conviene un múltiplo de 6, para que los 6 órdenes de presentación salgan la misma cantidad de veces.">
+          <Campo label={tx('Panelistas')} ayuda={tx('Conviene un múltiplo de 6, para que los 6 órdenes de presentación salgan la misma cantidad de veces.')}>
             <input type="number" min="2" className={inp} value={nPan} onChange={e => setNPan(e.target.value)} /></Campo>
-          {Number(nPan) % 6 !== 0 && <p className="text-xs text-amber-800">Con {nPan} panelistas los órdenes no quedan perfectamente balanceados (lo ideal: {Math.ceil(Number(nPan) / 6) * 6}).</p>}
+          {Number(nPan) % 6 !== 0 && <p className="text-xs text-amber-800">{tx('Con {0} panelistas los órdenes no quedan perfectamente balanceados (lo ideal: {1}).', nPan, Math.ceil(Number(nPan) / 6) * 6)}</p>}
           <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={comentario} onChange={e => setComentario(e.target.checked)} className="w-4 h-4 mt-0.5" />
-            <span>Pedir un comentario opcional: “¿en qué se diferencia?”</span></label>
+            <span>{tx('Pedir un comentario opcional: “¿en qué se diferencia?”')}</span></label>
           <EditorCuestionario valor={cuestionario} cambiar={setCuestionario} />
-          <button onClick={generar} className={btn + ' w-full bg-purple-600 hover:bg-purple-700 text-white'}>Generar vista previa</button>
+          <button onClick={generar} className={btn + ' w-full bg-purple-600 hover:bg-purple-700 text-white'}>{tx('Generar vista previa')}</button>
           <Mensaje msg={msg}/>
         </div>
         <div className="lg:col-span-3 space-y-4">
           {prev ? (
             <div>
-              <p className="text-sm text-gray-700 mb-2"><b>{prev.pares.length}</b> par{prev.pares.length === 1 ? '' : 'es'} · <b>{nPan}</b> panelistas · <b>{prev.diseno.length}</b> muestras con código</p>
+              <p className="text-sm text-gray-700 mb-2"><b>{prev.pares.length}</b> {tx('par')}{prev.pares.length === 1 ? '' : 'es'} · <b>{nPan}</b> {tx('panelistas ·')} <b>{prev.diseno.length}</b> {tx('muestras con código')}</p>
               <div className="space-y-2" data-vista-previa>
                 {prev.pares.map((p, i) => (
                   <div key={i} className="border rounded-xl p-3 text-sm">
-                    <p className="font-semibold text-gray-800">Par {i + 1}: {p.a} <span className="text-gray-400">vs</span> {p.b}</p>
-                    <p className="text-xs text-gray-500 mt-1">Órdenes de presentación: {['AAB', 'ABA', 'BAA', 'ABB', 'BAB', 'BBA'].map(o => `${o} ×${conteo[i][o] || 0}`).join(' · ')}</p>
+                    <p className="font-semibold text-gray-800">{tx('Par')} {i + 1}: {p.a} <span className="text-gray-400">{tx('vs')}</span> {p.b}</p>
+                    <p className="text-xs text-gray-500 mt-1">{tx('Órdenes de presentación:')} {['AAB', 'ABA', 'BAA', 'ABB', 'BAB', 'BBA'].map(o => `${o} ×${conteo[i][o] || 0}`).join(' · ')}</p>
                   </div>))}
               </div>
-              <p className="text-xs text-gray-500 mt-2">A = {prev.pares[0].a}; B = {prev.pares[0].b}. La planilla de servicio dice qué muestra lleva cada código.</p>
+              <p className="text-xs text-gray-500 mt-2">A = {prev.pares[0].a}; B = {prev.pares[0].b}{tx('. La planilla de servicio dice qué muestra lleva cada código.')}</p>
               <button onClick={guardar} disabled={ocupado || (editar && (nResp == null || (nResp > 0 && !aceptaBorrar)))}
-                className={btn + ' w-full mt-3 bg-emerald-600 hover:bg-emerald-700 text-white py-3'}>{ocupado ? 'Guardando…' : editar ? 'Guardar los cambios' : 'Crear y publicar la prueba'}</button>
+                className={btn + ' w-full mt-3 bg-emerald-600 hover:bg-emerald-700 text-white py-3'}>{ocupado ? tx('Guardando…') : editar ? tx('Guardar los cambios') : tx('Crear y publicar la prueba')}</button>
             </div>
           ) : (
             <div className="border-2 border-dashed rounded-xl p-5 text-sm text-gray-600 space-y-2">
-              <p className="font-semibold text-gray-800">Cómo funciona</p>
-              <p>Cada panelista recibe, por cada par, <b>tres muestras con códigos</b>: dos iguales y una distinta. Las prueba en el orden indicado y marca cuál es la distinta (aunque no esté seguro: es elección forzada).</p>
-              <p>Si los productos no se diferencian, acierta por azar 1 de cada 3. El análisis calcula si hubo <b>más aciertos que los esperables por azar</b> (binomial, ISO 4120) y, si no los hubo, hasta qué punto se puede afirmar que son <b>similares</b>.</p>
+              <p className="font-semibold text-gray-800">{tx('Cómo funciona')}</p>
+              <p>{tx('Cada panelista recibe, por cada par,')} <b>{tx('tres muestras con códigos')}</b>{tx(': dos iguales y una distinta. Las prueba en el orden indicado y marca cuál es la distinta (aunque no esté seguro: es elección forzada).')}</p>
+              <p>{tx('Si los productos no se diferencian, acierta por azar 1 de cada 3. El análisis calcula si hubo')} <b>{tx('más aciertos que los esperables por azar')}</b> {tx('(binomial, ISO 4120) y, si no los hubo, hasta qué punto se puede afirmar que son')} <b>{tx('similares')}</b>.</p>
             </div>)}
           <div className="rounded-xl bg-gray-50 border p-4 text-sm" data-calculadora>
-            <p className="font-semibold text-gray-800 mb-2">¿Cuántos panelistas hacen falta?</p>
+            <p className="font-semibold text-gray-800 mb-2">{tx('¿Cuántos panelistas hacen falta?')}</p>
             <div className="flex flex-wrap gap-3 items-center">
               <label>α <select value={calc.alfa} onChange={e => setCalc({ ...calc, alfa: Number(e.target.value) })} className="border rounded px-1 py-0.5 bg-white">{[0.1, 0.05, 0.01].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
               <label>β <select value={calc.beta} onChange={e => setCalc({ ...calc, beta: Number(e.target.value) })} className="border rounded px-1 py-0.5 bg-white">{[0.2, 0.1, 0.05].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
-              <label>Discriminadores (pd) <select value={calc.pd} onChange={e => setCalc({ ...calc, pd: Number(e.target.value) })} className="border rounded px-1 py-0.5 bg-white">{[0.5, 0.4, 0.3, 0.25, 0.2].map(x => <option key={x} value={x}>{Math.round(x * 100)} %</option>)}</select></label>
-              <span>→ <b className="text-lg">{necesarios ?? 'más de 400'}</b> panelistas</span>
+              <label>{tx('Discriminadores (pd)')} <select value={calc.pd} onChange={e => setCalc({ ...calc, pd: Number(e.target.value) })} className="border rounded px-1 py-0.5 bg-white">{[0.5, 0.4, 0.3, 0.25, 0.2].map(x => <option key={x} value={x}>{Math.round(x * 100)} %</option>)}</select></label>
+              <span>→ <b className="text-lg">{necesarios ?? tx('más de 400')}</b> {tx('panelistas')}</span>
             </div>
-            <p className="text-xs text-gray-500 mt-2">α: riesgo de decir que hay diferencia cuando no la hay. β: riesgo de no detectar una diferencia que sí existe, si al menos un {Math.round(calc.pd * 100)} % de las personas la percibe.
-              Para mostrar <b>similitud</b> importa β (y un pd chico); para mostrar <b>diferencia</b>, α.</p>
+            <p className="text-xs text-gray-500 mt-2">{tx('α: riesgo de decir que hay diferencia cuando no la hay. β: riesgo de no detectar una diferencia que sí existe, si al menos un')} {Math.round(calc.pd * 100)} {tx('% de las personas la percibe.')}
+              {' '}{tx('Para mostrar')} <b>{tx('similitud')}</b> {tx('importa β (y un pd chico); para mostrar')} <b>{tx('diferencia')}</b>, α.</p>
           </div>
         </div>
       </div>
@@ -2669,7 +2671,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   const [gusto, setGusto] = useState(F.gusto ?? true);
   const [conIdeal, setConIdeal] = useState(F.conIdeal ?? false);
   const [fijo, setFijo] = useState(F.fijo ?? false);
-  const [prefijo, setPrefijo] = useState(F.prefijo ?? 'Muestra');
+  const [prefijo, setPrefijo] = useState(F.prefijo ?? tx('Muestra'));
   const [durTemp, setDurTemp] = useState(F.durTemp ?? 60);
   const [finTemp, setFinTemp] = useState(F.finTemp ?? null);   // null = lo habitual de la técnica (TDS: lo termina el panelista; TCATA: duración fija)
   const [pideCodigo, setPideCodigo] = useState(false);          // por defecto no se pide código
@@ -2704,33 +2706,33 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   const nSesionesPrev = !juntas && vinos.length && Number(porSesion) > 0 ? tamaniosSesiones(vinos.length * Number(reps || 1), Number(porSesion), parejo).length : 0;
   const puedeRepetir = esRata && !conFijo && nSesionesPrev > 1;
   const conRepetir = puedeRepetir && repetirCodigos;
-  const pref = prefijo.replace(/[|]/g, '').replace(/\s+/g, ' ').trim() || 'Muestra';
+  const pref = prefijo.replace(/[|]/g, '').replace(/\s+/g, ' ').trim() || tx('Muestra');
 
   const generar = () => {
     setMsg(null);
-    if (!nombre.trim()) return setMsg({ t: 'error', m: 'Poné un nombre al estudio.' });
-    if (vinos.length < 1) return setMsg({ t: 'error', m: 'Pegá al menos un producto.' });
-    if (dup.length) return setMsg({ t: 'error', m: 'Hay productos repetidos: ' + [...new Set(dup)].join(', ') });
-    if (vinos.some(v => v.includes('|'))) return setMsg({ t: 'error', m: 'Los nombres de productos no pueden tener el carácter |' });
-    if (!juntas && !atributos.length) return setMsg({ t: 'error', m: 'Agregá al menos un descriptor.' });
-    if (esNap && vinos.length + duplicados.length < 4) return setMsg({ t: 'error', m: 'El Napping necesita al menos 4 muestras para ocupar las dos dimensiones de la hoja.' });
-    if (esSort && vinos.length + duplicados.length < 4) return setMsg({ t: 'error', m: 'El Sorting necesita al menos 4 muestras (lo habitual: de 6 a 20).' });
-    if ((esNap || esSort) && dupMalos.length) return setMsg({ t: 'error', m: 'Estos duplicados no están en la lista de productos: ' + dupMalos.join(', ') });
-    if (esNap && parcial && !focos.length) return setMsg({ t: 'error', m: 'Escribí al menos un foco para el Napping parcial (ej. Aroma).' });
-    if (esFlash && vinos.length < 3) return setMsg({ t: 'error', m: 'El Perfil Flash necesita al menos 3 muestras para ordenar.' });
-    if (esFlash && vinos.length + duplicados.length > 26) return setMsg({ t: 'error', m: 'En Perfil Flash las muestras se codifican con letras: máximo 26 (A–Z), duplicados incluidos.' });
-    if (esFlash && dupMalos.length) return setMsg({ t: 'error', m: 'Estos duplicados no están en la lista de productos: ' + dupMalos.join(', ') });
-    if (!juntas && desc.dup.length) return setMsg({ t: 'error', m: 'Hay descriptores repetidos en el mismo grupo: ' + desc.dup.join(', ') });
-    if (!juntas && desc.malos.length) return setMsg({ t: 'error', m: 'Descriptores con el carácter | o demasiado largos: ' + desc.malos.join(', ') });
-    if (esCata && atributos.some(a => a.toLowerCase() === GUSTO.toLowerCase())) return setMsg({ t: 'error', m: `“${GUSTO}” está reservado para la escala de agrado: usá otro nombre de término.` });
-    if (pideCodigo && normalizarCodigo(codigoNuevo).length < 4) return setMsg({ t: 'error', m: 'El código de acceso tiene que tener al menos 4 letras o números.' });
-    if (esTemp && atributos.length > 20) return setMsg({ t: 'error', m: `En ${TECNICAS[tecnica].corto} los atributos tienen que entrar en una pantalla: máximo 20 (lo habitual es de 6 a 10).` });
-    if (esTemp && !(Number(durTemp) >= 10 && Number(durTemp) <= 600)) return setMsg({ t: 'error', m: 'La duración tiene que estar entre 10 y 600 segundos.' });
-    if (atributos.length > 300) return setMsg({ t: 'error', m: 'Máximo 300 descriptores por estudio.' });
-    if (!juntas && Number(porSesion) > vinos.length) return setMsg({ t: 'error', m: `No puede haber más productos por sesión (${porSesion}) que productos distintos (${vinos.length}): un producto no se repite dentro de una sesión.` });
-    if (conFijo && esNap && vinos.length + duplicados.length > 26) return setMsg({ t: 'error', m: 'Con letras hay un máximo de 26 muestras (A–Z), duplicados incluidos.' });
-    if (conFijo && !esNap && `${pref} ${vinos.length}`.length > 10) return setMsg({ t: 'error', m: `El nombre de las muestras es demasiado largo: “${pref} ${vinos.length}” (máximo 10 caracteres). Usá un prefijo más corto.` });
-    if (vinos.length * reps > 900) return setMsg({ t: 'error', m: 'Demasiadas muestras para códigos de 3 dígitos (máx. 900 productos × repeticiones).' });
+    if (!nombre.trim()) return setMsg({ t: 'error', m: tx('Poné un nombre al estudio.') });
+    if (vinos.length < 1) return setMsg({ t: 'error', m: tx('Pegá al menos un producto.') });
+    if (dup.length) return setMsg({ t: 'error', m: tx('Hay productos repetidos: ') + [...new Set(dup)].join(', ') });
+    if (vinos.some(v => v.includes('|'))) return setMsg({ t: 'error', m: tx('Los nombres de productos no pueden tener el carácter |') });
+    if (!juntas && !atributos.length) return setMsg({ t: 'error', m: tx('Agregá al menos un descriptor.') });
+    if (esNap && vinos.length + duplicados.length < 4) return setMsg({ t: 'error', m: tx('El Napping necesita al menos 4 muestras para ocupar las dos dimensiones de la hoja.') });
+    if (esSort && vinos.length + duplicados.length < 4) return setMsg({ t: 'error', m: tx('El Sorting necesita al menos 4 muestras (lo habitual: de 6 a 20).') });
+    if ((esNap || esSort) && dupMalos.length) return setMsg({ t: 'error', m: tx('Estos duplicados no están en la lista de productos: ') + dupMalos.join(', ') });
+    if (esNap && parcial && !focos.length) return setMsg({ t: 'error', m: tx('Escribí al menos un foco para el Napping parcial (ej. Aroma).') });
+    if (esFlash && vinos.length < 3) return setMsg({ t: 'error', m: tx('El Perfil Flash necesita al menos 3 muestras para ordenar.') });
+    if (esFlash && vinos.length + duplicados.length > 26) return setMsg({ t: 'error', m: tx('En Perfil Flash las muestras se codifican con letras: máximo 26 (A–Z), duplicados incluidos.') });
+    if (esFlash && dupMalos.length) return setMsg({ t: 'error', m: tx('Estos duplicados no están en la lista de productos: ') + dupMalos.join(', ') });
+    if (!juntas && desc.dup.length) return setMsg({ t: 'error', m: tx('Hay descriptores repetidos en el mismo grupo: ') + desc.dup.join(', ') });
+    if (!juntas && desc.malos.length) return setMsg({ t: 'error', m: tx('Descriptores con el carácter | o demasiado largos: ') + desc.malos.join(', ') });
+    if (esCata && atributos.some(a => a.toLowerCase() === GUSTO.toLowerCase())) return setMsg({ t: 'error', m: tx('“{0}” está reservado para la escala de agrado: usá otro nombre de término.', GUSTO) });
+    if (pideCodigo && normalizarCodigo(codigoNuevo).length < 4) return setMsg({ t: 'error', m: tx('El código de acceso tiene que tener al menos 4 letras o números.') });
+    if (esTemp && atributos.length > 20) return setMsg({ t: 'error', m: tx('En {0} los atributos tienen que entrar en una pantalla: máximo 20 (lo habitual es de 6 a 10).', txSiHay(TECNICAS[tecnica].corto)) });
+    if (esTemp && !(Number(durTemp) >= 10 && Number(durTemp) <= 600)) return setMsg({ t: 'error', m: tx('La duración tiene que estar entre 10 y 600 segundos.') });
+    if (atributos.length > 300) return setMsg({ t: 'error', m: tx('Máximo 300 descriptores por estudio.') });
+    if (!juntas && Number(porSesion) > vinos.length) return setMsg({ t: 'error', m: tx('No puede haber más productos por sesión ({0}) que productos distintos ({1}): un producto no se repite dentro de una sesión.', porSesion, vinos.length) });
+    if (conFijo && esNap && vinos.length + duplicados.length > 26) return setMsg({ t: 'error', m: tx('Con letras hay un máximo de 26 muestras (A–Z), duplicados incluidos.') });
+    if (conFijo && !esNap && `${pref} ${vinos.length}`.length > 10) return setMsg({ t: 'error', m: tx('El nombre de las muestras es demasiado largo: “{0} {1}” (máximo 10 caracteres). Usá un prefijo más corto.', pref, vinos.length) });
+    if (vinos.length * reps > 900) return setMsg({ t: 'error', m: tx('Demasiadas muestras para códigos de 3 dígitos (máx. 900 productos × repeticiones).') });
     setPrev(esFlash
       ? generarDisenoFlash({ vinos, reps: Number(reps), duplicados, nPanelistas: Number(nPan), semilla: Number(semilla) })
       : esNap && conFijo
@@ -2747,7 +2749,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   const guardar = async () => {
     setOcupado(true); setMsg(null);
     try {
-      if (editar && nResp > 0) { if (!aceptaBorrar) throw new Error('Para guardar los cambios hay que borrar las respuestas.'); await datos.borrarRespuestas(editar.eid); }
+      if (editar && nResp > 0) { if (!aceptaBorrar) throw new Error(tx('Para guardar los cambios hay que borrar las respuestas.')); await datos.borrarRespuestas(editar.eid); }
       const campos = {
         nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000), tecnica,
         cuestionario: cuestionario && cuestionario.preguntas.length ? cuestionario : null,
@@ -2779,107 +2781,107 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   if (elegirTecnica && !tecnicaElegida) return <ElegirTecnica elegir={elegirTecnica} cancelar={cancelar} />;
   if (tecnica === 'formulario') return <FormFormulario creado={creado} cancelar={cancelar} editar={editar} base={base}
     cambiarTecnica={elegirTecnica ? () => elegirTecnica('') : null}
-    selectorTecnica={<select aria-label="Técnica" value={tecnica} onChange={e => setTecnica(e.target.value)} className="text-sm border border-purple-200 rounded-lg px-2 py-1 bg-white">
-      {CATALOGO_TECNICAS.map(x => <option key={x.k} value={x.k}>{TECNICAS[x.k].corto}</option>)}</select>} />;
+    selectorTecnica={<select aria-label={tx('Técnica')} value={tecnica} onChange={e => setTecnica(e.target.value)} className="text-sm border border-purple-200 rounded-lg px-2 py-1 bg-white">
+      {catalogoTecnicas().map(x => <option key={x.k} value={x.k}>{txSiHay(TECNICAS[x.k].corto)}</option>)}</select>} />;
   if (esDiferencia(tecnica)) return <FormDiferencia tipo={tecnica} creado={creado} cancelar={cancelar} editar={editar} base={base}
     cambiarTecnica={elegirTecnica ? () => elegirTecnica('') : null}
-    selectorTecnica={<select aria-label="Técnica" value={tecnica} onChange={e => setTecnica(e.target.value)} className="text-sm border border-purple-200 rounded-lg px-2 py-1 bg-white">
-      {CATALOGO_TECNICAS.map(x => <option key={x.k} value={x.k}>{TECNICAS[x.k].corto}</option>)}</select>} />;
+    selectorTecnica={<select aria-label={tx('Técnica')} value={tecnica} onChange={e => setTecnica(e.target.value)} className="text-sm border border-purple-200 rounded-lg px-2 py-1 bg-white">
+      {catalogoTecnicas().map(x => <option key={x.k} value={x.k}>{txSiHay(TECNICAS[x.k].corto)}</option>)}</select>} />;
   if (tecnica === 'triangular') return <FormTriangular creado={creado} cancelar={cancelar} editar={editar} base={base}
     cambiarTecnica={elegirTecnica ? () => elegirTecnica('') : null}
-    selectorTecnica={<select aria-label="Técnica" value={tecnica} onChange={e => setTecnica(e.target.value)} className="text-sm border border-purple-200 rounded-lg px-2 py-1 bg-white">
-      {CATALOGO_TECNICAS.map(x => <option key={x.k} value={x.k}>{TECNICAS[x.k].corto}</option>)}</select>} />;
+    selectorTecnica={<select aria-label={tx('Técnica')} value={tecnica} onChange={e => setTecnica(e.target.value)} className="text-sm border border-purple-200 rounded-lg px-2 py-1 bg-white">
+      {catalogoTecnicas().map(x => <option key={x.k} value={x.k}>{txSiHay(TECNICAS[x.k].corto)}</option>)}</select>} />;
   if (tecnica === 'concurso') return <FormConcurso creado={creado} cancelar={cancelar} editar={editar} base={base}
     cambiarTecnica={elegirTecnica ? () => elegirTecnica('') : null}
-    selectorTecnica={<select aria-label="Técnica" value={tecnica} onChange={e => setTecnica(e.target.value)} className="text-sm border border-purple-200 rounded-lg px-2 py-1 bg-white">
-      {CATALOGO_TECNICAS.map(x => <option key={x.k} value={x.k}>{TECNICAS[x.k].corto}</option>)}</select>} />;
+    selectorTecnica={<select aria-label={tx('Técnica')} value={tecnica} onChange={e => setTecnica(e.target.value)} className="text-sm border border-purple-200 rounded-lg px-2 py-1 bg-white">
+      {catalogoTecnicas().map(x => <option key={x.k} value={x.k}>{txSiHay(TECNICAS[x.k].corto)}</option>)}</select>} />;
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold text-gray-800">{editar ? `Editar estudio: ${editar.est.nombre}` : base ? `Duplicar estudio: ${base.est.nombre}` : 'Nuevo estudio'}</h2>
-        <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">Cancelar</button>
+        <h2 className="text-xl font-bold text-gray-800">{editar ? tx('Editar estudio: {0}', editar.est.nombre) : base ? tx('Duplicar estudio: {0}', base.est.nombre) : tx('Nuevo estudio')}</h2>
+        <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">{tx('Cancelar')}</button>
       </div>
-      {base && <p className="mb-4 rounded-lg bg-sky-50 text-sky-900 text-sm p-3">Es una copia de <b>{base.est.nombre}</b> con los mismos productos, descriptores y opciones, <b>sin respuestas</b>.
-        Cambiá el nombre y lo que haga falta, tocá “Generar vista previa” y después “Crear y publicar”. Queda como un estudio aparte, con su propio link y QR; el original no se toca.</p>}
+      {base && <p className="mb-4 rounded-lg bg-sky-50 text-sky-900 text-sm p-3">{tx('Es una copia de')} <b>{base.est.nombre}</b> {tx('con los mismos productos, descriptores y opciones,')} <b>{tx('sin respuestas')}</b>.
+        {tx('Cambiá el nombre y lo que haga falta, tocá “Generar vista previa” y después “Crear y publicar”. Queda como un estudio aparte, con su propio link y QR; el original no se toca.')}</p>}
       {editar && (nResp > 0
         ? <div className="mb-4 rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 space-y-2">
-            <p>⚠️ Este estudio ya tiene <b>{nResp}</b> respuesta{nResp === 1 ? '' : 's'}. Si cambiás productos, descriptores o el diseño, esas respuestas dejan de coincidir,
-              así que <b>para guardar los cambios hay que borrarlas</b> (no se puede deshacer: si las necesitás, descargalas antes en Resultados).
-              Para cambiar solo el nombre o la descripción, usá Configuración: no borra nada.</p>
+            <p>{tx('⚠️ Este estudio ya tiene')} <b>{nResp}</b> {tx('respuesta')}{nResp === 1 ? '' : 's'}{tx('. Si cambiás productos, descriptores o el diseño, esas respuestas dejan de coincidir,')}
+              {' '}{tx('así que')} <b>{tx('para guardar los cambios hay que borrarlas')}</b> {tx('(no se puede deshacer: si las necesitás, descargalas antes en Resultados).')}
+              {' '}{tx('Para cambiar solo el nombre o la descripción, usá Configuración: no borra nada.')}</p>
             <label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={aceptaBorrar} onChange={e => setAceptaBorrar(e.target.checked)} className="w-4 h-4" />
-              Borrar las {nResp} respuestas al guardar los cambios</label>
+              {tx('Borrar las')} {nResp} {tx('respuestas al guardar los cambios')}</label>
           </div>
-        : <p className="mb-4 rounded-lg bg-sky-50 text-sky-900 text-sm p-3">Cambiá lo que necesites, tocá “Generar vista previa” y después “Guardar los cambios”.
-            Se mantienen el link, el código QR, el código de acceso, la carpeta y con quién está compartido. Si cambiás el diseño, la planilla de servicio y los códigos cambian: reimprimila.</p>)}
+        : <p className="mb-4 rounded-lg bg-sky-50 text-sky-900 text-sm p-3">{tx('Cambiá lo que necesites, tocá “Generar vista previa” y después “Guardar los cambios”.')}
+            {' '}{tx('Se mantienen el link, el código QR, el código de acceso, la carpeta y con quién está compartido. Si cambiás el diseño, la planilla de servicio y los códigos cambian: reimprimila.')}</p>)}
       <div className="grid lg:grid-cols-5 gap-6">
         <div className="lg:col-span-2 space-y-4">
           <div className="rounded-xl border-2 border-purple-200 bg-purple-50 p-3" data-tecnica-elegida={tecnica}>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm text-gray-600">Técnica: <b className="text-gray-800">{(CATALOGO_TECNICAS.find(x => x.k === tecnica) || CATALOGO_TECNICAS[0]).t}</b></span>
+              <span className="text-sm text-gray-600">{tx('Técnica:')} <b className="text-gray-800">{(catalogoTecnicas().find(x => x.k === tecnica) || catalogoTecnicas()[0]).t}</b></span>
               {elegirTecnica
-                ? <button type="button" onClick={() => elegirTecnica('')} className="text-sm text-purple-700 hover:underline shrink-0">Cambiar</button>
-                : <select aria-label="Técnica" value={tecnica} onChange={e => { setTecnica(e.target.value); if (e.target.value === 'cata') setOrdenAzar(true); }}
+                ? <button type="button" onClick={() => elegirTecnica('')} className="text-sm text-purple-700 hover:underline shrink-0">{tx('Cambiar')}</button>
+                : <select aria-label={tx('Técnica')} value={tecnica} onChange={e => { setTecnica(e.target.value); if (e.target.value === 'cata') setOrdenAzar(true); }}
                     className="text-sm border border-purple-200 rounded-lg px-2 py-1 bg-white">
-                    {CATALOGO_TECNICAS.map(x => <option key={x.k} value={x.k}>{TECNICAS[x.k].corto}</option>)}
+                    {catalogoTecnicas().map(x => <option key={x.k} value={x.k}>{txSiHay(TECNICAS[x.k].corto)}</option>)}
                   </select>}
             </div>
-            <p className="text-xs text-gray-500 mt-1">{(CATALOGO_TECNICAS.find(x => x.k === tecnica) || CATALOGO_TECNICAS[0]).d}</p>
+            <p className="text-xs text-gray-500 mt-1">{(catalogoTecnicas().find(x => x.k === tecnica) || catalogoTecnicas()[0]).d}</p>
           </div>
-          <Campo label="Nombre del estudio">
-            <input className={inp} value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Ej: Yogures bebibles 2026" />
+          <Campo label={tx('Nombre del estudio')}>
+            <input className={inp} value={nombre} onChange={e => setNombre(e.target.value)} placeholder={tx('Ej: Yogures bebibles 2026')} />
           </Campo>
-          <Campo label="Descripción (opcional)" ayuda="De qué se trata: objetivo, tratamientos, quién evalúa… La ven solo los administradores, no los panelistas.">
+          <Campo label={tx('Descripción (opcional)')} ayuda={tx('De qué se trata: objetivo, tratamientos, quién evalúa… La ven solo los administradores, no los panelistas.')}>
             <textarea className={inp + ' h-20 text-sm'} value={descripcion} maxLength={2000} onChange={e => setDescripcion(e.target.value)}
-              placeholder="Ej: Efecto de reducir el azúcar (0, 15 y 30 %) en un yogur bebible. Panel entrenado de la facultad." />
+              placeholder={tx('Ej: Efecto de reducir el azúcar (0, 15 y 30 %) en un yogur bebible. Panel entrenado de la facultad.')} />
           </Campo>
-          <Campo label={`Productos (${vinos.length})`} ayuda="Uno por línea. Podés pegar una columna desde Excel.">
-            <textarea className={inp + ' h-40 font-mono text-sm'} value={vinosTxt} onChange={e => setVinosTxt(e.target.value)} placeholder={'T1R1\nT1R2\nT2R1\n…'} />
+          <Campo label={tx('Productos ({0})', vinos.length)} ayuda={tx('Uno por línea. Podés pegar una columna desde Excel.')}>
+            <textarea className={inp + ' h-40 font-mono text-sm'} value={vinosTxt} onChange={e => setVinosTxt(e.target.value)} placeholder={tx('T1R1\nT1R2\nT2R1\n…')} />
           </Campo>
           <div className="grid grid-cols-3 gap-3">
-            <Campo label={juntas ? 'Repeticiones (= sesiones)' : 'Repeticiones'}><input type="number" min="1" className={inp} value={reps} onChange={e => setReps(e.target.value)} /></Campo>
+            <Campo label={juntas ? tx('Repeticiones (= sesiones)') : tx('Repeticiones')}><input type="number" min="1" className={inp} value={reps} onChange={e => setReps(e.target.value)} /></Campo>
             {juntas
-              ? <Campo label="Muestras por sesión"><input disabled className={inp + ' bg-gray-100'} value={(vinos.length + duplicados.length) || '—'} /></Campo>
-              : <Campo label="Productos por sesión"><input type="number" min="1" className={inp} value={porSesion} onChange={e => setPorSesion(e.target.value)} /></Campo>}
-            <Campo label="Panelistas"><input type="number" min="1" className={inp} value={nPan} onChange={e => setNPan(e.target.value)} /></Campo>
+              ? <Campo label={tx('Muestras por sesión')}><input disabled className={inp + ' bg-gray-100'} value={(vinos.length + duplicados.length) || '—'} /></Campo>
+              : <Campo label={tx('Productos por sesión')}><input type="number" min="1" className={inp} value={porSesion} onChange={e => setPorSesion(e.target.value)} /></Campo>}
+            <Campo label={tx('Panelistas')}><input type="number" min="1" className={inp} value={nPan} onChange={e => setNPan(e.target.value)} /></Campo>
           </div>
           {esCata && (
             <div className="space-y-3">
               <div className="text-sm bg-sky-50 text-sky-900 rounded-lg p-3 space-y-1">
-                <p>Cada consumidor prueba las muestras <b>de a una</b>, en orden balanceado (Williams). Para cada una indica primero
-                  <b> cuánto le gusta</b> (escala hedónica de 9 puntos) y después marca <b>todos los términos</b> que la describen.</p>
-                <p>Lo habitual: una sola sesión con todas las muestras, 1 repetición, 10–40 términos simples (de un estudio previo o de la bibliografía)
-                  y al menos 50–100 consumidores. Conviene sortear el orden de los términos para cada consumidor.</p>
+                <p>{tx('Cada consumidor prueba las muestras')} <b>{tx('de a una')}</b>{tx(', en orden balanceado (Williams). Para cada una indica primero')}
+                  <b> {tx('cuánto le gusta')}</b> {tx('(escala hedónica de 9 puntos) y después marca')} <b>{tx('todos los términos')}</b> {tx('que la describen.')}</p>
+                <p>{tx('Lo habitual: una sola sesión con todas las muestras, 1 repetición, 10–40 términos simples (de un estudio previo o de la bibliografía)')}
+                  {' '}{tx('y al menos 50–100 consumidores. Conviene sortear el orden de los términos para cada consumidor.')}</p>
               </div>
               <label className="flex items-start gap-2 text-sm text-gray-700">
                 <input type="checkbox" checked={gusto} onChange={e => setGusto(e.target.checked)} className="w-4 h-4 mt-0.5" />
-                <span>Preguntar cuánto le gusta cada muestra (escala hedónica de 9 puntos). Necesario para el análisis de penalidades.</span>
+                <span>{tx('Preguntar cuánto le gusta cada muestra (escala hedónica de 9 puntos). Necesario para el análisis de penalidades.')}</span>
               </label>
               <label className="flex items-start gap-2 text-sm text-gray-700">
                 <input type="checkbox" checked={conIdeal} onChange={e => setConIdeal(e.target.checked)} className="w-4 h-4 mt-0.5" />
-                <span>Al final, preguntar por el <b>producto ideal</b> (mismos términos, una sola vez). Permite ver qué le falta o le sobra a cada muestra (penalidades con ideal).</span>
+                <span>{tx('Al final, preguntar por el')} <b>{tx('producto ideal')}</b> {tx('(mismos términos, una sola vez). Permite ver qué le falta o le sobra a cada muestra (penalidades con ideal).')}</span>
               </label>
             </div>
           )}
           {esFlash && (
             <div className="text-sm bg-amber-50 text-amber-900 rounded-lg p-3 space-y-1">
-              <p>Cada panelista recibe <b>todas las muestras juntas</b>, marcadas con <b>letras</b> (A, B, C…): son más fáciles de reportar
-                que los números de 3 cifras. Las letras se sortean entre los vinos y son <b>las mismas para todos</b>. No se usa Williams.</p>
-              <p>Cada repetición es una sesión con otro sorteo de letras (lo habitual es 1). Se recomiendan al menos 4–5 panelistas.</p>
-              {Number(nPan) < 4 && <p className="font-semibold text-red-700">Con menos de 4 panelistas el mapa de consenso es poco estable.</p>}
+              <p>{tx('Cada panelista recibe')} <b>{tx('todas las muestras juntas')}</b>{tx(', marcadas con')} <b>{tx('letras')}</b> {tx('(A, B, C…): son más fáciles de reportar')}
+                {' '}{tx('que los números de 3 cifras. Las letras se sortean entre los productos y son')} <b>{tx('las mismas para todos')}</b>{tx('. No se usa Williams.')}</p>
+              <p>{tx('Cada repetición es una sesión con otro sorteo de letras (lo habitual es 1). Se recomiendan al menos 4–5 panelistas.')}</p>
+              {Number(nPan) < 4 && <p className="font-semibold text-red-700">{tx('Con menos de 4 panelistas el mapa de consenso es poco estable.')}</p>}
             </div>
           )}
           {esSort && (
             <div className="space-y-3">
               <div className="text-sm bg-violet-50 text-violet-900 rounded-lg p-3 space-y-1">
-                <p>Cada panelista recibe <b>todas las muestras juntas</b> (códigos de 3 cifras; un orden de cata sugerido, balanceado con Williams) y arma
-                  <b> grupos de muestras parecidas</b> con el criterio que quiera: no todas juntas ni cada una sola. Después puede describir cada grupo con palabras.</p>
-                <p>Sirve con panelistas entrenados o con consumidores, y con muchas muestras (lo habitual: 6–20). Se recomiendan al menos 15–20 panelistas; una sola sesión.</p>
+                <p>{tx('Cada panelista recibe')} <b>{tx('todas las muestras juntas')}</b> {tx('(códigos de 3 cifras; un orden de cata sugerido, balanceado con Williams) y arma')}
+                  <b> {tx('grupos de muestras parecidas')}</b> {tx('con el criterio que quiera: no todas juntas ni cada una sola. Después puede describir cada grupo con palabras.')}</p>
+                <p>{tx('Sirve con panelistas entrenados o con consumidores, y con muchas muestras (lo habitual: 6–20). Se recomiendan al menos 15–20 panelistas; una sola sesión.')}</p>
               </div>
-              <Campo label="Palabras para cada grupo" ayuda="Después de agrupar, el panelista describe cada grupo (sorting descriptivo). Ayuda mucho a interpretar el mapa.">
+              <Campo label={tx('Palabras para cada grupo')} ayuda={tx('Después de agrupar, el panelista describe cada grupo (sorting descriptivo). Ayuda mucho a interpretar el mapa.')}>
                 <select className={inp} value={palabras} onChange={e => setPalabras(e.target.value)}>
-                  <option value="opcional">Opcionales</option>
-                  <option value="obligatorio">Obligatorias (al menos una por grupo)</option>
-                  <option value="no">Sin palabras (solo agrupar)</option>
+                  <option value="opcional">{tx('Opcionales')}</option>
+                  <option value="obligatorio">{tx('Obligatorias (al menos una por grupo)')}</option>
+                  <option value="no">{tx('Sin palabras (solo agrupar)')}</option>
                 </select>
               </Campo>
             </div>
@@ -2887,19 +2889,19 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
           {esNap && (
             <div className="space-y-3">
               <div className="text-sm bg-emerald-50 text-emerald-900 rounded-lg p-3 space-y-1">
-                <p>Cada panelista prueba las muestras <b>de a una</b>, en un orden balanceado (Williams), y las ubica en una hoja:
-                  las que le parecen parecidas, <b>cerca</b>; las distintas, <b>lejos</b>. El criterio lo decide él. Se registran las coordenadas (cm).</p>
-                <p>Lo habitual es una sola sesión (evaluación espontánea). Mínimo 4 muestras; en la bibliografía, de 8 a 80 panelistas.</p>
+                <p>{tx('Cada panelista prueba las muestras')} <b>{tx('de a una')}</b>{tx(', en un orden balanceado (Williams), y las ubica en una hoja:')}
+                  {' '}{tx('las que le parecen parecidas,')} <b>{tx('cerca')}</b>{tx('; las distintas,')} <b>{tx('lejos')}</b>{tx('. El criterio lo decide él. Se registran las coordenadas (cm).')}</p>
+                <p>{tx('Lo habitual es una sola sesión (evaluación espontánea). Mínimo 4 muestras; en la bibliografía, de 8 a 80 panelistas.')}</p>
               </div>
-              <Campo label="Hoja" ayuda="La forma influye en cómo se ubican las muestras: en la rectangular se tiende a dar más importancia a la dirección horizontal. Sin ejes ni escalas, para una evaluación más holística.">
+              <Campo label={tx('Hoja')} ayuda={tx('La forma influye en cómo se ubican las muestras: en la rectangular se tiende a dar más importancia a la dirección horizontal. Sin ejes ni escalas, para una evaluación más holística.')}>
                 <select className={inp} value={hoja} onChange={e => setHoja(e.target.value)}>
-                  {Object.entries(HOJAS).map(([k, h]) => <option key={k} value={k}>{h.nombre}</option>)}
+                  {Object.entries(HOJAS).map(([k, h]) => <option key={k} value={k}>{txSiHay(h.nombre)}</option>)}
                 </select>
               </Campo>
               <div>
-                <span className="text-sm font-semibold text-gray-700">Tipo de Napping</span>
+                <span className="text-sm font-semibold text-gray-700">{tx('Tipo de Napping')}</span>
                 <div className="grid grid-cols-2 gap-2 mt-1">
-                  {[[false, 'Global', 'El panelista decide su propio criterio.'], [true, 'Parcial', 'Una hoja por foco (ej. aspecto, aroma, boca), una después de la otra.']].map(([v, t, d]) => (
+                  {[[false, tx('Global'), tx('El panelista decide su propio criterio.')], [true, tx('Parcial'), tx('Una hoja por foco (ej. aspecto, aroma, boca), una después de la otra.')]].map(([v, t, d]) => (
                     <button key={t} type="button" onClick={() => setParcial(v)}
                       className={`text-left rounded-xl border-2 p-2 ${parcial === v ? 'border-emerald-600 bg-emerald-50' : 'border-gray-200'}`}>
                       <p className="font-bold text-sm">{t}</p><p className="text-xs text-gray-500">{d}</p>
@@ -2907,60 +2909,60 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
                 </div>
               </div>
               {parcial && (
-                <Campo label={`Focos (${focos.length})`} ayuda="Uno por línea (máximo 6). Cada foco es una hoja aparte en la misma sesión.">
+                <Campo label={tx('Focos ({0})', focos.length)} ayuda={tx('Uno por línea (máximo 6). Cada foco es una hoja aparte en la misma sesión.')}>
                   <textarea className={inp + ' h-20 text-sm'} value={focosTxt} onChange={e => setFocosTxt(e.target.value)} />
                 </Campo>
               )}
-              <Campo label="Palabras para cada muestra (Ultra Flash Profile)" ayuda="Después de ubicar las muestras, el panelista escribe algunas palabras que describan cada una.">
+              <Campo label={tx('Palabras para cada muestra (Ultra Flash Profile)')} ayuda={tx('Después de ubicar las muestras, el panelista escribe algunas palabras que describan cada una.')}>
                 <select className={inp} value={palabras} onChange={e => setPalabras(e.target.value)}>
-                  <option value="opcional">Opcionales</option>
-                  <option value="obligatorio">Obligatorias (al menos una por muestra)</option>
-                  <option value="no">Sin palabras (solo ubicar)</option>
+                  <option value="opcional">{tx('Opcionales')}</option>
+                  <option value="obligatorio">{tx('Obligatorias (al menos una por muestra)')}</option>
+                  <option value="no">{tx('Sin palabras (solo ubicar)')}</option>
                 </select>
               </Campo>
             </div>
           )}
           {juntas && (
-            <Campo label={`Duplicados (opcional) · ${duplicados.length}`}
-              ayuda="Productos que se sirven dos veces en la misma sesión, con otra letra, para mirar la repetibilidad en el mapa. Pocos, y el panelista no debe saberlo. Uno por línea, con el mismo nombre que en la lista de productos.">
+            <Campo label={tx('Duplicados (opcional) · {0}', duplicados.length)}
+              ayuda={tx('Productos que se sirven dos veces en la misma sesión, con otra letra, para mirar la repetibilidad en el mapa. Pocos, y el panelista no debe saberlo. Uno por línea, con el mismo nombre que en la lista de productos.')}>
               <textarea className={inp + ' h-16 text-sm'} value={dupTxt} onChange={e => setDupTxt(e.target.value)} />
-              {dupMalos.length > 0 && <span className="block text-xs text-red-600 mt-1">No están en la lista de productos: {dupMalos.join(', ')}</span>}
+              {dupMalos.length > 0 && <span className="block text-xs text-red-600 mt-1">{tx('No están en la lista de productos:')} {dupMalos.join(', ')}</span>}
             </Campo>
           )}
           {!juntas && vinos.length > 0 && Number(reps) > 0 && Number(porSesion) > 0 && (
             <p className="text-sm bg-purple-50 text-purple-900 rounded-lg p-3">
-              {vinos.length} productos × {reps} repeticiones = <b>{vinos.length * reps} muestras</b> →{' '}
-              <b>{tamaniosSesiones(vinos.length * reps, Number(porSesion), parejo).length} sesiones</b>{' '}
+              {tx('{0} productos × {1} repeticiones =', vinos.length, reps)} <b>{vinos.length * reps} {tx('muestras')}</b> →{' '}
+              <b>{tamaniosSesiones(vinos.length * reps, Number(porSesion), parejo).length} {tx('sesiones')}</b>{' '}
               ({tamaniosSesiones(vinos.length * reps, Number(porSesion), parejo).join(' + ')})
             </p>
           )}
           {!juntas && <label className="flex items-center gap-2 text-sm text-gray-700">
             <input type="checkbox" checked={parejo} onChange={e => setParejo(e.target.checked)} className="w-4 h-4" />
-            Repartir parejo entre sesiones (ej. 24 muestras de a 7 → 6+6+6+6 en vez de 7+7+7+3)
+            {tx('Repartir parejo entre sesiones (ej. 24 muestras de a 7 → 6+6+6+6 en vez de 7+7+7+3)')}
           </label>}
           {(juntas ? Number(reps) : nSesionesPrev) > 1 && (
             <label className="flex items-start gap-2 text-sm text-gray-700 rounded-lg px-3" data-en-orden-form>
               <input type="checkbox" checked={enOrden} onChange={e => setEnOrden(e.target.checked)} className="w-4 h-4 mt-0.5" />
-              <span><b>Hacer las sesiones en orden</b>: un panelista no puede empezar la sesión 2 sin haber terminado la 1, y así. Se puede cambiar después en Configuración.</span>
+              <span><b>{tx('Hacer las sesiones en orden')}</b>{tx(': un panelista no puede empezar la sesión 2 sin haber terminado la 1, y así. Se puede cambiar después en Configuración.')}</span>
             </label>)}
           {esRata && !conFijo && (
             <label className="flex items-start gap-2 text-sm text-gray-700 rounded-lg p-3" data-pide-nombre>
               <input type="checkbox" checked={pideNombre} onChange={e => setPideNombre(e.target.checked)} className="w-4 h-4 mt-0.5" />
-              <span><b>Los panelistas escriben su nombre</b> en vez de elegir un número. El diseño sigue siendo de Williams: cada nombre ocupa un lugar libre (V1, V2…) con su propio orden.
-                {pideNombre && <span className="block text-xs text-gray-500 mt-1">Para que quede balanceado, poné en “Panelistas” la cantidad de personas que van a participar.</span>}</span>
+              <span><b>{tx('Los panelistas escriben su nombre')}</b> {tx('en vez de elegir un número. El diseño sigue siendo de Williams: cada nombre ocupa un lugar libre (V1, V2…) con su propio orden.')}
+                {pideNombre && <span className="block text-xs text-gray-500 mt-1">{tx('Para que quede balanceado, poné en “Panelistas” la cantidad de personas que van a participar.')}</span>}</span>
             </label>)}
           {puedeRepetir && (
             <div className={`rounded-lg p-3 ${repetirCodigos ? 'bg-amber-50 border border-amber-200' : ''}`} data-repetir-codigos>
               <label className="flex items-start gap-2 text-sm text-gray-700">
                 <input type="checkbox" checked={repetirCodigos} onChange={e => setRepetirCodigos(e.target.checked)} className="w-4 h-4 mt-0.5" />
-                <span><b>Repetir los códigos en todas las sesiones</b> (se usan las mismas muestras): todas las sesiones usan el mismo juego de códigos de 3 cifras.
-                  Un vino que se repite conserva su código; los vinos nuevos toman los códigos libres.</span>
+                <span><b>{tx('Repetir los códigos en todas las sesiones')}</b> {tx('(se usan las mismas muestras): todas las sesiones usan el mismo juego de códigos de 3 cifras.')}
+                  {' '}{tx('Un producto que se repite conserva su código; los productos nuevos toman los códigos libres.')}</span>
               </label>
               {repetirCodigos && <div className="mt-2 ml-6 text-xs text-amber-800 space-y-1">
-                {Number(reps) > 1 && <p>Con repeticiones, el panelista sabe que la misma muestra es el mismo producto que en la sesión anterior y puede tender a repetir el puntaje:
-                  sirve para fines prácticos o didácticos, pero la repetibilidad del panel va a quedar sobrestimada.</p>}
-                {vinos.length > Math.max(1, Number(porSesion)) && <p>Como no todos los productos entran en una sesión, un mismo código puede corresponder a productos distintos en distintas sesiones:
-                  en los resultados, el vino se identifica por la sesión y el código (o por la columna NombreProducto).</p>}
+                {Number(reps) > 1 && <p>{tx('Con repeticiones, el panelista sabe que la misma muestra es el mismo producto que en la sesión anterior y puede tender a repetir el puntaje:')}
+                  {' '}{tx('sirve para fines prácticos o didácticos, pero la repetibilidad del panel va a quedar sobrestimada.')}</p>}
+                {vinos.length > Math.max(1, Number(porSesion)) && <p>{tx('Como no todos los productos entran en una sesión, un mismo código puede corresponder a productos distintos en distintas sesiones:')}
+                  {' '}{tx('en los resultados, el producto se identifica por la sesión y el código (o por la columna NombreProducto).')}</p>}
               </div>}
             </div>)}
           {(!juntas || esNap) && (
@@ -2968,119 +2970,119 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
               <label className="flex items-start gap-2 text-sm text-gray-700">
                 <input type="checkbox" checked={fijo} onChange={e => setFijo(e.target.checked)} className="w-4 h-4 mt-0.5" />
                 {esNap
-                  ? <span><b>Mismo orden para todos, con letras</b> (uso didáctico): sin diseño de Williams; todos prueban las muestras en el orden de la lista,
-                      identificadas con letras como en el Perfil Flash: A = el primer vino de la lista, B = el segundo… (los duplicados, al final).
-                      Cada panelista <b>escribe su nombre</b> al entrar, en vez de elegir un número.</span>
-                  : <span><b>Mismo orden para todos, sin códigos</b> (uso didáctico): sin diseño de Williams; todos prueban los productos en el orden de la lista
-                      y los ven como “{pref} 1”, “{pref} 2”… La app pasa de uno al siguiente al enviar. Cada panelista <b>escribe su nombre</b> al entrar, en vez de elegir un número.</span>}
+                  ? <span><b>{tx('Mismo orden para todos, con letras')}</b> {tx('(uso didáctico): sin diseño de Williams; todos prueban las muestras en el orden de la lista,')}
+                      {' '}{tx('identificadas con letras como en el Perfil Flash: A = el primer producto de la lista, B = el segundo… (los duplicados, al final).')}
+                      {tx('Cada panelista')} <b>{tx('escribe su nombre')}</b> {tx('al entrar, en vez de elegir un número.')}</span>
+                  : <span><b>{tx('Mismo orden para todos, sin códigos')}</b> {tx('(uso didáctico): sin diseño de Williams; todos prueban los productos en el orden de la lista')}
+                      {' '}{tx('y los ven como “{0} 1”, “{0} 2”… La app pasa de uno al siguiente al enviar. Cada panelista', pref)} <b>{tx('escribe su nombre')}</b> {tx('al entrar, en vez de elegir un número.')}</span>}
               </label>
-              {fijo && <p className="mt-2 ml-6 text-xs text-amber-800">En “Panelistas” poné la cantidad máxima de personas que pueden anotarse (por ejemplo, los alumnos del curso): cada nombre ocupa un lugar.</p>}
-              {fijo && esNap && <p className="mt-2 ml-6 text-xs text-amber-800">Sin orden balanceado ni códigos al azar, el mapa puede tener efectos de orden y de expectativa:
-                sirve para enseñar la técnica o para practicar, no para conclusiones sobre los vinos.</p>}
+              {fijo && <p className="mt-2 ml-6 text-xs text-amber-800">{tx('En “Panelistas” poné la cantidad máxima de personas que pueden anotarse (por ejemplo, los alumnos del curso): cada nombre ocupa un lugar.')}</p>}
+              {fijo && esNap && <p className="mt-2 ml-6 text-xs text-amber-800">{tx('Sin orden balanceado ni códigos al azar, el mapa puede tener efectos de orden y de expectativa:')}
+                {' '}{tx('sirve para enseñar la técnica o para practicar, no para conclusiones sobre los productos.')}</p>}
               {fijo && !esNap && (
                 <div className="mt-2 ml-6 space-y-2">
-                  <label className="flex items-center gap-2 text-sm text-gray-700">Nombre de las muestras
+                  <label className="flex items-center gap-2 text-sm text-gray-700">{tx('Nombre de las muestras')}
                     <input className="border-2 border-gray-200 rounded-lg px-2 py-1 w-28" value={prefijo} maxLength={7} onChange={e => setPrefijo(e.target.value)} />
                     <span className="text-gray-500">→ {pref} 1, {pref} 2…</span></label>
-                  <p className="text-xs text-amber-800">Sin orden balanceado ni códigos ciegos, los resultados pueden tener efectos de orden y de expectativa:
-                    sirve para enseñar la técnica o para practicar, no para conclusiones sobre los vinos.</p>
+                  <p className="text-xs text-amber-800">{tx('Sin orden balanceado ni códigos ciegos, los resultados pueden tener efectos de orden y de expectativa:')}
+                    {' '}{tx('sirve para enseñar la técnica o para practicar, no para conclusiones sobre los productos.')}</p>
                 </div>)}
             </div>
           )}
-          {!conFijo && <Campo label="Semilla" ayuda={esFlash ? 'Con la misma semilla y los mismos datos se obtiene el mismo sorteo de letras.' : 'Con la misma semilla y los mismos datos se obtiene exactamente el mismo diseño.'}>
+          {!conFijo && <Campo label={tx('Semilla')} ayuda={esFlash ? tx('Con la misma semilla y los mismos datos se obtiene el mismo sorteo de letras.') : tx('Con la misma semilla y los mismos datos se obtiene exactamente el mismo diseño.')}>
             <input type="number" className={inp} value={semilla} onChange={e => setSemilla(e.target.value)} />
           </Campo>}
           {esNap || esSort
-            ? (palabras !== 'no' && <Campo label={`Lista de ayuda para las palabras (opcional) · ${nIdeas} términos`}
-                ayuda={<>El panelista la puede desplegar y tocar los términos que le sirvan. Uno por línea; se pueden agrupar con <code># Aroma</code>…
-                  Con consumidores, una lista puede sesgar las respuestas.</>}>
-                <textarea className={inp + ' h-24 text-sm font-mono'} value={sugTxt} onChange={e => setSugTxt(e.target.value)} placeholder={'# Aroma\nFrutado\nAmaderado\n# Boca\nÁcido\nSuave'} />
+            ? (palabras !== 'no' && <Campo label={tx('Lista de ayuda para las palabras (opcional) · {0} términos', nIdeas)}
+                ayuda={<>{tx('El panelista la puede desplegar y tocar los términos que le sirvan. Uno por línea; se pueden agrupar con')} <code>{tx('# Aroma')}</code>…
+                  {tx('Con consumidores, una lista puede sesgar las respuestas.')}</>}>
+                <textarea className={inp + ' h-24 text-sm font-mono'} value={sugTxt} onChange={e => setSugTxt(e.target.value)} placeholder={tx('# Aroma\nFrutado\nAmaderado\n# Boca\nÁcido\nSuave')} />
               </Campo>)
             : esFlash
-            ? <Campo label={`Lista de ayuda (opcional) · ${nIdeas} términos`}
-                ayuda={<>Los descriptores los crea cada panelista. Si querés, cargá una lista de ayuda (de la bibliografía, una rueda de aromas o una sesión previa):
-                  el panelista la puede desplegar y tocar los términos que le sirvan. Uno por línea; podés agruparlos por modalidad con <code># Aroma</code>, <code># Boca</code>…
+            ? <Campo label={tx('Lista de ayuda (opcional) · {0} términos', nIdeas)}
+                ayuda={<>{tx('Los descriptores los crea cada panelista. Si querés, cargá una lista de ayuda (de la bibliografía, una rueda de aromas o una sesión previa):')}
+                  {' '}{tx('el panelista la puede desplegar y tocar los términos que le sirvan. Uno por línea; podés agruparlos por modalidad con')} <code>{tx('# Aroma')}</code>, <code>{tx('# Boca')}</code>…
                   (se muestran en orden alfabético). Con consumidores, tené en cuenta que una lista puede sesgar las respuestas.</>}>
-                <textarea className={inp + ' h-32 text-sm font-mono'} value={sugTxt} onChange={e => setSugTxt(e.target.value)} placeholder={'# Aroma\nFrutos rojos\nVainilla\n# Boca\nAstringencia'} />
+                <textarea className={inp + ' h-32 text-sm font-mono'} value={sugTxt} onChange={e => setSugTxt(e.target.value)} placeholder={tx('# Aroma\nFrutos rojos\nVainilla\n# Boca\nAstringencia')} />
               </Campo>
             : <>
-          <Campo label={`${esRata ? 'Descriptores' : esCata ? 'Términos' : tecnica === 'jar' ? 'Características JAR' : 'Atributos'} (${atributos.length})`}
-            ayuda={<>Uno por línea. Opcional: agrupá con títulos — <code># Aroma</code> para la modalidad y <code>## Cítricos</code> para una categoría.
-              Si un descriptor se repite en distintos grupos (ej. Limón en Aroma y en Sabor) la columna se llama “Aroma: Limón”.</>}>
+          <Campo label={tx(esRata ? 'Descriptores ({0})' : esCata ? 'Términos ({0})' : tecnica === 'jar' ? 'Características JAR ({0})' : 'Atributos ({0})', atributos.length)}
+            ayuda={<>{tx('Uno por línea. Opcional: agrupá con títulos —')} <code>{tx('# Aroma')}</code> {tx('para la modalidad y')} <code>{tx('## Cítricos')}</code> {tx('para una categoría.')}
+              {' '}{tx('Si un descriptor se repite en distintos grupos (ej. Limón en Aroma y en Sabor) la columna se llama “Aroma: Limón”.')}</>}>
             <textarea className={inp + ' h-56 text-sm font-mono'} value={atrTxt} onChange={e => setAtrTxt(e.target.value)}
-              placeholder={'# Aroma\n## Frutal\nFrutos rojos\nCiruela\n## Especiado\nPimienta\n# Boca\nAcidez\nAmargor\nAstringencia'} />
+              placeholder={tx('# Aroma\n## Frutal\nFrutos rojos\nCiruela\n## Especiado\nPimienta\n# Boca\nAcidez\nAmargor\nAstringencia')} />
           </Campo>
           {esTemp && (
             <div className="rounded-lg border border-gray-200 p-3 space-y-2 text-sm" data-opciones-temporal>
-              <p className="font-semibold text-gray-700">Tiempo de cada muestra</p>
-              {tecnica === 'tds' && atributos.length > 10 && <p className="text-amber-700 text-xs">En TDS se recomiendan hasta 10 atributos: con más, cuesta elegir el dominante a tiempo.</p>}
-              <label className="flex items-center gap-2">Duración {finT === 'fijo' ? '' : 'máxima'}
-                <input type="number" min={10} max={600} value={durTemp} onChange={e => setDurTemp(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1 w-24" /> segundos</label>
+              <p className="font-semibold text-gray-700">{tx('Tiempo de cada muestra')}</p>
+              {tecnica === 'tds' && atributos.length > 10 && <p className="text-amber-700 text-xs">{tx('En TDS se recomiendan hasta 10 atributos: con más, cuesta elegir el dominante a tiempo.')}</p>}
+              <label className="flex items-center gap-2">{tx('Duración')} {finT === 'fijo' ? '' : tx('máxima')}
+                <input type="number" min={10} max={600} value={durTemp} onChange={e => setDurTemp(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1 w-24" /> {tx('segundos')}</label>
               <label className="flex items-start gap-2"><input type="radio" name="finT" checked={finT === 'libre'} onChange={() => setFinTemp('libre')} className="mt-1" />
-                <span>El panelista toca <b>Terminar</b> cuando ya no siente nada (o se corta sola en la duración máxima).{tecnica === 'tds' && <span className="text-gray-500"> Lo habitual en TDS.</span>}</span></label>
+                <span>{tx('El panelista toca')} <b>{tx('Terminar')}</b> {tx('cuando ya no siente nada (o se corta sola en la duración máxima).')}{tecnica === 'tds' && <span className="text-gray-500"> {tx('Lo habitual en TDS.')}</span>}</span></label>
               <label className="flex items-start gap-2"><input type="radio" name="finT" checked={finT === 'fijo'} onChange={() => setFinTemp('fijo')} className="mt-1" />
-                <span>Duración <b>fija</b>: el cronómetro corre y termina solo.{tecnica === 'tcata' && <span className="text-gray-500"> Lo habitual en TCATA.</span>}</span></label>
+                <span>{tx('Duración')} <b>{tx('fija')}</b>{tx(': el cronómetro corre y termina solo.')}{tecnica === 'tcata' && <span className="text-gray-500"> {tx('Lo habitual en TCATA.')}</span>}</span></label>
             </div>)}
           {tecnica === 'jar' && (
-            <Campo label="Escala JAR" ayuda="El centro es “justo como me gusta”. La de 5 puntos es la más usada.">
+            <Campo label={tx('Escala JAR')} ayuda={tx('El centro es “justo como me gusta”. La de 5 puntos es la más usada.')}>
               <select className={inp} value={escala} onChange={e => setEscala(Number(e.target.value))} data-escala-jar>
-                <option value={5}>5 puntos: mucho menos · algo menos · justo · algo más · mucho más</option>
-                <option value={3}>3 puntos: menos · justo · más</option>
+                <option value={5}>{tx('5 puntos: mucho menos · algo menos · justo · algo más · mucho más')}</option>
+                <option value={3}>{tx('3 puntos: menos · justo · más')}</option>
               </select>
             </Campo>
           )}
           {esRata && (
-            <Campo label="Escala de intensidad" ayuda="Resultados: 0 = no marcado; 1, 2, 3… = intensidad elegida.">
+            <Campo label={tx('Escala de intensidad')} ayuda={tx('Resultados: 0 = no marcado; 1, 2, 3… = intensidad elegida.')}>
               <select className={inp} value={escala} onChange={e => setEscala(Number(e.target.value))}>
-                <option value={3}>3 puntos: bajo · medio · alto (0–3)</option>
-                <option value={5}>5 puntos (0–5)</option>
+                <option value={3}>{tx('3 puntos: bajo · medio · alto (0–3)')}</option>
+                <option value={5}>{tx('5 puntos (0–5)')}</option>
               </select>
             </Campo>
           )}
           <label className="flex items-start gap-2 text-sm text-gray-700">
             <input type="checkbox" checked={ordenAzar} onChange={e => setOrdenAzar(e.target.checked)} className="w-4 h-4 mt-0.5" />
-            <span>Orden de los {palabraLista(tecnica)} al azar para cada panelista (dentro de cada grupo; los títulos quedan en su lugar).
-              Reduce el sesgo por posición en la lista.</span>
+            <span>{tx('Orden de los {0} al azar para cada panelista (dentro de cada grupo; los títulos quedan en su lugar).', palabraLista(tecnica))}
+              {' '}{tx('Reduce el sesgo por posición en la lista.')}</span>
           </label>
             </>}
           <EditorCuestionario valor={cuestionario} cambiar={setCuestionario} />
           {!editar && <div className={`rounded-lg p-3 ${pideCodigo ? 'bg-purple-50 border border-purple-200' : ''}`}>
             <label className="flex items-start gap-2 text-sm text-gray-700">
               <input type="checkbox" checked={pideCodigo} onChange={e => setPideCodigo(e.target.checked)} className="w-4 h-4 mt-0.5" />
-              <span><b>Pedir un código para entrar</b> (como en Zoom): los panelistas tienen que escribirlo antes de elegir su número. Útil cuando hay varios estudios abiertos.</span>
+              <span><b>{tx('Pedir un código para entrar')}</b> {tx('(como en Zoom): los panelistas tienen que escribirlo antes de elegir su número. Útil cuando hay varios estudios abiertos.')}</span>
             </label>
             {pideCodigo && (
               <div className="mt-2 ml-6 flex flex-wrap items-center gap-2">
                 <input value={codigoNuevo} onChange={e => setCodigoNuevo(normalizarCodigo(e.target.value))} maxLength={12}
                   className="border-2 border-gray-200 rounded-lg px-3 py-1 w-36 font-mono font-bold tracking-widest uppercase" />
-                <button type="button" onClick={() => setCodigoNuevo(generarCodigo())} className="text-xs text-purple-700 underline">Otro código</button>
-                <span className="text-xs text-gray-500">Se puede cambiar o sacar después, en Configuración.</span>
+                <button type="button" onClick={() => setCodigoNuevo(generarCodigo())} className="text-xs text-purple-700 underline">{tx('Otro código')}</button>
+                <span className="text-xs text-gray-500">{tx('Se puede cambiar o sacar después, en Configuración.')}</span>
               </div>)}
           </div>}
-          <button onClick={generar} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg">Generar vista previa</button>
+          <button onClick={generar} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg">{tx('Generar vista previa')}</button>
           <Mensaje msg={msg}/>
         </div>
         <div className="lg:col-span-3">
           {!prev
             ? <div className="h-full min-h-[200px] border-2 border-dashed rounded-xl flex items-center justify-center text-gray-400 p-6 text-center">
-                Completá los datos y tocá “Generar vista previa”.<br/>Nada se publica hasta que lo guardes.
+                {tx('Completá los datos y tocá “Generar vista previa”.')}<br/>{tx('Nada se publica hasta que lo guardes.')}
               </div>
             : <div>
-                <h2 className="text-lg font-bold text-gray-800 mb-1">Vista previa: {prev.sesiones.length} sesiones</h2>
+                <h2 className="text-lg font-bold text-gray-800 mb-1">{tx('Vista previa:')} {prev.sesiones.length} {tx('sesiones')}</h2>
                 <p className="text-sm text-gray-600 mb-3">
-                  <b>{nombreTecnica(tecnica)}</b> · {esSort ? (palabras === 'no' ? 'sin palabras' : palabras === 'obligatorio' ? 'palabras obligatorias por grupo' : 'palabras opcionales por grupo') : esNap ? `${HOJAS[hoja].nombre} · ${parcial ? 'parcial: ' + focos.join(', ') : 'global'} · ${palabras === 'no' ? 'sin palabras' : palabras === 'obligatorio' ? 'palabras obligatorias' : 'palabras opcionales'}` : esFlash ? 'descriptores propios de cada panelista' : `${atributos.length} ${palabraLista(tecnica)}${esCata ? (gusto ? ' · con agrado' : ' · sin agrado') + (conIdeal ? ' · con ideal' : '') : ''}`}{!juntas && desc.hayGrupos ? ` en ${desc.estructura.filter(i => i.t === 'g1').length || desc.estructura.filter(i => i.t === 'g2').length} grupos` : ''} ·{' '}
-                  {prev.totalMuestras} muestras ({vinos.length}{juntas && duplicados.length ? ` + ${duplicados.length} duplicado${duplicados.length > 1 ? 's' : ''}` : ''} productos × {reps} rep.) · {nPan} panelistas · {prev.diseno.length} evaluaciones en total
+                  <b>{nombreTecnica(tecnica)}</b> · {esSort ? (palabras === 'no' ? tx('sin palabras') : palabras === 'obligatorio' ? tx('palabras obligatorias por grupo') : tx('palabras opcionales por grupo')) : esNap ? `${txSiHay(HOJAS[hoja].nombre)} · ${parcial ? tx('parcial: ') + focos.join(', ') : tx('global')} · ${palabras === 'no' ? tx('sin palabras') : palabras === 'obligatorio' ? tx('palabras obligatorias') : tx('palabras opcionales')}` : esFlash ? tx('descriptores propios de cada panelista') : `${atributos.length} ${palabraLista(tecnica)}${esCata ? (gusto ? tx(' · con agrado') : tx(' · sin agrado')) + (conIdeal ? tx(' · con ideal') : '') : ''}`}{!juntas && desc.hayGrupos ? tx(' en {0} grupos', desc.estructura.filter(i => i.t === 'g1').length || desc.estructura.filter(i => i.t === 'g2').length) : ''} ·{' '}
+                  {tx('{0} muestras ({1}{2} productos × {3} rep.) · {4} panelistas · {5} evaluaciones en total', prev.totalMuestras, vinos.length, juntas && duplicados.length ? (duplicados.length > 1 ? tx(' + {0} duplicados', duplicados.length) : tx(' + 1 duplicado')) : '', reps, nPan, prev.diseno.length)}
                 </p>
                 {!esFlash && !balanceado && (
                   <p className="text-sm bg-amber-50 text-amber-800 p-3 rounded-lg mb-3">
-                    Para que el diseño de Williams quede completamente balanceado, el número de panelistas debería ser múltiplo de {
+                    {tx('Para que el diseño de Williams quede completamente balanceado, el número de panelistas debería ser múltiplo de')} {
                       [...new Set(prev.sesiones.map(s => s.filasWilliams))].join(' y ')}. Igual se puede usar.
                   </p>
                 )}
                 <div className="overflow-auto max-h-[420px] border rounded-lg">
                   <table className="w-full text-sm">
                     <thead className="bg-gray-100 sticky top-0"><tr>
-                      <th className="p-2 text-left">Sesión</th><th className="p-2 text-left">N</th><th className="p-2 text-left">{esFlash ? 'Muestras (letra: producto)' : conFijo ? 'Orden de servicio (igual para todos)' : 'Productos (repetición, código)'}</th>
+                      <th className="p-2 text-left">{tx('Sesión')}</th><th className="p-2 text-left">N</th><th className="p-2 text-left">{esFlash ? tx('Muestras (letra: producto)') : conFijo ? tx('Orden de servicio (igual para todos)') : tx('Productos (repetición, código)')}</th>
                     </tr></thead>
                     <tbody>{prev.sesiones.map(s => (
                       <tr key={s.Sesion} className="border-t align-top">
@@ -3094,7 +3096,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
                 </div>
                 <button onClick={guardar} disabled={ocupado || (editar && (nResp == null || (nResp > 0 && !aceptaBorrar)))}
                   className="mt-4 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg disabled:opacity-50">
-                  {ocupado ? 'Guardando…' : editar ? 'Guardar los cambios' : 'Crear y publicar este estudio'}
+                  {ocupado ? tx('Guardando…') : editar ? tx('Guardar los cambios') : tx('Crear y publicar este estudio')}
                 </button>
               </div>}
         </div>
@@ -3112,29 +3114,29 @@ function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }
     catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
   };
   useEffect(() => { recargar(); }, [eid]);
-  if (!est || !priv) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
+  if (!est || !priv) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando…')}</p></div>;
   // un estudio compartido por el administrador total se ve, pero no se configura
   const soloLectura = rol !== 'super' && est.dueno !== yo;
   const esForm = est.tecnica === 'formulario';
-  const tabs = esForm ? [['respuestas', 'Respuestas'], ...(soloLectura ? [] : [['preguntas', 'Preguntas'], ['config', 'Configuración']])]
-    : [['progreso', 'Progreso'], ['servicio', 'Planilla de servicio'], ['analisis', 'Análisis en vivo'], ['resultados', 'Resultados'], ...(soloLectura ? [] : [['config', 'Configuración']])];
+  const tabs = esForm ? [['respuestas', tx('Respuestas')], ...(soloLectura ? [] : [['preguntas', tx('Preguntas')], ['config', tx('Configuración')]])]
+    : [['progreso', tx('Progreso')], ['servicio', tx('Planilla de servicio')], ['analisis', tx('Análisis en vivo')], ['resultados', tx('Resultados')], ...(soloLectura ? [] : [['config', tx('Configuración')]])];
   if (!tabs.some(x => x[0] === tab)) tab = tabs[0][0];
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3 mb-3 no-print">
-        <button onClick={() => volver(est.carpeta)} className="text-sm text-purple-700 hover:underline">← {est.carpeta ? '📁 ' + est.carpeta : 'Estudios'}</button>
+        <button onClick={() => volver(est.carpeta)} className="text-sm text-purple-700 hover:underline">← {est.carpeta ? '📁 ' + est.carpeta : tx('Estudios')}</button>
         <h2 className="text-xl font-bold text-gray-800">{est.nombre}</h2>
         <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full ${(TECNICAS[est.tecnica] || TECNICAS.descriptiva).color}`}><IconoTecnica k={est.tecnica} className="w-4 h-4" />{nombreTecnica(est.tecnica)}</span>
-        {est.ordenFijo && <span className="text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title="Sin Williams ni códigos: todos prueban en el mismo orden">Orden fijo (didáctico)</span>}
-        <span className={`text-xs font-bold px-2 py-1 rounded-full ${est.activo ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'}`}>{est.activo ? 'Activo' : 'Cerrado'}</span>
-        {est.carpeta && <span className="text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title="Para desarchivarlo, usá el botón en su tarjeta de la lista de estudios">🗄 Archivado en {est.carpeta}</span>}
-        <a href={`#admin/informe/${encodeURIComponent(eid)}`} className="ml-auto text-sm font-semibold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-800 hover:bg-blue-100" data-abrir-informe>📄 Informe</a>
-        {soloLectura && <span className="text-xs font-bold px-2 py-1 rounded-full bg-sky-100 text-sky-800" title={`Compartido por el administrador total${est.dueno ? '; creado por ' + est.dueno : ''}`}>Compartido con vos · solo lectura</span>}
+        {est.ordenFijo && <span className="text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title={tx('Sin Williams ni códigos: todos prueban en el mismo orden')}>{tx('Orden fijo (didáctico)')}</span>}
+        <span className={`text-xs font-bold px-2 py-1 rounded-full ${est.activo ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'}`}>{est.activo ? tx('Activo') : tx('Cerrado')}</span>
+        {est.carpeta && <span className="text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title={tx('Para desarchivarlo, usá el botón en su tarjeta de la lista de estudios')}>{tx('🗄 Archivado en')} {est.carpeta}</span>}
+        <a href={`#admin/informe/${encodeURIComponent(eid)}`} className="ml-auto text-sm font-semibold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-800 hover:bg-blue-100" data-abrir-informe>{tx('📄 Informe')}</a>
+        {soloLectura && <span className="text-xs font-bold px-2 py-1 rounded-full bg-sky-100 text-sky-800" title={tx('Compartido por el administrador total{0}', est.dueno ? tx('; creado por {0}', est.dueno) : '')}>{tx('Compartido con vos · solo lectura')}</span>}
       </div>
       <p className="text-xs text-gray-500 mb-2 no-print" data-creador>
-        {est.creado ? <>Creado el {new Date(est.creado).toLocaleDateString('es-AR')} </> : <>Creado </>}
-        por {est.dueno === yo ? <b>vos</b> : est.dueno ? <b>{est.dueno}</b> : <span title="Creado antes de que existieran los roles">un administrador sin registrar</span>}
-        {rol === 'super' && (est.compartido || []).length > 0 && <> · compartido con {est.compartido.join(', ')}</>}</p>
+        {est.creado ? <>{tx('Creado el')} {new Date(est.creado).toLocaleDateString(loc())} </> : <>{tx('Creado')} </>}
+        {tx('por')} {est.dueno === yo ? <b>{tx('vos')}</b> : est.dueno ? <b>{est.dueno}</b> : <span title={tx('Creado antes de que existieran los roles')}>{tx('un administrador sin registrar')}</span>}
+        {rol === 'super' && (est.compartido || []).length > 0 && <> {tx('· compartido con')} {est.compartido.join(', ')}</>}</p>
       {est.descripcion && <p className="text-sm text-gray-600 mb-3 max-w-3xl whitespace-pre-line" data-descripcion>{est.descripcion}</p>}
       <div className="flex gap-2 border-b mb-5 no-print overflow-x-auto">
         {tabs.map(([k, t]) => (
@@ -3168,32 +3170,32 @@ function BorrarPanelistaDialogo({ eid, est, v, prog, cerrar }) {
   const quien = `${v}${nom ? ` (${nom})` : ''}`;
   const ok = async () => {
     setOcupado(true); setMsg(null);
-    try { const k = await datos.borrarPanelista(eid, v, cual || null); setMsg({ t: 'ok', m: `Listo: ${k === 1 ? 'se borró 1 respuesta' : `se borraron ${k} respuestas`} de ${quien}. Si tiene la app abierta, vuelve sola al inicio${cual ? ` de la sesión ${cual}` : ''}.` }); }
-    catch (e) { setMsg({ t: 'error', m: e && e.code === 'permission-denied' && !est.activo ? 'Con el estudio cerrado no se pueden borrar los datos de un panelista: reabrilo, borrá y volvé a cerrarlo.' : textoError(e) }); }
+    try { const k = await datos.borrarPanelista(eid, v, cual || null); setMsg({ t: 'ok', m: tx('Listo: {0} de {1}. Si tiene la app abierta, vuelve sola al inicio{2}.', k === 1 ? tx('se borró 1 respuesta') : tx('se borraron {0} respuestas', k), quien, cual ? tx(' de la sesión {0}', cual) : '') }); }
+    catch (e) { setMsg({ t: 'error', m: e && e.code === 'permission-denied' && !est.activo ? tx('Con el estudio cerrado no se pueden borrar los datos de un panelista: reabrilo, borrá y volvé a cerrarlo.') : textoError(e) }); }
     finally { setOcupado(false); }
   };
   const hecho = msg && msg.t === 'ok';
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={cerrar}>
-      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md" onClick={e => e.stopPropagation()} role="dialog" aria-label="Borrar datos del panelista">
-        <h3 className="text-lg font-bold text-gray-800 mb-1">Borrar datos de {quien}</h3>
+      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md" onClick={e => e.stopPropagation()} role="dialog" aria-label={tx('Borrar datos del panelista')}>
+        <h3 className="text-lg font-bold text-gray-800 mb-1">{tx('Borrar datos de')} {quien}</h3>
         {!hecho && (!conDatos.length
-          ? <p className="text-sm text-gray-600">Este panelista todavía no tiene respuestas.</p>
+          ? <p className="text-sm text-gray-600">{tx('Este panelista todavía no tiene respuestas.')}</p>
           : <>
-            <p className="text-sm text-gray-600 mb-3">Para que empiece de nuevo (por ejemplo, porque se equivocó). Los demás panelistas no se ven afectados y el estudio sigue funcionando.</p>
+            <p className="text-sm text-gray-600 mb-3">{tx('Para que empiece de nuevo (por ejemplo, porque se equivocó). Los demás panelistas no se ven afectados y el estudio sigue funcionando.')}</p>
             {est.sesiones.length > 1 && (
               <div className="space-y-1 mb-3 text-sm">
-                <label className="flex items-center gap-2"><input type="radio" name="cual" checked={cual === ''} onChange={() => setCual('')} /> Todas sus sesiones</label>
+                <label className="flex items-center gap-2"><input type="radio" name="cual" checked={cual === ''} onChange={() => setCual('')} /> {tx('Todas sus sesiones')}</label>
                 {conDatos.map(s => <label key={s.Sesion} className="flex items-center gap-2"><input type="radio" name="cual" checked={cual === s.Sesion} onChange={() => setCual(s.Sesion)} />
-                  Solo la sesión {s.Sesion} <span className="text-gray-400">({cuenta(s.Sesion)} de {s.NMuestras} muestras)</span></label>)}
+                  {tx('Solo la sesión')} {s.Sesion} <span className="text-gray-400">{tx('({0} de {1} muestras)', cuenta(s.Sesion), s.NMuestras)}</span></label>)}
               </div>)}
-            <p className="text-sm text-gray-700">Se van a borrar <b>{n}</b> respuesta{n === 1 ? '' : 's'}{nom ? '; el nombre se mantiene' : ''}. <b>No se puede deshacer.</b></p>
-            {!est.activo && <p className="text-sm text-amber-800 mt-2">El estudio está cerrado: para borrar hay que reabrirlo.</p>}
+            <p className="text-sm text-gray-700">{tx('Se van a borrar')} <b>{n}</b> {tx('respuesta')}{n === 1 ? '' : 's'}{nom ? tx('; el nombre se mantiene') : ''}. <b>{tx('No se puede deshacer.')}</b></p>
+            {!est.activo && <p className="text-sm text-amber-800 mt-2">{tx('El estudio está cerrado: para borrar hay que reabrirlo.')}</p>}
           </>)}
         <Mensaje msg={msg}/>
         <div className="flex justify-end gap-2 mt-4">
-          <button onClick={cerrar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>{hecho || !conDatos.length ? 'Cerrar' : 'Cancelar'}</button>
-          {!hecho && conDatos.length > 0 && <button onClick={ok} disabled={ocupado || !est.activo} className={btn + ' bg-red-600 hover:bg-red-700 text-white'}>{ocupado ? 'Borrando…' : `Borrar ${n} respuesta${n === 1 ? '' : 's'}`}</button>}
+          <button onClick={cerrar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>{hecho || !conDatos.length ? tx('Cerrar') : tx('Cancelar')}</button>
+          {!hecho && conDatos.length > 0 && <button onClick={ok} disabled={ocupado || !est.activo} className={btn + ' bg-red-600 hover:bg-red-700 text-white'}>{ocupado ? tx('Borrando…') : (n === 1 ? tx('Borrar 1 respuesta') : tx('Borrar {0} respuestas', n))}</button>}
         </div>
       </div>
     </div>
@@ -3204,7 +3206,7 @@ function Progreso({ eid, est, editable = false }) {
   const [elegido, setElegido] = useState(null);
   const [prog, setProg] = useState(null);
   useEffect(() => datos.observarProgresoEstudio(eid, setProg), [eid]);
-  if (!prog) return <p className="text-gray-500">Cargando…</p>;
+  if (!prog) return <p className="text-gray-500">{tx('Cargando…')}</p>;
   const sesiones = est.sesiones, pans = est.panelistas;
   const cuenta = (v, s) => ((prog[v] && prog[v][s]) || []).length;
   const completas = pans.reduce((acc, v) => acc + sesiones.filter(s => cuenta(v, s.Sesion) >= s.NMuestras).length, 0);
@@ -3215,12 +3217,12 @@ function Progreso({ eid, est, editable = false }) {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-3">
-        <p className="text-gray-700"><b>{completas}</b> de <b>{total}</b> sesiones completadas <span className="text-xs text-emerald-600 ml-2">● en vivo</span></p>
+        <p className="text-gray-700"><b>{completas}</b> {tx('de')} <b>{total}</b> {tx('sesiones completadas')} <span className="text-xs text-emerald-600 ml-2">{tx('● en vivo')}</span></p>
         <div className="flex-1 min-w-[120px] max-w-xs h-2 rounded-full bg-gray-100 overflow-hidden"><div className="h-full bg-emerald-500" style={{ width: `${total ? completas / total * 100 : 0}%` }} /></div>
         <span className="flex gap-3 text-xs text-gray-500">
-          <span><span className="inline-block w-3 h-3 rounded-sm bg-emerald-500 align-middle mr-1" />completa</span>
-          <span><span className="inline-block w-3 h-3 rounded-sm bg-amber-300 align-middle mr-1" />en curso</span>
-          <span><span className="inline-block w-3 h-3 rounded-sm bg-gray-200 align-middle mr-1" />sin empezar</span>
+          <span><span className="inline-block w-3 h-3 rounded-sm bg-emerald-500 align-middle mr-1" />{tx('completa')}</span>
+          <span><span className="inline-block w-3 h-3 rounded-sm bg-amber-300 align-middle mr-1" />{tx('en curso')}</span>
+          <span><span className="inline-block w-3 h-3 rounded-sm bg-gray-200 align-middle mr-1" />{tx('sin empezar')}</span>
         </span>
       </div>
       <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${ancho}px, 1fr))` }} data-progreso>
@@ -3228,22 +3230,22 @@ function Progreso({ eid, est, editable = false }) {
           const nom = prog[v] && prog[v]._nombre;
           const listo = sesiones.every(s => cuenta(v, s.Sesion) >= s.NMuestras);
           return (
-            <div key={v} data-panelista={v} onClick={editable ? () => setElegido(v) : undefined} title={editable ? 'Tocá para borrar los datos de este panelista' : undefined}
+            <div key={v} data-panelista={v} onClick={editable ? () => setElegido(v) : undefined} title={editable ? tx('Tocá para borrar los datos de este panelista') : undefined}
               className={`rounded-lg border px-2 py-1.5 ${listo ? 'border-emerald-300 bg-emerald-50' : 'border-gray-200'} ${editable ? 'cursor-pointer hover:border-purple-400 hover:shadow-sm' : ''}`}>
               <p className="text-xs leading-tight truncate" title={nom ? `${v} · ${nom}` : v}><b className="text-gray-800">{v}</b>{nom && <span className="text-gray-600"> {nom}</span>}</p>
               <div className="flex gap-1 mt-1">
                 {sesiones.map(s => {
                   const c = cuenta(v, s.Sesion);
                   const cls = c >= s.NMuestras ? 'bg-emerald-500 text-white' : c > 0 ? 'bg-amber-300 text-amber-900' : 'bg-gray-100 text-gray-400';
-                  return <span key={s.Sesion} title={`${s.Sesion}: ${c} de ${s.NMuestras} muestras`}
+                  return <span key={s.Sesion} title={tx('{0}: {1} de {2} muestras', s.Sesion, c, s.NMuestras)}
                     className={`flex-1 min-w-0 text-center rounded text-[11px] font-semibold py-0.5 ${cls}`}>{c >= s.NMuestras ? '\u2713' : `${c}/${s.NMuestras}`}</span>;
                 })}
               </div>
             </div>);
         })}
       </div>
-      <p className="text-xs text-gray-400 mt-2">{sesiones.length > 1 && <>Cada casilla es una sesión, en orden ({sesiones.map(s => s.Sesion).join(', ')}). Pasá el mouse por encima para ver el detalle. </>}
-        {editable && <>Para que un panelista empiece de nuevo, tocá su tarjeta.</>}</p>
+      <p className="text-xs text-gray-400 mt-2">{sesiones.length > 1 && <>{tx('Cada casilla es una sesión, en orden (')}{sesiones.map(s => s.Sesion).join(', ')}). Pasá el mouse por encima para ver el detalle. </>}
+        {editable && <>{tx('Para que un panelista empiece de nuevo, tocá su tarjeta.')}</>}</p>
       {elegido && <BorrarPanelistaDialogo eid={eid} est={est} v={elegido} prog={prog[elegido]} cerrar={() => setElegido(null)} />}
     </div>
   );
@@ -3254,8 +3256,8 @@ function DescargarTabla({ archivo, filas, cols }) {
   const bajar = excel => descargar(`${archivo}${excel ? '_excel' : ''}.csv`, aCSV(filas, cols, excel ? ';' : ',', excel));
   return (
     <span className="inline-flex gap-1 no-print text-sm" data-descargar-tabla={archivo}>
-      <button onClick={() => bajar(true)} disabled={!filas.length} className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-50" title="CSV con punto y coma, para Excel en español">⬇ Excel</button>
-      <button onClick={() => bajar(false)} disabled={!filas.length} className="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-semibold disabled:opacity-50" title="CSV con coma, para R">⬇ R</button>
+      <button onClick={() => bajar(true)} disabled={!filas.length} className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-50" title={tx('CSV con punto y coma, para Excel en español')}>{tx('⬇ Excel')}</button>
+      <button onClick={() => bajar(false)} disabled={!filas.length} className="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-semibold disabled:opacity-50" title={tx('CSV con coma, para R')}>⬇ R</button>
     </span>
   );
 }
@@ -3269,18 +3271,18 @@ function ServicioTriangular({ est, priv }) {
   return (
     <div>
       <div className="flex items-start justify-between gap-4 mb-3 no-print">
-        <p className="text-sm text-gray-600 max-w-2xl">Cada panelista recibe sus tríadas en este orden; dentro de cada tríada, las muestras van de izquierda a derecha. Marcá cada muestra con su código antes de servir.
-          <b> La columna “Distinta” es solo para quien sirve</b>: el panelista no la ve.</p>
-        <button onClick={() => window.print()} className={btn + ' bg-gray-100 hover:bg-gray-200 shrink-0'}>Imprimir</button>
+        <p className="text-sm text-gray-600 max-w-2xl">{tx('Cada panelista recibe sus tríadas en este orden; dentro de cada tríada, las muestras van de izquierda a derecha. Marcá cada muestra con su código antes de servir.')}
+          <b> {tx('La columna “Distinta” es solo para quien sirve')}</b>{tx(': el panelista no la ve.')}</p>
+        <button onClick={() => window.print()} className={btn + ' bg-gray-100 hover:bg-gray-200 shrink-0'}>{tx('Imprimir')}</button>
       </div>
       <div className="flex flex-wrap items-center gap-3 mb-3">
-        <p className="text-sm">{pares.map((p, i) => <span key={i} className="mr-4"><b>Par {i + 1}:</b> A = {p.a} · B = {p.b}</span>)}</p>
+        <p className="text-sm">{pares.map((p, i) => <span key={i} className="mr-4"><b>{tx('Par')} {i + 1}:</b> A = {p.a} · B = {p.b}</span>)}</p>
         <DescargarTabla archivo={`${nombreBase(est)}_orden_de_servicio`} cols={['Estudio', 'Panelista', 'Triada', 'Par', 'Codigo1', 'Producto1', 'Codigo2', 'Producto2', 'Codigo3', 'Producto3', 'Distinta']}
           filas={porPan.flatMap(({ v, ts }) => ts.map(t => ({ Estudio: est.nombre, Panelista: v, Triada: t.t, Par: t.par,
             ...Object.fromEntries(t.copas.flatMap((c, k) => [[`Codigo${k + 1}`, c.codigo], [`Producto${k + 1}`, `${t.patron[k]} - ${c.producto}`]])), Distinta: t.distinta && t.distinta.codigo })))} />
       </div>
       <table className="text-sm border" data-servicio-triangular>
-        <thead className="bg-gray-100"><tr><th className="p-2 border">Panelista</th><th className="p-2 border">Tríada</th><th className="p-2 border">Par</th><th className="p-2 border">1ª muestra</th><th className="p-2 border">2ª muestra</th><th className="p-2 border">3ª muestra</th><th className="p-2 border">Distinta</th></tr></thead>
+        <thead className="bg-gray-100"><tr><th className="p-2 border">{tx('Panelista')}</th><th className="p-2 border">{tx('Tríada')}</th><th className="p-2 border">{tx('Par')}</th><th className="p-2 border">1ª muestra</th><th className="p-2 border">2ª muestra</th><th className="p-2 border">3ª muestra</th><th className="p-2 border">{tx('Distinta')}</th></tr></thead>
         <tbody>{porPan.flatMap(({ v, ts }) => ts.map((t, i) => (
           <tr key={v + t.t} className={i === 0 ? 'border-t-2 border-gray-400' : ''}>
             {i === 0 && <td className="p-2 border font-bold align-top" rowSpan={ts.length}>{v}</td>}
@@ -3293,7 +3295,7 @@ function ServicioTriangular({ est, priv }) {
   );
 }
 
-const fP = p => (p == null ? '—' : p < 0.001 ? '< 0,001' : p.toLocaleString('es-AR', { maximumFractionDigits: 3 }));
+const fP = p => (p == null ? '—' : p < 0.001 ? '< 0,001' : p.toLocaleString(loc(), { maximumFractionDigits: 3 }));
 const pct = x => `${Math.round(x * 100)} %`;
 function AnalisisTriangular({ eid, est, priv }) {
   const [resp, setResp] = useState(null);
@@ -3392,18 +3394,18 @@ function ServicioConcurso({ est, priv }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-3 no-print">
-        <p className="text-sm text-gray-600 max-w-2xl">Todos los jurados reciben las muestras <b>en el mismo orden</b>, de a una. Cada botella va enfundada y marcada con su <b>número de servicio</b>
-          (distinto del de inscripción); las copas se llenan delante de cada jurado. Temperaturas de la norma: blancos y rosados 10–12 °C, tintos 15–18 °C, espumosos 8–10 °C, espirituosas 12–16 °C.</p>
-        <button onClick={() => window.print()} className={btn + ' bg-gray-100 hover:bg-gray-200 shrink-0'}>Imprimir</button>
+        <p className="text-sm text-gray-600 max-w-2xl">{tx('Todos los jurados reciben las muestras')} <b>{tx('en el mismo orden')}</b>{tx(', de a una. Cada botella va enfundada y marcada con su')} <b>{tx('número de servicio')}</b>
+          {' '}{tx('(distinto del de inscripción); las copas se llenan delante de cada jurado. Temperaturas de la norma: blancos y rosados 10–12 °C, tintos 15–18 °C, espumosos 8–10 °C, espirituosas 12–16 °C.')}</p>
+        <button onClick={() => window.print()} className={btn + ' bg-gray-100 hover:bg-gray-200 shrink-0'}>{tx('Imprimir')}</button>
       </div>
-      <div className="flex flex-wrap items-center gap-3 mb-3"><span className="text-sm font-semibold text-gray-700">Orden de servicio de todas las series</span>
+      <div className="flex flex-wrap items-center gap-3 mb-3"><span className="text-sm font-semibold text-gray-700">{tx('Orden de servicio de todas las series')}</span>
         <DescargarTabla archivo={`${nombreBase(est)}_orden_de_servicio`} cols={['Estudio', 'Serie', 'Orden', 'NumeroServicio', 'Muestra', 'Categoria']}
           filas={series.flatMap(s => s.filas.map(f => ({ Estudio: est.nombre, Serie: s.Sesion.replace(/^S/, ''), Orden: f.Orden, NumeroServicio: f.CodigoProducto, Muestra: f.NombreProducto, Categoria: cats[f.CodigoProducto] || '' })))} /></div>
       {series.map(s => (
         <div key={s.Sesion} className="mb-6 break-inside-avoid">
-          <h3 className="font-semibold mb-2">Serie {s.Sesion.replace(/^S/, '')} · {s.filas.length} muestras</h3>
+          <h3 className="font-semibold mb-2">{tx('Serie')} {s.Sesion.replace(/^S/, '')} · {s.filas.length} {tx('muestras')}</h3>
           <table className="text-sm border">
-            <thead className="bg-gray-100"><tr><th className="p-2 border">Orden</th><th className="p-2 border">Nº de servicio</th><th className="p-2 border">Muestra</th><th className="p-2 border">Categoría</th></tr></thead>
+            <thead className="bg-gray-100"><tr><th className="p-2 border">{tx('Orden')}</th><th className="p-2 border">{tx('Nº de servicio')}</th><th className="p-2 border">{tx('Muestra')}</th><th className="p-2 border">{tx('Categoría')}</th></tr></thead>
             <tbody>{s.filas.map(f => (
               <tr key={f.Orden}><td className="p-2 border text-center">{f.Orden}º</td><td className="p-2 border text-center font-bold text-lg">{f.CodigoProducto}</td>
                 <td className="p-2 border">{f.NombreProducto}</td><td className="p-2 border text-center">{cats[f.CodigoProducto] || ''}</td></tr>))}</tbody>
@@ -3415,7 +3417,7 @@ function ServicioConcurso({ est, priv }) {
 
 // ---- Concurso: resultados según la norma OIV (nota final, medallas y límite del 30 %)
 const COLOR_MEDALLA = { 'Gran Oro': 'bg-amber-300 text-amber-950', Oro: 'bg-yellow-200 text-yellow-900', Plata: 'bg-slate-200 text-slate-800', Bronce: 'bg-orange-200 text-orange-900' };
-const f1 = x => (x == null ? '—' : x.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+const f1 = x => (x == null ? '—' : x.toLocaleString(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 function AnalisisConcurso({ eid, est, priv }) {
   const [resp, setResp] = useState(null);
   const [nombres, setNombres] = useState({});
@@ -3502,7 +3504,7 @@ function Servicio({ est, priv }) {
   const [nombres, setNombres] = useState({});
   useEffect(() => { if (est.accesoHash) datos.leerCodigoAcceso(est.id).then(setCodigoServ).catch(() => {}); }, [est.id, est.accesoHash]);
   useEffect(() => { if (est.ordenFijo || est.conNombre) datos.nombresPanelistas(est.id).then(setNombres).catch(() => {}); }, [est.id]);
-  if (!est.sesiones.length) return <p className="text-gray-500">El estudio no tiene sesiones.</p>;
+  if (!est.sesiones.length) return <p className="text-gray-500">{tx('El estudio no tiene sesiones.')}</p>;
   const sel = s || est.sesiones[0].Sesion;
   const ses = est.sesiones.find(x => x.Sesion === sel);
   const filas = priv.filas.filter(d => d.Sesion === sel);
@@ -3518,28 +3520,28 @@ function Servicio({ est, priv }) {
   return (
     <div>
       <div className="flex flex-wrap gap-3 items-center mb-4 no-print">
-        <label className="font-semibold text-gray-700">Sesión</label>
+        <label className="font-semibold text-gray-700">{tx('Sesión')}</label>
         <select value={sel} onChange={e => setS(e.target.value)} className="border-2 border-gray-200 rounded-lg px-3 py-2">
-          {est.sesiones.map(x => <option key={x.Sesion} value={x.Sesion}>{x.Sesion} — {x.NMuestras} muestras</option>)}
+          {est.sesiones.map(x => <option key={x.Sesion} value={x.Sesion}>{x.Sesion} — {x.NMuestras} {tx('muestras')}</option>)}
         </select>
-        <button onClick={() => window.print()} className="bg-gray-800 text-white px-4 py-2 rounded-lg font-semibold">Imprimir</button>
+        <button onClick={() => window.print()} className="bg-gray-800 text-white px-4 py-2 rounded-lg font-semibold">{tx('Imprimir')}</button>
       </div>
       <div className="flex items-start justify-between gap-4">
-        <h2 className="text-xl font-bold mb-1">{est.nombre} — Sesión {sel} ({ses.NMuestras} muestras)</h2>
-        {est.id && <div className="text-center shrink-0"><QR link={`${urlBase()}?e=${est.id}`} className="w-24 h-24" /><p className="text-[10px] text-gray-500">Panelistas: escaneen para entrar</p>
-          {codigoServ && <p className="text-xs">Código: <b className="font-mono tracking-widest">{codigoServ}</b></p>}</div>}
+        <h2 className="text-xl font-bold mb-1">{est.nombre} — {tx('Sesión {0} ({1} muestras)', sel, ses.NMuestras)}</h2>
+        {est.id && <div className="text-center shrink-0"><QR link={`${urlBase()}?e=${est.id}`} className="w-24 h-24" /><p className="text-[10px] text-gray-500">{tx('Panelistas: escaneen para entrar')}</p>
+          {codigoServ && <p className="text-xs">{tx('Código:')} <b className="font-mono tracking-widest">{codigoServ}</b></p>}</div>}
       </div>
       {est.tecnica === 'flash' ? (
         <div>
-          <p className="text-sm text-gray-600 mb-3">Perfil Flash: todos los panelistas reciben <b>las mismas muestras, juntas</b>, cada una marcada con su letra.
-            Servir la misma cantidad, a la misma temperatura, en recipientes individuales que el panelista pueda mover; dejar agua y, si hace falta, más producto para volver a probar.</p>
+          <p className="text-sm text-gray-600 mb-3">{tx('Perfil Flash: todos los panelistas reciben')} <b>{tx('las mismas muestras, juntas')}</b>{tx(', cada una marcada con su letra.')}
+            {' '}{tx('Servir la misma cantidad, a la misma temperatura, en recipientes individuales que el panelista pueda mover; dejar agua y, si hace falta, más producto para volver a probar.')}</p>
           <table className="text-sm border mb-6">
-            <thead className="bg-gray-100"><tr><th className="p-2 border">Letra</th><th className="p-2 border">Producto</th></tr></thead>
+            <thead className="bg-gray-100"><tr><th className="p-2 border">{tx('Letra')}</th><th className="p-2 border">{tx('Producto')}</th></tr></thead>
             <tbody>{Object.keys(clave).map(v => [clave[v].codigo, v]).sort((a, b) => a[0].localeCompare(b[0])).map(([c, v]) => (
               <tr key={c}><td className="p-2 border text-center font-black text-2xl">{c}</td><td className="p-2 border">{v}</td></tr>))}
             </tbody>
           </table>
-          <h3 className="font-semibold mb-2">Etiquetas para las muestras ({pans.length} juegos)</h3>
+          <h3 className="font-semibold mb-2">{tx('Etiquetas para las muestras ({0} juegos)', pans.length)}</h3>
           <div className="flex flex-wrap gap-2">{pans.flatMap(v => Object.values(clave).map(x => x.codigo).sort().map(c => (
             <div key={v + c} className="w-16 h-16 border-2 border-gray-800 rounded-lg flex flex-col items-center justify-center">
               <span className="font-black text-3xl leading-none">{c}</span><span className="text-[9px] text-gray-500">{v}</span>
@@ -3547,24 +3549,24 @@ function Servicio({ est, priv }) {
         </div>
       ) : (<>
       {priv.parametros && priv.parametros.repetirCodigos && est.sesiones.length > 1 &&
-        <p className="mt-3 text-sm rounded-lg bg-amber-50 border border-amber-200 text-amber-900 p-2">Los códigos se repiten en todas las sesiones: cada producto que se repite conserva su código y,
-          si en otra sesión hay productos distintos, reutilizan los mismos códigos. Revisá esta planilla para cada sesión antes de servir.</p>}
+        <p className="mt-3 text-sm rounded-lg bg-amber-50 border border-amber-200 text-amber-900 p-2">{tx('Los códigos se repiten en todas las sesiones: cada producto que se repite conserva su código y,')}
+          {' '}{tx('si en otra sesión hay productos distintos, reutilizan los mismos códigos. Revisá esta planilla para cada sesión antes de servir.')}</p>}
       <div className="flex flex-wrap items-center gap-3 mt-4 mb-2">
-        <h3 className="font-semibold">{est.ordenFijo ? 'Orden de servicio (igual para todos los panelistas)' : 'Orden de servicio (producto → código)'}</h3>
+        <h3 className="font-semibold">{est.ordenFijo ? tx('Orden de servicio (igual para todos los panelistas)') : tx('Orden de servicio (producto → código)')}</h3>
         <DescargarTabla archivo={`${nombreBase(est)}_${sel}_orden_de_servicio`} filas={filasOrden} cols={['Estudio', 'Sesion', 'Producto', 'Repeticion', 'Codigo']} />
       </div>
       <table className="text-sm border mb-6">
-        <thead className="bg-gray-100"><tr><th className="p-2 border">Producto</th><th className="p-2 border">Repetición</th><th className="p-2 border">Código</th></tr></thead>
+        <thead className="bg-gray-100"><tr><th className="p-2 border">{tx('Producto')}</th><th className="p-2 border">{tx('Repetición')}</th><th className="p-2 border">{tx('Código')}</th></tr></thead>
         <tbody>{Object.keys(clave).sort(ordenClave).map(k => (
           <tr key={k}><td className="p-2 border">{clave[k].vino}</td><td className="p-2 border text-center">{clave[k].rep}</td><td className="p-2 border text-center font-bold text-lg">{clave[k].codigo}</td></tr>))}
         </tbody>
       </table>
       <div className="flex flex-wrap items-center gap-3 mb-2">
-        <h3 className="font-semibold">Bandeja por panelista (orden de presentación)</h3>
+        <h3 className="font-semibold">{tx('Bandeja por panelista (orden de presentación)')}</h3>
         <DescargarTabla archivo={`${nombreBase(est)}_${sel}_bandejas`} filas={filasBandeja} cols={colsBandeja} />
       </div>
       <table className="text-sm border">
-        <thead className="bg-gray-100"><tr><th className="p-2 border">Panelista</th>{Array.from({ length: ses.NMuestras }, (_, i) => <th key={i} className="p-2 border">{i + 1}º</th>)}</tr></thead>
+        <thead className="bg-gray-100"><tr><th className="p-2 border">{tx('Panelista')}</th>{Array.from({ length: ses.NMuestras }, (_, i) => <th key={i} className="p-2 border">{i + 1}º</th>)}</tr></thead>
         <tbody>{pans.map(v => (
           <tr key={v}><td className="p-2 border font-bold">{v}{nombres[v] && <div className="text-xs font-normal text-gray-600">{nombres[v]}</div>}</td>
             {filas.filter(d => d.Valuador === v).sort((a, b) => a.Orden - b.Orden).map(d =>
@@ -4075,7 +4077,7 @@ async function armarRespaldo(e) {
   const P = priv.parametros || {};
   const vinos = P.vinos || [...new Set(priv.filas.map(f => f.NombreProducto))];
   const hoy = new Date();
-  const fecha = d => (d ? new Date(d).toLocaleDateString('es-AR') : '—');
+  const fecha = d => (d ? new Date(d).toLocaleDateString(loc()) : '—');
   const bloque = (...l) => l.filter(x => x != null && x !== false && x !== '').join('\n');
   const md = [
     `# ${e.nombre}`,
@@ -4087,7 +4089,7 @@ async function armarRespaldo(e) {
       e.tecnica !== 'formulario' && `| Sesiones | ${e.sesiones.length} |`, e.tecnica !== 'formulario' && `| Panelistas | ${e.panelistas.length}${Object.keys(nombres).length ? ` (${Object.keys(nombres).length} con nombre)` : ''} |`,
       e.tecnica !== 'formulario' && `| Muestras | ${vinos.length}${P.reps > 1 ? ` × ${P.reps} repeticiones` : ''} |`,
       `| Respuestas | ${resp.length} |`, e.cuestionario && `| Cuestionario del consumidor | ${perf.length} ${perf.length === 1 ? 'persona respondió' : 'personas respondieron'} |`,
-      `| Respaldo | ${hoy.toLocaleString('es-AR')} |`),
+      `| Respaldo | ${hoy.toLocaleString(loc())} |`),
     vinos.length ? `## Muestras\n\n${vinos.map(v => `- ${v}`).join('\n')}` : '',
     e.formulario ? `## Preguntas\n\n${e.formulario.preguntas.map(q => q.tipo === 'seccion' ? `**${q.titulo || 'Sección'}**` : `- ${q.titulo}${q.obligatoria ? ' *' : ''} (${tipoPregunta(q.tipo).toLowerCase()}${q.opciones ? ': ' + q.opciones.join(' / ') : q.filas ? ': ' + q.filas.join(' / ') : ''})`).join('\n')}` : '',
     e.atributos && e.atributos.length ? `## ${e.tecnica === 'concurso' ? 'Criterios de la ficha' : 'Atributos'}\n\n${e.atributos.map(a => `- ${a}`).join('\n')}` : '',
@@ -4115,7 +4117,7 @@ async function armarRespaldo(e) {
 const readmeGeneral = indice => ['# Respaldos de LibreSense', '', 'Una carpeta por estudio, con su README, las respuestas, el diseño y una copia completa. Este archivo se actualiza solo en cada respaldo.', '',
   '| Estudio | Técnica | Creado | Respuestas | Último respaldo |', '|---|---|---|---|---|',
   ...[...indice].sort((a, b) => String(b.respaldo).localeCompare(String(a.respaldo))).map(x =>
-    `| [${x.nombre.replace(/\|/g, '/')}](${encodeURI(x.carpeta)}/) | ${x.tecnica} | ${x.creado ? new Date(x.creado).toLocaleDateString('es-AR') : ''} | ${x.respuestas} | ${new Date(x.respaldo).toLocaleString('es-AR')} |`), ''].join('\n');
+    `| [${x.nombre.replace(/\|/g, '/')}](${encodeURI(x.carpeta)}/) | ${x.tecnica} | ${x.creado ? new Date(x.creado).toLocaleDateString(loc()) : ''} | ${x.respuestas} | ${new Date(x.respaldo).toLocaleString(loc())} |`), ''].join('\n');
 
 function GuardarGithubDialogo({ estudio, cerrar, listo, irAConfig }) {
   const cfg = configGithub();
@@ -4126,7 +4128,7 @@ function GuardarGithubDialogo({ estudio, cerrar, listo, irAConfig }) {
     setEstado('subiendo'); setError('');
     try {
       const { carpeta, archivos, resumen } = await armarRespaldo(estudio);
-      const r = await subirAGithub(cfg, archivos, `Respaldo: ${estudio.nombre} (${resumen.respuestas} respuestas)`,
+      const r = await subirAGithub(cfg, archivos, tx('Respaldo: {0} ({1} respuestas)', estudio.nombre, resumen.respuestas),
         indice => { const nuevo = [...indice.filter(x => x.id !== estudio.id), resumen]; return { archivosExtra: { 'estudios.json': JSON.stringify(nuevo, null, 1), 'README.md': readmeGeneral(nuevo) } }; });
       const enlace = `${r.url}/tree/${r.rama}/${carpeta}`;
       await datos.actualizarEstudio(estudio.id, { github: { url: enlace, fecha: Date.now() } }).catch(() => {});
@@ -4135,26 +4137,26 @@ function GuardarGithubDialogo({ estudio, cerrar, listo, irAConfig }) {
   };
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={cerrar}>
-      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md" onClick={e => e.stopPropagation()} role="dialog" aria-label="Guardar en GitHub">
-        <h3 className="text-lg font-bold text-gray-800 mb-2">📦 Guardar en GitHub: {estudio.nombre}</h3>
+      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md" onClick={e => e.stopPropagation()} role="dialog" aria-label={tx('Guardar en GitHub')}>
+        <h3 className="text-lg font-bold text-gray-800 mb-2">{tx('📦 Guardar en GitHub:')} {estudio.nombre}</h3>
         {estado === 'sinConfig' && <>
-          <p className="text-sm text-gray-700">Primero hay que conectar LibreSense con tu repositorio de respaldos (se hace una sola vez en cada computadora).</p>
-          <div className="flex justify-end gap-2 mt-4"><button onClick={cerrar} className={btn + ' bg-gray-100'}>Cancelar</button>
-            <button onClick={irAConfig} className={btn + ' bg-purple-600 text-white'}>Configurar GitHub</button></div>
+          <p className="text-sm text-gray-700">{tx('Primero hay que conectar LibreSense con tu repositorio de respaldos (se hace una sola vez en cada computadora).')}</p>
+          <div className="flex justify-end gap-2 mt-4"><button onClick={cerrar} className={btn + ' bg-gray-100'}>{tx('Cancelar')}</button>
+            <button onClick={irAConfig} className={btn + ' bg-purple-600 text-white'}>{tx('Configurar GitHub')}</button></div>
         </>}
         {(estado === 'listo' || estado === 'subiendo') && <>
-          <p className="text-sm text-gray-700">Se guarda en <b>{cfg.repo}</b>, en la carpeta <code className="text-xs bg-gray-100 px-1 rounded">estudios/{slugCarpeta(estudio)}</code>: un README con la descripción,
-            la técnica y los datos del estudio, las respuestas y el diseño en CSV, y una copia completa. Si ya estaba guardado, se actualiza (GitHub conserva las versiones anteriores).</p>
-          {estudio.github && <p className="text-xs text-gray-500 mt-2">Último respaldo: {new Date(estudio.github.fecha).toLocaleString('es-AR')}.</p>}
+          <p className="text-sm text-gray-700">{tx('Se guarda en')} <b>{cfg.repo}</b>{tx(', en la carpeta')} <code className="text-xs bg-gray-100 px-1 rounded">estudios/{slugCarpeta(estudio)}</code>{tx(': un README con la descripción,')}
+            {tx('la técnica y los datos del estudio, las respuestas y el diseño en CSV, y una copia completa. Si ya estaba guardado, se actualiza (GitHub conserva las versiones anteriores).')}</p>
+          {estudio.github && <p className="text-xs text-gray-500 mt-2">{tx('Último respaldo:')} {new Date(estudio.github.fecha).toLocaleString(loc())}.</p>}
           {error && <p className="text-sm text-red-600 mt-3">{error}</p>}
-          <div className="flex justify-end gap-2 mt-4"><button onClick={cerrar} className={btn + ' bg-gray-100'}>Cancelar</button>
-            <button onClick={subir} disabled={estado === 'subiendo'} className={btn + ' bg-gray-900 hover:bg-black text-white'}>{estado === 'subiendo' ? 'Guardando…' : 'Guardar en GitHub'}</button></div>
+          <div className="flex justify-end gap-2 mt-4"><button onClick={cerrar} className={btn + ' bg-gray-100'}>{tx('Cancelar')}</button>
+            <button onClick={subir} disabled={estado === 'subiendo'} className={btn + ' bg-gray-900 hover:bg-black text-white'}>{estado === 'subiendo' ? tx('Guardando…') : tx('Guardar en GitHub')}</button></div>
         </>}
         {estado === 'hecho' && res && <>
-          <p className="text-sm text-gray-700">Listo: se guardaron el estudio y sus {res.n} respuestas{res.privado ? ' en el repositorio privado' : ''}.</p>
-          {!res.privado && <p className="text-sm text-amber-700 mt-2">⚠️ El repositorio es <b>público</b>: cualquiera puede ver estos datos. Conviene hacerlo privado en GitHub (Settings → Change visibility).</p>}
-          <a href={res.enlace} target="_blank" rel="noopener" className="inline-block mt-3 text-purple-700 hover:underline text-sm" data-enlace-github>Ver la carpeta en GitHub ↗</a>
-          <div className="flex justify-end mt-4"><button onClick={cerrar} className={btn + ' bg-gray-100'}>Cerrar</button></div>
+          <p className="text-sm text-gray-700">{tx('Listo: se guardaron el estudio y sus {0} respuestas', res.n)}{res.privado ? tx(' en el repositorio privado') : ''}.</p>
+          {!res.privado && <p className="text-sm text-amber-700 mt-2">{tx('⚠️ El repositorio es')} <b>{tx('público')}</b>{tx(': cualquiera puede ver estos datos. Conviene hacerlo privado en GitHub (Settings → Change visibility).')}</p>}
+          <a href={res.enlace} target="_blank" rel="noopener" className="inline-block mt-3 text-purple-700 hover:underline text-sm" data-enlace-github>{tx('Ver la carpeta en GitHub ↗')}</a>
+          <div className="flex justify-end mt-4"><button onClick={cerrar} className={btn + ' bg-gray-100'}>{tx('Cerrar')}</button></div>
         </>}
       </div>
     </div>
@@ -4169,9 +4171,9 @@ function BarraGithub({ est, recargar, simple = false }) {
   return (
     <div className={simple ? '' : 'mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 no-print'} data-barra-github>
       <span className={simple ? 'flex flex-wrap items-center gap-3' : 'contents'}>
-        <button onClick={() => setAbierto(true)} className={btn + ' bg-gray-900 hover:bg-black text-white py-1.5 text-sm'}>📦 Guardar en GitHub</button>
-        <span className="text-sm text-gray-600">{g ? <>Último respaldo: {new Date(g.fecha).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })} ·{' '}
-          <a href={g.url} target="_blank" rel="noopener" className="text-purple-700 hover:underline">ver en GitHub ↗</a></> : 'Todavía no se guardó en GitHub.'}</span>
+        <button onClick={() => setAbierto(true)} className={btn + ' bg-gray-900 hover:bg-black text-white py-1.5 text-sm'}>{tx('📦 Guardar en GitHub')}</button>
+        <span className="text-sm text-gray-600">{g ? <>{tx('Último respaldo:')} {new Date(g.fecha).toLocaleString(loc(), { dateStyle: 'short', timeStyle: 'short' })} ·{' '}
+          <a href={g.url} target="_blank" rel="noopener" className="text-purple-700 hover:underline">{tx('ver en GitHub ↗')}</a></> : tx('Todavía no se guardó en GitHub.')}</span>
       </span>
       {abierto && <GuardarGithubDialogo estudio={est} cerrar={() => setAbierto(false)} listo={() => recargar && recargar()} irAConfig={() => { setAbierto(false); location.hash = '#admin/uso'; }} />}
     </div>
@@ -4190,28 +4192,28 @@ function ConfigGithub() {
     const tk = token.trim() || (cfg0 && cfg0.token);
     try { const r = await probarGithub({ token: tk, repo: repo.trim() }); const c = { token: tk, repo: r.repo, usuario: r.usuario, url: r.url, privado: r.privado };
       guardarConfigGithub(c); setInfo(c); setToken('');
-      setMsg({ t: r.privado ? 'ok' : 'error', m: r.privado ? `Conectado con ${r.usuario}/${r.repo} (privado). Ya podés usar “Guardar en GitHub” en el menú ⋮ de cada estudio.` : `Conectado, pero ${r.usuario}/${r.repo} es PÚBLICO: hacelo privado en GitHub antes de guardar datos.` }); }
+      setMsg({ t: r.privado ? 'ok' : 'error', m: r.privado ? tx('Conectado con {0}/{1} (privado). Ya podés usar “Guardar en GitHub” en el menú ⋮ de cada estudio.', r.usuario, r.repo) : tx('Conectado, pero {0}/{1} es PÚBLICO: hacelo privado en GitHub antes de guardar datos.', r.usuario, r.repo) }); }
     catch (e) { setMsg({ t: 'error', m: e.message }); }
     finally { setOcupado(false); }
   };
   return (
     <section className="mt-10 pt-6 border-t max-w-4xl" data-config-github>
-      <h2 className="text-xl font-bold text-gray-800 mb-1">Respaldo en GitHub</h2>
-      <p className="text-sm text-gray-600 mb-3">Guarda los estudios importantes en un repositorio privado tuyo, con una carpeta por estudio. Se usa desde el menú ⋮ de cada estudio → <b>Guardar en GitHub</b>.</p>
-      {info && <p className="text-sm mb-3">Conectado con <a href={info.url} target="_blank" rel="noopener" className="text-purple-700 hover:underline font-semibold">{info.usuario}/{info.repo}</a>
-        {info.privado ? ' · privado' : <b className="text-amber-700"> · público</b>} · el token está guardado solo en este navegador.</p>}
+      <h2 className="text-xl font-bold text-gray-800 mb-1">{tx('Respaldo en GitHub')}</h2>
+      <p className="text-sm text-gray-600 mb-3">{tx('Guarda los estudios importantes en un repositorio privado tuyo, con una carpeta por estudio. Se usa desde el menú ⋮ de cada estudio →')} <b>{tx('Guardar en GitHub')}</b>.</p>
+      {info && <p className="text-sm mb-3">{tx('Conectado con')} <a href={info.url} target="_blank" rel="noopener" className="text-purple-700 hover:underline font-semibold">{info.usuario}/{info.repo}</a>
+        {info.privado ? tx(' · privado') : <b className="text-amber-700"> {tx('· público')}</b>}{tx(' · el token está guardado solo en este navegador.')}</p>}
       <ol className="text-sm text-gray-700 list-decimal ml-5 space-y-1 mb-3">
-        <li>Creá un repositorio <b>privado</b> llamado <code>libresense-respaldos</code> en <a href="https://github.com/new" target="_blank" rel="noopener" className="text-purple-700 hover:underline">github.com/new</a>.</li>
-        <li>Creá un token en <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" className="text-purple-700 hover:underline">GitHub → tokens fine-grained</a>: en <i>Repository access</i> elegí <i>Only select repositories</i> → ese repositorio, y en <i>Permissions → Contents</i> elegí <i>Read and write</i>.</li>
-        <li>Pegá el token acá y tocá <b>Probar y guardar</b>.</li>
+        <li>{tx('Creá un repositorio')} <b>{tx('privado')}</b> {tx('llamado')} <code>libresense-respaldos</code> {tx('en')} <a href="https://github.com/new" target="_blank" rel="noopener" className="text-purple-700 hover:underline">{tx('github.com/new')}</a>.</li>
+        <li>{tx('Creá un token en')} <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" className="text-purple-700 hover:underline">{tx('GitHub → tokens fine-grained')}</a>{tx(': en')} <i>{tx('Repository access')}</i> {tx('elegí')} <i>{tx('Only select repositories')}</i> {tx('→ ese repositorio, y en')} <i>{tx('Permissions → Contents')}</i> {tx('elegí')} <i>{tx('Read and write')}</i>.</li>
+        <li>{tx('Pegá el token acá y tocá')} <b>{tx('Probar y guardar')}</b>.</li>
       </ol>
       <div className="grid sm:grid-cols-[1fr_2fr_auto] gap-2 items-end">
-        <label className="text-sm">Repositorio<input className={inp} value={repo} onChange={e => setRepo(e.target.value)} /></label>
-        <label className="text-sm">Token {info && <span className="text-gray-400">(dejalo vacío para usar el guardado)</span>}
-          <input className={inp + ' font-mono'} type="password" autoComplete="off" value={token} onChange={e => setToken(e.target.value)} placeholder="github_pat_…" /></label>
-        <button onClick={probar} disabled={ocupado || !repo.trim() || (!token.trim() && !info)} className={btn + ' bg-gray-900 hover:bg-black text-white'}>{ocupado ? 'Probando…' : 'Probar y guardar'}</button>
+        <label className="text-sm">{tx('Repositorio')}<input className={inp} value={repo} onChange={e => setRepo(e.target.value)} /></label>
+        <label className="text-sm">{tx('Token')} {info && <span className="text-gray-400">{tx('(dejalo vacío para usar el guardado)')}</span>}
+          <input className={inp + ' font-mono'} type="password" autoComplete="off" value={token} onChange={e => setToken(e.target.value)} placeholder={tx('github_pat_…')} /></label>
+        <button onClick={probar} disabled={ocupado || !repo.trim() || (!token.trim() && !info)} className={btn + ' bg-gray-900 hover:bg-black text-white'}>{ocupado ? tx('Probando…') : tx('Probar y guardar')}</button>
       </div>
-      {info && <button onClick={() => { guardarConfigGithub(null); setInfo(null); setMsg({ t: 'ok', m: 'Se borró el token de este navegador.' }); }} className="text-sm text-red-600 hover:underline mt-2">Olvidar el token en este navegador</button>}
+      {info && <button onClick={() => { guardarConfigGithub(null); setInfo(null); setMsg({ t: 'ok', m: tx('Se borró el token de este navegador.') }); }} className="text-sm text-red-600 hover:underline mt-2">{tx('Olvidar el token en este navegador')}</button>}
       <Mensaje msg={msg}/>
     </section>
   );
@@ -4232,7 +4234,7 @@ function DescargarTodo({ lista }) {
       const usados = new Set();
       for (let i = 0; i < lista.length; i++) {
         const e = lista[i];
-        setEstado(`Leyendo ${i + 1} de ${lista.length}: ${e.nombre}…`);
+        setEstado(tx('Leyendo {0} de {1}: {2}…', i + 1, lista.length, e.nombre));
         const [priv, resp, nombres] = await Promise.all([datos.disenoPrivado(e.id), datos.respuestasEstudio(e.id), datos.nombresPanelistas(e.id).catch(() => ({}))]);
         // archivo por estudio: el mismo CSV que la pestaña Resultados (QDA, RATA, CATA, concurso);
         // para Flash, Napping y Sorting, una fila por respuesta con una columna por dato
@@ -4270,39 +4272,39 @@ function DescargarTodo({ lista }) {
         }
         respaldo.push({ id: e.id, estudio: e, diseno: priv, respuestas: resp, cuestionario: perf, nombres });
       }
-      setEstado('Armando el archivo…');
+      setEstado(tx('Armando el archivo…'));
       const hoy = new Date().toISOString().slice(0, 10);
       archivos['estudios.csv'] = strToU8(aCSV(indice, ['Id', 'Estudio', 'Archivo', 'Tecnica', 'Descripcion', 'Activo', 'Carpeta', 'Creador', 'Creado', 'Sesiones', 'Panelistas', 'Muestras', 'Respuestas'], ',', false));
       archivos['todas_las_respuestas.csv'] = strToU8(aCSV(todas, colsTodas, ',', false));
       if (cuestionarios.length) archivos['cuestionarios_consumidor.csv'] = strToU8(aCSV(cuestionarios, ['EstudioId', 'Estudio', 'Valuador', 'Nombre', 'Pregunta', 'Respuesta', 'timestamp'], ',', false));
       archivos['respaldo_completo.json'] = strToU8(JSON.stringify({ app: 'LibreSense', fecha: new Date().toISOString(), estudios: respaldo }, null, 1));
       archivos['LEEME.txt'] = strToU8([
-        `LibreSense · datos de ${lista.length} estudios · descargado el ${hoy}`, '',
-        'estudios.csv               Lista de estudios: técnica, creador, fechas, cantidad de respuestas y nombre de su archivo.',
-        'por_estudio/*.csv          Un archivo por estudio. Para QDA, RATA, CATA y concursos es el mismo CSV de la pestaña Resultados;',
-        '                           para Perfil Flash, Napping y Sorting, una fila por respuesta con una columna por dato',
-        '                           (los formatos específicos de esas técnicas siguen en la pestaña Resultados de cada estudio).',
-        'todas_las_respuestas.csv   Todas las respuestas de todos los estudios juntas, en formato largo: una fila por dato (Variable, Valor).',
-        'cuestionarios_consumidor.csv  Respuestas al cuestionario del consumidor (edad, género…), si algún estudio lo tenía: una fila por pregunta.',
-        'respaldo_completo.json     Copia completa (estudio, diseño con los productos, respuestas), para guardar como respaldo.', '',
-        'Los CSV usan coma como separador y punto decimal (para R). En R:  read.csv("todas_las_respuestas.csv", fileEncoding = "UTF-8-BOM")',
-        'Para Excel en español: Datos > Desde texto/CSV, origen UTF-8, delimitador coma.',
+        tx('LibreSense · datos de {0} estudios · descargado el {1}', lista.length, hoy), '',
+        tx('estudios.csv               Lista de estudios: técnica, creador, fechas, cantidad de respuestas y nombre de su archivo.'),
+        tx('por_estudio/*.csv          Un archivo por estudio. Para QDA, RATA, CATA y concursos es el mismo CSV de la pestaña Resultados;'),
+        tx('                           para Perfil Flash, Napping y Sorting, una fila por respuesta con una columna por dato'),
+        tx('                           (los formatos específicos de esas técnicas siguen en la pestaña Resultados de cada estudio).'),
+        tx('todas_las_respuestas.csv   Todas las respuestas de todos los estudios juntas, en formato largo: una fila por dato (Variable, Valor).'),
+        tx('cuestionarios_consumidor.csv  Respuestas al cuestionario del consumidor (edad, género…), si algún estudio lo tenía: una fila por pregunta.'),
+        tx('respaldo_completo.json     Copia completa (estudio, diseño con los productos, respuestas), para guardar como respaldo.'), '',
+        tx('Los CSV usan coma como separador y punto decimal (para R). En R:  read.csv("todas_las_respuestas.csv", fileEncoding = "UTF-8-BOM")'),
+        tx('Para Excel en español: Datos > Desde texto/CSV, origen UTF-8, delimitador coma.'),
       ].join('\r\n'));
       const zip = zipSync(archivos, { level: 6 });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([zip], { type: 'application/zip' }));
       a.download = `LibreSense_datos_${hoy}.zip`; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      setEstado(`Listo: ${lista.length} estudios en LibreSense_datos_${hoy}.zip`);
+      setEstado(tx('Listo: {0} estudios en LibreSense_datos_{1}.zip', lista.length, hoy));
       setTimeout(() => setEstado(''), 8000);
     } catch (e) { setError(textoError(e)); setEstado(''); }
   };
   const trabajando = estado && !estado.startsWith('Listo');
   return (
     <span className="flex flex-col items-end">
-      <button onClick={bajar} disabled={trabajando || !lista.length} data-descargar-todo title="Un ZIP con un CSV por estudio, todas las respuestas juntas y un respaldo completo"
-        className={btn + ' bg-white border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50'}>{trabajando ? 'Preparando…' : '⬇ Descargar todos los datos'}</button>
-      {(estado || error) && <span className={`text-xs mt-1 ${error ? 'text-red-600' : 'text-gray-500'}`} data-estado-descarga>{error ? 'No se pudo: ' + error : estado}</span>}
+      <button onClick={bajar} disabled={trabajando || !lista.length} data-descargar-todo title={tx('Un ZIP con un CSV por estudio, todas las respuestas juntas y un respaldo completo')}
+        className={btn + ' bg-white border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50'}>{trabajando ? tx('Preparando…') : tx('⬇ Descargar todos los datos')}</button>
+      {(estado || error) && <span className={`text-xs mt-1 ${error ? 'text-red-600' : 'text-gray-500'}`} data-estado-descarga>{error ? tx('No se pudo: ') + error : estado}</span>}
     </span>
   );
 }
@@ -5027,18 +5029,18 @@ function SesionesEnOrdenConfig({ eid, est, recargar }) {
   const cambiar = async v => {
     setOcupado(true); setMsg(null);
     try { await datos.actualizarEstudio(eid, { sesionesEnOrden: v }); await recargar();
-      setMsg({ t: 'ok', m: v ? 'Listo: cada panelista va a poder abrir una sesión solo cuando haya terminado las anteriores.' : 'Listo: los panelistas pueden hacer las sesiones en cualquier orden.' }); }
+      setMsg({ t: 'ok', m: v ? tx('Listo: cada panelista va a poder abrir una sesión solo cuando haya terminado las anteriores.') : tx('Listo: los panelistas pueden hacer las sesiones en cualquier orden.') }); }
     catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
     finally { setOcupado(false); }
   };
-  const palabra = est.tecnica === 'concurso' ? 'serie' : 'sesión';
+  const palabra = est.tecnica === 'concurso' ? 'serie' : tx('sesión');
   return (
     <section data-sesiones-en-orden>
-      <h3 className="font-bold text-gray-800 mb-2">Orden de las {palabra === 'serie' ? 'series' : 'sesiones'}</h3>
+      <h3 className="font-bold text-gray-800 mb-2">{tx('Orden de las')} {palabra === 'serie' ? 'series' : 'sesiones'}</h3>
       <label className="flex items-start gap-2 text-sm text-gray-700">
         <input type="checkbox" checked={!!est.sesionesEnOrden} disabled={ocupado} onChange={e => cambiar(e.target.checked)} className="w-4 h-4 mt-0.5" />
-        <span><b>Hacer las {palabra === 'serie' ? 'series' : 'sesiones'} en orden</b>: un panelista no puede empezar la {palabra} 2 sin haber terminado la 1, ni la 3 sin la 2, y así.
-          <span className="block text-xs text-gray-500 mt-1">Se puede activar o desactivar en cualquier momento, sin borrar respuestas. Si alguien ya había empezado una {palabra} más adelante, la puede terminar.</span></span>
+        <span><b>{tx('Hacer las')} {palabra === 'serie' ? 'series' : 'sesiones'} {tx('en orden')}</b>{tx(': un panelista no puede empezar la')} {palabra} {tx('2 sin haber terminado la 1, ni la 3 sin la 2, y así.')}
+          <span className="block text-xs text-gray-500 mt-1">{tx('Se puede activar o desactivar en cualquier momento, sin borrar respuestas. Si alguien ya había empezado una')} {palabra} {tx('más adelante, la puede terminar.')}</span></span>
       </label>
       <Mensaje msg={msg}/>
     </section>
@@ -5060,25 +5062,25 @@ function AccesoConfig({ eid, est, recargar }) {
   };
   return (
     <section>
-      <h3 className="font-bold text-gray-800 mb-1">Código de acceso</h3>
-      <p className="text-sm text-gray-600 mb-2">Como la contraseña de una reunión de Zoom: los panelistas lo escriben antes de elegir su número, y Firebase rechaza las respuestas que no lo traen.
-        Cada dispositivo lo pide una sola vez.</p>
+      <h3 className="font-bold text-gray-800 mb-1">{tx('Código de acceso')}</h3>
+      <p className="text-sm text-gray-600 mb-2">{tx('Como la contraseña de una reunión de Zoom: los panelistas lo escriben antes de elegir su número, y Firebase rechaza las respuestas que no lo traen.')}
+        {' '}{tx('Cada dispositivo lo pide una sola vez.')}</p>
       {activo && !editando ? (
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-mono font-black text-3xl tracking-[0.25em] bg-purple-50 border-2 border-purple-200 rounded-xl px-4 py-2 text-purple-800" data-codigo>{codigo || '…'}</span>
-          <button onClick={() => { setEditando(true); setCodigo(codigo || generarCodigo()); }} className={btn + ' bg-gray-100 hover:bg-gray-200'}>Cambiar</button>
-          <button disabled={ocupado} onClick={() => guardar(null, 'Listo: el estudio ya no pide código.')} className={btn + ' bg-gray-100 hover:bg-gray-200'}>Dejar de pedir código</button>
+          <button onClick={() => { setEditando(true); setCodigo(codigo || generarCodigo()); }} className={btn + ' bg-gray-100 hover:bg-gray-200'}>{tx('Cambiar')}</button>
+          <button disabled={ocupado} onClick={() => guardar(null, tx('Listo: el estudio ya no pide código.'))} className={btn + ' bg-gray-100 hover:bg-gray-200'}>{tx('Dejar de pedir código')}</button>
         </div>
       ) : !activo && !editando ? (
-        <button onClick={() => { setEditando(true); setCodigo(generarCodigo()); }} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>Pedir un código para entrar</button>
+        <button onClick={() => { setEditando(true); setCodigo(generarCodigo()); }} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>{tx('Pedir un código para entrar')}</button>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
           <input value={codigo} onChange={e => setCodigo(normalizarCodigo(e.target.value))} maxLength={12} className="border-2 border-gray-200 rounded-lg px-3 py-2 w-40 font-mono font-bold tracking-widest uppercase" />
-          <button type="button" onClick={() => setCodigo(generarCodigo())} className="text-xs text-purple-700 underline">Otro código</button>
-          <button disabled={ocupado || normalizarCodigo(codigo).length < 4} onClick={() => guardar(codigo, 'Listo: el estudio pide el código ' + normalizarCodigo(codigo) + '.')}
-            className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>{ocupado ? 'Guardando…' : 'Guardar'}</button>
-          <button onClick={() => { setEditando(false); if (activo) datos.leerCodigoAcceso(eid).then(setCodigo); }} className="text-sm text-gray-500 hover:underline">Cancelar</button>
-          {activo && <span className="text-xs text-amber-700 w-full">Al cambiarlo, los panelistas que ya habían entrado van a tener que escribir el código nuevo.</span>}
+          <button type="button" onClick={() => setCodigo(generarCodigo())} className="text-xs text-purple-700 underline">{tx('Otro código')}</button>
+          <button disabled={ocupado || normalizarCodigo(codigo).length < 4} onClick={() => guardar(codigo, tx('Listo: el estudio pide el código ') + normalizarCodigo(codigo) + '.')}
+            className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>{ocupado ? tx('Guardando…') : tx('Guardar')}</button>
+          <button onClick={() => { setEditando(false); if (activo) datos.leerCodigoAcceso(eid).then(setCodigo); }} className="text-sm text-gray-500 hover:underline">{tx('Cancelar')}</button>
+          {activo && <span className="text-xs text-amber-700 w-full">{tx('Al cambiarlo, los panelistas que ya habían entrado van a tener que escribir el código nuevo.')}</span>}
         </div>
       )}
       <div className="mt-2"><Mensaje msg={msg}/></div>
@@ -5096,23 +5098,23 @@ function Compartir({ eid, est, recargar }) {
   const cambio = JSON.stringify([...sel].sort()) !== JSON.stringify([...(est.compartido || [])].sort());
   const guardar = async () => {
     setOcupado(true); setMsg(null);
-    try { await datos.actualizarEstudio(eid, { compartido: [...sel].sort() }); await recargar(); setMsg({ t: 'ok', m: sel.length ? 'Listo: lo pueden ver ' + sel.join(', ') + '.' : 'El estudio ya no está compartido.' }); }
+    try { await datos.actualizarEstudio(eid, { compartido: [...sel].sort() }); await recargar(); setMsg({ t: 'ok', m: sel.length ? tx('Listo: lo pueden ver ') + sel.join(', ') + '.' : tx('El estudio ya no está compartido.') }); }
     catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
     finally { setOcupado(false); }
   };
   return (
     <section>
-      <h3 className="font-bold text-gray-800 mb-1">Compartir con administradores</h3>
-      <p className="text-sm text-gray-600 mb-2">Los administradores elegidos ven este estudio en su lista: progreso, planilla, análisis en vivo, resultados y análisis en R.
-        <b> No lo pueden modificar, cerrar ni borrar.</b>{est.dueno && est.dueno !== datos.emailActual() ? <> Lo creó {est.dueno}, que ya lo ve.</> : ''}</p>
-      {!admins ? <p className="text-sm text-gray-500">Cargando administradores…</p>
-        : !admins.length ? <p className="text-sm text-gray-500">No hay otros administradores con rol “solo sus estudios”. Se agregan en Administradores.</p>
+      <h3 className="font-bold text-gray-800 mb-1">{tx('Compartir con administradores')}</h3>
+      <p className="text-sm text-gray-600 mb-2">{tx('Los administradores elegidos ven este estudio en su lista: progreso, planilla, análisis en vivo, resultados y análisis en R.')}
+        <b> {tx('No lo pueden modificar, cerrar ni borrar.')}</b>{est.dueno && est.dueno !== datos.emailActual() ? <> {tx('Lo creó')} {est.dueno}{tx(', que ya lo ve.')}</> : ''}</p>
+      {!admins ? <p className="text-sm text-gray-500">{tx('Cargando administradores…')}</p>
+        : !admins.length ? <p className="text-sm text-gray-500">{tx('No hay otros administradores con rol “solo sus estudios”. Se agregan en Administradores.')}</p>
         : <div className="space-y-1 mb-3">{admins.map(a => (
             <label key={a.email} className="flex items-center gap-2 text-sm text-gray-700">
               <input type="checkbox" className="w-4 h-4" checked={sel.includes(a.email)}
                 onChange={e => setSel(x => e.target.checked ? [...new Set([...x, a.email])] : x.filter(y => y !== a.email))} />{a.email}</label>))}
           </div>}
-      {admins && admins.length > 0 && <button disabled={!cambio || ocupado} onClick={guardar} className={btn + ' bg-sky-600 hover:bg-sky-700 text-white'}>{ocupado ? 'Guardando…' : 'Guardar'}</button>}
+      {admins && admins.length > 0 && <button disabled={!cambio || ocupado} onClick={guardar} className={btn + ' bg-sky-600 hover:bg-sky-700 text-white'}>{ocupado ? tx('Guardando…') : tx('Guardar')}</button>}
       <div className="mt-2"><Mensaje msg={msg}/></div>
     </section>
   );
@@ -5138,12 +5140,12 @@ function CodigoQR({ link, nombre, eid, conCodigo }) {
     const svg = await svgQR(link);
     const codigo = conCodigo ? await datos.leerCodigoAcceso(eid).catch(() => '') : '';
     const e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>QR · ${e(nombre)}</title>
+    w.document.write(`<!DOCTYPE html><html lang="${getIdioma()}"><head><meta charset="utf-8"><title>QR · ${e(nombre)}</title>
       <style>body{font-family:system-ui,sans-serif;text-align:center;padding:12mm;color:#1e1b4b}h1{font-size:30pt;margin:0 0 4mm}
       p{font-size:15pt;color:#4b5563;margin:2mm 0}.qr{width:120mm;height:120mm;margin:8mm auto}.l{font-size:10pt;color:#6b7280;word-break:break-all}
       .pie{margin-top:12mm;font-size:9pt;color:#9ca3af}</style></head><body>
-      <h1>${e(nombre)}</h1><p>Escaneá el código con la cámara del celular para entrar a la evaluación</p>
-      <div class="qr">${svg}</div>${codigo ? `<p style="font-size:18pt;color:#1e1b4b">Código de acceso: <b style="font-family:monospace;letter-spacing:4px;font-size:26pt">${e(codigo)}</b></p>` : ''}<p class="l">${e(link)}</p><p class="pie">LibreSense</p>
+      <h1>${e(nombre)}</h1><p>${e(tx('Escaneá el código con la cámara del celular para entrar a la evaluación'))}</p>
+      <div class="qr">${svg}</div>${codigo ? `<p style="font-size:18pt;color:#1e1b4b">${e(tx('Código de acceso:'))} <b style="font-family:monospace;letter-spacing:4px;font-size:26pt">${e(codigo)}</b></p>` : ''}<p class="l">${e(link)}</p><p class="pie">LibreSense</p>
       <script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
     w.document.close();
   };
@@ -5151,10 +5153,10 @@ function CodigoQR({ link, nombre, eid, conCodigo }) {
     <div className="flex flex-wrap items-center gap-4 mt-3">
       <QR link={link} className="w-40 h-40 border rounded-lg p-1" />
       <div className="space-y-2">
-        <p className="text-sm text-gray-600 max-w-xs">Código QR del mismo link: los panelistas lo escanean con la cámara del celular y entran directo a este estudio.</p>
+        <p className="text-sm text-gray-600 max-w-xs">{tx('Código QR del mismo link: los panelistas lo escanean con la cámara del celular y entran directo a este estudio.')}</p>
         <div className="flex flex-wrap gap-2">
-          <button onClick={bajar} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>Descargar QR (imagen)</button>
-          <button onClick={imprimir} className={btn + ' bg-gray-100 hover:bg-gray-200'}>Imprimir hoja con el QR</button>
+          <button onClick={bajar} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>{tx('Descargar QR (imagen)')}</button>
+          <button onClick={imprimir} className={btn + ' bg-gray-100 hover:bg-gray-200'}>{tx('Imprimir hoja con el QR')}</button>
         </div>
       </div>
     </div>
@@ -5168,16 +5170,16 @@ function CuestionarioConfig({ eid, est, recargar }) {
   const cambiado = JSON.stringify(c) !== JSON.stringify(est.cuestionario || null);
   const guardar = async () => {
     setOcupado(true); setMsg(null);
-    try { await datos.actualizarEstudio(eid, { cuestionario: c && c.preguntas.length ? c : null }); setMsg({ t: 'ok', m: 'Cuestionario guardado. Los panelistas lo ven la próxima vez que abran una sesión; las respuestas ya cargadas no cambian.' }); recargar(); }
+    try { await datos.actualizarEstudio(eid, { cuestionario: c && c.preguntas.length ? c : null }); setMsg({ t: 'ok', m: tx('Cuestionario guardado. Los panelistas lo ven la próxima vez que abran una sesión; las respuestas ya cargadas no cambian.') }); recargar(); }
     catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
     finally { setOcupado(false); }
   };
   return (
     <section>
-      <h3 className="font-bold text-gray-800 mb-2">Cuestionario del consumidor</h3>
-      <p className="text-sm text-gray-600 mb-2">Se puede agregar, cambiar o sacar en cualquier momento, sin borrar respuestas.</p>
+      <h3 className="font-bold text-gray-800 mb-2">{tx('Cuestionario del consumidor')}</h3>
+      <p className="text-sm text-gray-600 mb-2">{tx('Se puede agregar, cambiar o sacar en cualquier momento, sin borrar respuestas.')}</p>
       <EditorCuestionario valor={c} cambiar={setC} />
-      <button onClick={guardar} disabled={!cambiado || ocupado || (c && !c.preguntas.length)} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white mt-2'}>{ocupado ? 'Guardando…' : 'Guardar el cuestionario'}</button>
+      <button onClick={guardar} disabled={!cambiado || ocupado || (c && !c.preguntas.length)} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white mt-2'}>{ocupado ? tx('Guardando…') : tx('Guardar el cuestionario')}</button>
       <Mensaje msg={msg}/>
     </section>
   );
@@ -5200,24 +5202,24 @@ function Configuracion({ eid, est, rol, recargar, borrado, editar }) {
     <div className="space-y-6 max-w-2xl">
       <Mensaje msg={msg}/>
       <section>
-        <h3 className="font-bold text-gray-800 mb-2">{est.tecnica === 'formulario' ? 'Link para responder el cuestionario' : 'Link directo para los panelistas'}</h3>
-        <p className="text-sm text-gray-600 mb-2">Abre este estudio sin pasar por la lista: para mandar por WhatsApp o mostrar el código QR en la sala.</p>
+        <h3 className="font-bold text-gray-800 mb-2">{est.tecnica === 'formulario' ? tx('Link para responder el cuestionario') : tx('Link directo para los panelistas')}</h3>
+        <p className="text-sm text-gray-600 mb-2">{tx('Abre este estudio sin pasar por la lista: para mandar por WhatsApp o mostrar el código QR en la sala.')}</p>
         <div className="flex gap-2">
           <input readOnly value={link} className={inp + ' mt-0 text-sm'} onFocus={e => e.target.select()} />
           <button onClick={() => { navigator.clipboard && navigator.clipboard.writeText(link); setCopiado(true); setTimeout(() => setCopiado(false), 1500); }}
-            className={btn + ' bg-gray-100 hover:bg-gray-200 whitespace-nowrap'}>{copiado ? '¡Copiado!' : 'Copiar'}</button>
+            className={btn + ' bg-gray-100 hover:bg-gray-200 whitespace-nowrap'}>{copiado ? tx('¡Copiado!') : tx('Copiar')}</button>
         </div>
         <CodigoQR link={link} nombre={est.nombre} eid={eid} conCodigo={!!est.accesoHash} />
       </section>
       {editar && est.tecnica !== 'formulario' && <section>
-        <h3 className="font-bold text-gray-800 mb-2">Editar el estudio</h3>
-        <p className="text-sm text-gray-600 mb-2">Cambiar productos, descriptores o términos, repeticiones, panelistas y demás opciones. Se mantienen el link, el QR y el código de acceso.
-          {nResp > 0 && <> Como ya tiene respuestas, para guardar los cambios hay que borrarlas.</>}</p>
-        <button onClick={editar} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>✏️ Editar el estudio</button>
+        <h3 className="font-bold text-gray-800 mb-2">{tx('Editar el estudio')}</h3>
+        <p className="text-sm text-gray-600 mb-2">{tx('Cambiar productos, descriptores o términos, repeticiones, panelistas y demás opciones. Se mantienen el link, el QR y el código de acceso.')}
+          {nResp > 0 && <> {tx('Como ya tiene respuestas, para guardar los cambios hay que borrarlas.')}</>}</p>
+        <button onClick={editar} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>{tx('✏️ Editar el estudio')}</button>
       </section>}
       {rol === 'super' && <section>
-        <h3 className="font-bold text-gray-800 mb-2">Respaldo en GitHub</h3>
-        <p className="text-sm text-gray-600 mb-2">Guarda este estudio en tu repositorio privado de respaldos (una carpeta con su README, las respuestas, el diseño y una copia completa).</p>
+        <h3 className="font-bold text-gray-800 mb-2">{tx('Respaldo en GitHub')}</h3>
+        <p className="text-sm text-gray-600 mb-2">{tx('Guarda este estudio en tu repositorio privado de respaldos (una carpeta con su README, las respuestas, el diseño y una copia completa).')}</p>
         <BarraGithub est={est} recargar={recargar} simple />
       </section>}
       {est.sesiones.length > 1 && <SesionesEnOrdenConfig eid={eid} est={est} recargar={recargar} />}
@@ -5225,59 +5227,59 @@ function Configuracion({ eid, est, rol, recargar, borrado, editar }) {
       {est.tecnica !== 'formulario' && <QuienEsQuien eid={eid} est={est} rol={rol} />}
       <AccesoConfig eid={eid} est={est} recargar={recargar} />
       <section>
-        <h3 className="font-bold text-gray-800 mb-2">Estado</h3>
-        <p className="text-sm text-gray-600 mb-2">{est.activo ? 'Activo: aparece para los panelistas y acepta respuestas.' : 'Cerrado: no aparece para los panelistas y no acepta respuestas nuevas.'}</p>
-        <button onClick={() => hacer(() => datos.actualizarEstudio(eid, { activo: !est.activo }), est.activo ? 'Estudio cerrado.' : 'Estudio reabierto.')}
+        <h3 className="font-bold text-gray-800 mb-2">{tx('Estado')}</h3>
+        <p className="text-sm text-gray-600 mb-2">{est.activo ? tx('Activo: aparece para los panelistas y acepta respuestas.') : tx('Cerrado: no aparece para los panelistas y no acepta respuestas nuevas.')}</p>
+        <button onClick={() => hacer(() => datos.actualizarEstudio(eid, { activo: !est.activo }), est.activo ? tx('Estudio cerrado.') : tx('Estudio reabierto.'))}
           className={btn + (est.activo ? ' bg-amber-500 hover:bg-amber-600 text-white' : ' bg-emerald-600 hover:bg-emerald-700 text-white')}>
-          {est.activo ? 'Cerrar estudio' : 'Reabrir estudio'}</button>
+          {est.activo ? tx('Cerrar estudio') : tx('Reabrir estudio')}</button>
       </section>
       <section>
-        <h3 className="font-bold text-gray-800 mb-2">Nombre y descripción</h3>
-        <p className="text-sm text-gray-600 mb-2">Se cambian sin tocar las respuestas.</p>
-        <input className={inp + ' mt-0'} value={nombre} onChange={e => setNombre(e.target.value)} aria-label="Nombre" />
-        <textarea className={inp + ' h-24 text-sm'} value={descripcion} maxLength={2000} onChange={e => setDescripcion(e.target.value)} aria-label="Descripción"
-          placeholder="De qué se trata el estudio: objetivo, tratamientos, quién evalúa…" />
+        <h3 className="font-bold text-gray-800 mb-2">{tx('Nombre y descripción')}</h3>
+        <p className="text-sm text-gray-600 mb-2">{tx('Se cambian sin tocar las respuestas.')}</p>
+        <input className={inp + ' mt-0'} value={nombre} onChange={e => setNombre(e.target.value)} aria-label={tx('Nombre')} />
+        <textarea className={inp + ' h-24 text-sm'} value={descripcion} maxLength={2000} onChange={e => setDescripcion(e.target.value)} aria-label={tx('Descripción')}
+          placeholder={tx('De qué se trata el estudio: objetivo, tratamientos, quién evalúa…')} />
         <button disabled={!nombre.trim() || (nombre === est.nombre && descripcion === (est.descripcion || ''))}
-          onClick={() => hacer(() => datos.actualizarEstudio(eid, { nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000) }), 'Nombre y descripción guardados.')}
-          className={btn + ' bg-purple-600 hover:bg-purple-700 text-white mt-2'}>Guardar</button>
+          onClick={() => hacer(() => datos.actualizarEstudio(eid, { nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000) }), tx('Nombre y descripción guardados.'))}
+          className={btn + ' bg-purple-600 hover:bg-purple-700 text-white mt-2'}>{tx('Guardar')}</button>
       </section>
       {rol === 'super' && <Compartir eid={eid} est={est} recargar={recargar} />}
       <section className="border-2 border-amber-300 rounded-xl p-4">
-        <h3 className="font-bold text-amber-800 mb-2">Borrar los datos (empezar de cero)</h3>
+        <h3 className="font-bold text-amber-800 mb-2">{tx('Borrar los datos (empezar de cero)')}</h3>
         <p className="text-sm text-gray-700 mb-2">
-          Borra <b>todas las respuestas y el progreso</b> de los panelistas, pero <b>deja el estudio</b> con el mismo diseño, códigos y link.
-          Sirve para probar el panel y después usarlo de verdad. {nResp != null && <>Ahora hay <b>{nResp}</b> respuesta{nResp === 1 ? '' : 's'} guardada{nResp === 1 ? '' : 's'}.</>}
+          {tx('Borra')} <b>{tx('todas las respuestas y el progreso')}</b> {tx('de los panelistas, pero')} <b>{tx('deja el estudio')}</b> {tx('con el mismo diseño, códigos y link.')}
+          {' '}{tx('Sirve para probar el panel y después usarlo de verdad.')} {nResp != null && <>{tx('Ahora hay')} <b>{nResp}</b> {nResp === 1 ? tx('respuesta guardada') : tx('respuestas guardadas')}.</>}
         </p>
         {borrarPaso === 0 ? (
           <button disabled={!nResp} onClick={() => { setConfirmaBorrar(''); setBorrarPaso(1); }}
-            className={btn + ' bg-amber-500 hover:bg-amber-600 text-white'}>Borrar datos…</button>
+            className={btn + ' bg-amber-500 hover:bg-amber-600 text-white'}>{tx('Borrar datos…')}</button>
         ) : (
           <div className="bg-amber-50 rounded-lg p-3 space-y-2">
-            <p className="text-sm text-amber-900">⚠️ Se van a borrar <b>{nResp}</b> respuestas. <b>No se puede deshacer</b>: si las necesitás, descargalas antes en Resultados.
-              Para confirmar, escribí <b>BORRAR</b>:</p>
+            <p className="text-sm text-amber-900">{tx('⚠️ Se van a borrar')} <b>{nResp}</b> {tx('respuestas.')} <b>{tx('No se puede deshacer')}</b>{tx(': si las necesitás, descargalas antes en Resultados.')}
+              {tx('Para confirmar, escribí')} <b>{tx('BORRAR')}</b>:</p>
             <div className="flex gap-2">
               <input className={inp + ' mt-0'} value={confirmaBorrar} onChange={e => setConfirmaBorrar(e.target.value)} placeholder="BORRAR" />
               <button disabled={confirmaBorrar.trim().toUpperCase() !== 'BORRAR' || borrando}
                 onClick={async () => {
                   setBorrando(true); setMsg(null);
-                  try { const n = await datos.borrarRespuestas(eid); setMsg({ t: 'ok', m: `Listo: se borraron ${n} respuestas. El estudio quedó vacío y listo para usar.` }); setBorrarPaso(0); await recargar(); }
+                  try { const n = await datos.borrarRespuestas(eid); setMsg({ t: 'ok', m: tx('Listo: se borraron {0} respuestas. El estudio quedó vacío y listo para usar.', n) }); setBorrarPaso(0); await recargar(); }
                   catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
                   finally { setBorrando(false); }
                 }}
-                className={btn + ' bg-red-600 hover:bg-red-700 text-white whitespace-nowrap'}>{borrando ? 'Borrando…' : 'Sí, borrar los datos'}</button>
-              <button onClick={() => setBorrarPaso(0)} className={btn + ' bg-gray-100 hover:bg-gray-200'}>Cancelar</button>
+                className={btn + ' bg-red-600 hover:bg-red-700 text-white whitespace-nowrap'}>{borrando ? tx('Borrando…') : tx('Sí, borrar los datos')}</button>
+              <button onClick={() => setBorrarPaso(0)} className={btn + ' bg-gray-100 hover:bg-gray-200'}>{tx('Cancelar')}</button>
             </div>
           </div>
         )}
       </section>
       <section className="border-2 border-red-200 rounded-xl p-4">
-        <h3 className="font-bold text-red-700 mb-2">Borrar estudio</h3>
-        <p className="text-sm text-gray-700 mb-2">Borra el estudio <b>y todas sus respuestas</b>. No se puede deshacer: descargá antes los resultados.
-          Para confirmar, escribí el nombre del estudio:</p>
+        <h3 className="font-bold text-red-700 mb-2">{tx('Borrar estudio')}</h3>
+        <p className="text-sm text-gray-700 mb-2">{tx('Borra el estudio')} <b>{tx('y todas sus respuestas')}</b>{tx('. No se puede deshacer: descargá antes los resultados.')}
+          {' '}{tx('Para confirmar, escribí el nombre del estudio:')}</p>
         <div className="flex gap-2">
           <input className={inp + ' mt-0'} value={confirmaTxt} onChange={e => setConfirmaTxt(e.target.value)} placeholder={est.nombre} />
           <button disabled={confirmaTxt !== est.nombre} onClick={async () => { try { await datos.borrarEstudio(eid); borrado(); } catch (e) { setMsg({ t: 'error', m: textoError(e) }); } }}
-            className={btn + ' bg-red-600 hover:bg-red-700 text-white whitespace-nowrap'}>Borrar definitivamente</button>
+            className={btn + ' bg-red-600 hover:bg-red-700 text-white whitespace-nowrap'}>{tx('Borrar definitivamente')}</button>
         </div>
       </section>
     </div>
@@ -5294,9 +5296,9 @@ function valoresFormulario(preguntas, B) {
   const v = {};
   preguntas.filter(esPregunta).forEach(q => {
     const x = B[q.id], otra = String(B[q.id + OTRA] || '').replace(/\s+/g, ' ').trim().slice(0, 300);
-    if (q.tipo === 'casillas') { if (Array.isArray(x) && x.length) v[q.id] = x.map(o => (o === OTRA ? otra || 'Otra' : o)); }
+    if (q.tipo === 'casillas') { if (Array.isArray(x) && x.length) v[q.id] = x.map(o => (o === OTRA ? otra || tx('Otra') : o)); }
     else if (q.tipo === 'cuadricula') { if (x) q.filas.forEach((_, i) => { if (x[i] != null && x[i] !== '') v[`${q.id}__${i}`] = x[i]; }); }
-    else if (q.tipo === 'multiple' && x === OTRA) v[q.id] = otra || 'Otra';
+    else if (q.tipo === 'multiple' && x === OTRA) v[q.id] = otra || tx('Otra');
     else if (x != null && String(x).trim() !== '') v[q.id] = ['escala', 'numero'].includes(q.tipo) ? Number(x) : String(x).trim().slice(0, q.tipo === 'parrafo' ? 5000 : 500);
   });
   return v;
@@ -5434,7 +5436,7 @@ function ResponderFormulario({ estudio, eid, volver }) {
 }
 
 // ---- editor de una pregunta
-function ListaEditable({ items, cambiar, marca, nombre = 'Opción', minimo = 1 }) {
+function ListaEditable({ items, cambiar, marca, nombre = tx('Opción'), minimo = 1 }) {
   const refs = useRef([]);
   const [foco, setFoco] = useState(null);
   useEffect(() => { if (foco != null && refs.current[foco]) { refs.current[foco].focus(); refs.current[foco].select(); setFoco(null); } }, [foco, items.length]);
@@ -5452,10 +5454,10 @@ function ListaEditable({ items, cambiar, marca, nombre = 'Opción', minimo = 1 }
             ref={el => { refs.current[i] = el; }}
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (items.length >= 60) return; const n = [...items]; n.splice(i + 1, 0, ''); cambiar(n); setFoco(i + 1); } }}
             className="flex-1 min-w-0 border-b border-transparent hover:border-gray-200 focus:border-purple-500 outline-none py-1" aria-label={`${nombre} ${i + 1}`} />
-          {items.length > minimo && <button type="button" onClick={() => cambiar(items.filter((_, j) => j !== i))} className="text-gray-400 hover:text-red-600 px-1" title="Quitar">✕</button>}
+          {items.length > minimo && <button type="button" onClick={() => cambiar(items.filter((_, j) => j !== i))} className="text-gray-400 hover:text-red-600 px-1" title={tx('Quitar')}>✕</button>}
         </div>))}
       <div className="flex items-center gap-2"><span className="w-5 text-center text-gray-300">{marca === 'n' ? `${items.length + 1}.` : marca}</span>
-        <button type="button" onClick={() => { cambiar([...items, `${nombre} ${items.length + 1}`]); setFoco(items.length); }} className="text-sm text-gray-500 hover:text-purple-700 py-1" data-agregar-opcion>Agregar {nombre.toLowerCase()}</button></div>
+        <button type="button" onClick={() => { cambiar([...items, `${nombre} ${items.length + 1}`]); setFoco(items.length); }} className="text-sm text-gray-500 hover:text-purple-700 py-1" data-agregar-opcion>{tx('Agregar')} {nombre.toLowerCase()}</button></div>
     </div>);
 }
 
@@ -5464,47 +5466,47 @@ function EditorPregunta({ q, set, quitar, mover, duplicar, agregarDebajo, i, n }
   const marca = q.tipo === 'casillas' ? '☐' : q.tipo === 'desplegable' ? 'n' : '○';
   return (
     <div className={`bg-white rounded-xl border-2 ${esSec ? 'border-purple-300' : 'border-gray-200'} focus-within:border-purple-500 p-4`} data-editor-pregunta={i}>
-      {esSec && <p className="text-xs font-bold text-purple-700 uppercase tracking-wide mb-1">Sección nueva · empieza otra página</p>}
+      {esSec && <p className="text-xs font-bold text-purple-700 uppercase tracking-wide mb-1">{tx('Sección nueva · empieza otra página')}</p>}
       <div className="flex flex-col sm:flex-row gap-2">
-        <textarea value={q.titulo} rows={1} maxLength={500} onChange={e => set({ ...q, titulo: e.target.value })} placeholder={esSec ? 'Título de la sección' : 'Pregunta'}
-          className="flex-1 bg-gray-50 border-b-2 border-gray-300 focus:border-purple-500 outline-none px-3 py-2 text-base font-medium resize-y" aria-label="Pregunta" />
-        <select value={q.tipo} onChange={e => set(cambiarTipo(q, e.target.value))} className="border-2 border-gray-200 rounded-lg px-2 py-2 bg-white text-sm sm:w-60" aria-label="Tipo de pregunta">
-          {TIPOS_PREGUNTA.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>
+        <textarea value={q.titulo} rows={1} maxLength={500} onChange={e => set({ ...q, titulo: e.target.value })} placeholder={esSec ? tx('Título de la sección') : tx('Pregunta')}
+          className="flex-1 bg-gray-50 border-b-2 border-gray-300 focus:border-purple-500 outline-none px-3 py-2 text-base font-medium resize-y" aria-label={tx('Pregunta')} />
+        <select value={q.tipo} onChange={e => set(cambiarTipo(q, e.target.value))} className="border-2 border-gray-200 rounded-lg px-2 py-2 bg-white text-sm sm:w-60" aria-label={tx('Tipo de pregunta')}>
+          {TIPOS_PREGUNTA.map(([k, t]) => <option key={k} value={k}>{txSiHay(t)}</option>)}</select>
       </div>
-      <input value={q.ayuda || ''} maxLength={1000} onChange={e => set({ ...q, ayuda: e.target.value })} placeholder="Descripción (opcional)"
-        className="w-full mt-2 text-sm border-b border-gray-200 focus:border-purple-500 outline-none py-1" aria-label="Descripción" />
+      <input value={q.ayuda || ''} maxLength={1000} onChange={e => set({ ...q, ayuda: e.target.value })} placeholder={tx('Descripción (opcional)')}
+        className="w-full mt-2 text-sm border-b border-gray-200 focus:border-purple-500 outline-none py-1" aria-label={tx('Descripción')} />
       <div className="mt-3">
         {['multiple', 'casillas', 'desplegable'].includes(q.tipo) && <>
           <ListaEditable items={q.opciones} cambiar={o => set({ ...q, opciones: o })} marca={marca} />
           {q.tipo !== 'desplegable' && (q.otra
-            ? <div className="flex items-center gap-2 mt-1"><span className="w-5 text-center text-gray-400">{marca}</span><span className="flex-1 text-gray-500 border-b border-dotted py-1">Otra…</span>
-                <button type="button" onClick={() => set({ ...q, otra: false })} className="text-gray-400 hover:text-red-600 px-1" title="Quitar">✕</button></div>
-            : <button type="button" onClick={() => set({ ...q, otra: true })} className="text-sm text-purple-700 hover:underline ml-7">o agregar “Otra”</button>)}
+            ? <div className="flex items-center gap-2 mt-1"><span className="w-5 text-center text-gray-400">{marca}</span><span className="flex-1 text-gray-500 border-b border-dotted py-1">{tx('Otra…')}</span>
+                <button type="button" onClick={() => set({ ...q, otra: false })} className="text-gray-400 hover:text-red-600 px-1" title={tx('Quitar')}>✕</button></div>
+            : <button type="button" onClick={() => set({ ...q, otra: true })} className="text-sm text-purple-700 hover:underline ml-7">{tx('o agregar “Otra”')}</button>)}
         </>}
         {q.tipo === 'escala' && (
           <div className="space-y-2 text-sm">
             <div className="flex items-center gap-2">
-              <select value={q.min} onChange={e => set({ ...q, min: Number(e.target.value) })} className="border rounded px-2 py-1 bg-white" aria-label="Desde">{[0, 1].map(x => <option key={x}>{x}</option>)}</select>
+              <select value={q.min} onChange={e => set({ ...q, min: Number(e.target.value) })} className="border rounded px-2 py-1 bg-white" aria-label={tx('Desde')}>{[0, 1].map(x => <option key={x}>{x}</option>)}</select>
               <span>a</span>
-              <select value={q.max} onChange={e => set({ ...q, max: Number(e.target.value) })} className="border rounded px-2 py-1 bg-white" aria-label="Hasta">{[2, 3, 4, 5, 6, 7, 8, 9, 10].map(x => <option key={x}>{x}</option>)}</select>
+              <select value={q.max} onChange={e => set({ ...q, max: Number(e.target.value) })} className="border rounded px-2 py-1 bg-white" aria-label={tx('Hasta')}>{[2, 3, 4, 5, 6, 7, 8, 9, 10].map(x => <option key={x}>{x}</option>)}</select>
             </div>
-            <div className="flex items-center gap-2"><span className="w-6 text-gray-500">{q.min}</span><input value={q.etqMin} maxLength={60} onChange={e => set({ ...q, etqMin: e.target.value })} placeholder="Etiqueta (opcional)" className="flex-1 border-b focus:border-purple-500 outline-none py-1" /></div>
-            <div className="flex items-center gap-2"><span className="w-6 text-gray-500">{q.max}</span><input value={q.etqMax} maxLength={60} onChange={e => set({ ...q, etqMax: e.target.value })} placeholder="Etiqueta (opcional)" className="flex-1 border-b focus:border-purple-500 outline-none py-1" /></div>
+            <div className="flex items-center gap-2"><span className="w-6 text-gray-500">{q.min}</span><input value={q.etqMin} maxLength={60} onChange={e => set({ ...q, etqMin: e.target.value })} placeholder={tx('Etiqueta (opcional)')} className="flex-1 border-b focus:border-purple-500 outline-none py-1" /></div>
+            <div className="flex items-center gap-2"><span className="w-6 text-gray-500">{q.max}</span><input value={q.etqMax} maxLength={60} onChange={e => set({ ...q, etqMax: e.target.value })} placeholder={tx('Etiqueta (opcional)')} className="flex-1 border-b focus:border-purple-500 outline-none py-1" /></div>
           </div>)}
         {q.tipo === 'cuadricula' && (
           <div className="grid sm:grid-cols-2 gap-4 text-sm">
-            <div><p className="font-semibold text-gray-700 mb-1">Filas</p><ListaEditable items={q.filas} cambiar={f => set({ ...q, filas: f })} marca="n" nombre="Fila" /></div>
-            <div><p className="font-semibold text-gray-700 mb-1">Columnas</p><ListaEditable items={q.columnas} cambiar={c => set({ ...q, columnas: c })} marca="○" nombre="Columna" /></div>
+            <div><p className="font-semibold text-gray-700 mb-1">{tx('Filas')}</p><ListaEditable items={q.filas} cambiar={f => set({ ...q, filas: f })} marca="n" nombre={tx('Fila')} /></div>
+            <div><p className="font-semibold text-gray-700 mb-1">{tx('Columnas')}</p><ListaEditable items={q.columnas} cambiar={c => set({ ...q, columnas: c })} marca="○" nombre={tx('Columna')} /></div>
           </div>)}
-        {['corta', 'parrafo', 'numero', 'fecha'].includes(q.tipo) && <p className="text-sm text-gray-400 border-b border-dotted w-2/3 py-1">{{ corta: 'Texto de respuesta corta', parrafo: 'Texto de respuesta larga', numero: 'Un número', fecha: 'Día, mes y año' }[q.tipo]}</p>}
+        {['corta', 'parrafo', 'numero', 'fecha'].includes(q.tipo) && <p className="text-sm text-gray-400 border-b border-dotted w-2/3 py-1">{{ corta: tx('Texto de respuesta corta'), parrafo: tx('Texto de respuesta larga'), numero: tx('Un número'), fecha: tx('Día, mes y año') }[q.tipo]}</p>}
       </div>
       <div className="flex flex-wrap items-center justify-end gap-1 mt-3 pt-3 border-t text-gray-500">
-        <button type="button" onClick={() => mover(-1)} disabled={i === 0} className="px-2 py-1 rounded hover:bg-gray-100 disabled:opacity-30" title="Subir">↑</button>
-        <button type="button" onClick={() => mover(1)} disabled={i === n - 1} className="px-2 py-1 rounded hover:bg-gray-100 disabled:opacity-30" title="Bajar">↓</button>
-        <button type="button" onClick={duplicar} className="px-2 py-1 rounded hover:bg-gray-100" title="Duplicar">⧉</button>
-        <button type="button" onClick={quitar} className="px-2 py-1 rounded hover:bg-gray-100 hover:text-red-600" title="Eliminar" data-eliminar-pregunta>🗑</button>
-        <button type="button" onClick={agregarDebajo} className="px-2 py-1 rounded hover:bg-gray-100 text-sm" title="Agregar una pregunta debajo">＋ debajo</button>
-        {!esSec && <label className="flex items-center gap-2 ml-3 pl-3 border-l text-sm text-gray-700 cursor-pointer">Obligatoria
+        <button type="button" onClick={() => mover(-1)} disabled={i === 0} className="px-2 py-1 rounded hover:bg-gray-100 disabled:opacity-30" title={tx('Subir')}>↑</button>
+        <button type="button" onClick={() => mover(1)} disabled={i === n - 1} className="px-2 py-1 rounded hover:bg-gray-100 disabled:opacity-30" title={tx('Bajar')}>↓</button>
+        <button type="button" onClick={duplicar} className="px-2 py-1 rounded hover:bg-gray-100" title={tx('Duplicar')}>⧉</button>
+        <button type="button" onClick={quitar} className="px-2 py-1 rounded hover:bg-gray-100 hover:text-red-600" title={tx('Eliminar')} data-eliminar-pregunta>🗑</button>
+        <button type="button" onClick={agregarDebajo} className="px-2 py-1 rounded hover:bg-gray-100 text-sm" title={tx('Agregar una pregunta debajo')}>{tx('＋ debajo')}</button>
+        {!esSec && <label className="flex items-center gap-2 ml-3 pl-3 border-l text-sm text-gray-700 cursor-pointer">{tx('Obligatoria')}
           <input type="checkbox" checked={!!q.obligatoria} onChange={e => set({ ...q, obligatoria: e.target.checked })} className="w-4 h-4 accent-purple-600" data-obligatoria /></label>}
       </div>
     </div>);
@@ -5516,20 +5518,20 @@ function prepararPreguntas(lista) {
   const out = [];
   for (const [i, q0] of lista.entries()) {
     const q = { ...q0, titulo: limpio(q0.titulo).slice(0, 500), ayuda: limpio(q0.ayuda).slice(0, 1000) };
-    const cual = `la ${q.tipo === 'seccion' ? 'sección' : 'pregunta'} ${i + 1}${q.titulo ? ` (“${q.titulo.slice(0, 40)}”)` : ''}`;
-    if (!q.titulo && q.tipo !== 'seccion') return { error: `Falta el texto de ${cual}.` };
+    const cual = tx('la {0} {1}{2}', q.tipo === 'seccion' ? tx('sección') : tx('pregunta'), i + 1, q.titulo ? ` (“${q.titulo.slice(0, 40)}”)` : '');
+    if (!q.titulo && q.tipo !== 'seccion') return { error: tx('Falta el texto de {0}.', cual) };
     for (const k of ['opciones', 'filas', 'columnas']) if (q[k]) {
       q[k] = q[k].map(x => limpio(x).slice(0, 200)).filter(Boolean);
-      if (!q[k].length) return { error: `Falta al menos una ${k === 'opciones' ? 'opción' : k === 'filas' ? 'fila' : 'columna'} en ${cual}.` };
-      if (new Set(q[k]).size !== q[k].length) return { error: `Hay ${k === 'filas' ? 'filas' : k === 'columnas' ? 'columnas' : 'opciones'} repetidas en ${cual}.` };
-      if (k === 'opciones' && q.otra && q[k].includes('Otra')) return { error: `En ${cual} hay una opción “Otra” y además la casilla “Otra…”: dejá una sola.` };
+      if (!q[k].length) return { error: tx('Falta al menos una {0} en {1}.', k === 'opciones' ? tx('opción') : k === 'filas' ? tx('fila') : tx('columna'), cual) };
+      if (new Set(q[k]).size !== q[k].length) return { error: tx('Hay {0} repetidas en {1}.', k === 'filas' ? 'filas' : k === 'columnas' ? 'columnas' : 'opciones', cual) };
+      if (k === 'opciones' && q.otra && q[k].includes('Otra')) return { error: tx('En {0} hay una opción “Otra” y además la casilla “Otra…”: dejá una sola.', cual) };
     }
-    if (q.tipo === 'escala' && !(q.min < q.max)) return { error: `La escala de ${cual} está al revés.` };
+    if (q.tipo === 'escala' && !(q.min < q.max)) return { error: tx('La escala de {0} está al revés.', cual) };
     out.push(q);
   }
-  if (!out.some(esPregunta)) return { error: 'Agregá al menos una pregunta.' };
-  if (out.length > 150) return { error: 'Como máximo 150 preguntas y secciones.' };
-  if (out.filter(q => q.tipo === 'cuadricula').reduce((a, q) => a + q.filas.length, 0) + out.length > 290) return { error: 'Demasiadas preguntas y filas de cuadrícula (máximo 290 en total).' };
+  if (!out.some(esPregunta)) return { error: tx('Agregá al menos una pregunta.') };
+  if (out.length > 150) return { error: tx('Como máximo 150 preguntas y secciones.') };
+  if (out.filter(q => q.tipo === 'cuadricula').reduce((a, q) => a + q.filas.length, 0) + out.length > 290) return { error: tx('Demasiadas preguntas y filas de cuadrícula (máximo 290 en total).') };
   return { preguntas: out };
 }
 
@@ -5558,7 +5560,7 @@ function FormFormulario({ creado, cancelar, editar = null, base = null, cambiarT
   const mover = (i, d) => setPreguntas(p => { const n = [...p]; [n[i], n[i + d]] = [n[i + d], n[i]]; return n; });
   const guardar = async () => {
     setMsg(null);
-    if (!nombre.trim()) return setMsg({ t: 'error', m: 'Poné un título al cuestionario.' });
+    if (!nombre.trim()) return setMsg({ t: 'error', m: tx('Poné un título al cuestionario.') });
     const r = prepararPreguntas(preguntas);
     if (r.error) return setMsg({ t: 'error', m: r.error });
     const formulario = { preguntas: r.preguntas, confirmacion: confirmacion.trim().slice(0, 1000), otraRespuesta };
@@ -5566,7 +5568,7 @@ function FormFormulario({ creado, cancelar, editar = null, base = null, cambiarT
     try {
       if (editar) {
         await datos.actualizarEstudio(editar.eid, { nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000), formulario });
-        if (embebido) { setPreguntas(r.preguntas); setIni({ nombre, descripcion, preguntas: r.preguntas, confirmacion, otraRespuesta }); setMsg({ t: 'ok', m: 'Cambios guardados. Quien abra el link ya ve la versión nueva.' }); }
+        if (embebido) { setPreguntas(r.preguntas); setIni({ nombre, descripcion, preguntas: r.preguntas, confirmacion, otraRespuesta }); setMsg({ t: 'ok', m: tx('Cambios guardados. Quien abra el link ya ve la versión nueva.') }); }
         creado(editar.eid);
       } else {
         creado(await datos.crearEstudio({
@@ -5582,56 +5584,56 @@ function FormFormulario({ creado, cancelar, editar = null, base = null, cambiarT
   return (
     <div className="max-w-3xl mx-auto" data-form-formulario>
       {!embebido && <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold text-gray-800">{editar ? `Editar cuestionario: ${editar.est.nombre}` : base ? `Duplicar cuestionario: ${base.est.nombre}` : 'Nuevo cuestionario'}</h2>
-        <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">Cancelar</button>
+        <h2 className="text-xl font-bold text-gray-800">{editar ? tx('Editar cuestionario: {0}', editar.est.nombre) : base ? tx('Duplicar cuestionario: {0}', base.est.nombre) : tx('Nuevo cuestionario')}</h2>
+        <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">{tx('Cancelar')}</button>
       </div>}
       {!embebido && <div className="rounded-xl border-2 border-purple-200 bg-purple-50 p-3 flex items-center justify-between gap-2 mb-4" data-tecnica-elegida="formulario">
-        <span className="text-sm text-gray-600">Técnica: <b className="text-gray-800">Cuestionario</b> (como los formularios de Google)</span>
-        {cambiarTecnica ? <button type="button" onClick={cambiarTecnica} className="text-sm text-purple-700 hover:underline shrink-0">Cambiar</button> : selectorTecnica}
+        <span className="text-sm text-gray-600">{tx('Técnica:')} <b className="text-gray-800">{tx('Cuestionario')}</b> {tx('(como los formularios de Google)')}</span>
+        {cambiarTecnica ? <button type="button" onClick={cambiarTecnica} className="text-sm text-purple-700 hover:underline shrink-0">{tx('Cambiar')}</button> : selectorTecnica}
       </div>}
-      {editar && nResp > 0 && <p className="mb-3 rounded-lg bg-sky-50 text-sky-900 text-sm p-3">Ya tiene <b>{nResp}</b> respuesta{nResp === 1 ? '' : 's'}. Podés cambiar las preguntas igual, sin borrarlas.
-        Si eliminás una pregunta, sus respuestas dejan de aparecer en el resumen y en las descargas; si cambiás el texto de una opción, las respuestas viejas quedan con el texto anterior.</p>}
+      {editar && nResp > 0 && <p className="mb-3 rounded-lg bg-sky-50 text-sky-900 text-sm p-3">{tx('Ya tiene')} <b>{nResp}</b> {tx('respuesta')}{nResp === 1 ? '' : 's'}{tx('. Podés cambiar las preguntas igual, sin borrarlas.')}
+        {' '}{tx('Si eliminás una pregunta, sus respuestas dejan de aparecer en el resumen y en las descargas; si cambiás el texto de una opción, las respuestas viejas quedan con el texto anterior.')}</p>}
       <div className="flex items-center gap-2 mb-3">
         <div className="inline-flex rounded-lg bg-gray-100 p-1 text-sm">
-          <button type="button" onClick={() => setPrevia(false)} className={`px-3 py-1 rounded-md font-semibold ${!previa ? 'bg-white shadow text-purple-700' : 'text-gray-600'}`}>✏️ Preguntas</button>
-          <button type="button" onClick={() => { setPrevia(true); setBorrador({}); }} className={`px-3 py-1 rounded-md font-semibold ${previa ? 'bg-white shadow text-purple-700' : 'text-gray-600'}`} data-vista-previa-formulario>👁 Vista previa</button>
+          <button type="button" onClick={() => setPrevia(false)} className={`px-3 py-1 rounded-md font-semibold ${!previa ? 'bg-white shadow text-purple-700' : 'text-gray-600'}`}>{tx('✏️ Preguntas')}</button>
+          <button type="button" onClick={() => { setPrevia(true); setBorrador({}); }} className={`px-3 py-1 rounded-md font-semibold ${previa ? 'bg-white shadow text-purple-700' : 'text-gray-600'}`} data-vista-previa-formulario>{tx('👁 Vista previa')}</button>
         </div>
-        <span className="text-sm text-gray-500">{nPreg} pregunta{nPreg === 1 ? '' : 's'}</span>
+        <span className="text-sm text-gray-500">{tx(nPreg === 1 ? '1 pregunta' : '{0} preguntas', nPreg)}</span>
       </div>
       {previa ? (
         <div className="bg-[#f0ebf8] rounded-2xl p-3 sm:p-5">
-          <FormularioVista key={JSON.stringify(preguntas).length} nombre={nombre || 'Sin título'} descripcion={descripcion} preguntas={prepararPreguntas(preguntas).preguntas || preguntas.filter(q => q.titulo || q.tipo === 'seccion')}
-            borrador={borrador} setBorrador={setBorrador} prueba alEnviar={v => setMsg({ t: 'ok', m: `Vista previa: estas respuestas no se guardan (${Object.keys(v).length} respondidas).` })} />
+          <FormularioVista key={JSON.stringify(preguntas).length} nombre={nombre || tx('Sin título')} descripcion={descripcion} preguntas={prepararPreguntas(preguntas).preguntas || preguntas.filter(q => q.titulo || q.tipo === 'seccion')}
+            borrador={borrador} setBorrador={setBorrador} prueba alEnviar={v => setMsg({ t: 'ok', m: tx('Vista previa: estas respuestas no se guardan ({0} respondidas).', Object.keys(v).length) })} />
           <Mensaje msg={msg}/>
         </div>
       ) : (
         <div className="space-y-3">
           <div className="bg-white rounded-xl border-2 border-gray-200 border-t-8 border-t-purple-600 p-4">
-            <input value={nombre} maxLength={200} onChange={e => setNombre(e.target.value)} placeholder="Título del cuestionario" aria-label="Título del cuestionario"
+            <input value={nombre} maxLength={200} onChange={e => setNombre(e.target.value)} placeholder={tx('Título del cuestionario')} aria-label={tx('Título del cuestionario')}
               className="w-full text-2xl font-bold border-b-2 border-gray-200 focus:border-purple-500 outline-none py-1" />
-            <textarea value={descripcion} maxLength={2000} rows={2} onChange={e => setDescripcion(e.target.value)} placeholder="Descripción (la ven quienes responden)" aria-label="Descripción"
+            <textarea value={descripcion} maxLength={2000} rows={2} onChange={e => setDescripcion(e.target.value)} placeholder={tx('Descripción (la ven quienes responden)')} aria-label={tx('Descripción')}
               className="w-full mt-2 text-sm border-b border-gray-200 focus:border-purple-500 outline-none py-1 resize-y" />
           </div>
           {preguntas.map((q, i) => <EditorPregunta key={q.id} q={q} i={i} n={preguntas.length} set={x => poner(i, x)} mover={d => mover(i, d)}
             quitar={() => setPreguntas(p => p.filter((_, j) => j !== i))} duplicar={() => insertar(i + 1, duplicarPregunta(q))}
             agregarDebajo={() => insertar(i + 1, nuevaPregunta(q.tipo === 'seccion' ? 'multiple' : q.tipo))} />)}
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setPreguntas(p => [...p, nuevaPregunta('multiple')])} className={btn + ' bg-white border-2 border-purple-300 text-purple-700 hover:bg-purple-50'} data-agregar-pregunta>＋ Agregar pregunta</button>
-            <button type="button" onClick={() => setPreguntas(p => [...p, nuevaPregunta('seccion')])} className={btn + ' bg-white border-2 border-gray-200 text-gray-700 hover:bg-gray-50'} data-agregar-seccion>＋ Agregar sección (página nueva)</button>
+            <button type="button" onClick={() => setPreguntas(p => [...p, nuevaPregunta('multiple')])} className={btn + ' bg-white border-2 border-purple-300 text-purple-700 hover:bg-purple-50'} data-agregar-pregunta>{tx('＋ Agregar pregunta')}</button>
+            <button type="button" onClick={() => setPreguntas(p => [...p, nuevaPregunta('seccion')])} className={btn + ' bg-white border-2 border-gray-200 text-gray-700 hover:bg-gray-50'} data-agregar-seccion>{tx('＋ Agregar sección (página nueva)')}</button>
           </div>
           <div className="bg-white rounded-xl border-2 border-gray-200 p-4 space-y-3 text-sm">
-            <p className="font-bold text-gray-800">Opciones</p>
+            <p className="font-bold text-gray-800">{tx('Opciones')}</p>
             <label className="flex items-start gap-2"><input type="checkbox" checked={otraRespuesta} onChange={e => setOtraRespuesta(e.target.checked)} className="w-4 h-4 mt-0.5" data-otra-respuesta-op />
-              <span>Permitir <b>enviar otra respuesta</b> desde el mismo dispositivo (por ejemplo, una tablet en un stand o en una degustación). Si no, cada dispositivo responde una vez.</span></label>
-            <label className="block"><span className="font-semibold text-gray-700">Mensaje al terminar</span>
-              <input value={confirmacion} maxLength={1000} onChange={e => setConfirmacion(e.target.value)} placeholder="Se registró tu respuesta. ¡Gracias!" className={inp + ' text-sm'} /></label>
-            <p className="text-xs text-gray-500">Las respuestas son anónimas. Para saber quién respondió, agregá una pregunta “Nombre”. El código de acceso, el link y el QR están en Configuración.</p>
+              <span>{tx('Permitir')} <b>{tx('enviar otra respuesta')}</b> {tx('desde el mismo dispositivo (por ejemplo, una tablet en un stand o en una degustación). Si no, cada dispositivo responde una vez.')}</span></label>
+            <label className="block"><span className="font-semibold text-gray-700">{tx('Mensaje al terminar')}</span>
+              <input value={confirmacion} maxLength={1000} onChange={e => setConfirmacion(e.target.value)} placeholder={tx('Se registró tu respuesta. ¡Gracias!')} className={inp + ' text-sm'} /></label>
+            <p className="text-xs text-gray-500">{tx('Las respuestas son anónimas. Para saber quién respondió, agregá una pregunta “Nombre”. El código de acceso, el link y el QR están en Configuración.')}</p>
           </div>
         </div>)}
       {!previa && <Mensaje msg={msg}/>}
       <div className={`flex gap-2 mt-4 ${embebido ? 'sticky bottom-2' : ''}`}>
         <button onClick={guardar} disabled={ocupado || (editar && !cambiado)} className={btn + ' flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-3 shadow'} data-guardar-formulario>
-          {ocupado ? 'Guardando…' : editar ? (cambiado ? 'Guardar los cambios' : 'Sin cambios') : 'Crear y publicar el cuestionario'}</button>
+          {ocupado ? tx('Guardando…') : editar ? (cambiado ? tx('Guardar los cambios') : tx('Sin cambios')) : tx('Crear y publicar el cuestionario')}</button>
       </div>
     </div>);
 }
@@ -5676,8 +5678,8 @@ function ResumenPregunta({ q, resp }) {
     vals.forEach(v => (Array.isArray(v) ? v : [v]).forEach(x => { if (x in cuenta) cuenta[x]++; else otras.push(x); }));
     const d = Object.entries(cuenta); if (otras.length) d.push(['Otra', otras.length]);
     cuerpo = <><Barras datos={d} total={vals.length} />
-      {q.tipo === 'casillas' && <p className="text-xs text-gray-400 mt-1">Se podía marcar más de una: el porcentaje es sobre quienes respondieron.</p>}
-      {otras.length > 0 && <p className="text-xs text-gray-600 mt-2"><b>Otra:</b> {otras.join(' · ')}</p>}</>;
+      {q.tipo === 'casillas' && <p className="text-xs text-gray-400 mt-1">{tx('Se podía marcar más de una: el porcentaje es sobre quienes respondieron.')}</p>}
+      {otras.length > 0 && <p className="text-xs text-gray-600 mt-2"><b>{tx('Otra:')}</b> {otras.join(' · ')}</p>}</>;
   } else if (q.tipo === 'escala') {
     const nums = []; for (let i = q.min; i <= q.max; i++) nums.push(i);
     const cuenta = Object.fromEntries(nums.map(n => [n, 0])); vals.forEach(v => { if (v in cuenta) cuenta[v]++; });
@@ -5693,7 +5695,7 @@ function ResumenPregunta({ q, resp }) {
               <span className="text-xs font-semibold text-gray-700 mt-1">{n}</span>
             </div>))}
         </div>
-        <p className="text-sm text-gray-600 mt-2">{q.etqMin && <>{q.min} = {q.etqMin} · </>}{q.etqMax && <>{q.max} = {q.etqMax} · </>}{media != null && <b>Media: {media.toFixed(2).replace('.', ',')}</b>}</p>
+        <p className="text-sm text-gray-600 mt-2">{q.etqMin && <>{q.min} = {q.etqMin} · </>}{q.etqMax && <>{q.max} = {q.etqMax} · </>}{media != null && <b>{tx('Media:')} {media.toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b>}</p>
       </div>);
   } else if (q.tipo === 'cuadricula') {
     const n = resp.filter(r => q.filas.some((_, i) => (r.valores || {})[`${q.id}__${i}`])).length;
@@ -5704,14 +5706,14 @@ function ResumenPregunta({ q, resp }) {
         <thead><tr><th />{q.columnas.map(c => <th key={c} className="px-2 pb-1 font-semibold text-gray-600 text-center">{c}</th>)}</tr></thead>
         <tbody>{q.filas.map((f, i) => <tr key={i}><td className="pr-3 py-1 text-gray-800">{f}</td>
           {celdas[i].map((k, j) => <td key={j} className="text-center px-1"><span className="inline-block w-12 rounded py-1 font-semibold" style={{ background: `rgba(147, 51, 234, ${k ? 0.12 + 0.75 * k / max : 0.04})`, color: k / max > 0.55 ? 'white' : '#374151' }}>{k}</span></td>)}</tr>)}</tbody>
-      </table><p className="text-xs text-gray-400 mt-1">{n} respuesta{n === 1 ? '' : 's'}</p></div>);
+      </table><p className="text-xs text-gray-400 mt-1">{tx(n === 1 ? '1 respuesta' : '{0} respuestas', n)}</p></div>);
   } else {
     const grupos = {}; vals.forEach(v => { const t = String(v).trim(); grupos[t] = (grupos[t] || 0) + 1; });
     const lista = Object.entries(grupos).sort((a, b) => b[1] - a[1]);
     const nums = q.tipo === 'numero' ? vals.map(Number).filter(x => !isNaN(x)) : [];
-    const f = x => (Math.round(x * 100) / 100).toLocaleString('es-AR');
+    const f = x => (Math.round(x * 100) / 100).toLocaleString(loc());
     cuerpo = <>
-      {nums.length > 0 && <p className="text-sm text-gray-700 mb-2"><b>Media {f(nums.reduce((a, b) => a + b, 0) / nums.length)}</b> · mínimo {f(Math.min(...nums))} · máximo {f(Math.max(...nums))}</p>}
+      {nums.length > 0 && <p className="text-sm text-gray-700 mb-2"><b>{tx('Media')} {f(nums.reduce((a, b) => a + b, 0) / nums.length)}</b> {tx('· mínimo')} {f(Math.min(...nums))} {tx('· máximo')} {f(Math.max(...nums))}</p>}
       <div className="max-h-56 overflow-auto space-y-1">{lista.map(([t, k]) => <p key={t} className="text-sm bg-gray-50 rounded px-3 py-1.5 whitespace-pre-line">{t}{k > 1 && <span className="text-gray-400"> ×{k}</span>}</p>)}</div>
     </>;
   }
@@ -5719,8 +5721,8 @@ function ResumenPregunta({ q, resp }) {
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-5" data-resumen-pregunta={q.titulo}>
       <p className="font-semibold text-gray-900">{q.titulo}</p>
-      {n != null && <p className="text-xs text-gray-500 mb-3">{n} respuesta{n === 1 ? '' : 's'}</p>}
-      {n === 0 ? <p className="text-sm text-gray-400">Todavía no hay respuestas para esta pregunta.</p> : cuerpo}
+      {n != null && <p className="text-xs text-gray-500 mb-3">{tx(n === 1 ? '1 respuesta' : '{0} respuestas', n)}</p>}
+      {n === 0 ? <p className="text-sm text-gray-400">{tx('Todavía no hay respuestas para esta pregunta.')}</p> : cuerpo}
     </div>);
 }
 
@@ -5732,7 +5734,7 @@ function RespuestasFormulario({ eid, est, editable, recargar }) {
   const [msg, setMsg] = useState(null);
   useEffect(() => datos.observarRespuestas(eid, r => setResp(r.filter(x => x.CodigoProducto === 'FORM').sort((a, b) => String(a.ts).localeCompare(String(b.ts)))),
     e => setMsg({ t: 'error', m: textoError(e) })), [eid]);
-  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
+  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando…')}</p></div>;
   const preguntas = ((est.formulario && est.formulario.preguntas) || []);
   const { filas, cols } = filasFormulario(est, resp);
   const i = Math.min(idx, Math.max(0, resp.length - 1)), r = resp[i];
@@ -5740,44 +5742,44 @@ function RespuestasFormulario({ eid, est, editable, recargar }) {
   return (
     <div className="max-w-3xl space-y-4" data-respuestas-formulario>
       <div className="bg-white rounded-xl border border-gray-200 p-4 flex flex-wrap items-center gap-3">
-        <p className="text-2xl font-bold text-gray-800" data-total-respuestas>{resp.length} <span className="text-base font-semibold text-gray-600">respuesta{resp.length === 1 ? '' : 's'}</span></p>
-        <span className="text-xs text-emerald-600">● en vivo</span>
+        <p className="text-2xl font-bold text-gray-800" data-total-respuestas>{resp.length} <span className="text-base font-semibold text-gray-600">{resp.length === 1 ? tx('respuesta') : tx('respuestas')}</span></p>
+        <span className="text-xs text-emerald-600">{tx('● en vivo')}</span>
         <span className="flex-1" />
-        {editable && <label className="flex items-center gap-2 text-sm cursor-pointer" title={est.activo ? 'Tocá para dejar de aceptar respuestas' : 'Tocá para volver a aceptar respuestas'}>
-          <span className={est.activo ? 'text-emerald-700 font-semibold' : 'text-gray-500'}>{est.activo ? 'Acepta respuestas' : 'No acepta respuestas'}</span>
+        {editable && <label className="flex items-center gap-2 text-sm cursor-pointer" title={est.activo ? tx('Tocá para dejar de aceptar respuestas') : tx('Tocá para volver a aceptar respuestas')}>
+          <span className={est.activo ? 'text-emerald-700 font-semibold' : 'text-gray-500'}>{est.activo ? tx('Acepta respuestas') : tx('No acepta respuestas')}</span>
           <input type="checkbox" checked={est.activo} onChange={activo} className="w-5 h-5 accent-emerald-600" data-acepta-respuestas /></label>}
         <DescargarTabla archivo={nombreArchivo(est.nombre) + '_respuestas'} filas={filas} cols={cols} />
       </div>
       <Mensaje msg={msg}/>
       <div className="inline-flex rounded-lg bg-gray-100 p-1 text-sm">
-        {[['resumen', 'Resumen'], ['individual', 'Individual'], ['tabla', 'Planilla']].map(([k, t]) => (
+        {[['resumen', tx('Resumen')], ['individual', tx('Individual')], ['tabla', tx('Planilla')]].map(([k, t]) => (
           <button key={k} onClick={() => setVista(k)} className={`px-3 py-1 rounded-md font-semibold ${vista === k ? 'bg-white shadow text-purple-700' : 'text-gray-600'}`}>{t}</button>))}
       </div>
-      {!resp.length ? <p className="text-gray-500 bg-white rounded-xl border p-5">Todavía no hay respuestas. Compartí el link o el QR (en Configuración).</p>
+      {!resp.length ? <p className="text-gray-500 bg-white rounded-xl border p-5">{tx('Todavía no hay respuestas. Compartí el link o el QR (en Configuración).')}</p>
         : vista === 'resumen' ? <div className="space-y-3">{preguntas.map(q => q.tipo === 'seccion'
-            ? <p key={q.id} className="text-sm font-bold text-purple-700 uppercase tracking-wide pt-2">{q.titulo || 'Sección'}</p>
+            ? <p key={q.id} className="text-sm font-bold text-purple-700 uppercase tracking-wide pt-2">{q.titulo || tx('Sección')}</p>
             : <ResumenPregunta key={q.id} q={q} resp={resp} />)}</div>
         : vista === 'individual' ? (
           <div className="space-y-3" data-individual>
             <div className="bg-white rounded-xl border p-3 flex items-center gap-3">
               <button onClick={() => { setIdx(i - 1); setBorrar(false); }} disabled={i === 0} className="px-3 py-1 rounded hover:bg-gray-100 disabled:opacity-30 text-lg">‹</button>
-              <span className="text-sm"><b>{i + 1}</b> de {resp.length}</span>
+              <span className="text-sm"><b>{i + 1}</b> {tx('de')} {resp.length}</span>
               <button onClick={() => { setIdx(i + 1); setBorrar(false); }} disabled={i >= resp.length - 1} className="px-3 py-1 rounded hover:bg-gray-100 disabled:opacity-30 text-lg">›</button>
               <span className="text-xs text-gray-500">{fechaHora(r.ts)}</span>
               <span className="flex-1" />
               {editable && (borrar
-                ? <span className="flex items-center gap-2 text-sm"><span className="text-red-700">¿Borrar esta respuesta? No se puede deshacer.</span>
-                    <button onClick={async () => { try { await datos.borrarRespuestaSuelta(eid, r.Valuador, r.Sesion, r.Orden); setBorrar(false); } catch (e) { setMsg({ t: 'error', m: textoError(e) }); } }} className="px-2 py-1 rounded bg-red-600 text-white font-semibold">Sí, borrar</button>
-                    <button onClick={() => setBorrar(false)} className="px-2 py-1 rounded bg-gray-100">No</button></span>
-                : <button onClick={() => setBorrar(true)} className="text-sm text-red-700 hover:underline" data-borrar-respuesta>🗑 Borrar</button>)}
+                ? <span className="flex items-center gap-2 text-sm"><span className="text-red-700">{tx('¿Borrar esta respuesta? No se puede deshacer.')}</span>
+                    <button onClick={async () => { try { await datos.borrarRespuestaSuelta(eid, r.Valuador, r.Sesion, r.Orden); setBorrar(false); } catch (e) { setMsg({ t: 'error', m: textoError(e) }); } }} className="px-2 py-1 rounded bg-red-600 text-white font-semibold">{tx('Sí, borrar')}</button>
+                    <button onClick={() => setBorrar(false)} className="px-2 py-1 rounded bg-gray-100">{tx('No')}</button></span>
+                : <button onClick={() => setBorrar(true)} className="text-sm text-red-700 hover:underline" data-borrar-respuesta>{tx('🗑 Borrar')}</button>)}
             </div>
             {preguntas.map(q => q.tipo === 'seccion'
-              ? <p key={q.id} className="text-sm font-bold text-purple-700 uppercase tracking-wide pt-2">{q.titulo || 'Sección'}</p>
+              ? <p key={q.id} className="text-sm font-bold text-purple-700 uppercase tracking-wide pt-2">{q.titulo || tx('Sección')}</p>
               : <div key={q.id} className="bg-white rounded-xl border p-4">
                   <p className="font-semibold text-gray-900 mb-1">{q.titulo}</p>
                   {q.tipo === 'cuadricula'
                     ? <table className="text-sm">{q.filas.map((f, k) => <tr key={k}><td className="pr-4 text-gray-600">{f}</td><td className="font-medium">{(r.valores || {})[`${q.id}__${k}`] || '—'}</td></tr>)}</table>
-                    : <p className="text-gray-800 whitespace-pre-line">{textoRespuesta((r.valores || {})[q.id]) || <span className="text-gray-400">Sin respuesta</span>}</p>}
+                    : <p className="text-gray-800 whitespace-pre-line">{textoRespuesta((r.valores || {})[q.id]) || <span className="text-gray-400">{tx('Sin respuesta')}</span>}</p>}
                 </div>)}
           </div>)
         : <div className="overflow-auto max-h-[70vh] border rounded-xl bg-white" style={{ maxWidth: 'calc(100vw - 3rem)' }}>
@@ -6068,17 +6070,18 @@ function ResultadosTemporal({ eid, est, priv }) {
 // Dúo-trío, tétrada e igual-diferente (ver diferencia.js). La triangular sigue con sus propios componentes.
 // =====================================================================
 const esDiferencia = t => t === 'duotrio' || t === 'tetrada' || t === 'igualdif';
-const TEXTO_DIF = {
-  duotrio: { como: <>Cada panelista recibe, por cada par, <b>una muestra de referencia (R) y dos muestras con códigos</b>: una es igual a la referencia. Marca cuál (elección forzada). Por azar acierta 1 de cada 2.</>,
-    calc: true, ayudaPan: 'Conviene un múltiplo de 4 (referencia balanceada) o de 2 (referencia constante).', mult: ref => (ref ? 2 : 4) },
-  tetrada: { como: <>Cada panelista recibe, por cada par, <b>cuatro muestras con códigos</b>: dos de una muestra y dos de la otra. Tiene que formar los dos pares de muestras iguales. Por azar acierta 1 de cada 3,
-    pero necesita <b>menos panelistas que la triangular</b> para detectar la misma diferencia sensorial (Ennis, 2012).</>, calc: true, ayudaPan: 'Conviene un múltiplo de 6, para que los 6 órdenes salgan la misma cantidad de veces.', mult: () => 6 },
-  igualdif: { como: <>Cada panelista recibe, por cada par, <b>dos pares de muestras</b>: uno con la misma muestra dos veces y otro con una de cada. Para cada par dice si son <b>iguales o distintas</b>.
-    Sirve cuando las muestras son intensas o cansadoras y conviene probar pocas copas.</>, calc: false, ayudaPan: 'Conviene un múltiplo de 4.', mult: () => 4 },
-};
+// textos de cada prueba de diferencia (función: se arma en el idioma elegido)
+const TEXTO_DIF = () => ({
+  duotrio: { como: <>{tx('Cada panelista recibe, por cada par,')} <b>{tx('una muestra de referencia (R) y dos muestras con códigos')}</b>{tx(': una es igual a la referencia. Marca cuál (elección forzada). Por azar acierta 1 de cada 2.')}</>,
+    calc: true, ayudaPan: tx('Conviene un múltiplo de 4 (referencia balanceada) o de 2 (referencia constante).'), mult: ref => (ref ? 2 : 4) },
+  tetrada: { como: <>{tx('Cada panelista recibe, por cada par,')} <b>{tx('cuatro muestras con códigos')}</b>{tx(': dos de una muestra y dos de la otra. Tiene que formar los dos pares de muestras iguales. Por azar acierta 1 de cada 3,')}
+    {' '}{tx('pero necesita')} <b>{tx('menos panelistas que la triangular')}</b> {tx('para detectar la misma diferencia sensorial (Ennis, 2012).')}</>, calc: true, ayudaPan: tx('Conviene un múltiplo de 6, para que los 6 órdenes salgan la misma cantidad de veces.'), mult: () => 6 },
+  igualdif: { como: <>{tx('Cada panelista recibe, por cada par,')} <b>{tx('dos pares de muestras')}</b>{tx(': uno con la misma muestra dos veces y otro con una de cada. Para cada par dice si son')} <b>{tx('iguales o distintas')}</b>.
+    {' '}{tx('Sirve cuando las muestras son intensas o cansadoras y conviene probar pocas.')}</>, calc: false, ayudaPan: tx('Conviene un múltiplo de 4.'), mult: () => 4 },
+});
 
 function FormDiferencia({ tipo, creado, cancelar, editar = null, base = null, cambiarTecnica = null, selectorTecnica = null }) {
-  const info = INFO_DIF[tipo], T = TEXTO_DIF[tipo];
+  const info = INFO_DIF[tipo], T = TEXTO_DIF()[tipo];
   const desde = editar || base;
   const ini = useMemo(() => {
     if (!desde) return { nombre: '', descripcion: '', paresTxt: '', nPan: tipo === 'duotrio' ? 32 : 24, comentario: true, cuest: null, refConstante: false };
@@ -6106,21 +6109,21 @@ function FormDiferencia({ tipo, creado, cancelar, editar = null, base = null, ca
   const tam = TAM_DIF[tipo], porPan = tipo === 'igualdif' ? 2 : 1;
   const generar = () => {
     setMsg(null);
-    if (!nombre.trim()) return setMsg({ t: 'error', m: 'Poné un nombre a la prueba.' });
-    if (!pares.length) return setMsg({ t: 'error', m: 'Cargá al menos un par de muestras: “Muestra A ; Muestra B”.' });
+    if (!nombre.trim()) return setMsg({ t: 'error', m: tx('Poné un nombre a la prueba.') });
+    if (!pares.length) return setMsg({ t: 'error', m: tx('Cargá al menos un par de muestras: “Muestra A ; Muestra B”.') });
     const malo = pares.find(p => !p.b || p.a === p.b);
-    if (malo) return setMsg({ t: 'error', m: `En la línea “${malo.a}” faltan las dos muestras separadas por punto y coma (y tienen que ser distintas).` });
-    if (pares.length > 10) return setMsg({ t: 'error', m: 'Como máximo 10 pares por estudio.' });
-    if (pares.some(p => (p.a + p.b).includes('|'))) return setMsg({ t: 'error', m: 'Los nombres no pueden tener el carácter |.' });
+    if (malo) return setMsg({ t: 'error', m: tx('En la línea “{0}” faltan las dos muestras separadas por punto y coma (y tienen que ser distintas).', malo.a) });
+    if (pares.length > 10) return setMsg({ t: 'error', m: tx('Como máximo 10 pares por estudio.') });
+    if (pares.some(p => (p.a + p.b).includes('|'))) return setMsg({ t: 'error', m: tx('Los nombres no pueden tener el carácter |.') });
     const n = Number(nPan);
-    if (!(n >= 2 && n <= 200)) return setMsg({ t: 'error', m: 'La cantidad de panelistas tiene que estar entre 2 y 200.' });
-    if (n * pares.length * porPan * (tipo === 'duotrio' ? 2 : tam) > 900) return setMsg({ t: 'error', m: 'Demasiadas muestras para códigos de 3 cifras: bajá los panelistas o los pares.' });
+    if (!(n >= 2 && n <= 200)) return setMsg({ t: 'error', m: tx('La cantidad de panelistas tiene que estar entre 2 y 200.') });
+    if (n * pares.length * porPan * (tipo === 'duotrio' ? 2 : tam) > 900) return setMsg({ t: 'error', m: tx('Demasiadas muestras para códigos de 3 cifras: bajá los panelistas o los pares.') });
     setPrev(generarDisenoDiferencia({ tipo, pares, nPanelistas: n, semilla, refConstante }));
   };
   const guardar = async () => {
     setOcupado(true); setMsg(null);
     try {
-      if (editar && nResp > 0) { if (!aceptaBorrar) throw new Error('Para guardar los cambios hay que borrar las respuestas.'); await datos.borrarRespuestas(editar.eid); }
+      if (editar && nResp > 0) { if (!aceptaBorrar) throw new Error(tx('Para guardar los cambios hay que borrar las respuestas.')); await datos.borrarRespuestas(editar.eid); }
       const campos = {
         nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000), tecnica: tipo,
         atributos: [], estructura: null, escala: 3, ordenAzar: false, sugerencias: [], napping: null, sorting: null, cata: null, concurso: null, ordenFijo: false, codigoAcceso: '',
@@ -6139,71 +6142,71 @@ function FormDiferencia({ tipo, creado, cancelar, editar = null, base = null, ca
   return (
     <div data-form-diferencia={tipo}>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold text-gray-800">{editar ? `Editar prueba: ${editar.est.nombre}` : base ? `Duplicar prueba: ${base.est.nombre}` : `Nueva ${info.nombre.toLowerCase()}`}</h2>
-        <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">Cancelar</button>
+        <h2 className="text-xl font-bold text-gray-800">{editar ? tx('Editar prueba: {0}', editar.est.nombre) : base ? tx('Duplicar prueba: {0}', base.est.nombre) : tx('Nueva {0}', txSiHay(info.nombre).toLowerCase())}</h2>
+        <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">{tx('Cancelar')}</button>
       </div>
       {editar && nResp > 0 && (
         <div className="mb-4 rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 space-y-2">
-          <p>⚠️ Esta prueba ya tiene <b>{nResp}</b> respuesta{nResp === 1 ? '' : 's'}. Para guardar cambios hay que borrarlas (descargalas antes en Resultados).</p>
-          <label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={aceptaBorrar} onChange={e => setAceptaBorrar(e.target.checked)} className="w-4 h-4" /> Borrar las respuestas al guardar</label>
+          <p>{tx('⚠️ Esta prueba ya tiene')} <b>{nResp}</b> {tx('respuesta')}{nResp === 1 ? '' : 's'}. Para guardar cambios hay que borrarlas (descargalas antes en Resultados).</p>
+          <label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={aceptaBorrar} onChange={e => setAceptaBorrar(e.target.checked)} className="w-4 h-4" /> {tx('Borrar las respuestas al guardar')}</label>
         </div>)}
       <div className="grid lg:grid-cols-5 gap-6">
         <div className="lg:col-span-2 space-y-4">
           <div className="rounded-xl border-2 border-purple-200 bg-purple-50 p-3 flex items-center justify-between gap-2" data-tecnica-elegida={tipo}>
-            <span className="text-sm text-gray-600">Técnica: <b className="text-gray-800">{info.nombre}</b> <span className="text-gray-500">({info.norma})</span></span>
-            {cambiarTecnica ? <button type="button" onClick={cambiarTecnica} className="text-sm text-purple-700 hover:underline shrink-0">Cambiar</button> : selectorTecnica}
+            <span className="text-sm text-gray-600">{tx('Técnica:')} <b className="text-gray-800">{txSiHay(info.nombre)}</b> <span className="text-gray-500">({txSiHay(info.norma)})</span></span>
+            {cambiarTecnica ? <button type="button" onClick={cambiarTecnica} className="text-sm text-purple-700 hover:underline shrink-0">{tx('Cambiar')}</button> : selectorTecnica}
           </div>
-          <Campo label="Nombre de la prueba"><input className={inp} value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Ej: Corcho natural vs técnico" /></Campo>
-          <Campo label="Descripción (opcional)" ayuda="La ven solo los administradores.">
+          <Campo label={tx('Nombre de la prueba')}><input className={inp} value={nombre} onChange={e => setNombre(e.target.value)} placeholder={tx('Ej: Corcho natural vs técnico')} /></Campo>
+          <Campo label={tx('Descripción (opcional)')} ayuda={tx('La ven solo los administradores.')}>
             <textarea className={inp + ' h-16 text-sm'} value={descripcion} maxLength={2000} onChange={e => setDescripcion(e.target.value)} /></Campo>
-          <Campo label={`Pares de muestras (${pares.length})`} ayuda="Un par por línea: las dos muestras a comparar, separadas por punto y coma.">
-            <textarea className={inp + ' h-28 font-mono text-sm'} value={paresTxt} onChange={e => setParesTxt(e.target.value)} placeholder={'Yogur testigo ; Yogur con menos azúcar\nYogur testigo ; Yogur con otro cultivo'} />
+          <Campo label={tx('Pares de muestras ({0})', pares.length)} ayuda={tx('Un par por línea: las dos muestras a comparar, separadas por punto y coma.')}>
+            <textarea className={inp + ' h-28 font-mono text-sm'} value={paresTxt} onChange={e => setParesTxt(e.target.value)} placeholder={tx('Yogur testigo ; Yogur con menos azúcar\nYogur testigo ; Yogur con otro cultivo')} />
           </Campo>
           {tipo === 'duotrio' && (
             <div className="text-sm space-y-1">
-              <label className="flex items-start gap-2"><input type="radio" checked={!refConstante} onChange={() => setRefConstante(false)} className="mt-1" /><span><b>Referencia balanceada</b>: la mitad recibe A como referencia y la otra mitad B. Lo habitual.</span></label>
-              <label className="flex items-start gap-2"><input type="radio" checked={refConstante} onChange={() => setRefConstante(true)} className="mt-1" /><span><b>Referencia constante</b>: siempre A (la primera del par), por ejemplo el producto de siempre, que el panel conoce.</span></label>
+              <label className="flex items-start gap-2"><input type="radio" checked={!refConstante} onChange={() => setRefConstante(false)} className="mt-1" /><span><b>{tx('Referencia balanceada')}</b>{tx(': la mitad recibe A como referencia y la otra mitad B. Lo habitual.')}</span></label>
+              <label className="flex items-start gap-2"><input type="radio" checked={refConstante} onChange={() => setRefConstante(true)} className="mt-1" /><span><b>{tx('Referencia constante')}</b>{tx(': siempre A (la primera del par), por ejemplo el producto de siempre, que el panel conoce.')}</span></label>
             </div>)}
-          <Campo label="Panelistas" ayuda={T.ayudaPan}>
+          <Campo label={tx('Panelistas')} ayuda={T.ayudaPan}>
             <input type="number" min="2" className={inp} value={nPan} onChange={e => setNPan(e.target.value)} /></Campo>
-          {Number(nPan) % mult !== 0 && <p className="text-xs text-amber-800">Con {nPan} panelistas los órdenes no quedan perfectamente balanceados (lo ideal: {Math.ceil(Number(nPan) / mult) * mult}).</p>}
+          {Number(nPan) % mult !== 0 && <p className="text-xs text-amber-800">{tx('Con {0} panelistas los órdenes no quedan perfectamente balanceados (lo ideal: {1}).', nPan, Math.ceil(Number(nPan) / mult) * mult)}</p>}
           <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={comentario} onChange={e => setComentario(e.target.checked)} className="w-4 h-4 mt-0.5" />
-            <span>Pedir un comentario opcional: “¿en qué se diferencian?”</span></label>
+            <span>{tx('Pedir un comentario opcional: “¿en qué se diferencian?”')}</span></label>
           <EditorCuestionario valor={cuestionario} cambiar={setCuestionario} />
-          <button onClick={generar} className={btn + ' w-full bg-purple-600 hover:bg-purple-700 text-white'}>Generar vista previa</button>
+          <button onClick={generar} className={btn + ' w-full bg-purple-600 hover:bg-purple-700 text-white'}>{tx('Generar vista previa')}</button>
           <Mensaje msg={msg}/>
         </div>
         <div className="lg:col-span-3 space-y-4">
           {prev ? (
             <div>
-              <p className="text-sm text-gray-700 mb-2"><b>{prev.pares.length}</b> par{prev.pares.length === 1 ? '' : 'es'} · <b>{nPan}</b> panelistas · <b>{prev.diseno.length}</b> muestras</p>
+              <p className="text-sm text-gray-700 mb-2"><b>{prev.pares.length}</b> {tx('par')}{prev.pares.length === 1 ? '' : 'es'} · <b>{nPan}</b> {tx('panelistas ·')} <b>{prev.diseno.length}</b> {tx('muestras')}</p>
               <div className="space-y-2" data-vista-previa>
                 {prev.pares.map((p, i) => (
                   <div key={i} className="border rounded-xl p-3 text-sm">
-                    <p className="font-semibold text-gray-800">Par {i + 1}: {p.a} <span className="text-gray-400">vs</span> {p.b}</p>
-                    <p className="text-xs text-gray-500 mt-1">Órdenes de presentación: {Object.entries(conteo[i]).sort().map(([o, k]) => `${tipo === 'duotrio' ? `R=${o[0]} · ${o.slice(1)}` : o} ×${k}`).join(' · ')}</p>
+                    <p className="font-semibold text-gray-800">{tx('Par')} {i + 1}: {p.a} <span className="text-gray-400">{tx('vs')}</span> {p.b}</p>
+                    <p className="text-xs text-gray-500 mt-1">{tx('Órdenes de presentación:')} {Object.entries(conteo[i]).sort().map(([o, k]) => `${tipo === 'duotrio' ? `R=${o[0]} · ${o.slice(1)}` : o} ×${k}`).join(' · ')}</p>
                   </div>))}
               </div>
-              <p className="text-xs text-gray-500 mt-2">A = {prev.pares[0].a}; B = {prev.pares[0].b}. La planilla de servicio dice qué lleva cada muestra.</p>
+              <p className="text-xs text-gray-500 mt-2">A = {prev.pares[0].a}; B = {prev.pares[0].b}{tx('. La planilla de servicio dice qué lleva cada muestra.')}</p>
               <button onClick={guardar} disabled={ocupado || (editar && (nResp == null || (nResp > 0 && !aceptaBorrar)))}
-                className={btn + ' w-full mt-3 bg-emerald-600 hover:bg-emerald-700 text-white py-3'}>{ocupado ? 'Guardando…' : editar ? 'Guardar los cambios' : 'Crear y publicar la prueba'}</button>
+                className={btn + ' w-full mt-3 bg-emerald-600 hover:bg-emerald-700 text-white py-3'}>{ocupado ? tx('Guardando…') : editar ? tx('Guardar los cambios') : tx('Crear y publicar la prueba')}</button>
             </div>
           ) : (
             <div className="border-2 border-dashed rounded-xl p-5 text-sm text-gray-600 space-y-2">
-              <p className="font-semibold text-gray-800">Cómo funciona</p>
+              <p className="font-semibold text-gray-800">{tx('Cómo funciona')}</p>
               <p>{T.como}</p>
             </div>)}
           {T.calc && (
             <div className="rounded-xl bg-gray-50 border p-4 text-sm" data-calculadora>
-              <p className="font-semibold text-gray-800 mb-2">¿Cuántos panelistas hacen falta?</p>
+              <p className="font-semibold text-gray-800 mb-2">{tx('¿Cuántos panelistas hacen falta?')}</p>
               <div className="flex flex-wrap gap-3 items-center">
                 <label>α <select value={calc.alfa} onChange={e => setCalc({ ...calc, alfa: Number(e.target.value) })} className="border rounded px-1 py-0.5 bg-white">{[0.1, 0.05, 0.01].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
                 <label>β <select value={calc.beta} onChange={e => setCalc({ ...calc, beta: Number(e.target.value) })} className="border rounded px-1 py-0.5 bg-white">{[0.2, 0.1, 0.05].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
-                <label>Discriminadores (pd) <select value={calc.pd} onChange={e => setCalc({ ...calc, pd: Number(e.target.value) })} className="border rounded px-1 py-0.5 bg-white">{[0.5, 0.4, 0.3, 0.25, 0.2].map(x => <option key={x} value={x}>{Math.round(x * 100)} %</option>)}</select></label>
-                <span>→ <b className="text-lg">{necesarios ?? 'más de 400'}</b> panelistas</span>
+                <label>{tx('Discriminadores (pd)')} <select value={calc.pd} onChange={e => setCalc({ ...calc, pd: Number(e.target.value) })} className="border rounded px-1 py-0.5 bg-white">{[0.5, 0.4, 0.3, 0.25, 0.2].map(x => <option key={x} value={x}>{Math.round(x * 100)} %</option>)}</select></label>
+                <span>→ <b className="text-lg">{necesarios ?? tx('más de 400')}</b> {tx('panelistas')}</span>
               </div>
-              <p className="text-xs text-gray-500 mt-2">α: riesgo de decir que hay diferencia cuando no la hay. β: riesgo de no detectarla si al menos un {Math.round(calc.pd * 100)} % de las personas la percibe.
-                {tipo === 'tetrada' && ' Con este cálculo (por proporción de discriminadores) la tétrada da lo mismo que la triangular; su ventaja aparece cuando se piensa en la diferencia sensorial (d′): la tétrada la detecta con bastantes menos personas.'}</p>
+              <p className="text-xs text-gray-500 mt-2">{tx('α: riesgo de decir que hay diferencia cuando no la hay. β: riesgo de no detectarla si al menos un')} {Math.round(calc.pd * 100)} {tx('% de las personas la percibe.')}
+                {tipo === 'tetrada' && tx(' Con este cálculo (por proporción de discriminadores) la tétrada da lo mismo que la triangular; su ventaja aparece cuando se piensa en la diferencia sensorial (d′): la tétrada la detecta con bastantes menos personas.')}</p>
             </div>)}
         </div>
       </div>
@@ -6266,26 +6269,26 @@ function ServicioDiferencia({ est, priv }) {
   const porPan = est.panelistas.map(v => ({ v, js: R.juegos.filter(t => t.Valuador === v).sort((a, b) => a.t - b.t) }));
   const clave = t => (tipo === 'duotrio' ? (t.copas.slice(1).find(c => c.producto === t.copas[0].producto) || {}).codigo
     : tipo === 'tetrada' ? (() => { const a = t.copas.filter(c => c.letra === 'A').map(c => c.codigo); return `${a.join('+')} / ${t.copas.filter(c => c.letra === 'B').map(c => c.codigo).join('+')}`; })()
-    : t.iguales ? 'Iguales' : 'Distintas');
-  const titClave = tipo === 'duotrio' ? 'Igual a R' : tipo === 'tetrada' ? 'Pares correctos' : 'Respuesta correcta';
-  const nombreCopa = (c, k) => (tipo === 'duotrio' && k === 0 ? 'R (referencia)' : c.codigo);
+    : t.iguales ? tx('Iguales') : tx('Distintas'));
+  const titClave = tipo === 'duotrio' ? tx('Igual a R') : tipo === 'tetrada' ? tx('Pares correctos') : tx('Respuesta correcta');
+  const nombreCopa = (c, k) => (tipo === 'duotrio' && k === 0 ? tx('R (referencia)') : c.codigo);
   return (
     <div>
       <div className="flex items-start justify-between gap-4 mb-3 no-print">
-        <p className="text-sm text-gray-600 max-w-2xl">Cada panelista recibe sus {info.juegos} en este orden; dentro de cada uno, las muestras van de izquierda a derecha.
-          {tipo === 'duotrio' && ' La primera es la referencia: se marca con R.'} <b>La última columna es solo para quien sirve.</b></p>
-        <button onClick={() => window.print()} className={btn + ' bg-gray-100 hover:bg-gray-200 shrink-0'}>Imprimir</button>
+        <p className="text-sm text-gray-600 max-w-2xl">{tx('Cada panelista recibe sus {0} en este orden; dentro de cada uno, las muestras van de izquierda a derecha.', txSiHay(info.juegos))}
+          {tipo === 'duotrio' && tx(' La primera es la referencia: se marca con R.')} <b>{tx('La última columna es solo para quien sirve.')}</b></p>
+        <button onClick={() => window.print()} className={btn + ' bg-gray-100 hover:bg-gray-200 shrink-0'}>{tx('Imprimir')}</button>
       </div>
       <div className="flex flex-wrap items-center gap-3 mb-3">
-        <p className="text-sm">{pares.map((p, i) => <span key={i} className="mr-4"><b>Par {i + 1}:</b> A = {p.a} · B = {p.b}</span>)}</p>
+        <p className="text-sm">{pares.map((p, i) => <span key={i} className="mr-4"><b>{tx('Par')} {i + 1}:</b> A = {p.a} · B = {p.b}</span>)}</p>
         <DescargarTabla archivo={`${nombreBase(est)}_orden_de_servicio`}
           cols={['Estudio', 'Panelista', 'Juego', 'Par', ...Array.from({ length: tam }, (_, k) => [`Codigo${k + 1}`, `Producto${k + 1}`]).flat(), 'Clave']}
           filas={porPan.flatMap(({ v, js }) => js.map(t => ({ Estudio: est.nombre, Panelista: v, Juego: t.t, Par: t.par,
             ...Object.fromEntries(t.copas.flatMap((c, k) => [[`Codigo${k + 1}`, nombreCopa(c, k)], [`Producto${k + 1}`, `${c.letra} - ${c.producto}`]])), Clave: clave(t) })))} />
       </div>
       <table className="text-sm border" data-servicio-diferencia>
-        <thead className="bg-gray-100"><tr><th className="p-2 border">Panelista</th><th className="p-2 border">{info.juego[0].toUpperCase() + info.juego.slice(1)}</th><th className="p-2 border">Par</th>
-          {Array.from({ length: tam }, (_, k) => <th key={k} className="p-2 border">{tipo === 'duotrio' && k === 0 ? 'Referencia' : `${tipo === 'duotrio' ? k : k + 1}ª muestra`}</th>)}<th className="p-2 border">{titClave}</th></tr></thead>
+        <thead className="bg-gray-100"><tr><th className="p-2 border">{tx('Panelista')}</th><th className="p-2 border">{txSiHay(info.juego)[0].toUpperCase() + txSiHay(info.juego).slice(1)}</th><th className="p-2 border">{tx('Par')}</th>
+          {Array.from({ length: tam }, (_, k) => <th key={k} className="p-2 border">{tipo === 'duotrio' && k === 0 ? tx('Referencia') : tx('{0}ª muestra', tipo === 'duotrio' ? k : k + 1)}</th>)}<th className="p-2 border">{titClave}</th></tr></thead>
         <tbody>{porPan.flatMap(({ v, js }) => js.map((t, i) => (
           <tr key={v + t.t} className={i === 0 ? 'border-t-2 border-gray-400' : ''}>
             {i === 0 && <td className="p-2 border font-bold align-top" rowSpan={js.length}>{v}</td>}
@@ -6524,22 +6527,22 @@ function AnalisisJar({ eid, est, priv }) {
 const GRUPOS_FICHERO = ['Entrenado', 'Semientrenado', 'Consumidor', 'Experto', 'Estudiante'];
 const normNombre = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const errorFichero = e => (e && e.code === 'permission-denied'
-  ? 'Firebase no deja leer el fichero: hay que publicar las reglas nuevas (firestore.rules) en la consola de Firebase. Está explicado en el manual, en “Configuración, fichero de panelistas y buenas prácticas”.'
+  ? tx('Firebase no deja leer el fichero: hay que publicar las reglas nuevas (firestore.rules) en la consola de Firebase. Está explicado en el manual, en “Configuración, fichero de panelistas y buenas prácticas”.')
   : textoError(e));
 
-function FormPersona({ inicial = {}, guardar, cancelar, boton = 'Guardar' }) {
+function FormPersona({ inicial = {}, guardar, cancelar, boton = tx('Guardar') }) {
   const [p, setP] = useState({ nombre: '', email: '', telefono: '', grupo: '', notas: '', activo: true, ...inicial });
   const c = (k, v) => setP(x => ({ ...x, [k]: v }));
   return (
     <div className="grid sm:grid-cols-2 gap-3" data-form-persona>
-      <Campo label="Nombre y apellido"><input className={inp} value={p.nombre} onChange={e => c('nombre', e.target.value)} maxLength={120} /></Campo>
-      <Campo label="Grupo"><select className={inp} value={p.grupo} onChange={e => c('grupo', e.target.value)}><option value="">—</option>{GRUPOS_FICHERO.map(g => <option key={g}>{g}</option>)}</select></Campo>
-      <Campo label="Email (opcional)"><input className={inp} value={p.email} onChange={e => c('email', e.target.value)} maxLength={120} /></Campo>
-      <Campo label="Teléfono (opcional)"><input className={inp} value={p.telefono} onChange={e => c('telefono', e.target.value)} maxLength={40} /></Campo>
-      <div className="sm:col-span-2"><Campo label="Notas (opcional)" ayuda="Entrenamiento, alergias, disponibilidad…"><textarea className={inp + ' h-16 text-sm'} value={p.notas} onChange={e => c('notas', e.target.value)} maxLength={2000} /></Campo></div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.activo} onChange={e => c('activo', e.target.checked)} /> Activo (sigue en el panel)</label>
+      <Campo label={tx('Nombre y apellido')}><input className={inp} value={p.nombre} onChange={e => c('nombre', e.target.value)} maxLength={120} /></Campo>
+      <Campo label={tx('Grupo')}><select className={inp} value={p.grupo} onChange={e => c('grupo', e.target.value)}><option value="">—</option>{GRUPOS_FICHERO.map(g => <option key={g} value={g}>{txSiHay(g)}</option>)}</select></Campo>
+      <Campo label={tx('Email (opcional)')}><input className={inp} value={p.email} onChange={e => c('email', e.target.value)} maxLength={120} /></Campo>
+      <Campo label={tx('Teléfono (opcional)')}><input className={inp} value={p.telefono} onChange={e => c('telefono', e.target.value)} maxLength={40} /></Campo>
+      <div className="sm:col-span-2"><Campo label={tx('Notas (opcional)')} ayuda={tx('Entrenamiento, alergias, disponibilidad…')}><textarea className={inp + ' h-16 text-sm'} value={p.notas} onChange={e => c('notas', e.target.value)} maxLength={2000} /></Campo></div>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.activo} onChange={e => c('activo', e.target.checked)} /> {tx('Activo (sigue en el panel)')}</label>
       <div className="flex gap-2 justify-end sm:col-span-1">
-        {cancelar && <button type="button" onClick={cancelar} className={btn + ' bg-gray-100'}>Cancelar</button>}
+        {cancelar && <button type="button" onClick={cancelar} className={btn + ' bg-gray-100'}>{tx('Cancelar')}</button>}
         <button type="button" disabled={!p.nombre.trim()} onClick={() => guardar(p)} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'} data-guardar-persona>{boton}</button>
       </div>
     </div>);
@@ -6558,43 +6561,43 @@ function Fichero({ rol, abrir }) {
     const filas = txt.split(/\r?\n/).map(l => l.split(/;|\t/).map(x => x.trim())).filter(x => x[0]);
     if (!filas.length) return;
     try { await datos.guardarPersonas(filas.map(([nombre, email = '', telefono = '', g = '']) => ({ nombre, email, telefono, grupo: GRUPOS_FICHERO.find(x => normNombre(x) === normNombre(g)) || '' })));
-      setMsg({ t: 'ok', m: `Se agregaron ${filas.length} personas.` }); setTxt(''); setModo(''); cargar(); }
+      setMsg({ t: 'ok', m: tx('Se agregaron {0} personas.', filas.length) }); setTxt(''); setModo(''); cargar(); }
     catch (e) { setMsg({ t: 'error', m: errorFichero(e) }); }
   };
-  if (!lista) return <p className="text-gray-500">Cargando…</p>;
+  if (!lista) return <p className="text-gray-500">{tx('Cargando…')}</p>;
   const vistos = lista.filter(p => (!grupo || p.grupo === grupo) && (!busca || normNombre(`${p.nombre} ${p.email}`).includes(normNombre(busca))))
     .sort((a, b) => (b.activo !== false) - (a.activo !== false) || a.nombre.localeCompare(b.nombre, 'es'));
   return (
     <div data-fichero>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
-        <h2 className="text-xl font-bold text-gray-800">Fichero de panelistas <span className="text-base font-normal text-gray-500">({lista.length})</span></h2>
+        <h2 className="text-xl font-bold text-gray-800">{tx('Fichero de panelistas')} <span className="text-base font-normal text-gray-500">({lista.length})</span></h2>
         <div className="flex gap-2">
-          <button onClick={() => setModo(modo === 'nueva' ? '' : 'nueva')} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'} data-nueva-persona>+ Persona</button>
-          <button onClick={() => setModo(modo === 'importar' ? '' : 'importar')} className={btn + ' bg-purple-100 hover:bg-purple-200 text-purple-800'}>Pegar una lista</button>
+          <button onClick={() => setModo(modo === 'nueva' ? '' : 'nueva')} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'} data-nueva-persona>{tx('+ Persona')}</button>
+          <button onClick={() => setModo(modo === 'importar' ? '' : 'importar')} className={btn + ' bg-purple-100 hover:bg-purple-200 text-purple-800'}>{tx('Pegar una lista')}</button>
         </div>
       </div>
-      <p className="text-sm text-gray-600 mb-4 max-w-3xl">Las personas de tu panel, con su historial. En cada estudio, en <b>Configuración → ¿Quién es quién?</b>, se indica qué número (V1, V2…) fue cada una;
-        así se arma su historial y su desempeño. {rol === 'super' ? 'Ves las personas de todos los administradores.' : 'Solo vos ves las personas que cargás.'}</p>
+      <p className="text-sm text-gray-600 mb-4 max-w-3xl">{tx('Las personas de tu panel, con su historial. En cada estudio, en')} <b>{tx('Configuración → ¿Quién es quién?')}</b>{tx(', se indica qué número (V1, V2…) fue cada una;')}
+        {tx('así se arma su historial y su desempeño.')} {rol === 'super' ? tx('Ves las personas de todos los administradores.') : tx('Solo vos ves las personas que cargás.')}</p>
       <Mensaje msg={msg}/>
-      {modo === 'nueva' && <div className="border rounded-2xl p-4 mb-4 bg-purple-50/40"><FormPersona boton="Agregar" cancelar={() => setModo('')}
+      {modo === 'nueva' && <div className="border rounded-2xl p-4 mb-4 bg-purple-50/40"><FormPersona boton={tx('Agregar')} cancelar={() => setModo('')}
         guardar={async p => { try { await datos.guardarPersona(p); setModo(''); cargar(); } catch (e) { setMsg({ t: 'error', m: errorFichero(e) }); } }} /></div>}
       {modo === 'importar' && (
         <div className="border rounded-2xl p-4 mb-4 bg-purple-50/40 space-y-2">
-          <p className="text-sm text-gray-700">Una persona por línea: <code>Nombre ; email ; teléfono ; grupo</code> (solo el nombre es obligatorio). Se puede pegar desde Excel.</p>
-          <textarea className={inp + ' h-32 font-mono text-sm'} value={txt} onChange={e => setTxt(e.target.value)} placeholder={'Ana Pérez ; ana@mail.com ; 261 555 1234 ; Entrenado\nJuan Gómez'} />
-          <div className="flex gap-2 justify-end"><button onClick={() => setModo('')} className={btn + ' bg-gray-100'}>Cancelar</button>
-            <button onClick={importar} className={btn + ' bg-purple-600 text-white'}>Agregar {txt.split(/\r?\n/).filter(l => l.trim()).length || ''} personas</button></div>
+          <p className="text-sm text-gray-700">{tx('Una persona por línea:')} <code>{tx('Nombre ; email ; teléfono ; grupo')}</code> {tx('(solo el nombre es obligatorio). Se puede pegar desde Excel.')}</p>
+          <textarea className={inp + ' h-32 font-mono text-sm'} value={txt} onChange={e => setTxt(e.target.value)} placeholder={tx('Ana Pérez ; ana@mail.com ; 261 555 1234 ; Entrenado\nJuan Gómez')} />
+          <div className="flex gap-2 justify-end"><button onClick={() => setModo('')} className={btn + ' bg-gray-100'}>{tx('Cancelar')}</button>
+            <button onClick={importar} className={btn + ' bg-purple-600 text-white'}>{tx('Agregar')} {txt.split(/\r?\n/).filter(l => l.trim()).length || ''} {tx('personas')}</button></div>
         </div>)}
       <div className="flex flex-wrap gap-2 mb-3">
-        <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar por nombre o email" className="border-2 border-gray-200 rounded-lg px-3 py-1.5 text-sm w-64" />
-        <select value={grupo} onChange={e => setGrupo(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1.5 text-sm"><option value="">Todos los grupos</option>{GRUPOS_FICHERO.map(g => <option key={g}>{g}</option>)}</select>
+        <input value={busca} onChange={e => setBusca(e.target.value)} placeholder={tx('Buscar por nombre o email')} className="border-2 border-gray-200 rounded-lg px-3 py-1.5 text-sm w-64" />
+        <select value={grupo} onChange={e => setGrupo(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1.5 text-sm"><option value="">{tx('Todos los grupos')}</option>{GRUPOS_FICHERO.map(g => <option key={g} value={g}>{txSiHay(g)}</option>)}</select>
       </div>
-      {!lista.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Todavía no hay personas en el fichero.</p> : (
+      {!lista.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">{tx('Todavía no hay personas en el fichero.')}</p> : (
         <table className="text-sm w-full">
-          <thead className="bg-gray-50 text-gray-600"><tr><th className="p-2 text-left">Nombre</th><th className="p-2 text-left">Grupo</th><th className="p-2 text-left">Email</th><th className="p-2 text-center">Estudios</th><th className="p-2" /></tr></thead>
+          <thead className="bg-gray-50 text-gray-600"><tr><th className="p-2 text-left">{tx('Nombre')}</th><th className="p-2 text-left">{tx('Grupo')}</th><th className="p-2 text-left">{tx('Email')}</th><th className="p-2 text-center">{tx('Estudios')}</th><th className="p-2" /></tr></thead>
           <tbody>{vistos.map(p => (
             <tr key={p.id} onClick={() => abrir(p.id)} className={`border-t cursor-pointer hover:bg-purple-50 ${p.activo === false ? 'text-gray-400' : ''}`} data-persona={p.nombre}>
-              <td className="p-2 font-medium">{p.nombre}</td><td className="p-2">{p.grupo || '—'}</td><td className="p-2">{p.email}</td>
+              <td className="p-2 font-medium">{p.nombre}</td><td className="p-2">{p.grupo ? txSiHay(p.grupo) : '—'}</td><td className="p-2">{p.email}</td>
               <td className="p-2 text-center">{Object.keys(p.estudios || {}).length}</td><td className="p-2 text-xs">{p.activo === false ? 'inactivo' : ''}</td></tr>))}</tbody>
         </table>)}
     </div>);
@@ -6620,11 +6623,11 @@ async function desempenoEnEstudio(est, V) {
 const textoDesempeno = d => {
   if (!d) return '';
   const partes = [];
-  if (d.aciertos) partes.push(`acertó ${d.aciertos.x} de ${d.aciertos.n}`);
+  if (d.aciertos) partes.push(tx('acertó {0} de {1}', d.aciertos.x, d.aciertos.n));
   if (d.panel) {
-    if (d.panel.acuerdo != null) partes.push(`acuerdo r = ${d.panel.acuerdo.toFixed(2).replace('.', ',')}`);
-    if (d.panel.discrimina != null) partes.push(`discrimina en el ${pct(d.panel.discrimina)} de los atributos`);
-    if (d.panel.repetibilidad != null) partes.push(`repetibilidad ${d.panel.repetibilidad.toFixed(2).replace('.', ',')} × la mediana`);
+    if (d.panel.acuerdo != null) partes.push(tx('acuerdo r = {0}', d.panel.acuerdo.toFixed(2).replace('.', ',')));
+    if (d.panel.discrimina != null) partes.push(tx('discrimina en el {0} de los atributos', pct(d.panel.discrimina)));
+    if (d.panel.repetibilidad != null) partes.push(tx('repetibilidad {0} × la mediana', d.panel.repetibilidad.toFixed(2).replace('.', ',')));
   }
   return partes.join(' · ');
 };
@@ -6647,51 +6650,51 @@ function PersonaFichero({ id, rol, volver, abrirEstudio }) {
     } catch (e) { setMsg({ t: 'error', m: errorFichero(e) }); setP(false); }
   };
   useEffect(() => { cargar(); }, [id]);
-  if (p === null) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
-  if (p === false || !p) return <div><Mensaje msg={msg}/><button onClick={volver} className="text-purple-700 hover:underline">← Fichero</button><p className="text-gray-500 mt-3">No se encontró la persona.</p></div>;
+  if (p === null) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando…')}</p></div>;
+  if (p === false || !p) return <div><Mensaje msg={msg}/><button onClick={volver} className="text-purple-700 hover:underline">{tx('← Fichero')}</button><p className="text-gray-500 mt-3">{tx('No se encontró la persona.')}</p></div>;
   const acuerdos = Object.values(desemp).map(d => d.panel && d.panel.acuerdo).filter(x => x != null);
   const aciertos = Object.values(desemp).filter(d => d.aciertos);
   return (
     <div data-ficha-persona>
-      <button onClick={volver} className="text-sm text-purple-700 hover:underline mb-2">← Fichero</button>
+      <button onClick={volver} className="text-sm text-purple-700 hover:underline mb-2">{tx('← Fichero')}</button>
       <Mensaje msg={msg}/>
       {editando ? <div className="border rounded-2xl p-4 mb-4"><FormPersona inicial={p} cancelar={() => setEditando(false)}
           guardar={async x => { try { await datos.guardarPersona({ ...x, id }); setEditando(false); cargar(); } catch (e) { setMsg({ t: 'error', m: errorFichero(e) }); } }} /></div>
         : <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
             <div>
-              <h2 className="text-2xl font-bold text-gray-800">{p.nombre} {p.activo === false && <span className="text-sm font-normal text-gray-400">(inactivo)</span>}</h2>
-              <p className="text-sm text-gray-600">{[p.grupo, p.email, p.telefono].filter(Boolean).join(' · ') || 'Sin datos de contacto'}</p>
+              <h2 className="text-2xl font-bold text-gray-800">{p.nombre} {p.activo === false && <span className="text-sm font-normal text-gray-400">{tx('(inactivo)')}</span>}</h2>
+              <p className="text-sm text-gray-600">{[p.grupo && txSiHay(p.grupo), p.email, p.telefono].filter(Boolean).join(' · ') || tx('Sin datos de contacto')}</p>
               {p.notas && <p className="text-sm text-gray-500 mt-1 whitespace-pre-line">{p.notas}</p>}
-              {rol === 'super' && p.dueno && <p className="text-xs text-gray-400 mt-1">Cargada por {p.dueno}</p>}
+              {rol === 'super' && p.dueno && <p className="text-xs text-gray-400 mt-1">{tx('Cargada por')} {p.dueno}</p>}
             </div>
             <div className="flex gap-2 text-sm">
-              <button onClick={() => setEditando(true)} className={btn + ' bg-gray-100'}>Editar</button>
-              {borrar ? <span className="flex items-center gap-2"><span className="text-red-700">¿Borrar del fichero? (sus respuestas en los estudios quedan)</span>
-                  <button onClick={async () => { try { await datos.borrarPersona(id); volver(); } catch (e) { setMsg({ t: 'error', m: errorFichero(e) }); } }} className={btn + ' bg-red-600 text-white'}>Sí, borrar</button>
-                  <button onClick={() => setBorrar(false)} className={btn + ' bg-gray-100'}>No</button></span>
-                : <button onClick={() => setBorrar(true)} className={btn + ' bg-red-50 text-red-700'}>Borrar</button>}
+              <button onClick={() => setEditando(true)} className={btn + ' bg-gray-100'}>{tx('Editar')}</button>
+              {borrar ? <span className="flex items-center gap-2"><span className="text-red-700">{tx('¿Borrar del fichero? (sus respuestas en los estudios quedan)')}</span>
+                  <button onClick={async () => { try { await datos.borrarPersona(id); volver(); } catch (e) { setMsg({ t: 'error', m: errorFichero(e) }); } }} className={btn + ' bg-red-600 text-white'}>{tx('Sí, borrar')}</button>
+                  <button onClick={() => setBorrar(false)} className={btn + ' bg-gray-100'}>{tx('No')}</button></span>
+                : <button onClick={() => setBorrar(true)} className={btn + ' bg-red-50 text-red-700'}>{tx('Borrar')}</button>}
             </div>
           </div>}
       <div className="grid sm:grid-cols-3 gap-3 mb-5">
-        <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">Estudios</p><p className="text-2xl font-black">{(estudios || []).length}</p></div>
-        <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">Acuerdo medio con el panel (QDA, RATA)</p><p className="text-2xl font-black">{acuerdos.length ? (acuerdos.reduce((a, b) => a + b, 0) / acuerdos.length).toFixed(2).replace('.', ',') : '—'}</p><p className="text-xs text-gray-400">correlación: 1 = igual que el resto</p></div>
-        <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">Aciertos en pruebas de diferencia</p><p className="text-2xl font-black">{aciertos.length ? `${aciertos.reduce((a, d) => a + d.aciertos.x, 0)} de ${aciertos.reduce((a, d) => a + d.aciertos.n, 0)}` : '—'}</p></div>
+        <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">{tx('Estudios')}</p><p className="text-2xl font-black">{(estudios || []).length}</p></div>
+        <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">{tx('Acuerdo medio con el panel (QDA, RATA)')}</p><p className="text-2xl font-black">{acuerdos.length ? (acuerdos.reduce((a, b) => a + b, 0) / acuerdos.length).toFixed(2).replace('.', ',') : '—'}</p><p className="text-xs text-gray-400">{tx('correlación: 1 = igual que el resto')}</p></div>
+        <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">{tx('Aciertos en pruebas de diferencia')}</p><p className="text-2xl font-black">{aciertos.length ? tx('{0} de {1}', aciertos.reduce((a, d) => a + d.aciertos.x, 0), aciertos.reduce((a, d) => a + d.aciertos.n, 0)) : '—'}</p></div>
       </div>
-      <h3 className="font-bold text-gray-800 mb-2">Historial</h3>
-      {!estudios ? <p className="text-gray-500">Cargando estudios…</p> : !estudios.length ? <p className="text-gray-500 text-sm">Todavía no está vinculada a ningún estudio. Se hace en cada estudio, en Configuración → ¿Quién es quién?</p> : (
+      <h3 className="font-bold text-gray-800 mb-2">{tx('Historial')}</h3>
+      {!estudios ? <p className="text-gray-500">{tx('Cargando estudios…')}</p> : !estudios.length ? <p className="text-gray-500 text-sm">{tx('Todavía no está vinculada a ningún estudio. Se hace en cada estudio, en Configuración → ¿Quién es quién?')}</p> : (
         <table className="text-sm w-full" data-historial>
-          <thead className="bg-gray-50 text-gray-600"><tr><th className="p-2 text-left">Estudio</th><th className="p-2 text-left">Técnica</th><th className="p-2">Número</th><th className="p-2">Evaluó</th><th className="p-2 text-left">Desempeño</th></tr></thead>
+          <thead className="bg-gray-50 text-gray-600"><tr><th className="p-2 text-left">{tx('Estudio')}</th><th className="p-2 text-left">{tx('Técnica')}</th><th className="p-2">{tx('Número')}</th><th className="p-2">{tx('Evaluó')}</th><th className="p-2 text-left">{tx('Desempeño')}</th></tr></thead>
           <tbody>{estudios.map(e => { const d = desemp[e.id]; return (
             <tr key={e.id} className="border-t align-top">
-              <td className="p-2"><button onClick={() => abrirEstudio(e.id)} className="text-purple-700 hover:underline text-left font-medium">{e.nombre}</button><div className="text-xs text-gray-400">{e.creado ? new Date(e.creado).toLocaleDateString('es-AR') : ''}</div></td>
-              <td className="p-2"><span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${(TECNICAS[e.tecnica] || TECNICAS.descriptiva).color}`}><IconoTecnica k={e.tecnica} className="w-3.5 h-3.5" />{(TECNICAS[e.tecnica] || TECNICAS.descriptiva).corto}</span></td>
+              <td className="p-2"><button onClick={() => abrirEstudio(e.id)} className="text-purple-700 hover:underline text-left font-medium">{e.nombre}</button><div className="text-xs text-gray-400">{e.creado ? new Date(e.creado).toLocaleDateString(loc()) : ''}</div></td>
+              <td className="p-2"><span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${(TECNICAS[e.tecnica] || TECNICAS.descriptiva).color}`}><IconoTecnica k={e.tecnica} className="w-3.5 h-3.5" />{txSiHay((TECNICAS[e.tecnica] || TECNICAS.descriptiva).corto)}</span></td>
               <td className="p-2 text-center font-mono">{p.estudios[e.id]}</td>
-              <td className="p-2 text-center">{d ? (d.error ? '—' : `${d.evaluaciones} de ${d.esperadas}`) : '…'}</td>
-              <td className="p-2 text-xs text-gray-700">{d ? (d.error ? 'no se pudo leer' : textoDesempeno(d) || '—') : 'calculando…'}
+              <td className="p-2 text-center">{d ? (d.error ? '—' : tx('{0} de {1}', d.evaluaciones, d.esperadas)) : '…'}</td>
+              <td className="p-2 text-xs text-gray-700">{d ? (d.error ? tx('no se pudo leer') : textoDesempeno(d) || '—') : tx('calculando…')}
                 {d && d.panel && d.panel.alertas.length > 0 && <div className="text-amber-700 font-semibold mt-0.5">⚠ {d.panel.alertas.join(', ')}</div>}</td>
             </tr>); })}</tbody>
         </table>)}
-      <p className="text-xs text-gray-500 mt-3">Acuerdo: correlación entre sus medias por producto y las del resto del panel, promedio de los atributos. Discriminación: en qué parte de los atributos sus puntajes separan los productos (ANOVA con sus repeticiones, p ≤ 0,05).
+      <p className="text-xs text-gray-500 mt-3">{tx('Acuerdo: correlación entre sus medias por producto y las del resto del panel, promedio de los atributos. Discriminación: en qué parte de los atributos sus puntajes separan los productos (ANOVA con sus repeticiones, p ≤ 0,05).')}
         Repetibilidad: su error entre repeticiones comparado con la mediana del panel (1 = igual; más de 1,75 = poco repetible). Sin repeticiones solo se calcula el acuerdo.</p>
     </div>);
 }
@@ -6705,7 +6708,7 @@ function QuienEsQuien({ eid, est, rol }) {
   const cargar = () => Promise.all([datos.fichero(rol === 'super'), datos.nombresPanelistas(eid).catch(() => ({}))])
     .then(([l, n]) => { setLista(l); setNombres(n); }).catch(e => { setLista([]); setMsg({ t: 'error', m: errorFichero(e) }); });
   useEffect(() => { cargar(); }, [eid]);
-  if (!lista) return <section><h3 className="font-bold text-gray-800 mb-2">¿Quién es quién?</h3><p className="text-gray-500 text-sm">Cargando el fichero…</p></section>;
+  if (!lista) return <section><h3 className="font-bold text-gray-800 mb-2">{tx('¿Quién es quién?')}</h3><p className="text-gray-500 text-sm">{tx('Cargando el fichero…')}</p></section>;
   const deV = Object.fromEntries(lista.filter(p => p.estudios && p.estudios[eid]).map(p => [p.estudios[eid], p]));
   const asignar = async (V, pid) => { setMsg(null); try { await datos.asignarPersona(eid, V, pid || null, deV[V] ? deV[V].id : null); await cargar(); } catch (e) { setMsg({ t: 'error', m: errorFichero(e) }); } };
   const conNombre = est.panelistas.filter(V => nombres[V] && !deV[V]);
@@ -6720,26 +6723,26 @@ function QuienEsQuien({ eid, est, rol }) {
         if (!pid) { pid = await datos.guardarPersona({ nombre: nombres[V] }); nuevos++; }
         usados.add(pid); await datos.asignarPersona(eid, V, pid, null); n++;
       }
-      setMsg({ t: 'ok', m: `${n === 1 ? 'Se vinculó 1 panelista' : `Se vincularon ${n} panelistas`}${nuevos ? ` (${nuevos === 1 ? '1 se agregó' : `${nuevos} se agregaron`} al fichero)` : ''}.` }); await cargar();
+      setMsg({ t: 'ok', m: (n === 1 ? tx('Se vinculó 1 panelista') : tx('Se vincularon {0} panelistas', n)) + (nuevos ? (nuevos === 1 ? tx(' (1 se agregó al fichero)') : tx(' ({0} se agregaron al fichero)', nuevos)) : '') + '.' }); await cargar();
     } catch (e) { setMsg({ t: 'error', m: errorFichero(e) }); }
     setOcupado(false);
   };
   const ordenados = [...lista].filter(p => p.activo !== false || Object.values(deV).includes(p)).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   return (
     <section data-quien-es-quien>
-      <h3 className="font-bold text-gray-800 mb-1">¿Quién es quién? <span className="font-normal text-gray-500 text-sm">(fichero de panelistas)</span></h3>
-      <p className="text-sm text-gray-600 mb-3">Indicá qué persona del fichero fue cada número. Sirve para su historial y su desempeño; los panelistas no lo ven.</p>
+      <h3 className="font-bold text-gray-800 mb-1">{tx('¿Quién es quién?')} <span className="font-normal text-gray-500 text-sm">{tx('(fichero de panelistas)')}</span></h3>
+      <p className="text-sm text-gray-600 mb-3">{tx('Indicá qué persona del fichero fue cada número. Sirve para su historial y su desempeño; los panelistas no lo ven.')}</p>
       <Mensaje msg={msg}/>
       {conNombre.length > 0 && <button onClick={vincular} disabled={ocupado} className={btn + ' bg-purple-100 hover:bg-purple-200 text-purple-800 mb-3'} data-vincular-nombres>
-        {ocupado ? 'Vinculando…' : `Vincular por el nombre que escribieron (${conNombre.length})`}</button>}
-      {!lista.length && !conNombre.length ? <p className="text-sm text-gray-500">El fichero está vacío: cargá personas en <b>Panelistas</b> (arriba).</p> : (
+        {ocupado ? tx('Vinculando…') : tx('Vincular por el nombre que escribieron ({0})', conNombre.length)}</button>}
+      {!lista.length && !conNombre.length ? <p className="text-sm text-gray-500">{tx('El fichero está vacío: cargá personas en')} <b>{tx('Panelistas')}</b> {tx('(arriba).')}</p> : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
           {est.panelistas.map(V => (
             <label key={V} className="flex items-center gap-2 text-sm border rounded-lg px-2 py-1.5" data-asignar={V}>
               <b className="w-10 font-mono">{V}</b>
               <select value={deV[V] ? deV[V].id : ''} onChange={e => asignar(V, e.target.value)} className="flex-1 min-w-0 border rounded px-1 py-1 bg-white">
-                <option value="">{nombres[V] ? `— (escribió “${nombres[V]}”)` : '— sin asignar —'}</option>
-                {ordenados.map(p => <option key={p.id} value={p.id} disabled={!!(p.estudios && p.estudios[eid] && p.estudios[eid] !== V)}>{p.nombre}{p.estudios && p.estudios[eid] && p.estudios[eid] !== V ? ` (es ${p.estudios[eid]})` : ''}</option>)}
+                <option value="">{nombres[V] ? tx('— (escribió “{0}”)', nombres[V]) : tx('— sin asignar —')}</option>
+                {ordenados.map(p => <option key={p.id} value={p.id} disabled={!!(p.estudios && p.estudios[eid] && p.estudios[eid] !== V)}>{p.nombre}{p.estudios && p.estudios[eid] && p.estudios[eid] !== V ? tx(' (es {0})', p.estudios[eid]) : ''}</option>)}
               </select>
             </label>))}
         </div>)}
@@ -6846,7 +6849,7 @@ function bloquesInforme(est, priv, resp, nombres = {}) {
   // ---- 1. el estudio
   B.push({ t: 'h2', x: '1. El estudio' });
   B.push({ t: 'tabla', cols: ['', ''], sinEncabezado: true, filas: [
-    ['Técnica', tec.nombre], ['Fecha de creación', est.creado ? new Date(est.creado).toLocaleDateString('es-AR') : '—'], ['Estado', est.activo ? 'Activo' : 'Cerrado'],
+    ['Técnica', tec.nombre], ['Fecha de creación', est.creado ? new Date(est.creado).toLocaleDateString(loc()) : '—'], ['Estado', est.activo ? 'Activo' : 'Cerrado'],
     ...(est.tecnica === 'formulario' ? [] : [['Muestras', vinos.join(', ') || '—'], ['Panelistas', String(est.panelistas.length)], ['Sesiones', String(est.sesiones.length)],
       ...(P.reps > 1 ? [['Repeticiones', String(P.reps)]] : [])]),
     ...(est.atributos && est.atributos.length ? [[`${palabraLista(est.tecnica)[0].toUpperCase()}${palabraLista(est.tecnica).slice(1)}`, est.atributos.join(', ')]] : []),
@@ -6944,7 +6947,7 @@ function bloquesInforme(est, priv, resp, nombres = {}) {
   }
   // ---- 4. método y datos
   B.push({ t: 'h2', x: '4. Datos' });
-  B.push({ t: 'p', chico: true, x: `Datos recogidos y analizados con LibreSense (https://anibalacatania.github.io/libresense/). Informe generado el ${new Date().toLocaleDateString('es-AR')}. Los datos completos se descargan desde la pestaña Resultados del estudio.` });
+  B.push({ t: 'p', chico: true, x: `Datos recogidos y analizados con LibreSense (https://anibalacatania.github.io/libresense/). Informe generado el ${new Date().toLocaleDateString(loc())}. Los datos completos se descargan desde la pestaña Resultados del estudio.` });
   return B;
 }
 
@@ -7049,27 +7052,27 @@ function Administradores({ yo }) {
   useEffect(() => { cargar(); }, []);
   const valido = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(nuevo.trim());
   const hacer = async (fn) => { setMsg(null); try { await fn(); cargar(); } catch (x) { setMsg({ t: 'error', m: textoError(x) }); } };
-  const ROLES = { admin: 'Administrador (solo sus estudios)', super: 'Administrador total' };
+  const ROLES = { admin: tx('Administrador (solo sus estudios)'), super: tx('Administrador total') };
   return (
     <div className="max-w-2xl">
-      <h2 className="text-xl font-bold text-gray-800 mb-1">Administradores</h2>
-      <p className="text-sm text-gray-600 mb-1">Cuentas de Google que pueden entrar a la administración.</p>
+      <h2 className="text-xl font-bold text-gray-800 mb-1">{tx('Administradores')}</h2>
+      <p className="text-sm text-gray-600 mb-1">{tx('Cuentas de Google que pueden entrar a la administración.')}</p>
       <ul className="text-sm text-gray-600 mb-4 list-disc ml-5">
-        <li><b>Administrador:</b> crea estudios y solo ve y maneja los suyos (resultados, análisis, configuración). No ve los de los demás ni esta lista.</li>
-        <li><b>Administrador total:</b> ve y maneja todos los estudios y agrega o quita administradores.</li>
+        <li><b>{tx('Administrador:')}</b> {tx('crea estudios y solo ve y maneja los suyos (resultados, análisis, configuración). No ve los de los demás ni esta lista.')}</li>
+        <li><b>{tx('Administrador total:')}</b> {tx('ve y maneja todos los estudios y agrega o quita administradores.')}</li>
       </ul>
       <Mensaje msg={msg}/>
-      {!lista ? <p className="text-gray-500">Cargando…</p> : (
+      {!lista ? <p className="text-gray-500">{tx('Cargando…')}</p> : (
         <ul className="divide-y border rounded-lg mb-4">{lista.map(a => (
           <li key={a.email} className="flex flex-wrap items-center justify-between gap-2 p-3">
-            <span>{a.email}{a.email === yo && <span className="text-xs text-gray-400 ml-2">(vos)</span>}</span>
+            <span>{a.email}{a.email === yo && <span className="text-xs text-gray-400 ml-2">{tx('(vos)')}</span>}</span>
             {a.email === yo
               ? <span className="text-xs font-bold px-2 py-1 rounded-full bg-purple-100 text-purple-700">{ROLES[a.rol]}</span>
               : <span className="flex items-center gap-3">
                   <select value={a.rol} onChange={e => hacer(() => datos.cambiarRolAdmin(a.email, e.target.value))} className="border rounded px-2 py-1 text-sm">
                     {Object.entries(ROLES).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
                   </select>
-                  <button onClick={() => hacer(() => datos.quitarAdmin(a.email))} className="text-sm text-red-600 hover:underline">Quitar</button>
+                  <button onClick={() => hacer(() => datos.quitarAdmin(a.email))} className="text-sm text-red-600 hover:underline">{tx('Quitar')}</button>
                 </span>}
           </li>))}
         </ul>
@@ -7080,7 +7083,7 @@ function Administradores({ yo }) {
           {Object.entries(ROLES).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
         </select>
         <button disabled={!valido} onClick={() => hacer(async () => { await datos.agregarAdmin(nuevo, rolNuevo); setNuevo(''); setRolNuevo('admin'); })}
-          className={btn + ' bg-purple-600 hover:bg-purple-700 text-white whitespace-nowrap'}>Agregar</button>
+          className={btn + ' bg-purple-600 hover:bg-purple-700 text-white whitespace-nowrap'}>{tx('Agregar')}</button>
       </div>
     </div>
   );
