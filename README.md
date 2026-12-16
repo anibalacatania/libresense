@@ -46,7 +46,7 @@ Each study has a **📄 Informe** button that builds a report (design, participa
 
 - **Panelist file** (*Panelistas* in the top bar): people in your panel with group, optional contact details and notes; add one by one or paste a list. Each admin sees only their own people; the super-admin sees all.
 - **Who is who**: in each study (Configuración) map V1, V2… to people, or link automatically by the names panelists typed.
-- **History and performance**: each person's card lists their studies with completion and performance. In ADC and RATA, *Análisis en vivo → Desempeño de los panelistas* shows agreement with the panel (correlation with the rest), discrimination (one-way ANOVA with replicates) and repeatability (MSE relative to the panel median), like PanelCheck / SensoMineR::panelperf. Difference tests show each person's correct answers.
+- **History and performance**: each person's card lists their studies with completion and performance. In QDA and RATA, *Análisis en vivo → Desempeño de los panelistas* shows agreement with the panel (correlation with the rest), discrimination (one-way ANOVA with replicates) and repeatability (MSE relative to the panel median), like PanelCheck / SensoMineR::panelperf. Difference tests show each person's correct answers.
 - Requires publishing the updated `firestore.rules` (new `fichero` collection).
 
 ## Features

@@ -1,4 +1,4 @@
-// Desempeño de los panelistas en técnicas con puntajes (ADC, RATA, JAR…), como en PanelCheck o SensoMineR::panelperf:
+// Desempeño de los panelistas en técnicas con puntajes (QDA, RATA, JAR…), como en PanelCheck o SensoMineR::panelperf:
 //   discriminación: para cada atributo, ANOVA de un factor (vino) con las repeticiones del panelista como error → p
 //   repetibilidad:  cuadrado medio del error (MSE) de ese ANOVA; más chico = más repetible (se compara con la mediana del panel)
 //   acuerdo:        correlación entre las medias por vino del panelista y las del resto del panel (sin él)

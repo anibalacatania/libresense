@@ -1,6 +1,6 @@
 
-<!-- ===================================================================== 6 ADC -->
-<h1 id="t-adc"><span class="num">6</span>Análisis Descriptivo Cuantitativo (ADC)</h1>
+<!-- ===================================================================== 6 QDA -->
+<h1 id="t-adc"><span class="num">6</span>QDA (Quantitative Descriptive Analysis)</h1>
 <div class="tecnica-cab"><p>El perfil clásico: un panel entrenado puntúa la intensidad de una lista fija de atributos en una escala de 0 a 10.</p></div>
 <div class="ficha">
   <b>Panel</b><span>Entrenado (8–12 personas), con atributos y referencias acordados en sesiones previas.</span>
@@ -10,7 +10,7 @@
 </div>
 <h2>Qué hace el panelista</h2>
 <div class="dos">
-  <figure class="movil"><img src="img/adc.jpg"><figcaption>ADC en el celular: un deslizador por atributo, agrupados por modalidad.</figcaption></figure>
+  <figure class="movil"><img src="img/adc.jpg"><figcaption>QDA en el celular: un deslizador por atributo, agrupados por modalidad.</figcaption></figure>
   <div style="flex:1.4">
     <p>Para cada muestra ve el código y un deslizador de 0 a 10 por atributo. Mueve cada uno hasta la intensidad percibida; el valor aparece al lado con un decimal.
     Los atributos que no toca quedan en 0 (ausente).</p>
@@ -44,7 +44,7 @@
   <b>Escala</b><span>3 puntos (bajo · medio · alto) o 5 puntos.</span>
   <b>Datos</b><span>0 si el descriptor no se marcó; 1, 2, 3 (o 1–5) según la intensidad elegida.</span>
 </div>
-<p>RATA permite listas largas (20–40 descriptores) sin que el panelista tenga que puntuar todo: solo trabaja con lo que percibe. Es más rápido de entrenar que el ADC
+<p>RATA permite listas largas (20–40 descriptores) sin que el panelista tenga que puntuar todo: solo trabaja con lo que percibe. Es más rápido de entrenar que el QDA
 y discrimina mejor que CATA porque agrega la intensidad.</p>
 <div class="dos">
   <figure class="medio"><img src="img/rata.jpg"><figcaption>RATA: al tocar un descriptor se abre la escala de intensidad.</figcaption></figure>
@@ -55,7 +55,7 @@ Para desmarcar, vuelve a tocar el descriptor.</p>
 <h2>Análisis en vivo</h2>
 <ul>
   <li><b>Medias por producto</b> (con el 0 de “no marcado” incluido) y, entre paréntesis, el <b>% de citación</b> (cuántas veces se marcó).</li>
-  <li><b>ANOVA</b> por descriptor y <b>PCA</b>, como en el ADC. Además se puede hacer el PCA solo con los descriptores citados al menos el 10% de las veces en algún producto.</li>
+  <li><b>ANOVA</b> por descriptor y <b>PCA</b>, como en el QDA. Además se puede hacer el PCA solo con los descriptores citados al menos el 10% de las veces en algún producto.</li>
 </ul>
 <div class="caja nota"><span class="tit">Por qué se incluye el 0</span><p>Meyners, Jaeger y Ares (2016) mostraron que conviene analizar RATA tratando “no marcado” como 0 en la misma escala
 (0 = ausente, 1–3 = intensidad). Analizar solo las intensidades de quienes marcaron el descriptor pierde información y sesga las comparaciones.</p></div>
@@ -70,7 +70,7 @@ Para desmarcar, vuelve a tocar el descriptor.</p>
   <li><b>Mapa</b>: PCA con <b>elipses de confianza</b> por remuestreo de panelistas y clasificación de los productos. <b>Perfiles</b>: gráfico de araña de los productos elegidos.</li>
   <li><b>Panel</b>: para cada panelista, el <b>acuerdo</b> con el panel (correlación de sus medias con las del panel), la <b>discriminación</b> (en cuántos descriptores diferencia los productos)
   y la <b>repetibilidad</b> entre repeticiones. Sirve para detectar a quién reentrenar.</li>
-  <li>Filtros por sesión y por modalidad (# Aroma, # Boca…), informe en Word o HTML, Excel y código R. También acepta estudios de ADC.</li>
+  <li>Filtros por sesión y por modalidad (# Aroma, # Boca…), informe en Word o HTML, Excel y código R. También acepta estudios de QDA.</li>
 </ul>
 <div class="dos">
   <figure><img src="img/sh_rata_medias.jpg"><figcaption>Shiny RATA: medias con letras de Tukey.</figcaption></figure>
@@ -149,7 +149,7 @@ y el vertical la diferencia de agrado:</p>
 Un producto “promedio” para todos y un producto que enamora a un 40% de los consumidores son decisiones comerciales muy distintas.</p></div>
 <h2>Aceptabilidad con JAR (“justo como me gusta”)</h2>
 <p>Es una técnica aparte, también para consumidores. Para cada muestra, el consumidor dice cuánto le gusta (escala hedónica de 9 puntos) y, para cada característica que cargues
-(dulzor, acidez, cuerpo, madera…), si <b>le falta</b>, está <b>justo como le gusta</b> o <b>le sobra</b>, en una escala de 5 puntos (o de 3). Se arma como un ADC: muestras con códigos,
+(dulzor, acidez, cuerpo, madera…), si <b>le falta</b>, está <b>justo como le gusta</b> o <b>le sobra</b>, en una escala de 5 puntos (o de 3). Se arma como un QDA: muestras con códigos,
 orden de Williams y la lista de características (conviene que sean pocas, de 3 a 8).</p>
 <p>El <b>Análisis en vivo</b> muestra la aceptabilidad de cada producto (media, desvío y porcentaje al que le gusta, con ANOVA producto + consumidor), la <b>distribución JAR</b> de cada característica
 (como referencia, se busca que “justo” supere el 70 %) y las <b>penalidades</b>: cuánto baja la aceptabilidad de los que dicen que le falta o le sobra, comparados con los que dicen que está justo.

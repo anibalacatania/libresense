@@ -2280,7 +2280,7 @@ function EditorCuestionario({ valor, cambiar }) {
 
 // catálogo para elegir la técnica (primer paso de "Nuevo estudio")
 const CATALOGO_TECNICAS = [
-  { k: 'descriptiva', t: 'Análisis Descriptivo Cuantitativo (ADC)', d: 'Cada panelista puntúa la intensidad de cada atributo en una escala continua de 0 a 10.',
+  { k: 'descriptiva', t: 'QDA (Quantitative Descriptive Analysis)', d: 'Cada panelista puntúa la intensidad de cada atributo en una escala continua de 0 a 10.',
     panel: 'Entrenado, 8 a 12', muestras: 'De a una, orden de Williams', sale: 'Medias, ANOVA, ACP' },
   { k: 'rata', t: 'RATA (Rate-All-That-Apply)', d: 'Marca los descriptores presentes en cada muestra y su intensidad (bajo, medio, alto).',
     panel: 'Entrenado o semientrenado; también consumidores', muestras: 'De a una, orden de Williams', sale: 'Frecuencias e intensidades, ACP' },
@@ -2699,7 +2699,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   const dupMalos = duplicados.filter(d => !vinos.includes(d));
   const porSesionEf = esFlash ? Math.max(1, vinos.length) : esNap || esSort ? Math.max(1, vinos.length + duplicados.length) : Number(porSesion);
   const dup = vinos.filter((v, i) => vinos.indexOf(v) !== i);
-  const conFijo = fijo && (!juntas || esNap);   // orden fijo: "Muestra 1, Muestra 2…" (ADC, RATA, CATA) o letras A, B, C… (Napping)
+  const conFijo = fijo && (!juntas || esNap);   // orden fijo: "Muestra 1, Muestra 2…" (QDA, RATA, CATA) o letras A, B, C… (Napping)
   const nSesionesPrev = !juntas && vinos.length && Number(porSesion) > 0 ? tamaniosSesiones(vinos.length * Number(reps || 1), Number(porSesion), parejo).length : 0;
   const puedeRepetir = esRata && !conFijo && nSesionesPrev > 1;
   const conRepetir = puedeRepetir && repetirCodigos;
@@ -4233,7 +4233,7 @@ function DescargarTodo({ lista }) {
         const e = lista[i];
         setEstado(`Leyendo ${i + 1} de ${lista.length}: ${e.nombre}…`);
         const [priv, resp, nombres] = await Promise.all([datos.disenoPrivado(e.id), datos.respuestasEstudio(e.id), datos.nombresPanelistas(e.id).catch(() => ({}))]);
-        // archivo por estudio: el mismo CSV que la pestaña Resultados (ADC, RATA, CATA, concurso);
+        // archivo por estudio: el mismo CSV que la pestaña Resultados (QDA, RATA, CATA, concurso);
         // para Flash, Napping y Sorting, una fila por respuesta con una columna por dato
         let filas, cols;
         if (e.tecnica === 'formulario') ({ filas, cols } = filasFormulario(e, resp));
@@ -4278,7 +4278,7 @@ function DescargarTodo({ lista }) {
       archivos['LEEME.txt'] = strToU8([
         `LibreSense · datos de ${lista.length} estudios · descargado el ${hoy}`, '',
         'estudios.csv               Lista de estudios: técnica, creador, fechas, cantidad de respuestas y nombre de su archivo.',
-        'por_estudio/*.csv          Un archivo por estudio. Para ADC, RATA, CATA y concursos es el mismo CSV de la pestaña Resultados;',
+        'por_estudio/*.csv          Un archivo por estudio. Para QDA, RATA, CATA y concursos es el mismo CSV de la pestaña Resultados;',
         '                           para Perfil Flash, Napping y Sorting, una fila por respuesta con una columna por dato',
         '                           (los formatos específicos de esas técnicas siguen en la pestaña Resultados de cada estudio).',
         'todas_las_respuestas.csv   Todas las respuestas de todos los estudios juntas, en formato largo: una fila por dato (Variable, Valor).',
@@ -6673,7 +6673,7 @@ function PersonaFichero({ id, rol, volver, abrirEstudio }) {
           </div>}
       <div className="grid sm:grid-cols-3 gap-3 mb-5">
         <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">Estudios</p><p className="text-2xl font-black">{(estudios || []).length}</p></div>
-        <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">Acuerdo medio con el panel (ADC, RATA)</p><p className="text-2xl font-black">{acuerdos.length ? (acuerdos.reduce((a, b) => a + b, 0) / acuerdos.length).toFixed(2).replace('.', ',') : '—'}</p><p className="text-xs text-gray-400">correlación: 1 = igual que el resto</p></div>
+        <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">Acuerdo medio con el panel (QDA, RATA)</p><p className="text-2xl font-black">{acuerdos.length ? (acuerdos.reduce((a, b) => a + b, 0) / acuerdos.length).toFixed(2).replace('.', ',') : '—'}</p><p className="text-xs text-gray-400">correlación: 1 = igual que el resto</p></div>
         <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">Aciertos en pruebas de diferencia</p><p className="text-2xl font-black">{aciertos.length ? `${aciertos.reduce((a, d) => a + d.aciertos.x, 0)} de ${aciertos.reduce((a, d) => a + d.aciertos.n, 0)}` : '—'}</p></div>
       </div>
       <h3 className="font-bold text-gray-800 mb-2">Historial</h3>
@@ -6745,7 +6745,7 @@ function QuienEsQuien({ eid, est, rol }) {
     </section>);
 }
 
-// desempeño del panel en ADC y RATA (dentro de Análisis en vivo)
+// desempeño del panel en QDA y RATA (dentro de Análisis en vivo)
 function AnalisisConDesempeno({ eid, est, priv, rol }) {
   const [ver, setVer] = useState('panel');
   return (<div>

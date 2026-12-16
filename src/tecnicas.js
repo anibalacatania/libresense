@@ -2,7 +2,7 @@
 import { rng, barajar } from './diseno.js';
 
 export const TECNICAS = {
-  descriptiva: { nombre: 'Análisis Descriptivo Cuantitativo', corto: 'ADC', color: 'bg-indigo-100 text-indigo-700' },
+  descriptiva: { nombre: 'QDA (Quantitative Descriptive Analysis)', corto: 'QDA', color: 'bg-indigo-100 text-indigo-700' },
   rata: { nombre: 'RATA (Rate-All-That-Apply)', corto: 'RATA', color: 'bg-pink-100 text-pink-700' },
   flash: { nombre: 'Perfil Flash', corto: 'Flash', color: 'bg-amber-100 text-amber-800' },
   napping: { nombre: 'Napping (mapeo proyectivo)', corto: 'Napping', color: 'bg-emerald-100 text-emerald-800' },

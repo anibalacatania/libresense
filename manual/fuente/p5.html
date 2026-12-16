@@ -32,7 +32,7 @@ Por ejemplo, con A = “a”, B = “ab” y C = “b”: A y C difieren, pero B
 </ul>
 <table>
   <tr><th style="width:24%">Método</th><th style="width:22%">Dónde aparece</th><th>Qué hace</th></tr>
-  <tr><td>PCA</td><td>ADC, RATA</td><td>Resume la tabla productos × atributos (medias), estandarizada.</td></tr>
+  <tr><td>PCA</td><td>QDA, RATA</td><td>Resume la tabla productos × atributos (medias), estandarizada.</td></tr>
   <tr><td>AFM / MFA</td><td>Perfil Flash, Napping</td><td>Combina las tablas de todos los panelistas dándole a cada uno el mismo peso máximo, aunque usen distinta cantidad de descriptores.</td></tr>
   <tr><td>GPA</td><td>Perfil Flash (Shiny)</td><td>Rota y escala el mapa de cada panelista para que se parezca lo más posible al de consenso.</td></tr>
   <tr><td>Correspondencias (CA)</td><td>CATA</td><td>Resume la tabla de frecuencias productos × términos.</td></tr>
@@ -56,7 +56,7 @@ Elipses grandes en general indican un panel poco consistente o pocas personas.</
 <h2>¿Cuántos datos hacen falta?</h2>
 <table>
   <tr><th>Técnica</th><th>Mínimo razonable</th><th>Recomendado</th></tr>
-  <tr><td>ADC</td><td>8 panelistas entrenados, 2 repeticiones</td><td>10–12, 3 repeticiones</td></tr>
+  <tr><td>QDA</td><td>8 panelistas entrenados, 2 repeticiones</td><td>10–12, 3 repeticiones</td></tr>
   <tr><td>RATA</td><td>12–15 (entrenados) o 50 (consumidores)</td><td>20+ o 100</td></tr>
   <tr><td>CATA con aceptabilidad</td><td>50 consumidores</td><td>100 o más (más aún para segmentar)</td></tr>
   <tr><td>Perfil Flash</td><td>4–5 panelistas</td><td>8–10</td></tr>
@@ -76,15 +76,15 @@ Elipses grandes en general indican un panel poco consistente o pocas personas.</
 </ul>
 <figure class="medio"><img src="img/sort_resultados.jpg"><figcaption>Resultados de un Sorting: descargas, código R y la matriz de grupos.</figcaption></figure>
 <p>Las columnas comunes son: Estudio, Sesion, Valuador (V1, V2…), Orden (posición en que se sirvió), NombreProducto (el producto real), Rep, CodigoProducto y timestamp.
-En ADC y RATA sigue una columna por atributo; en CATA, Aceptabilidad y una columna por término (las filas con NombreProducto = IDEAL son el ideal de cada consumidor).</p>
+En QDA y RATA sigue una columna por atributo; en CATA, Aceptabilidad y una columna por término (las filas con NombreProducto = IDEAL son el ideal de cada consumidor).</p>
 
 <h2>Informe automático (Word o PDF)</h2>
 <p>Arriba de cada estudio, el botón <b>📄 Informe</b> arma un informe listo para mandar: qué se hizo (técnica, muestras, panelistas, sesiones, atributos), la participación
-y los resultados principales de la técnica. Por ejemplo, en ADC y RATA, las medias con el ANOVA y el desempeño de los panelistas; en CATA y JAR, la aceptabilidad, las frecuencias o las penalidades;
+y los resultados principales de la técnica. Por ejemplo, en QDA y RATA, las medias con el ANOVA y el desempeño de los panelistas; en CATA y JAR, la aceptabilidad, las frecuencias o las penalidades;
 en las pruebas de diferencia, los aciertos y la conclusión; en TDS y TCATA, las curvas de cada muestra; en los concursos, las notas y las medallas.</p>
 <p>Se descarga como <b>Word (.docx)</b>, para editarlo y agregarle conclusiones, o se imprime y se guarda como <b>PDF</b> desde la ventana de impresión del navegador. Si los panelistas están vinculados
 al fichero, aparecen con su nombre.</p>
-<figure class="medio"><img src="img/informe_word.jpg"><figcaption>El informe de un ADC abierto en Word.</figcaption></figure>
+<figure class="medio"><img src="img/informe_word.jpg"><figcaption>El informe de un QDA abierto en Word.</figcaption></figure>
 <h2>Respaldo de estudios importantes en GitHub</h2>
 <p>El administrador total puede guardar los estudios importantes en un <b>repositorio privado de GitHub</b>, con una carpeta por estudio. Cada carpeta tiene un <b>README</b>
 (nombre, descripción, técnica, creador, fechas, muestras, atributos, cantidad de respuestas), las respuestas y el diseño en CSV y una copia completa en JSON; un README general lista todos los
@@ -94,14 +94,14 @@ estudios guardados. Se usa desde el menú <b>⋮ → Guardar en GitHub</b> de la
 <b>solo a ese repositorio</b> y el permiso <b>Contents: Read and write</b>, y pegarlo en la app. El token queda guardado únicamente en ese navegador: no va a Firebase.</p>
 <h2>Descargar todos los estudios juntos</h2>
 <p>En la lista de estudios, el botón <b>⬇ Descargar todos los datos</b> baja un archivo ZIP con los datos de todos los estudios que podés ver (incluidos los archivados):
-<b>estudios.csv</b> (la lista, con técnica, creador, fechas y cantidad de respuestas), una carpeta <b>por_estudio</b> con un CSV por estudio (para ADC, RATA, CATA y concursos,
+<b>estudios.csv</b> (la lista, con técnica, creador, fechas y cantidad de respuestas), una carpeta <b>por_estudio</b> con un CSV por estudio (para QDA, RATA, CATA y concursos,
 el mismo de la pestaña Resultados), <b>todas_las_respuestas.csv</b> con todo junto en formato largo (una fila por dato) y <b>respaldo_completo.json</b>, una copia completa para guardar.
 Sirve como respaldo periódico. Lee todas las respuestas, así que con muchos estudios gasta lecturas del cupo diario de Firebase: conviene no hacerlo en medio de un panel grande.</p>
 <h2>Análisis completo en R (Shiny)</h2>
 <p>RATA, Perfil Flash, Napping, CATA y Sorting tienen una app de R publicada en shinyapps.io. Se abre con el botón <b>Análisis completo en R (Shiny) ↗</b> en Análisis en vivo o en Resultados.</p>
 <table>
   <tr><th>Técnica</th><th>Dirección</th></tr>
-  <tr><td>RATA (y ADC)</td><td><a href="https://acatania.shinyapps.io/rata/">acatania.shinyapps.io/rata</a></td></tr>
+  <tr><td>RATA (y QDA)</td><td><a href="https://acatania.shinyapps.io/rata/">acatania.shinyapps.io/rata</a></td></tr>
   <tr><td>Perfil Flash</td><td><a href="https://acatania.shinyapps.io/perfilflash/">acatania.shinyapps.io/perfilflash</a></td></tr>
   <tr><td>Napping</td><td><a href="https://acatania.shinyapps.io/napping/">acatania.shinyapps.io/napping</a></td></tr>
   <tr><td>CATA con aceptabilidad</td><td><a href="https://acatania.shinyapps.io/cata/">acatania.shinyapps.io/cata</a></td></tr>
@@ -153,7 +153,7 @@ el botón <b>Vincular por el nombre que escribieron</b> lo hace solo: busca el n
 <p><b>Para usar el fichero hay que publicar una vez las reglas nuevas de Firebase</b>: en la consola de Firebase, Firestore Database → Reglas, pegar el contenido del archivo
 <code>firestore.rules</code> del repositorio y tocar Publicar. Ese archivo ya incluye las reglas de la app panel; hay que copiarlo también al repositorio del panel para que los dos queden iguales.</p>
 <h2>Desempeño de los panelistas</h2>
-<p>En ADC y RATA, <b>Análisis en vivo → Desempeño de los panelistas</b> muestra, para cada panelista, tres indicadores (el mismo enfoque que PanelCheck y SensoMineR::panelperf):</p>
+<p>En QDA y RATA, <b>Análisis en vivo → Desempeño de los panelistas</b> muestra, para cada panelista, tres indicadores (el mismo enfoque que PanelCheck y SensoMineR::panelperf):</p>
 <ul>
   <li><b>Acuerdo</b>: correlación entre sus medias por producto y las del resto del panel, promedio de los atributos. Cerca de 1, ordena los productos como los demás; menos de 0,5 es una alerta.</li>
   <li><b>Discriminación</b>: en qué parte de los atributos sus puntajes separan los productos (ANOVA de un factor con sus repeticiones, p ≤ 0,05).</li>

@@ -37,7 +37,7 @@ export async function sembrarDemo(datos) {
   if (!st.docs['meta/setup']) await datos.registrarPrimerAdmin();
   const leyenda = 'Estudio de ejemplo con respuestas simuladas: mirá el Análisis en vivo, los Resultados y el 📄 Informe.';
 
-  // ---- 1. ADC de cuatro yogures bebibles, 8 panelistas, 2 repeticiones (V7 responde sin criterio: se ve en el desempeño)
+  // ---- 1. QDA de cuatro yogures bebibles, 8 panelistas, 2 repeticiones (V7 responde sin criterio: se ve en el desempeño)
   const txtADC = '# Aroma\nFrutilla\nLáctico\nVainilla\n# Sabor\nDulce\nÁcido\nAmargo residual\n# Textura\nEspesor\nCremosidad';
   const desc = parsearDescriptores(txtADC);
   const yogures = ['Yogur entero', 'Yogur descremado', 'Yogur con 30 % menos azúcar', 'Yogur endulzado con stevia'];
@@ -118,10 +118,10 @@ export async function sembrarDemo(datos) {
       return { dur, t: ts.filter(x => x < dur), a: as.slice(0, ts.filter(x => x < dur).length) };
     }); }
 
-  // ---- fichero de panelistas de ejemplo, vinculado al ADC
+  // ---- fichero de panelistas de ejemplo, vinculado al QDA
   const nombres = ['Lucía Fernández', 'Martín Gómez', 'Sofía Herrera', 'Diego Morales', 'Valentina Ruiz', 'Joaquín Pérez', 'Camila Sosa', 'Tomás Aguirre'];
   for (const [i, nombre] of nombres.entries()) {
-    const pid = await datos.guardarPersona({ nombre, grupo: 'Entrenado', notas: i === 6 ? 'Ejemplo: responde sin criterio en el ADC de yogures.' : '' });
+    const pid = await datos.guardarPersona({ nombre, grupo: 'Entrenado', notas: i === 6 ? 'Ejemplo: responde sin criterio en el QDA de yogures.' : '' });
     await datos.asignarPersona(eADC, 'V' + (i + 1), pid, null);
   }
 

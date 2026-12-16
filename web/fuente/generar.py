@@ -18,7 +18,7 @@ def icono(k, clase='ico'):
 T = {
  'es': dict(
   lang='es', otro='en', otroNombre='English', rutaOtro='en/', base='', titulo='LibreSense: software gratuito de análisis sensorial de alimentos y bebidas',
-  desc='Aplicación web gratuita para el análisis sensorial de alimentos y bebidas: ADC, RATA, CATA, JAR, pruebas triangulares, TDS, TCATA, concursos de vinos y más. Los panelistas responden con un QR y los resultados se ven en vivo.',
+  desc='Aplicación web gratuita para el análisis sensorial de alimentos y bebidas: QDA, RATA, CATA, JAR, pruebas triangulares, TDS, TCATA, concursos de vinos y más. Los panelistas responden con un QR y los resultados se ven en vivo.',
   nav=[('#como', 'Cómo funciona'), ('#tecnicas', 'Técnicas'), ('#empezar', 'Empezar')], abrir='Abrir LibreSense',
   h1='Software gratuito de análisis sensorial, en el celular de cada panelista.',
   bajada='LibreSense es una aplicación web para evaluar alimentos y bebidas con paneles entrenados y consumidores. Armás el estudio, los panelistas entran con un QR y ves los resultados a medida que responden.',
@@ -34,7 +34,7 @@ T = {
          ('Cada panelista evalúa en su celular', 'Ve el código de la muestra que tiene adelante y responde. No ve los nombres de los productos.', 'movil.jpg', 'Pantalla de un consumidor en el celular, marcando términos CATA'),
          ('Ves los resultados mientras responden', 'Gráficos y pruebas estadísticas en vivo. Al terminar, el informe en Word o PDF y los datos para Excel o R.', 'tds.jpg', 'Curvas de dominancia temporal (TDS) de un chocolate')],
   tecTit='Quince técnicas, según la pregunta que quieras responder',
-  grupos=[('¿Cómo son los productos?', [('descriptiva', 'Análisis descriptivo cuantitativo (ADC)', 'Panel entrenado que puntúa cada atributo de 0 a 10.'),
+  grupos=[('¿Cómo son los productos?', [('descriptiva', 'QDA (Quantitative Descriptive Analysis)', 'Panel entrenado que puntúa cada atributo de 0 a 10.'),
                                    ('rata', 'RATA', 'Marca los descriptores presentes y su intensidad.'),
                                    ('flash', 'Perfil Flash', 'Cada panelista usa sus propias palabras y ordena las muestras.'),
                                    ('napping', 'Napping', 'Ubica las muestras en una hoja: parecidas cerca, distintas lejos.'),
