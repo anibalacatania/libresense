@@ -4,6 +4,7 @@
 //   npm i -D esbuild firebase react@18 react-dom@18 tailwindcss@3 qrcode@1
 //   node src/build.mjs            -> versión real (Firebase)
 //   node src/build.mjs --prueba   -> versión de prueba con datos en memoria (no publicar)
+//   node src/build.mjs --demo     -> modo demostración en demo/ (datos en el navegador, estudios de ejemplo)
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -15,8 +16,9 @@ const require = createRequire(join(process.cwd(), 'package.json'));
 const esbuild = require('esbuild');
 const SRC = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(SRC, '..');
+const demo = process.argv.includes('--demo');
 const prueba = process.argv.includes('--prueba');
-const salida = prueba ? join(tmpdir(), 'panel-firebase-prueba') : RAIZ;
+const salida = demo ? join(RAIZ, 'demo') : prueba ? join(tmpdir(), 'panel-firebase-prueba') : RAIZ;
 
 // 1) JS: app + React + Firebase en un solo archivo minimizado
 // formato ESM con división de código: el módulo de inicio de sesión se descarga solo en #admin
@@ -25,8 +27,8 @@ const r = await esbuild.build({
   entryPoints: [join(SRC, 'app.jsx')],
   bundle: true, minify: true, write: false, format: 'esm', splitting: true, target: 'es2020',
   outdir: join(salida, 'js'), entryNames: 'app-[hash]', chunkNames: 'parte-[hash]',
-  alias: { datos: join(SRC, prueba ? 'datos-falso.js' : 'datos.js') },
-  define: { 'process.env.NODE_ENV': '"production"' },
+  alias: { datos: join(SRC, prueba || demo ? 'datos-falso.js' : 'datos.js') },
+  define: { 'process.env.NODE_ENV': '"production"', __DEMO__: demo ? 'true' : 'false' },
   nodePaths: [join(process.cwd(), 'node_modules')],
   legalComments: 'none',
 });
@@ -53,4 +55,4 @@ const html = readFileSync(join(SRC, 'plantilla.html'), 'utf8')
   .replace('/*JS*/', () => entrada);
 writeFileSync(join(salida, 'index.html'), html);
 const tam = r.outputFiles.map(f => `${f.path.split('/').pop()} ${(f.contents.length / 1024).toFixed(0)} KB`).join(', ');
-console.log(`${prueba ? '[PRUEBA] ' : ''}generado en ${salida}: index.html ${(html.length / 1024).toFixed(0)} KB | ${tam}`);
+console.log(`${demo ? '[DEMO] ' : prueba ? '[PRUEBA] ' : ''}generado en ${salida}: index.html ${(html.length / 1024).toFixed(0)} KB | ${tam}`);

@@ -10,6 +10,7 @@ The user interface and the user manual are in **Spanish** (rioplatense); this RE
 
 - **Panelists:** https://anibalacatania.github.io/libresense/
 - **Administration:** https://anibalacatania.github.io/libresense/#admin (sign in with a Google account)
+- **Demo (no account needed):** https://anibalacatania.github.io/libresense/demo/ — comes with example studies and answers (descriptive, triangle, CATA, JAR, TDS); everything stays in the visitor's browser, nothing is written to Firebase.
 - **User manual (PDF, Spanish):** [manual/LibreSense-manual.pdf](manual/LibreSense-manual.pdf) — also linked from the app.
 
 **Author:** Aníbal Catania (anibalacatania@gmail.com).
@@ -112,6 +113,7 @@ The source is in `src/`; `index.html` and `js/` are generated.
 npm i -D esbuild firebase react@18 react-dom@18 tailwindcss@3 qrcode@1 fflate@0.8
 node src/build.mjs            # production build
 node src/build.mjs --prueba   # build with an in-memory fake backend, for testing (do not publish)
+node src/build.mjs --demo     # demo mode in demo/: fake backend in the browser + example studies (src/demo.js)
 ```
 
 `config.json` holds the Firebase web configuration and the Shiny app URLs (the Firebase web config is public by design; security is in the rules). The security rules are in `firestore.rules` and are published from the Firebase console (Firestore → Rules).

@@ -1917,7 +1917,7 @@ function AdminApp() {
         {vista.tipo === 'informe' && <InformeEstudio key={vista.id} eid={vista.id} rol={rol} volver={() => (navegoEnApp ? history.back() : setVista({ tipo: 'estudio', id: vista.id }, true))} />}
         {vista.tipo === 'fichero' && <Fichero rol={rol} abrir={id => setVista({ tipo: 'persona', id })} />}
         {vista.tipo === 'persona' && <PersonaFichero key={vista.id} id={vista.id} rol={rol} volver={() => setVista({ tipo: 'fichero' })} abrirEstudio={id => setVista({ tipo: 'estudio', id })} />}
-        {vista.tipo === 'uso' && rol === 'super' && <div><h2 className="text-xl font-bold text-gray-800 mb-4">Uso de Firebase</h2><Almacenamiento grande /><ConfigGithub /></div>}
+        {vista.tipo === 'uso' && rol === 'super' && <div><h2 className="text-xl font-bold text-gray-800 mb-4">Uso de Firebase</h2><Almacenamiento grande />{!__DEMO__ && <ConfigGithub />}</div>}
       </div>
     </div>
   );
@@ -2134,7 +2134,7 @@ function ListaEstudios({ abrir, nuevo, editar, duplicar, irAUso, rol, yo, donde 
       setRenombrando(null); setDonde(n, true); cargar(); } catch (er) { setMsg({ t: 'error', m: textoError(er) }); }
   };
   const activar = async e => { try { await datos.actualizarEstudio(e.id, { activo: !e.activo }); setMsg({ t: 'ok', m: `“${e.nombre}” ${e.activo ? 'quedó cerrado: ya no aparece para los panelistas.' : 'está abierto de nuevo para los panelistas.'}` }); cargar(); } catch (er) { setMsg({ t: 'error', m: textoError(er) }); } };
-  const acciones = { ...(rol === 'super' ? { github: setGithubDe } : {}), editar: e => editar(e.id), duplicar: e => duplicar(e.id), archivar: setDialogo, desarchivar, activar, borrarDatos: setBorrarDe };
+  const acciones = { ...(rol === 'super' && !__DEMO__ ? { github: setGithubDe } : {}), editar: e => editar(e.id), duplicar: e => duplicar(e.id), archivar: setDialogo, desarchivar, activar, borrarDatos: setBorrarDe };
   const tarjetas = l => <div className="grid sm:grid-cols-2 gap-3">{l.map(e => <TarjetaEstudio key={e.id} e={e} rol={rol} yo={yo} abrir={abrir} acciones={acciones} />)}</div>;
   if (!lista) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
   const carpetas = carpetasDe(lista);
@@ -4162,6 +4162,7 @@ function GuardarGithubDialogo({ estudio, cerrar, listo, irAConfig }) {
 
 // botón de respaldo dentro del estudio (pestaña Resultados y Configuración), con la fecha del último respaldo
 function BarraGithub({ est, recargar, simple = false }) {
+  if (__DEMO__) return null;   // la demo no usa el token de GitHub (está en el mismo sitio que la LibreSense real)
   const [abierto, setAbierto] = useState(false);
   const g = est.github;
   return (
@@ -7091,15 +7092,38 @@ const Firma = () => (
   <footer className="no-print text-center text-xs text-white/50 px-4 pb-4 leading-relaxed">
     LibreSense · desarrollada por {AUTOR} ·{' '}
     <a href={`mailto:${CORREO}`} className="underline decoration-white/30 hover:text-white/80">{CORREO}</a> ·{' '}
-    <a href="web/" className="underline decoration-white/30 hover:text-white/80">Qué es LibreSense</a>
+    <a href={__DEMO__ ? '../web/' : 'web/'} className="underline decoration-white/30 hover:text-white/80">Qué es LibreSense</a>
     {/* solo en la administración: a los panelistas no se los distrae mientras evalúan */}
     {location.hash.startsWith('#admin') && <> ·{' '}<a href="https://cafecito.app/acatania77" target="_blank" rel="noopener" className="underline decoration-white/30 hover:text-white/80" data-cafecito>☕ Invitame un café</a></>}
   </footer>
 );
 
+// modo demostración: aviso fijo arriba, con el botón para volver a empezar
+function AvisoDemo() {
+  const [seguro, setSeguro] = useState(false);
+  return (
+    <div className="no-print sticky top-0 z-50 bg-amber-300 text-amber-950 text-sm px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 shadow" data-aviso-demo>
+      <span><b>🧪 Modo demostración.</b> Probá LibreSense con estudios de ejemplo: lo que hagas queda solo en este navegador y no se guarda en la nube.
+        <span className="hidden md:inline"> Para hacer de panelista, abrí el link de un estudio (en Configuración) en otra pestaña.</span></span>
+      <span className="ml-auto flex items-center gap-3">
+        {seguro ? <><span>¿Borrar todo y volver a los ejemplos?</span><button onClick={() => import('./demo.js').then(m => m.reiniciarDemo())} className="font-bold underline" data-reiniciar-demo>Sí, empezar de nuevo</button>
+            <button onClick={() => setSeguro(false)} className="underline">No</button></>
+          : <button onClick={() => setSeguro(true)} className="font-semibold underline">Volver a empezar</button>}
+        <a href="../web/#empezar" className="font-semibold underline">Usar LibreSense de verdad</a>
+      </span>
+    </div>);
+}
+
 function Raiz() {
   const [hash, setHash] = useState(location.hash);
+  const [listo, setListo] = useState(!__DEMO__);
   useEffect(() => { const f = () => setHash(location.hash); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
-  return <>{esRutaAdmin(hash) ? <AdminApp/> : <PanelApp/>}<Firma/></>;
+  useEffect(() => {
+    if (!__DEMO__) return;
+    if (!location.hash && !location.search) location.hash = '#admin';   // la demo arranca en la administración
+    import('./demo.js').then(m => m.sembrarDemo(datos)).catch(e => console.error(e)).finally(() => setListo(true));
+  }, []);
+  if (!listo) return <div className="min-h-screen grid place-items-center text-white text-lg">Preparando la demostración…</div>;
+  return <>{__DEMO__ && <AvisoDemo/>}{esRutaAdmin(hash) ? <AdminApp/> : <PanelApp/>}<Firma/></>;
 }
 createRoot(document.getElementById('root')).render(<Raiz/>);

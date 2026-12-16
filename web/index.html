@@ -104,7 +104,8 @@ section{padding:4.5rem 0}
 .para span{color:var(--gris)}
 .empezar{background:var(--malbec);color:#fff}
 .empezar h2{color:#fff}
-.caminos{display:grid;grid-template-columns:1fr 1fr;gap:3rem}
+.caminos{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem}
+.caminos>div{display:flex;flex-direction:column;align-items:flex-start}.caminos>div p{flex:1}
 .caminos p{color:#ead7e2}
 .caminos h3{color:var(--torrontes)}
 .manual{margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(255,255,255,.2);display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center}
@@ -143,7 +144,7 @@ footer .ancho span{margin-right:auto}
     <div class="barra"><a class="marca" href="https://anibalacatania.github.io/libresense/web/">LibreSense</a><nav><a href="#como">Cómo funciona</a><a href="#tecnicas">Técnicas</a><a href="#empezar">Empezar</a><a class="idioma" href="en/" hreflang="en" lang="en">English</a></nav></div>
     <div class="heroe">
       <div><h1>Software gratuito de análisis sensorial, en el celular de cada panelista.</h1><p>LibreSense es una aplicación web para evaluar vinos y alimentos con paneles y consumidores. Armás el estudio, los panelistas entran con un QR y ves los resultados a medida que responden.</p>
-        <div class="acciones"><a class="boton oro" href="../#admin">Abrir LibreSense</a><a class="boton contorno" href="../manual/LibreSense-manual.pdf">Leer el manual (PDF)</a></div></div>
+        <div class="acciones"><a class="boton oro" href="../demo/" data-demo>Probar sin cuenta</a><a class="boton contorno" href="../#admin">Abrir LibreSense</a></div></div>
       <svg class="escena" viewBox="0 0 560 420" role="img" aria-label="Tres copas con códigos de tres cifras y curvas de dominancia temporal">
   <g class="ejes"><path d="M40 330H530M40 330V40"/></g>
   <path class="curva c1" pathLength="1" d="M40 312 C90 300 105 90 160 92 S230 250 270 300 S320 318 360 316 S470 318 530 318"/>
@@ -171,7 +172,8 @@ footer .ancho span{margin-right:auto}
   <section><div class="ancho"><h2>Para quién es</h2><div class="para"><div><b>Docentes y cursos</b><span>Modo didáctico: los alumnos escriben su nombre y prueban en el mismo orden, para comparar después.</span></div><div><b>Bodegas</b><span>Control de calidad y pruebas de diferencia ante un cambio de levadura, corcho, barrica o proveedor.</span></div><div><b>Paneles entrenados</b><span>Fichero de panelistas con su historial y su desempeño, para saber a quién entrenar más.</span></div><div><b>Concursos</b><span>Jurados en la tablet, notas con la regla de los 7 puntos y medallas según la norma OIV.</span></div></div></div></section>
   <section class="empezar" id="empezar"><div class="ancho"><h2>Cómo empezar</h2>
     <div class="caminos">
-      <div><h3>Usar LibreSense</h3><p>Los panelistas no necesitan cuenta. Para crear estudios hace falta una cuenta de administrador: pedila por email.</p><a class="boton oro" href="mailto:anibalacatania@gmail.com?subject=Cuenta%20de%20administrador%20en%20LibreSense">Pedir una cuenta</a></div>
+      <div><h3>Probar sin cuenta</h3><p>Entrá a la demostración: ya trae estudios de ejemplo con respuestas (descriptivo, triangular, CATA, JAR y TDS). Todo queda en tu navegador, no se guarda nada en la nube.</p><a class="boton oro" href="../demo/">Probar sin cuenta</a></div>
+      <div><h3>Usar LibreSense</h3><p>Los panelistas no necesitan cuenta. Para crear estudios hace falta una cuenta de administrador: pedila por email.</p><a class="boton contorno" href="mailto:anibalacatania@gmail.com?subject=Cuenta%20de%20administrador%20en%20LibreSense">Pedir una cuenta</a></div>
       <div><h3>Tener tu propia copia</h3><p>LibreSense es software libre (licencia GPL-3.0) y el código está en GitHub. Con un proyecto de Firebase en el plan gratuito tenés tu propia copia, con los datos en tu cuenta.</p><a class="boton contorno" href="https://github.com/anibalacatania/libresense">Ver el código en GitHub</a></div>
     </div>
     <div class="manual"><p>El manual explica cada técnica, cómo armar un estudio y cómo leer los resultados.</p><a class="boton contorno" href="../manual/LibreSense-manual.pdf">Leer el manual (PDF)</a></div>

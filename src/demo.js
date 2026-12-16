@@ -1,0 +1,139 @@
+// Modo demostración (build --demo): la app usa datos-falso.js, que guarda todo en el navegador (localStorage).
+// La primera vez entra sola como "Invitado" (administrador total) y carga estudios de ejemplo con respuestas simuladas,
+// para que se puedan ver los análisis, los gráficos y el informe sin juntar un panel.
+import { generarDiseno, generarDisenoTriangular } from './diseno.js';
+import { parsearDescriptores } from './tecnicas.js';
+import { GUSTO } from './cata.js';
+
+export const USUARIO_DEMO = { email: 'invitado@demo.libresense', displayName: 'Invitado' };
+
+// números al azar reproducibles
+function azar(semilla) { let s = semilla >>> 0 || 1; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+const entre = (x, a, b) => Math.max(a, Math.min(b, x));
+const r1 = x => Math.round(x * 10) / 10;
+
+function base(nombre, descripcion, tecnica, extra = {}) {
+  return { nombre, descripcion, tecnica, atributos: [], estructura: null, escala: 3, ordenAzar: false, sugerencias: [], napping: null, sorting: null,
+    cata: null, concurso: null, ordenFijo: false, codigoAcceso: '', cuestionario: null, ...extra };
+}
+function conDiseno(campos, vinos, { porSesion, reps = 1, nPan, semilla }) {
+  const d = generarDiseno({ vinos, porSesion, reps, nPanelistas: nPan, parejo: true, semilla });
+  return { ...campos, sesiones: d.sesiones.map(s => ({ Sesion: s.Sesion, NMuestras: s.NMuestras, Vinos: s.Vinos })),
+    panelistas: Array.from({ length: nPan }, (_, i) => 'V' + (i + 1)), diseno: d.diseno,
+    parametros: { vinos, duplicados: [], reps, porSesion, nPanelistas: nPan, parejo: true, semilla } };
+}
+async function responder(datos, eid, diseno, valoresDe) {
+  for (const f of diseno) {
+    const valores = valoresDe(f);
+    if (valores) await datos.guardarRespuesta(eid, { Sesion: f.Sesion, Valuador: f.Valuador, Orden: f.Orden, CodigoProducto: f.CodigoProducto, valores });
+  }
+}
+
+export async function sembrarDemo(datos) {
+  const st = window.__falso;
+  if (st.demoSembrado) return;
+  const latencia = st.latencia; st.latencia = 0;
+  st.usuario = USUARIO_DEMO; st.proximoUsuario = USUARIO_DEMO;
+  if (!st.docs['meta/setup']) await datos.registrarPrimerAdmin();
+  const leyenda = 'Estudio de ejemplo con respuestas simuladas: mirá el Análisis en vivo, los Resultados y el 📄 Informe.';
+
+  // ---- 1. ADC de cuatro Malbec, 8 panelistas, 2 repeticiones (V7 responde sin criterio: se ve en el desempeño)
+  const txtADC = '# Aroma\nFrutos rojos\nCiruela\nVioleta\nVainilla\n# Boca\nAcidez\nTaninos\nCuerpo\nPersistencia';
+  const desc = parsearDescriptores(txtADC);
+  const malbecs = ['Malbec Gualtallary', 'Malbec Paraje Altamira', 'Malbec Luján de Cuyo', 'Malbec San Rafael'];
+  const perfil = {
+    'Malbec Gualtallary': [7.5, 5, 7, 3, 7.5, 6.5, 6, 7],
+    'Malbec Paraje Altamira': [6.5, 6, 5.5, 4, 6.5, 7.5, 7, 7.5],
+    'Malbec Luján de Cuyo': [5, 7.5, 3.5, 6.5, 5, 6, 7.5, 6],
+    'Malbec San Rafael': [6, 5, 3, 2.5, 6, 4, 4.5, 4],
+  };
+  const cADC = conDiseno(base('Malbec de altura (ejemplo)', leyenda + ' Hay un panelista (V7) que responde sin criterio: miralo en “Desempeño de los panelistas”.', 'descriptiva',
+    { atributos: desc.claves, estructura: desc.estructura }), malbecs, { porSesion: 4, reps: 2, nPan: 8, semilla: 2026 });
+  const eADC = await datos.crearEstudio(cADC);
+  { const r = azar(11), sesgo = {};
+    await responder(datos, eADC, cADC.diseno, f => {
+      const p = perfil[f.NombreProducto], v = {};
+      sesgo[f.Valuador] = sesgo[f.Valuador] ?? (r() - 0.5) * 1.6;
+      desc.claves.forEach((a, i) => { v[a] = r1(entre(f.Valuador === 'V7' ? r() * 10 : p[i] + sesgo[f.Valuador] + (r() - 0.5) * 2, 0, 10)); });
+      return v;
+    }); }
+
+  // ---- 2. Triangular: corcho natural vs tapón sintético, 24 panelistas (15 aciertan)
+  const pares = [{ a: 'Malbec con corcho natural', b: 'Malbec con tapón sintético' }];
+  const dT = generarDisenoTriangular({ pares, nPanelistas: 24, semilla: 77 });
+  const eT = await datos.crearEstudio({ ...base('Corcho natural vs. tapón sintético (ejemplo)', leyenda, 'triangular', { triangular: { pares: 1, comentario: true } }),
+    sesiones: dT.sesiones, panelistas: Array.from({ length: 24 }, (_, i) => 'V' + (i + 1)), diseno: dT.diseno,
+    parametros: { vinos: [pares[0].a, pares[0].b], pares, duplicados: [], reps: 1, porSesion: 1, nPanelistas: 24, parejo: true, semilla: 77 } });
+  { const r = azar(5), coment = ['Más fruta en la distinta', 'La distinta tiene algo de oxidación', 'Muy parecidas, dudé', 'Menos aroma', ''];
+    for (let i = 1; i <= 24; i++) {
+      const V = 'V' + i, copas = dT.diseno.filter(f => f.Valuador === V).sort((a, b) => a.Orden - b.Orden);
+      const cuenta = {}; copas.forEach(c => { cuenta[c.NombreProducto] = (cuenta[c.NombreProducto] || 0) + 1; });
+      const distinta = copas.find(c => cuenta[c.NombreProducto] === 1), otras = copas.filter(c => c !== distinta);
+      const elegida = i <= 15 ? distinta : otras[Math.floor(r() * 2)];
+      const valores = { elegida: elegida.CodigoProducto, posicion: copas.indexOf(elegida) + 1 };
+      const c = coment[Math.floor(r() * coment.length)]; if (c) valores.comentario = c;
+      await datos.guardarRespuesta(eT, { Sesion: 'S1', Valuador: V, Orden: 1, CodigoProducto: elegida.CodigoProducto, valores });
+    } }
+
+  // ---- 3. CATA de consumidores con Torrontés, 30 consumidores, con aceptabilidad
+  const torrontes = ['Torrontés Cafayate', 'Torrontés Valle de Uco', 'Torrontés Chilecito'];
+  const terminos = ['Floral', 'Durazno', 'Cítrico', 'Miel', 'Herbal', 'Ácido', 'Dulce', 'Amargo', 'Equilibrado', 'Persistente'];
+  const pCata = { 'Torrontés Cafayate': [0.85, 0.7, 0.4, 0.3, 0.15, 0.3, 0.35, 0.15, 0.65, 0.6], 'Torrontés Valle de Uco': [0.6, 0.35, 0.75, 0.1, 0.4, 0.65, 0.1, 0.2, 0.45, 0.4],
+    'Torrontés Chilecito': [0.7, 0.55, 0.2, 0.6, 0.1, 0.15, 0.65, 0.4, 0.3, 0.35] };
+  const cC = conDiseno(base('Consumidores: Torrontés del norte y de Mendoza (ejemplo)', leyenda, 'cata', { atributos: terminos, cata: { gusto: true, ideal: false } }),
+    torrontes, { porSesion: 3, nPan: 30, semilla: 31 });
+  const eC = await datos.crearEstudio(cC);
+  { const r = azar(23); await responder(datos, eC, cC.diseno, f => {
+      const v = {}; let g = 5.5;
+      terminos.forEach((t, i) => { v[t] = r() < pCata[f.NombreProducto][i] ? 1 : 0; });
+      g += v.Floral * 0.8 + v.Equilibrado * 1.2 + v.Durazno * 0.5 - v.Amargo * 1.4 - v.Herbal * 0.6 + (r() - 0.5) * 2.4;
+      v[GUSTO] = Math.round(entre(g, 1, 9)); return v;
+    }); }
+
+  // ---- 4. Aceptabilidad con JAR: rosados, 40 consumidores (al rosado dulce le sobra dulzor)
+  const rosados = ['Rosado de Malbec', 'Rosado de Pinot Noir', 'Rosado dulce de Bonarda'];
+  const jarAttrs = ['Dulzor', 'Acidez', 'Intensidad aromática'];
+  const pJar = { 'Rosado de Malbec': [3, 3, 2.7], 'Rosado de Pinot Noir': [2.6, 3.6, 3], 'Rosado dulce de Bonarda': [4.1, 2.4, 3.1] };
+  const cJ = conDiseno(base('Rosados: ¿justo como me gusta? (ejemplo)', leyenda, 'jar', { atributos: jarAttrs, escala: 5 }), rosados, { porSesion: 3, nPan: 40, semilla: 53 });
+  const eJ = await datos.crearEstudio(cJ);
+  { const r = azar(41); await responder(datos, eJ, cJ.diseno, f => {
+      const v = {}; let g = 7.2;
+      jarAttrs.forEach((a, i) => { const x = Math.round(entre(pJar[f.NombreProducto][i] + (r() - 0.5) * 2, 1, 5)); v[a] = x; g -= Math.abs(x - 3) * (i === 0 ? 1.1 : 0.6); });
+      v[GUSTO] = Math.round(entre(g + (r() - 0.5) * 2, 1, 9)); return v;
+    }); }
+
+  // ---- 5. TDS: tres Cabernet, 12 panelistas
+  const cabernets = ['Cabernet joven', 'Cabernet con 12 meses de barrica', 'Cabernet de altura'];
+  const tdsAttrs = ['Frutado', 'Ácido', 'Dulce', 'Amargo', 'Astringente', 'Madera'];
+  const secuencias = { 'Cabernet joven': ['Frutado', 'Ácido', 'Frutado', 'Astringente'], 'Cabernet con 12 meses de barrica': ['Dulce', 'Madera', 'Astringente', 'Madera', 'Amargo'],
+    'Cabernet de altura': ['Ácido', 'Frutado', 'Astringente', 'Amargo'] };
+  const cTDS = conDiseno(base('Cabernet: la sensación dominante en boca (ejemplo)', leyenda, 'tds', { atributos: tdsAttrs, temporal: { duracion: 60, fin: 'libre' } }),
+    cabernets, { porSesion: 3, nPan: 12, semilla: 67 });
+  const eTDS = await datos.crearEstudio(cTDS);
+  { const r = azar(19); await responder(datos, eTDS, cTDS.diseno, f => {
+      const sec = [...secuencias[f.NombreProducto]];
+      if (r() < 0.35) { const i = 1 + Math.floor(r() * (sec.length - 1)); sec[i] = tdsAttrs[Math.floor(r() * tdsAttrs.length)]; }
+      const dur = r1(28 + r() * 22); let t = r1(1 + r() * 2.5); const ts = [], as = [];
+      sec.forEach((a, i) => { if (as[as.length - 1] !== a) { ts.push(t); as.push(a); } t = r1(t + (dur - 4) / sec.length * (0.6 + r() * 0.8)); });
+      return { dur, t: ts.filter(x => x < dur), a: as.slice(0, ts.filter(x => x < dur).length) };
+    }); }
+
+  // ---- fichero de panelistas de ejemplo, vinculado al ADC
+  const nombres = ['Lucía Fernández', 'Martín Gómez', 'Sofía Herrera', 'Diego Morales', 'Valentina Ruiz', 'Joaquín Pérez', 'Camila Sosa', 'Tomás Aguirre'];
+  for (const [i, nombre] of nombres.entries()) {
+    const pid = await datos.guardarPersona({ nombre, grupo: 'Entrenado', notas: i === 6 ? 'Ejemplo: responde sin criterio en el ADC de Malbec.' : '' });
+    await datos.asignarPersona(eADC, 'V' + (i + 1), pid, null);
+  }
+
+  st.demoSembrado = true; st.latencia = latencia;
+  try { localStorage.setItem('__falso', JSON.stringify(st)); } catch {}
+}
+
+// borra todo lo de la demostración y vuelve a cargar los ejemplos
+export function reiniciarDemo() {
+  // solo la base de la demo: el resto del localStorage es del mismo sitio que la LibreSense real y no se toca
+  try { localStorage.removeItem('__falso'); } catch {}
+  window.__falso = null;
+  location.href = location.pathname + '#admin';
+  location.reload();
+}

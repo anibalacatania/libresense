@@ -58,7 +58,8 @@ T = {
         ('Bodegas', 'Control de calidad y pruebas de diferencia ante un cambio de levadura, corcho, barrica o proveedor.'),
         ('Paneles entrenados', 'Fichero de panelistas con su historial y su desempeño, para saber a quién entrenar más.'),
         ('Concursos', 'Jurados en la tablet, notas con la regla de los 7 puntos y medallas según la norma OIV.')],
-  empTit='Cómo empezar',
+  empTit='Cómo empezar', demoBtn='Probar sin cuenta',
+  demoTit='Probar sin cuenta', demoTxt='Entrá a la demostración: ya trae estudios de ejemplo con respuestas (descriptivo, triangular, CATA, JAR y TDS). Todo queda en tu navegador, no se guarda nada en la nube.',
   usarTit='Usar LibreSense', usarTxt=f'Los panelistas no necesitan cuenta. Para crear estudios hace falta una cuenta de administrador: pedila por email.',
   usarBtn='Pedir una cuenta', usarAsunto='Cuenta de administrador en LibreSense',
   propiaTit='Tener tu propia copia', propiaTxt='LibreSense es software libre (licencia GPL-3.0) y el código está en GitHub. Con un proyecto de Firebase en el plan gratuito tenés tu propia copia, con los datos en tu cuenta.',
@@ -116,7 +117,8 @@ T = {
         ('Wineries', 'Quality control and difference tests when you change a yeast, closure, barrel or supplier.'),
         ('Trained panels', 'A panelist file with each person\'s history and performance, so you know who needs more training.'),
         ('Competitions', 'Judges score on a tablet, with the 7-point rule and medals following OIV rules.')],
-  empTit='Get started',
+  empTit='Get started', demoBtn='Try it without an account',
+  demoTit='Try it without an account', demoTxt='Open the demo: it comes with example studies and their answers (descriptive, triangle, CATA, JAR and TDS). Everything stays in your browser; nothing is saved to the cloud. The app itself is in Spanish.',
   usarTit='Use LibreSense', usarTxt='Panelists need no account. To create studies you need an administrator account: ask for one by email.',
   usarBtn='Ask for an account', usarAsunto='LibreSense administrator account',
   propiaTit='Run your own copy', propiaTxt='LibreSense is free software (GPL-3.0 license) and the code is on GitHub. With a Firebase project on the free plan you get your own copy, with the data in your own account.',
@@ -231,7 +233,8 @@ section{padding:4.5rem 0}
 .para span{color:var(--gris)}
 .empezar{background:var(--malbec);color:#fff}
 .empezar h2{color:#fff}
-.caminos{display:grid;grid-template-columns:1fr 1fr;gap:3rem}
+.caminos{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem}
+.caminos>div{display:flex;flex-direction:column;align-items:flex-start}.caminos>div p{flex:1}
 .caminos p{color:#ead7e2}
 .caminos h3{color:var(--torrontes)}
 .manual{margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(255,255,255,.2);display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center}
@@ -312,7 +315,7 @@ def pagina(L):
     <div class="barra"><a class="marca" href="{url}">LibreSense</a><nav>{nav}<a class="idioma" href="{t['rutaOtro']}" hreflang="{t['otro']}" lang="{t['otro']}">{e(t['idiomaTxt'])}</a></nav></div>
     <div class="heroe">
       <div><h1>{e(t['h1'])}</h1><p>{e(t['bajada'])}</p>
-        <div class="acciones"><a class="boton oro" href="{app}#admin">{e(t['cta1'])}</a><a class="boton contorno" href="{manual}">{e(t['cta2'])}</a></div></div>
+        <div class="acciones"><a class="boton oro" href="{app}demo/" data-demo>{e(t['demoBtn'])}</a><a class="boton contorno" href="{app}#admin">{e(t['cta1'])}</a></div></div>
       {HERO_SVG.format(alt=e(t['codigosAlt']))}
     </div>
   </div>
@@ -325,7 +328,8 @@ def pagina(L):
   <section><div class="ancho"><h2>{e(t['paraTit'])}</h2><div class="para">{para}</div></div></section>
   <section class="empezar" id="empezar"><div class="ancho"><h2>{e(t['empTit'])}</h2>
     <div class="caminos">
-      <div><h3>{e(t['usarTit'])}</h3><p>{e(t['usarTxt'])}</p><a class="boton oro" href="{mailto}">{e(t['usarBtn'])}</a></div>
+      <div><h3>{e(t['demoTit'])}</h3><p>{e(t['demoTxt'])}</p><a class="boton oro" href="{app}demo/">{e(t['demoBtn'])}</a></div>
+      <div><h3>{e(t['usarTit'])}</h3><p>{e(t['usarTxt'])}</p><a class="boton contorno" href="{mailto}">{e(t['usarBtn'])}</a></div>
       <div><h3>{e(t['propiaTit'])}</h3><p>{e(t['propiaTxt'])}</p><a class="boton contorno" href="{REPO}">{e(t['propiaBtn'])}</a></div>
     </div>
     <div class="manual"><p>{e(t['manualTxt'])}</p><a class="boton contorno" href="{manual}">{e(t['manualBtn'])}</a></div>
