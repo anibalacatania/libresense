@@ -4,15 +4,15 @@
 <p>En la lista de estudios tocá <b>+ Nuevo estudio</b>. Primero aparecen solo las seis técnicas, cada una con para qué panel sirve, cómo se presentan las muestras y qué resultado da; al elegir una se pasa al armado del estudio (con “Cambiar” se vuelve a elegir). El formulario cambia según la técnica, pero la lógica es siempre la misma:
 completar los datos, tocar <b>Generar vista previa</b>, revisar el diseño y recién entonces <b>Crear y publicar este estudio</b>. Nada se publica hasta ese último paso,
 y el formulario recuerda lo que escribiste si cerrás la página.</p>
-<figure class="alto"><img src="img/nuevo.jpg"><figcaption>Nuevo estudio: técnica, vinos, repeticiones, panelistas, atributos y la vista previa del diseño por sesión.</figcaption></figure>
+<figure class="alto"><img src="img/nuevo.jpg"><figcaption>Nuevo estudio: técnica, productos, repeticiones, panelistas, atributos y la vista previa del diseño por sesión.</figcaption></figure>
 
 <h2>Los datos comunes</h2>
 <table>
   <tr><th style="width:26%">Campo</th><th>Qué es y cómo elegirlo</th></tr>
   <tr><td><b>Nombre del estudio</b></td><td>Es lo que ven los panelistas al elegir el estudio. Se puede cambiar después en Configuración.</td></tr>
-  <tr><td><b>Vinos</b></td><td>Uno por línea (se puede pegar una columna de Excel). Son los nombres reales: <b>los panelistas nunca los ven</b>, solo ven códigos. No se pueden repetir ni contener el carácter “|”.</td></tr>
-  <tr><td><b>Repeticiones</b></td><td>Cuántas veces evalúa cada panelista cada vino. Con panel entrenado (ADC, RATA) se usan 2–3 para medir la repetibilidad; con consumidores, 1.</td></tr>
-  <tr><td><b>Vinos por sesión</b></td><td>Cuántas muestras prueba un panelista en una sesión (ADC, RATA, CATA). Con vinos, lo habitual es 4–8 para evitar la fatiga. La app reparte vinos × repeticiones en sesiones y muestra el resultado (por ejemplo “24 muestras → 3 sesiones (8 + 8 + 8)”). Un vino no se repite dentro de una sesión.</td></tr>
+  <tr><td><b>Productos</b></td><td>Uno por línea (se puede pegar una columna de Excel). Son los nombres reales: <b>los panelistas nunca los ven</b>, solo ven códigos. No se pueden repetir ni contener el carácter “|”.</td></tr>
+  <tr><td><b>Repeticiones</b></td><td>Cuántas veces evalúa cada panelista cada producto. Con panel entrenado (ADC, RATA) se usan 2–3 para medir la repetibilidad; con consumidores, 1.</td></tr>
+  <tr><td><b>Productos por sesión</b></td><td>Cuántas muestras prueba un panelista en una sesión (ADC, RATA, CATA). Lo habitual es 4–8 para evitar la fatiga (menos con productos intensos, como picantes, chocolates amargos o vinos). La app reparte productos × repeticiones en sesiones y muestra el resultado (por ejemplo “24 muestras → 3 sesiones (8 + 8 + 8)”). Un producto no se repite dentro de una sesión.</td></tr>
   <tr><td><b>Repartir parejo</b></td><td>Si la cuenta no es exacta, reparte las muestras de forma pareja (6+6+6+6 en lugar de 7+7+7+3).</td></tr>
   <tr><td><b>Panelistas</b></td><td>Cantidad de puestos. Se numeran V1, V2… Conviene que sea múltiplo del número que sugiere la app para que el diseño quede balanceado (ver Williams, abajo).</td></tr>
   <tr><td><b>Semilla</b></td><td>Número que fija el sorteo. Con la misma semilla y los mismos datos se obtiene exactamente el mismo diseño y los mismos códigos (sirve para documentar o rehacer un estudio).</td></tr>
@@ -29,19 +29,19 @@ balanceado) lo controla: cada muestra aparece la misma cantidad de veces en cada
   Si no lo es, igual se puede usar: queda casi balanceado.</li>
 </ul>
 <p>Cada muestra de una sesión tiene un <b>código de 3 cifras</b> al azar, el mismo para todos los panelistas de esa sesión, y distinto en cada repetición. En el Perfil Flash
-las copas se identifican con <b>letras</b> (A, B, C…) y no se usa Williams porque todas las copas se presentan juntas (capítulo 9).</p>
+las muestras se identifican con <b>letras</b> (A, B, C…) y no se usa Williams porque todas las muestras se presentan juntas (capítulo 9).</p>
 
 <h2>Orden fijo, sin códigos (uso didáctico)</h2>
-<p>En ADC, RATA y CATA se puede marcar <b>“Mismo orden para todos, sin códigos”</b>. Es útil en clases y prácticas, cuando todos prueban juntos y se comenta cada vino:</p>
+<p>En ADC, RATA y CATA se puede marcar <b>“Mismo orden para todos, sin códigos”</b>. Es útil en clases y prácticas, cuando todos prueban juntos y se comenta cada producto:</p>
 <ul>
-  <li>No se usa Williams: <b>todos los panelistas prueban los vinos en el orden de la lista</b>.</li>
-  <li>En lugar de códigos de 3 cifras, cada vino aparece como <b>“Vino 1”, “Vino 2”…</b> según su lugar en la lista (el nombre “Vino” se puede cambiar, por ejemplo por “Muestra”).
+  <li>No se usa Williams: <b>todos los panelistas prueban los productos en el orden de la lista</b>.</li>
+  <li>En lugar de códigos de 3 cifras, cada producto aparece como <b>“Muestra 1”, “Muestra 2”…</b> según su lugar en la lista (el nombre “Muestra” se puede cambiar, por ejemplo por “Yogur”).
   Los panelistas siguen sin ver el nombre real.</li>
-  <li>La app pasa de “Vino 1” a “Vino 2” al enviar, y así sucesivamente. Con repeticiones, la segunda vuelta repite el mismo orden.</li>
+  <li>La app pasa de “Muestra 1” a “Muestra 2” al enviar, y así sucesivamente. Con repeticiones, la segunda vuelta repite el mismo orden.</li>
   <li>El estudio muestra la etiqueta <b>Orden fijo (didáctico)</b> y la planilla de servicio lista el orden, igual para todos.</li>
 </ul>
 <p>En el <b>Napping</b> la opción es <b>“Mismo orden para todos, con letras”</b>: todos prueban las muestras en el orden de la lista, identificadas con letras como en el Perfil Flash
-(A = el primer vino de la lista, B = el segundo…; los duplicados van al final).</p>
+(A = el primer producto de la lista, B = el segundo…; los duplicados van al final).</p>
 <h3>Los panelistas escriben su nombre</h3>
 <p>En los estudios con orden fijo, el panelista no elige un número: al entrar escribe <b>su nombre</b> y la app le asigna sola un lugar libre (V1, V2…).
 El nombre aparece en todas sus pantallas, en la pestaña <b>Progreso</b> y en una columna <b>Nombre</b> de los resultados descargados.
@@ -53,7 +53,7 @@ Por eso, en “Panelistas” hay que poner la <b>cantidad máxima de personas</b
   <li>Si se borran los datos del estudio, también se borran los nombres y todos se anotan de nuevo.</li>
 </ul>
 <div class="caja ojo"><span class="tit">Solo para enseñar o practicar</span><p>Sin orden balanceado ni códigos al azar, los resultados pueden tener efectos de orden
-(el primer vino se puntúa distinto) y de expectativa (“el Vino 5 debe ser el mejor”). Para sacar conclusiones sobre los vinos, usá el diseño de Williams.</p></div>
+(el primer producto se puntúa distinto) y de expectativa (“la Muestra 5 debe ser la mejor”). Para sacar conclusiones sobre los productos, usá el diseño de Williams.</p></div>
 
 <h2>Atributos, descriptores y términos</h2>
 <p>En ADC, RATA y CATA la lista se escribe uno por línea. Se pueden agrupar con títulos:</p>
@@ -74,28 +74,28 @@ Astringencia</pre>
 
 <h3>Que los panelistas escriban su nombre (RATA)</h3>
 <p>En RATA, aun sin el modo didáctico, se puede tildar <b>Los panelistas escriben su nombre</b>. El diseño sigue siendo de Williams: cada nombre ocupa un lugar libre (V1, V2…)
-con su propio orden de vinos, y el nombre aparece en sus pantallas, en Progreso y en una columna Nombre de los resultados. Para que el diseño quede balanceado, en “Panelistas”
+con su propio orden de productos, y el nombre aparece en sus pantallas, en Progreso y en una columna Nombre de los resultados. Para que el diseño quede balanceado, en “Panelistas”
 conviene poner la cantidad de personas que van a participar. Funciona igual que en el modo didáctico (seguir con el mismo nombre en el mismo celular, aviso si el nombre ya está anotado).</p>
 <h3>Repetir los códigos en todas las sesiones (solo RATA)</h3>
-<p>Cuando las sesiones se hacen el mismo día con las mismas copas (por ejemplo, 14 vinos en dos sesiones de 7), en RATA se puede tildar <b>Repetir los códigos en todas las sesiones</b>.
-Se sortea un solo juego de códigos (7 en el ejemplo) para todas las sesiones. <b>Un vino que se repite conserva su código</b> (con 7 vinos × 2 repeticiones en dos sesiones,
-la segunda sesión tiene los mismos códigos para los mismos vinos); los vinos nuevos toman los códigos libres (con 14 vinos distintos, la copa 482 es un vino en la sesión 1 y otro en la sesión 2).
-Con repeticiones, el panelista sabe que la misma copa es el mismo vino y puede tender a repetir el puntaje: es útil con fines prácticos o didácticos, pero la repetibilidad del panel queda sobrestimada.
-La opción aparece cuando el estudio tiene más de una sesión. El orden de Williams y los análisis no cambian (cada respuesta se une con su vino por panelista, sesión y orden),
-pero en los resultados el vino se identifica por la sesión y el código, o por la columna NombreProducto. La planilla de servicio de cada sesión recuerda vaciar y enjuagar las copas antes de la siguiente.</p>
+<p>Cuando las sesiones se hacen el mismo día con las mismas muestras (por ejemplo, 14 productos en dos sesiones de 7), en RATA se puede tildar <b>Repetir los códigos en todas las sesiones</b>.
+Se sortea un solo juego de códigos (7 en el ejemplo) para todas las sesiones. <b>Un producto que se repite conserva su código</b> (con 7 productos × 2 repeticiones en dos sesiones,
+la segunda sesión tiene los mismos códigos para los mismos productos); los productos nuevos toman los códigos libres (con 14 productos distintos, la muestra 482 es un producto en la sesión 1 y otro en la sesión 2).
+Con repeticiones, el panelista sabe que la misma muestra es el mismo producto y puede tender a repetir el puntaje: es útil con fines prácticos o didácticos, pero la repetibilidad del panel queda sobrestimada.
+La opción aparece cuando el estudio tiene más de una sesión. El orden de Williams y los análisis no cambian (cada respuesta se une con su producto por panelista, sesión y orden),
+pero en los resultados el producto se identifica por la sesión y el código, o por la columna NombreProducto. La planilla de servicio de cada sesión recuerda vaciar y lavar los recipientes antes de la siguiente.</p>
 <h3>Hacer las sesiones en orden</h3>
 <p>Cuando un estudio tiene más de una sesión, se puede tildar <b>Hacer las sesiones en orden</b> al armarlo o después, en <b>Configuración</b>: cada panelista ve las sesiones siguientes con un candado
 (“🔒 Primero terminá la sesión 1”) hasta completar las anteriores. Se activa o desactiva en cualquier momento, sin borrar respuestas; si alguien ya había empezado una sesión más adelante, la puede terminar.
 En los concursos funciona igual con las series.</p>
 <h2>Cuestionario del consumidor (opcional)</h2>
 <p>Al armar el estudio se puede tildar <b>Cuestionario del consumidor</b> para pedirle a cada panelista, una sola vez, algunos datos: <b>edad, género, frecuencia de consumo,
-tipo de vino que toma más seguido y cuánto sabe de vinos</b> (vienen marcadas), y su <b>lugar de residencia</b> (opcional). También se pueden agregar <b>preguntas propias</b>,
-una por línea, con las opciones separadas por punto y coma (por ejemplo <code>¿Comprás vino en supermercado? ; Sí ; No</code>); sin opciones, la respuesta es libre.
+dónde lo compra y cuánto sabe de este tipo de producto</b> (vienen marcadas), y su <b>lugar de residencia</b> (opcional). También se pueden agregar <b>preguntas propias</b>,
+una por línea, con las opciones separadas por punto y coma (por ejemplo <code>¿Comprás yogur en el supermercado? ; Sí ; No</code>); sin opciones, la respuesta es libre.
 Se elige si aparece <b>antes de la primera muestra</b> o <b>al terminar la sesión</b> (lo recomendado, para que las preguntas no condicionen la evaluación).
 Las preguntas con opciones son obligatorias; las de respuesta libre, no. Se puede agregar, cambiar o sacar en cualquier momento desde <b>Configuración</b>, sin borrar respuestas.</p>
 <figure class="medio"><img src="img/cuestionario_movil.jpg"><figcaption>El cuestionario en el celular del panelista.</figcaption></figure>
 <p>En <b>Resultados</b> aparece un resumen con la cantidad y el porcentaje de cada respuesta, y se descarga en CSV (una fila por panelista). En el <b>análisis de CATA</b>,
-el selector <b>Analizar</b> permite ver los resultados de un solo grupo (por ejemplo, solo mujeres, o solo quienes toman vino todas las semanas). Con grupos chicos, los resultados son menos confiables:
+el selector <b>Analizar</b> permite ver los resultados de un solo grupo (por ejemplo, solo mujeres, o solo quienes lo consumen todas las semanas). Con grupos chicos, los resultados son menos confiables:
 la app avisa cuando quedan menos de 30 consumidores.</p>
 <h2>Código de acceso (opcional)</h2>
 <p>Cuando hay varios estudios abiertos a la vez, se puede marcar <b>“Pedir un código para entrar”</b>, como la contraseña de una reunión de Zoom. Por defecto no está marcado.
@@ -106,15 +106,15 @@ Si se cambia el código con la evaluación en marcha, los panelistas que ya hab�
 
 <h2>Duplicados ocultos</h2>
 <p>En Perfil Flash, Napping y Sorting se puede servir una muestra dos veces en la misma sesión, con otro código, sin que el panelista lo sepa. Sirve para medir
-qué tan consistente es cada panelista: lo ideal es que la trate igual que su original. Se escriben en “Duplicados”, con el mismo nombre que en la lista de vinos,
-y en los resultados aparecen como “Vino (dup)”. Con uno o dos alcanza.</p>
+qué tan consistente es cada panelista: lo ideal es que la trate igual que su original. Se escriben en “Duplicados”, con el mismo nombre que en la lista de productos,
+y en los resultados aparecen como “Producto (dup)”. Con uno o dos alcanza.</p>
 
 <!-- ===================================================================== 5 -->
 <h1 id="c5"><span class="num">5</span>El día de la evaluación</h1>
 <h2>1. Preparar el servicio: la planilla</h2>
-<p>En el estudio, la pestaña <b>Planilla de servicio</b> tiene, para cada sesión, la tabla <b>vino → código</b> (para rotular las copas) y la <b>bandeja de cada panelista</b>,
+<p>En el estudio, la pestaña <b>Planilla de servicio</b> tiene, para cada sesión, la tabla <b>producto → código</b> (para rotular las muestras) y la <b>bandeja de cada panelista</b>,
 con el orden en que tiene que recibir las muestras. Se imprime con el botón <b>Imprimir</b>. Al lado del título de cada tabla están los botones <b>⬇ Excel</b> y <b>⬇ R</b>, que descargan esa tabla tal como se ve, para la sesión elegida (en la bandeja, con el nombre de cada panelista si lo escribió). En el Perfil Flash trae además etiquetas recortables con las letras.</p>
-<figure class="medio"><img src="img/servicio.jpg"><figcaption>Planilla de servicio de un Perfil Flash: letra de cada vino y etiquetas para las copas.</figcaption></figure>
+<figure class="medio"><img src="img/servicio.jpg"><figcaption>Planilla de servicio de un Perfil Flash: letra de cada producto y etiquetas para las muestras.</figcaption></figure>
 
 <h2>2. Pasar el link a los panelistas</h2>
 <p>Los panelistas entran a <a href="https://anibalacatania.github.io/libresense/">anibalacatania.github.io/libresense</a>. Si hay un solo estudio activo, se abre directamente.
@@ -152,7 +152,7 @@ No se puede deshacer, y con el estudio cerrado no se permite (hay que reabrirlo)
 
 <h2>5. Mirar los resultados mientras llegan</h2>
 <p>La pestaña <b>Análisis en vivo</b> se actualiza sola con cada respuesta que llega. Es útil para detectar problemas en el momento (un panelista que no discrimina,
-un vino defectuoso, un atributo que nadie entiende), pero con pocos datos los resultados cambian mucho: la app avisa cuando todavía hay pocas evaluaciones.
+un producto defectuoso, un atributo que nadie entiende), pero con pocos datos los resultados cambian mucho: la app avisa cuando todavía hay pocas evaluaciones.
 El análisis formal se hace al final, con todas las respuestas (capítulo 17).</p>
 
 <h2>6. Cerrar</h2>

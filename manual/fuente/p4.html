@@ -1,36 +1,36 @@
 
 <!-- ===================================================================== 9 FLASH -->
 <h1 id="t-flash"><span class="num">9</span>Perfil Flash</h1>
-<div class="tecnica-cab"><p>Cada panelista crea sus propios descriptores y, para cada uno, ordena todas las copas de menos a más. Según Delarue (cap. 7 de Varela y Ares, 2014).</p></div>
+<div class="tecnica-cab"><p>Cada panelista crea sus propios descriptores y, para cada uno, ordena todas las muestras de menos a más. Según Delarue (cap. 7 de Varela y Ares, 2014).</p></div>
 <div class="ficha">
   <b>Panel</b><span>Personas con experiencia en describir (enólogos, panel semi-entrenado); 5–10 alcanzan. No necesita entrenamiento en atributos comunes.</span>
-  <b>Muestras</b><span>Todas juntas, identificadas con <b>letras</b> (A, B, C…) sorteadas entre los vinos e iguales para todos. Sin Williams. Hasta 26 copas, duplicados incluidos.</span>
+  <b>Muestras</b><span>Todas juntas, identificadas con <b>letras</b> (A, B, C…) sorteadas entre los productos e iguales para todos. Sin Williams. Hasta 26 muestras, duplicados incluidos.</span>
   <b>Sesiones</b><span>Lo habitual es una; cada repetición es una sesión con otro sorteo de letras.</span>
-  <b>Datos</b><span>Para cada panelista y descriptor, el rango de cada copa (1 = menos intenso). Empates permitidos: reciben el rango promedio.</span>
+  <b>Datos</b><span>Para cada panelista y descriptor, el rango de cada muestra (1 = menos intenso). Empates permitidos: reciben el rango promedio.</span>
 </div>
 <h2>Qué hace el panelista</h2>
 <ol>
-  <li><b>Escribe sus descriptores.</b> Prueba todas las copas, comparándolas, y anota los atributos que le permiten <i>diferenciarlas</i> (no hedónicos: nada de “rico” o “feo”).
+  <li><b>Escribe sus descriptores.</b> Prueba todas las muestras, comparándolas, y anota los atributos que le permiten <i>diferenciarlas</i> (no hedónicos: nada de “rico” o “feo”).
   Puede agregar una definición y cómo evalúa los extremos. Si el estudio tiene una lista de ayuda, la puede desplegar y tocar los términos que le sirvan.</li>
-  <li><b>Ordena las copas en cada descriptor.</b> Arrastra las letras con el dedo sobre una línea que va de “menos” a “más”. Si dos copas le parecen iguales, las <b>apila</b> (empate).
-  También puede tocar una copa y después el lugar. Pasa al siguiente descriptor y puede volver atrás, editar sus descriptores o agregar uno nuevo si descubre otra diferencia.</li>
+  <li><b>Ordena las muestras en cada descriptor.</b> Arrastra las letras con el dedo sobre una línea que va de “menos” a “más”. Si dos muestras le parecen iguales, las <b>apila</b> (empate).
+  También puede tocar una muestra y después el lugar. Pasa al siguiente descriptor y puede volver atrás, editar sus descriptores o agregar uno nuevo si descubre otra diferencia.</li>
   <li><b>Revisa y envía</b> la sesión completa.</li>
 </ol>
 <div class="dos">
   <figure><img src="img/flash_desc.jpg"><figcaption>Paso 1: los descriptores propios.</figcaption></figure>
-  <figure><img src="img/flash_rank.jpg"><figcaption>Paso 2: ordenar las copas. Las apiladas (B y E) están empatadas.</figcaption></figure>
+  <figure><img src="img/flash_rank.jpg"><figcaption>Paso 2: ordenar las muestras. Las apiladas (B y E) están empatadas.</figcaption></figure>
 </div>
 <h2>Análisis en vivo</h2>
 <ul>
   <li><b>Mapa de consenso</b> por Análisis Factorial Múltiple (AFM / MFA): cada panelista es un grupo de variables (sus descriptores), y el mapa resume en qué coinciden.
   Los descriptores de cada panelista se dibujan como flechas.</li>
   <li><b>Términos más usados</b> por todo el panel.</li>
-  <li><b>Descriptores de cada panelista</b> y su <b>acuerdo con el consenso</b> (coeficiente RV): un panelista con RV bajo ordenó las copas de forma muy distinta al resto.</li>
+  <li><b>Descriptores de cada panelista</b> y su <b>acuerdo con el consenso</b> (coeficiente RV): un panelista con RV bajo ordenó las muestras de forma muy distinta al resto.</li>
 </ul>
 <figure class="alto"><img src="img/flash_analisis.jpg"><figcaption>Análisis en vivo de un Perfil Flash: mapa de consenso (AFM) con los descriptores de cada panelista.</figcaption></figure>
 <h2>Cómo interpretarlo</h2>
 <ul>
-  <li>Los vinos cerca entre sí fueron ordenados de forma parecida en los descriptores de todos los panelistas.</li>
+  <li>Los productos cerca entre sí fueron ordenados de forma parecida en los descriptores de todos los panelistas.</li>
   <li>Las flechas de distintos panelistas que apuntan hacia el mismo lado, aunque tengan nombres distintos (“frutos rojos” y “frutado”), describen la misma dimensión:
   así se construye el vocabulario común del panel.</li>
   <li>Los descriptores con flechas cortas no se relacionan con las dos primeras dimensiones (o el panelista no los usó de forma consistente).</li>
@@ -38,12 +38,12 @@
 <h2>Análisis completo en R</h2>
 <p><a href="https://acatania.shinyapps.io/perfilflash/">acatania.shinyapps.io/perfilflash</a> agrega: mapa por <b>GPA</b> (Procrustes generalizado) o MFA, en las dimensiones 1-2, 1-3 o 2-3;
 <b>elipses de confianza</b> por paneles virtuales (<code>SensoMineR::boot</code>); círculo de correlaciones filtrable; RV y residuo de Procrustes de cada panelista; mapa individual;
-clasificación de los vinos (HCPC) con los descriptores que caracterizan a cada grupo; duplicados y sesiones; informe, Excel y código R.</p>
+clasificación de los productos (HCPC) con los descriptores que caracterizan a cada grupo; duplicados y sesiones; informe, Excel y código R.</p>
 <figure class="medio"><img src="img/sh_flash.jpg"><figcaption>Shiny Perfil Flash: mapa de consenso.</figcaption></figure>
 <div class="caja idea"><span class="tit">Consejos del capítulo 7</span><ul>
   <li>Los descriptores son del panelista: no se corrigen ni se unifican antes del análisis; el AFM se encarga de encontrar lo común.</li>
   <li>Con pocos panelistas (menos de 4) el mapa es inestable.</li>
-  <li>Más que la cantidad de descriptores importa que cada uno diferencie las copas: un descriptor donde todas quedan empatadas no aporta.</li>
+  <li>Más que la cantidad de descriptores importa que cada uno diferencie las muestras: un descriptor donde todas quedan empatadas no aporta.</li>
 </ul></div>
 
 <!-- ===================================================================== 10 NAPPING -->
@@ -103,11 +103,11 @@ Según Chollet, Valentin y Abdi (cap. 8 de Varela y Ares, 2014).</p></div>
 </div>
 <h2>Qué hace el panelista</h2>
 <div class="dos">
-  <figure class="movil"><img src="img/sort_grupos.jpg"><figcaption>Armar los grupos arrastrando las copas.</figcaption></figure>
+  <figure class="movil"><img src="img/sort_grupos.jpg"><figcaption>Armar los grupos arrastrando las muestras.</figcaption></figure>
   <figure class="movil"><img src="img/sort_palabras.jpg"><figcaption>Describir cada grupo con palabras.</figcaption></figure>
 </div>
-<p>Prueba las muestras (primero en el orden sugerido, después las que quiera) y arrastra cada copa a un grupo o a “+ Nuevo grupo”. En el celular también puede tocar la copa y después el grupo.
-Puede rearmar los grupos todas las veces que quiera; lo hecho queda guardado si sale. Si intenta seguir con todas las copas juntas o cada una sola, la app se lo indica.
+<p>Prueba las muestras (primero en el orden sugerido, después las que quiera) y arrastra cada muestra a un grupo o a “+ Nuevo grupo”. En el celular también puede tocar la muestra y después el grupo.
+Puede rearmar los grupos todas las veces que quiera; lo hecho queda guardado si sale. Si intenta seguir con todas las muestras juntas o cada una sola, la app se lo indica.
 Después describe cada grupo (lo que tienen en común las muestras), revisa y envía.</p>
 <h2>Análisis en vivo</h2>
 <ul>
@@ -176,19 +176,19 @@ La app calcula las notas y las medallas según los artículos 13 y 14; las decis
 
 <h1 id="t-triangular"><span class="num">13</span>Pruebas de diferencia</h1>
 <h2>Prueba triangular (ISO 4120)</h2>
-<div class="tecnica-cab"><p>Para saber si dos muestras se distinguen: un cambio de levadura, de corcho, de barrica o de proveedor. Cada panelista recibe tres copas, dos iguales y una distinta,
+<div class="tecnica-cab"><p>Para saber si dos muestras se distinguen: un cambio de receta, de ingrediente, de envase o de proveedor. Cada panelista recibe tres muestras, dos iguales y una distinta,
 y tiene que encontrar la distinta. Sigue la norma <b>ISO 4120:2021</b> (método triangular).</p></div>
 <div class="ficha">
   <b>Panel</b><span>Entrenado o no. Para detectar diferencias, de 24 a 30 personas; para afirmar similitud, bastantes más (ver la calculadora). Conviene un múltiplo de 6.</span>
   <b>Muestras</b><span>Uno o varios pares (A, B). Por cada par, una tríada con uno de los 6 órdenes posibles (AAB, ABA, BAA, ABB, BAB, BBA), repartidos en partes iguales.</span>
-  <b>Respuesta</b><span>Elección forzada: aunque no esté seguro, el panelista elige una copa. Opcionalmente, comenta en qué se diferencia.</span>
-  <b>Datos</b><span>Para cada tríada, la copa elegida y si es la distinta.</span>
+  <b>Respuesta</b><span>Elección forzada: aunque no esté seguro, el panelista elige una muestra. Opcionalmente, comenta en qué se diferencia.</span>
+  <b>Datos</b><span>Para cada tríada, la muestra elegida y si es la distinta.</span>
 </div>
 <h2>Armar la prueba</h2>
 <p>En <b>+ Nuevo estudio</b> elegí <b>Prueba triangular</b>. Cargá los pares, uno por línea, con las dos muestras separadas por punto y coma
-(<code>Malbec testigo ; Malbec con levadura X</code>), y la cantidad de panelistas. Cada copa recibe un código de 3 cifras distinto. La <b>calculadora</b> indica cuántos panelistas hacen
-falta según α, β y la proporción de discriminadores que se quiere detectar. La <b>Planilla de servicio</b> dice, para cada panelista y tríada, qué lleva cada copa y cuál es la distinta (solo para quien sirve).</p>
-<figure class="medio"><img src="img/triangular_movil.jpg"><figcaption>La tríada en el celular: el panelista toca la copa distinta.</figcaption></figure>
+(<code>Yogur testigo ; Yogur con menos azúcar</code>), y la cantidad de panelistas. Cada muestra recibe un código de 3 cifras distinto. La <b>calculadora</b> indica cuántos panelistas hacen
+falta según α, β y la proporción de discriminadores que se quiere detectar. La <b>Planilla de servicio</b> dice, para cada panelista y tríada, qué lleva cada muestra y cuál es la distinta (solo para quien sirve).</p>
+<figure class="medio"><img src="img/triangular_movil.jpg"><figcaption>La tríada en el celular: el panelista toca la muestra distinta.</figcaption></figure>
 <h2>Cómo interpretarlo</h2>
 <p>Si las muestras fueran iguales, cada panelista acertaría por azar 1 de cada 3 veces. El <b>Análisis en vivo</b> muestra, para cada par, los aciertos, el <b>mínimo de aciertos</b> necesario para
 concluir que hay diferencia con el α elegido (la tabla de la norma, calculada con la binomial exacta), el <b>valor p</b> y la <b>proporción de discriminadores</b> (pd), es decir, qué parte de las
@@ -198,20 +198,20 @@ personas percibe la diferencia, con su límite superior de confianza.</p>
   <li>Si no llegan, <b>no se demostró diferencia</b>, pero eso no prueba que sean iguales. Para hablar de <b>similitud</b> se mira el límite superior de pd: si es menor que el máximo que se fijó como aceptable (por ejemplo 20 o 30 %), se puede afirmar que, como mucho, esa proporción de personas nota la diferencia.</li>
 </ul>
 <figure><img src="img/triangular_analisis.jpg"><figcaption>Dos pares: uno con diferencia perceptible (p = 0,01) y otro sin diferencia demostrada.</figcaption></figure>
-<p>En <b>Resultados</b> se descarga una fila por tríada (orden de presentación, códigos, copa elegida y si acertó). En R: <code>binom.test(aciertos, n, p = 1/3, alternative = "greater")</code>.</p>
+<p>En <b>Resultados</b> se descarga una fila por tríada (orden de presentación, códigos, muestra elegida y si acertó). En R: <code>binom.test(aciertos, n, p = 1/3, alternative = "greater")</code>.</p>
 
 <h2>Dúo-trío, tétrada e igual-diferente</h2>
-<p>Se arman igual que la triangular: pares de muestras (<code>Testigo ; Con levadura X</code>) y cantidad de panelistas. La planilla de servicio dice qué lleva cada copa y la respuesta correcta,
+<p>Se arman igual que la triangular: pares de muestras (<code>Testigo ; Con otro cultivo</code>) y cantidad de panelistas. La planilla de servicio dice qué lleva cada muestra y la respuesta correcta,
 y el análisis en vivo usa la misma lógica: aciertos, mínimo para el α elegido, valor p y, si no hay diferencia, hasta dónde se puede hablar de similitud.</p>
 <ul>
-  <li><b>Dúo-trío (ISO 10399)</b>: una copa de referencia (marcada <b>R</b>) y dos con códigos; el panelista marca cuál es igual a la referencia. Por azar acierta 1 de 2, así que hacen falta más
+  <li><b>Dúo-trío (ISO 10399)</b>: una muestra de referencia (marcada <b>R</b>) y dos con códigos; el panelista marca cuál es igual a la referencia. Por azar acierta 1 de 2, así que hacen falta más
   panelistas que en la triangular (unos 32 a 40), pero es más fácil de entender. La referencia puede ser <b>balanceada</b> (la mitad recibe A y la otra mitad B) o <b>constante</b> (siempre el producto conocido).</li>
-  <li><b>Tétrada</b>: cuatro copas, dos de cada muestra; el panelista forma los dos pares iguales. Por azar acierta 1 de 3, como en la triangular, pero es una tarea más sensible:
+  <li><b>Tétrada</b>: cuatro muestras, dos de cada producto; el panelista forma los dos pares iguales. Por azar acierta 1 de 3, como en la triangular, pero es una tarea más sensible:
   para la misma diferencia sensorial necesita bastantes menos panelistas (Ennis, 2012).</li>
-  <li><b>Igual-diferente</b>: dos copas, “¿son iguales o distintas?”. Cada panelista recibe, por cada par, un par igual y uno distinto. Se compara cuántas veces se dijo “distintas” en cada caso
-  (prueba exacta de Fisher). Conviene con muestras intensas o que cansan, porque se prueban solo dos copas por vez.</li>
+  <li><b>Igual-diferente</b>: dos muestras, “¿son iguales o distintas?”. Cada panelista recibe, por cada par, un par igual y uno distinto. Se compara cuántas veces se dijo “distintas” en cada caso
+  (prueba exacta de Fisher). Conviene con muestras intensas o que cansan, porque se prueban solo dos muestras por vez.</li>
 </ul>
-<figure class="medio"><img src="img/duotrio_panelista.jpg"><figcaption>Dúo-trío en el celular: la referencia R y las dos copas con códigos.</figcaption></figure>
+<figure class="medio"><img src="img/duotrio_panelista.jpg"><figcaption>Dúo-trío en el celular: la referencia R y las dos muestras con códigos.</figcaption></figure>
 
 <h1 id="t-temporal"><span class="num">14</span>TDS y TCATA (técnicas temporales)</h1>
 <div class="tecnica-cab"><p>Las demás técnicas describen la muestra como un todo. Las temporales registran <b>cómo cambia la sensación mientras está en la boca</b>: qué aparece primero,
@@ -224,7 +224,7 @@ Todo el análisis se hace en LibreSense, sin apps de Shiny.</p></div>
   <b>Datos</b><span>Para cada evaluación, cada toque con su segundo. De ahí salen los intervalos y las curvas.</span>
 </div>
 <h2>Armar el estudio</h2>
-<p>En <b>+ Nuevo estudio</b> elegí <b>TDS</b> o <b>TCATA</b> y cargá los vinos, las sesiones y los atributos como en ADC. En <b>Tiempo de cada muestra</b> se elige la duración y cómo termina:
+<p>En <b>+ Nuevo estudio</b> elegí <b>TDS</b> o <b>TCATA</b> y cargá los productos, las sesiones y los atributos como en ADC. En <b>Tiempo de cada muestra</b> se elige la duración y cómo termina:
 lo termina el panelista con <b>Terminar</b> cuando ya no siente nada (lo habitual en TDS; igual se corta sola en la duración máxima) o dura un tiempo <b>fijo</b> (lo habitual en TCATA).
 Para TDS conviene una lista corta, de 6 a 10 atributos, con términos que el panel conozca. El orden de los atributos al azar para cada panelista reduce el sesgo de posición.</p>
 <h2>Cómo lo hace el panelista</h2>
@@ -233,19 +233,19 @@ Para TDS conviene una lista corta, de 6 a 10 atributos, con términos que el pan
 No se puede enviar sin haberla registrado.</p>
 <figure><img src="img/tds_panelista.jpg"><figcaption>TDS en marcha: el cronómetro, el botón Terminar y la sensación dominante resaltada.</figcaption></figure>
 <h2>Las curvas</h2>
-<p>En <b>Análisis en vivo</b>, la vista <b>Curvas</b> muestra un gráfico por vino. Cada línea es un atributo: en TDS, el porcentaje de evaluaciones en que fue el dominante en cada instante
+<p>En <b>Análisis en vivo</b>, la vista <b>Curvas</b> muestra un gráfico por producto. Cada línea es un atributo: en TDS, el porcentaje de evaluaciones en que fue el dominante en cada instante
 (<b>tasa de dominancia</b>); en TCATA, el porcentaje en que estaba marcado (<b>proporción de citación</b>). Al pasar el mouse se ven los valores; tocando un atributo arriba se oculta o se muestra.</p>
 <ul>
   <li><b>Tiempo estandarizado</b>: cada evaluación se lleva de 0 a 100 %, del primer toque al final, para que las personas que tardan más o menos sean comparables. Es lo habitual en TDS. Sin tildarlo, el eje es en segundos desde <b>Empezar</b>.</li>
   <li><b>Suavizar</b>: media móvil corta, para leer mejor la forma de las curvas.</li>
   <li>En TDS hay dos líneas de referencia: el <b>azar</b> (1 dividido la cantidad de atributos) y la <b>significación</b>. Un atributo cuya curva pasa la línea de significación es dominante en ese momento más de lo que se esperaría por azar.</li>
 </ul>
-<figure><img src="img/tds_curvas.jpg"><figcaption>Curvas TDS de un vino: el frutado domina al principio y después la madera y el amargor.</figcaption></figure>
-<p><b>Comparar dos vinos</b> muestra la diferencia A − B de cada atributo en el tiempo. Los tramos gruesos son los instantes en que la diferencia es significativa
+<figure><img src="img/tds_curvas.jpg"><figcaption>Curvas TDS de un producto: el frutado domina al principio y después la madera y el amargor.</figcaption></figure>
+<p><b>Comparar dos productos</b> muestra la diferencia A − B de cada atributo en el tiempo. Los tramos gruesos son los instantes en que la diferencia es significativa
 (TDS: prueba z de dos proporciones; TCATA: prueba exacta de Fisher, como proponen Castura et al.). Debajo se listan los atributos con alguna diferencia. La vista <b>Tabla</b> resume,
-por vino y atributo, el porcentaje medio del tiempo en que fue dominante (o estuvo marcado) y en qué porcentaje de evaluaciones apareció.</p>
-<figure><img src="img/tds_comparar.jpg"><figcaption>Comparación de dos vinos: arriba de 0, más en el primero; los tramos gruesos son significativos.</figcaption></figure>
-<p>En <b>Resultados</b> se descargan los <b>intervalos</b> (una fila por período: panelista, vino, repetición, atributo, inicio y fin en segundos y estandarizados) y las <b>curvas</b>
+por producto y atributo, el porcentaje medio del tiempo en que fue dominante (o estuvo marcado) y en qué porcentaje de evaluaciones apareció.</p>
+<figure><img src="img/tds_comparar.jpg"><figcaption>Comparación de dos productos: arriba de 0, más en el primero; los tramos gruesos son significativos.</figcaption></figure>
+<p>En <b>Resultados</b> se descargan los <b>intervalos</b> (una fila por período: panelista, producto, repetición, atributo, inicio y fin en segundos y estandarizados) y las <b>curvas</b>
 en 101 puntos, para Excel o R. Para análisis más avanzados en R existe el paquete <code>tempR</code>.</p>
 
 <h1 id="t-formulario"><span class="num">15</span>Cuestionario</h1>

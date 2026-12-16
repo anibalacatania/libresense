@@ -8,7 +8,7 @@ export const P0_DIF = { duotrio: 1 / 2, tetrada: 1 / 3, triangular: 1 / 3 };
 export const INFO_DIF = {
   duotrio: { nombre: 'Prueba dúo-trío', norma: 'ISO 10399', juego: 'juego', juegos: 'juegos', resp: 'respondidos', azar: '1 de 2' },
   tetrada: { nombre: 'Prueba de tétrada', norma: 'tétrada sin especificar', juego: 'tétrada', juegos: 'tétradas', resp: 'respondidas', azar: '1 de 3' },
-  igualdif: { nombre: 'Prueba igual-diferente', norma: 'ISO 5495 / Meilgaard', juego: 'par de copas', juegos: 'pares de copas', resp: 'respondidos', azar: '' },
+  igualdif: { nombre: 'Prueba igual-diferente', norma: 'ISO 5495 / Meilgaard', juego: 'par de muestras', juegos: 'pares de muestras', resp: 'respondidos', azar: '' },
 };
 export const minimoCorrectasP = (n, alfa, p0) => { for (let x = 0; x <= n; x++) if (colaSup(x, n, p0) <= alfa) return x; return null; };
 const Z = { 0.2: 0.8416, 0.1: 1.2816, 0.05: 1.6449, 0.01: 2.3263, 0.001: 3.0902 };

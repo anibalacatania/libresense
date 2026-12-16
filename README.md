@@ -2,7 +2,7 @@
 
 **Website:** [anibalacatania.github.io/libresense/web](https://anibalacatania.github.io/libresense/web/) (English: [/web/en](https://anibalacatania.github.io/libresense/web/en/)) · **App:** [anibalacatania.github.io/libresense](https://anibalacatania.github.io/libresense/)
 
-**Free web app for sensory analysis of wine (and other products), with several studies running at once.**
+**Free web app for sensory analysis of food and beverages, with several studies running at once.**
 
 LibreSense handles the whole workflow of a sensory panel: designing the study (sessions, replicates, Williams Latin-square serving order, blind 3-digit codes), collecting the panelists' answers on their own phones, tablets or laptops, monitoring progress live, and analysing the results — in the browser and, in depth, in companion R/Shiny apps.
 
@@ -22,14 +22,14 @@ The user interface and the user manual are in **Spanish** (rioplatense); this RE
 | **Quantitative Descriptive Analysis (QDA)** | Trained, 8–12 | One at a time, Williams design | Rates each attribute on a 0–10 line scale | Means, ANOVA, PCA |
 | **RATA** (Rate-All-That-Apply) | Trained or semi-trained; also consumers | One at a time, Williams design | Ticks the attributes present and rates their intensity (low/medium/high, or a 5-point scale) | Citation frequencies and intensities, PCA |
 | **CATA with liking** | Consumers, 50–100+ | One at a time, Williams design | Rates liking (9-point hedonic scale), then ticks every term that describes the sample; optional *ideal* product at the end | Liking, Cochran's Q, correspondence analysis, mean-impact and penalty analysis |
-| **Flash Profile** | Semi-trained or experts, 5–10 | All together, letter codes | Creates their own descriptors and ranks all the glasses on each one by drag-and-drop | Consensus map (MFA), RV coefficients |
+| **Flash Profile** | Semi-trained or experts, 5–10 | All together, letter codes | Creates their own descriptors and ranks all the samples on each one by drag-and-drop | Consensus map (MFA), RV coefficients |
 | **Napping** (projective mapping) | Anyone, 10–30 | One at a time, then all on the sheet | Places the samples on a sheet: close = similar; optional words per sample (Ultra Flash Profile); global or partial napping | MFA consensus map, panelist performance |
 | **Sorting** (free sorting) | Anyone, 15–30+ | All together | Drags samples into groups of similar ones; optional words per group | MDS/MCA/DISTATIS map, co-occurrence matrix |
 | **Wine competition** (OIV-UIOE sheet) | Juries of 5–7 | One at a time, same order for all, 3-digit service number | Scores each sample on the OIV-UIOE tasting sheet (still wines, sparkling and semi-sparkling wines, or wine-based spirits; 100 points) and can flag it as eliminated for a major defect | Final score (discarding scores 7+ points from the mean), medals (Grand Gold ≥ 92, Gold ≥ 85, Silver ≥ 82, Bronze ≥ 80) and the 30 % cap on awards, per the OIV Standard for international competitions |
-| **Triangle test** (ISO 4120) | Trained or untrained, 24–30+ | Triads (two alike, one odd), the 6 presentation orders balanced | Picks the odd glass (forced choice), optional comment | Exact binomial (p₀ = 1/3), minimum correct answers, proportion of discriminators with confidence limit (similarity), sample-size calculator |
+| **Triangle test** (ISO 4120) | Trained or untrained, 24–30+ | Triads (two alike, one odd), the 6 presentation orders balanced | Picks the odd sample (forced choice), optional comment | Exact binomial (p₀ = 1/3), minimum correct answers, proportion of discriminators with confidence limit (similarity), sample-size calculator |
 | **Acceptability with JAR** | Consumers, 60–100+ | One at a time, Williams order | 9-point hedonic liking plus a 5- (or 3-) point just-about-right scale per attribute | Liking means with two-way ANOVA, JAR distributions, penalty analysis (mean drops, weighted penalties, Welch tests, penalty plot) |
-| **Duo-trio** (ISO 10399) | 32–40+ | Reference + 2 coded glasses, balanced or constant reference | Picks the glass that matches the reference | Exact binomial (p₀ = 1/2), minimum correct, similarity, sample-size calculator |
-| **Tetrad** (unspecified) | 18–30 | 4 coded glasses, 2 of each sample, 6 orders balanced | Groups the glasses into two alike pairs | Exact binomial (p₀ = 1/3), minimum correct, similarity |
+| **Duo-trio** (ISO 10399) | 32–40+ | Reference + 2 coded samples, balanced or constant reference | Picks the sample that matches the reference | Exact binomial (p₀ = 1/2), minimum correct, similarity, sample-size calculator |
+| **Tetrad** (unspecified) | 18–30 | 4 coded samples, 2 of each product, 6 orders balanced | Groups the samples into two alike pairs | Exact binomial (p₀ = 1/3), minimum correct, similarity |
 | **Same-different** | 30+ | One matched and one unmatched pair per panelist | Says "same" or "different" | One-sided Fisher exact test (different vs same pairs) |
 | **TDS** (Temporal Dominance of Sensations) | Trained or semi-trained, 10–20 | One at a time, Williams order, up to ~10 attributes | Taps the dominant sensation at each moment, with a timer (Start/Stop, free or fixed duration) | Dominance-rate curves (standardized or in seconds) with chance and significance levels, A−B difference curves with z tests, duration table — all in the app, no Shiny |
 | **TCATA** (Temporal CATA) | Consumers or panel, 30+ | One at a time, Williams order | Checks and unchecks every sensation perceived over time, with a timer | Citation-proportion curves, A−B contrast curves with Fisher exact tests, summary table — all in the app |
@@ -54,19 +54,19 @@ Each study has a **📄 Informe** button that builds a report (design, participa
 **For panelists**
 - Pick the study (or open it straight from a link / QR code), their panelist number and the session.
 - Every answer is saved on the device instantly and uploaded automatically, so it keeps working if the internet drops.
-- Blind tasting: wine names **never reach the panelist's device**, only the serving codes.
+- Blind evaluation: product names **never reach the panelist's device**, only the serving codes.
 - Optional per-study **access code** (like a Zoom passcode), enforced by the database rules.
 - Works on phones (including iPhone), tablets and computers.
 
 **For administrators**
 - **Roles:** the *full administrator* sees and manages everything; an *administrator* only sees and manages the studies they created. The full administrator can **share** a study read-only with specific administrators. All of this is enforced by the Firestore security rules, not just hidden in the UI.
-- **New study:** technique, name, optional **description**, wines, replicates, wines per session, number of panelists and attributes (optionally grouped as `# Modality` / `## Category`) → preview → publish. Optional randomised attribute order per panelist, hidden duplicates (Flash, Napping, Sorting), and a **fixed-order teaching mode** (everyone tastes in the same order, samples shown as "Wine 1, Wine 2…" or A, B, C…).
-- **Design:** one Williams square per session, a wine never repeats within a session, unique 3-digit codes across the study, reproducible from a seed. Printable serving sheet and labels.
+- **New study:** technique, name, optional **description**, products, replicates, products per session, number of panelists and attributes (optionally grouped as `# Modality` / `## Category`) → preview → publish. Optional randomised attribute order per panelist, hidden duplicates (Flash, Napping, Sorting), and a **fixed-order teaching mode** (everyone tastes in the same order, samples shown as "Muestra 1, Muestra 2…" or A, B, C…).
+- **Design:** one Williams square per session, a product never repeats within a session, unique 3-digit codes across the study, reproducible from a seed. Printable serving sheet and labels.
 - **Inside each study:** live progress (panelist × session), printable serving sheet, **live analysis**, results download (CSV for R, or for Spanish-locale Excel), and a button that opens the full **R/Shiny analysis** with the study's data.
-- **Consumer questionnaire** (optional, per study): age, gender, consumption frequency, wine knowledge and custom questions, asked once per panelist before or after tasting; summary in Results and consumer segmentation in the CATA analysis.
+- **Consumer questionnaire** (optional, per study): age, gender, consumption frequency, where they buy it, product knowledge and custom questions, asked once per panelist before or after tasting; summary in Results and consumer segmentation in the CATA analysis.
 - **Download all data**: one ZIP with a CSV per study, all answers together in long format, a study index and a full JSON backup.
 - **⋮ menu on every study card** (like Google Drive): edit, duplicate, archive, close/reopen, delete data.
-  - **Edit** an existing study (wines, attributes, design…) keeping its link, QR code and access code. If it already has answers they must be deleted first, since they would no longer match.
+  - **Edit** an existing study (products, attributes, design…) keeping its link, QR code and access code. If it already has answers they must be deleted first, since they would no longer match.
   - **Duplicate** a study (copies the whole setup, new name, no answers).
   - **Archive** studies into **folders**, WhatsApp-style: they leave the main list but keep all their data.
 - **Direct link and QR code** for panelists, per study.
@@ -99,7 +99,7 @@ They include mixed-model ANOVA with Tukey tests, Cochran/McNemar tests, PCA/MFA/
 |---|---|---|
 | `estudios/{id}` | name, description, technique, active, attributes, structure, scale, sessions, panelists, owner (`dueno`), sharing (`compartido`), folder (`carpeta`), access-code hash | everyone |
 | `estudios/{id}/publico/diseno` | session, panelist, order, serving code | everyone |
-| `estudios/{id}/privado/diseno` | + wine and replicate, design parameters | administrators of the study |
+| `estudios/{id}/privado/diseno` | + product and replicate, design parameters | administrators of the study |
 | `estudios/{id}/privado/acceso` | access code (plain) | administrators of the study |
 | `estudios/{id}/respuestas/{panelist_session_order}` | values per attribute | administrators of the study |
 | `estudios/{id}/progreso/{panelist}` | answered samples per session | everyone |

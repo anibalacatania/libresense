@@ -124,7 +124,7 @@ export function generarDisenoFlash({ vinos, reps, duplicados = [], nPanelistas, 
 // sin Williams y sin códigos al azar: cada vino se identifica como "Vino 1", "Vino 2"… según su lugar en la lista.
 // Las repeticiones siguen el mismo orden (todos los vinos de la rep. 1, después los de la rep. 2…) y se reparten
 // en sesiones consecutivas; un vino no se repite dentro de una sesión.
-export function generarDisenoFijo({ vinos, porSesion, reps, nPanelistas, parejo, prefijo = 'Vino' }) {
+export function generarDisenoFijo({ vinos, porSesion, reps, nPanelistas, parejo, prefijo = 'Muestra' }) {
   const tam = tamaniosSesiones(vinos.length * reps, porSesion, parejo);
   const etiqueta = v => `${prefijo} ${vinos.indexOf(v) + 1}`;
   const secuencia = [];

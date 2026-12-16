@@ -66,7 +66,7 @@ figcaption { font-size: 8.4pt; color: #6b7280; margin-top: 1.5mm; font-style: it
 <body>
 
 <section class="portada">
-  <svg class="copa" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8l-1 7a3 3 0 01-6 0L8 2zm4 10v8m-4 0h8"/></svg>
+  <svg class="copa" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9h5.5l-.8 7h-3.9zM9.25 9h5.5l-.8 7h-3.9zM16 9h5.5l-.8 7h-3.9z"/><path d="M3.5 19.5h3.5M10.25 19.5h3.5M17 19.5h3.5" stroke-width=".9"/></svg>
   <h1>LibreSense</h1>
   <div class="sub">Manual de uso</div>
   <div class="lema">Una aplicación libre y gratuita para hacer análisis sensorial con panelistas entrenados o con consumidores:
@@ -78,7 +78,7 @@ figcaption { font-size: 8.4pt; color: #6b7280; margin-top: 1.5mm; font-style: it
   <div class="pie">
     App: anibalacatania.github.io/libresense · Administración: anibalacatania.github.io/libresense/#admin<br>
     Desarrollada por Aníbal Catania · anibalacatania@gmail.com<br>
-    Versión del manual: noviembre de 2026
+    Versión del manual: diciembre de 2026
   </div>
 </section>
 
@@ -87,7 +87,7 @@ figcaption { font-size: 8.4pt; color: #6b7280; margin-top: 1.5mm; font-style: it
   <div><b>1. Qué es LibreSense</b><a href="#c1">Para qué sirve · Cómo está armada · Qué se necesita</a></div>
   <div><b>2. Primeros pasos</b><a href="#c2">Entrar a la administración · Administradores y permisos</a></div>
   <div><b>3. Elegir la técnica</b><a href="#c3">Comparación de las técnicas · Guía rápida</a></div>
-  <div><b>4. Crear un estudio</b><a href="#c4">Vinos, sesiones, repeticiones · Diseño de Williams · Códigos · Descriptores</a></div>
+  <div><b>4. Crear un estudio</b><a href="#c4">Productos, sesiones, repeticiones · Diseño de Williams · Códigos · Descriptores</a></div>
   <div><b>5. El día de la evaluación</b><a href="#c5">Link para los panelistas · Planilla de servicio · La app del panelista · Progreso</a></div>
   <div><b>6. Análisis Descriptivo Cuantitativo (ADC)</b><a href="#t-adc">Escalas 0–10 con panel entrenado</a></div>
   <div><b>7. RATA</b><a href="#t-rata">Marcar e indicar la intensidad</a></div>
@@ -109,7 +109,7 @@ figcaption { font-size: 8.4pt; color: #6b7280; margin-top: 1.5mm; font-style: it
 <!-- ===================================================================== 1 -->
 <h1 id="c1"><span class="num">1</span>Qué es LibreSense</h1>
 <p>LibreSense es una aplicación web para hacer evaluaciones sensoriales. Reemplaza las planillas en papel y los programas comerciales en las tareas más habituales de un laboratorio
-o una bodega: armar el diseño del estudio, codificar las muestras, que cada panelista evalúe desde su celular, tablet o computadora,
+o de una empresa de alimentos y bebidas: armar el diseño del estudio, codificar las muestras, que cada panelista evalúe desde su celular, tablet o computadora,
 seguir el avance en tiempo real y obtener los resultados listos para analizar.</p>
 <p>Tiene dos partes que se usan con la misma dirección:</p>
 <ul>
@@ -128,7 +128,7 @@ y lee los datos del estudio directamente, con los métodos estadísticos de la b
   <tr><td>Análisis completo</td><td>shinyapps.io (cuenta propia)</td><td>Nada: lee los datos en el momento</td></tr>
 </table>
 <p>Las reglas de seguridad de la base de datos están del lado del servidor: un panelista solo puede <i>agregar</i> respuestas a estudios activos y con el formato correcto,
-y no puede leer los nombres de los vinos ni las respuestas de otros. Los nombres reales de las muestras solo los ven los administradores.</p>
+y no puede leer los nombres de los productos ni las respuestas de otros. Los nombres reales de las muestras solo los ven los administradores.</p>
 
 <div class="caja idea"><span class="tit">Funciona sin internet</span>
 <p>La app del panelista guarda cada respuesta primero en el dispositivo y la sube sola en cuanto hay conexión. Si se corta el wifi en la sala de cata, se puede seguir evaluando:
@@ -175,21 +175,21 @@ Se cambia en <b>Configuración → Nombre y descripción</b> sin tocar las respu
 <h3>El menú ⋮ de cada estudio</h3>
 <p>Cada tarjeta de la lista de estudios tiene abajo a la derecha un botón <b>⋮</b> (como en Google Drive) con: <b>Editar</b>, <b>Duplicar</b>, <b>Archivar</b> (o mover / desarchivar),
 <b>Cerrar</b> o <b>Reabrir</b> el estudio y <b>Borrar datos</b>. Lo ven el dueño del estudio y el administrador total.</p>
-<p><b>Editar</b> abre el mismo formulario de “Nuevo estudio” con todo cargado: se pueden cambiar vinos, descriptores o términos, repeticiones, panelistas,
-vinos por sesión y las demás opciones. Se tocan “Generar vista previa” y “Guardar los cambios”. Se mantienen el link, el QR, el código de acceso, la carpeta y
+<p><b>Editar</b> abre el mismo formulario de “Nuevo estudio” con todo cargado: se pueden cambiar productos, descriptores o términos, repeticiones, panelistas,
+productos por sesión y las demás opciones. Se tocan “Generar vista previa” y “Guardar los cambios”. Se mantienen el link, el QR, el código de acceso, la carpeta y
 con quién está compartido; si cambia el diseño, cambian la planilla de servicio y los códigos, así que hay que reimprimirla. También se llega desde
 <b>Configuración → Editar el estudio</b>.</p>
 <div class="caja nota"><span class="tit">Si el estudio ya tiene respuestas</span>
 <p>Las respuestas guardadas corresponden al diseño y a los descriptores viejos, así que para guardar los cambios hay que borrarlas: el formulario lo avisa y pide
 tildar “Borrar las N respuestas al guardar”. Si se necesitan, conviene descargarlas antes en Resultados. Para cambiar solo el nombre no hace falta borrar nada:
 se hace en Configuración.</p></div>
-<p><b>Duplicar</b> abre el formulario de “Nuevo estudio” con todo copiado del original (vinos, descriptores, opciones) y el nombre “… (copia)”: se cambia
+<p><b>Duplicar</b> abre el formulario de “Nuevo estudio” con todo copiado del original (productos, descriptores, opciones) y el nombre “… (copia)”: se cambia
 el nombre y lo que haga falta y se crea como un estudio aparte, sin respuestas y con su propio link y QR. Sirve para repetir un estudio con otro grupo o al año siguiente.</p>
 <p><b>Borrar datos</b> borra las respuestas y el progreso, pero deja el estudio tal cual, listo para usarse de nuevo (por ejemplo, después de probarlo). Pide escribir
 BORRAR para confirmar y no se puede deshacer.</p>
 <h3>Archivar estudios en carpetas</h3>
 <p>Como los chats archivados de WhatsApp: un estudio terminado se puede sacar de la lista principal sin borrarlo. En el menú ⋮ de su tarjeta, <b>🗄 Archivar</b>, y elegir una carpeta
-existente o crear una nueva (por ejemplo “Clases 2026” o “Bodega X”). Si el estudio sigue activo, la ventana ofrece <b>cerrarlo también</b> (recomendado), para que deje
+existente o crear una nueva (por ejemplo “Clases 2026” o “Control de calidad”). Si el estudio sigue activo, la ventana ofrece <b>cerrarlo también</b> (recomendado), para que deje
 de aparecer en la app de panelistas. Arriba de la lista aparece <b>🗄 Archivados</b>, con las carpetas y cuántos estudios tiene cada una; adentro de una carpeta se puede
 <b>cambiarle el nombre</b>, <b>mover</b> un estudio a otra carpeta o <b>desarchivarlo</b> (vuelve a la lista principal). Archivar no toca los datos: el estudio se abre,
 se analiza y se descarga igual que antes, y muestra la etiqueta “Archivado en …”. Lo pueden archivar su dueño y el administrador total; quien lo tiene compartido
@@ -204,15 +204,15 @@ y <b>qué información dan</b> (intensidades de atributos definidos, frecuencias
   <tr><td><b>ADC</b></td><td>Entrenado, 8–12</td><td>De a una, Williams</td><td>Puntúa cada atributo en una escala 0–10</td><td>Medias, ANOVA, PCA</td></tr>
   <tr><td><b>RATA</b></td><td>Entrenado o semi; también consumidores</td><td>De a una, Williams</td><td>Marca los descriptores presentes e indica bajo/medio/alto</td><td>Frecuencias e intensidades, PCA</td></tr>
   <tr><td><b>CATA con aceptabilidad</b></td><td>Consumidores, 50–100+</td><td>De a una, Williams</td><td>Dice cuánto le gusta y marca los términos que la describen</td><td>Agrado, frecuencias, mapa, penalidades</td></tr>
-  <tr><td><b>Perfil Flash</b></td><td>Semi-entrenado o expertos, 5–10</td><td>Todas juntas, letras</td><td>Crea sus descriptores y ordena las copas en cada uno</td><td>Mapa de consenso (AFM)</td></tr>
+  <tr><td><b>Perfil Flash</b></td><td>Semi-entrenado o expertos, 5–10</td><td>Todas juntas, letras</td><td>Crea sus descriptores y ordena las muestras en cada uno</td><td>Mapa de consenso (AFM)</td></tr>
   <tr><td><b>Napping</b></td><td>Cualquiera, 10–30</td><td>De a una, luego juntas en la hoja</td><td>Ubica las muestras en una hoja: cerca = parecidas</td><td>Mapa de consenso (AFM)</td></tr>
   <tr><td><b>Sorting</b></td><td>Cualquiera, 15–30+</td><td>Todas juntas</td><td>Arma grupos de muestras parecidas</td><td>Mapa (MCA, DISTATIS), grupos</td></tr>
   <tr><td><b>Concurso de vinos</b></td><td>Jurados de 5–7</td><td>De a una, mismo orden, nº de servicio</td><td>Completa la ficha OIV-UIOE (sobre 100)</td><td>Nota final, medallas, límite del 30 %</td></tr>
-  <tr><td><b>Prueba triangular</b></td><td>24–30+ (múltiplo de 6)</td><td>Tríadas: 2 iguales y 1 distinta</td><td>Encuentra la copa distinta</td><td>Binomial, mínimo de aciertos, similitud</td></tr>
+  <tr><td><b>Prueba triangular</b></td><td>24–30+ (múltiplo de 6)</td><td>Tríadas: 2 iguales y 1 distinta</td><td>Encuentra la muestra distinta</td><td>Binomial, mínimo de aciertos, similitud</td></tr>
   <tr><td><b>Aceptabilidad con JAR</b></td><td>Consumidores, 60–100+</td><td>De a una, orden de Williams</td><td>Agrado (1–9) y, por característica, si le falta, está justo o le sobra</td><td>Medias de agrado, distribución JAR, penalidades</td></tr>
-  <tr><td><b>Dúo-trío</b></td><td>32–40+</td><td>Referencia + 2 copas</td><td>Marca cuál es igual a la referencia</td><td>Binomial (p₀ = 1/2), similitud</td></tr>
-  <tr><td><b>Tétrada</b></td><td>18–30 (múltiplo de 6)</td><td>4 copas, 2 de cada muestra</td><td>Forma los dos pares iguales</td><td>Binomial (p₀ = 1/3), similitud</td></tr>
-  <tr><td><b>Igual-diferente</b></td><td>30+ (múltiplo de 4)</td><td>Un par igual y uno distinto</td><td>Dice si las dos copas son iguales</td><td>Fisher (distintas vs iguales)</td></tr>
+  <tr><td><b>Dúo-trío</b></td><td>32–40+</td><td>Referencia + 2 muestras</td><td>Marca cuál es igual a la referencia</td><td>Binomial (p₀ = 1/2), similitud</td></tr>
+  <tr><td><b>Tétrada</b></td><td>18–30 (múltiplo de 6)</td><td>4 muestras, 2 de cada producto</td><td>Forma los dos pares iguales</td><td>Binomial (p₀ = 1/3), similitud</td></tr>
+  <tr><td><b>Igual-diferente</b></td><td>30+ (múltiplo de 4)</td><td>Un par igual y uno distinto</td><td>Dice si las dos muestras son iguales</td><td>Fisher (distintas vs iguales)</td></tr>
   <tr><td><b>TDS</b></td><td>Entrenado, 10–20</td><td>De a una, orden de Williams</td><td>Toca la sensación dominante en cada momento, con cronómetro</td><td>Curvas de dominancia, azar y significación</td></tr>
   <tr><td><b>TCATA</b></td><td>Consumidores o panel, 30+</td><td>De a una, orden de Williams</td><td>Marca y desmarca todo lo que percibe en el tiempo</td><td>Curvas de citación, comparación (Fisher)</td></tr>
   <tr><td><b>Cuestionario</b></td><td>Cualquiera, sin límite</td><td>Sin muestras</td><td>Responde preguntas (opción múltiple, casillas, escalas, texto…)</td><td>Resumen con gráficos y planilla</td></tr>
@@ -220,10 +220,10 @@ y <b>qué información dan</b> (intensidades de atributos definidos, frecuencias
 
 <h2>Guía rápida</h2>
 <ul>
-  <li><b>¿Necesitás números por atributo para comparar vinos, seguir un proceso o un control de calidad?</b> ADC (panel entrenado) o RATA (más rápido, menos entrenamiento).</li>
-  <li><b>¿Querés saber qué les gusta a los consumidores y por qué?</b> CATA con aceptabilidad, idealmente con la pregunta del vino ideal.</li>
-  <li><b>¿Tenés poco tiempo y querés un primer mapa de un grupo de vinos?</b> Perfil Flash (con gente que sabe describir) o Napping.</li>
-  <li><b>¿Muchas muestras, o panelistas sin entrenamiento, y te interesa qué vinos se parecen?</b> Sorting.</li>
+  <li><b>¿Necesitás números por atributo para comparar productos, seguir un proceso o un control de calidad?</b> ADC (panel entrenado) o RATA (más rápido, menos entrenamiento).</li>
+  <li><b>¿Querés saber qué les gusta a los consumidores y por qué?</b> CATA con aceptabilidad, idealmente con la pregunta del producto ideal.</li>
+  <li><b>¿Tenés poco tiempo y querés un primer mapa de un grupo de productos?</b> Perfil Flash (con gente que sabe describir) o Napping.</li>
+  <li><b>¿Muchas muestras, o panelistas sin entrenamiento, y te interesa qué productos se parecen?</b> Sorting.</li>
 </ul>
 <div class="caja idea"><span class="tit">Técnicas rápidas vs. perfil clásico</span>
 <p>Las técnicas “rápidas” (Flash, Napping, Sorting, CATA) no reemplazan al ADC cuando se necesitan intensidades precisas y comparables en el tiempo, pero dan en una o dos

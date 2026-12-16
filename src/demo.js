@@ -37,18 +37,18 @@ export async function sembrarDemo(datos) {
   if (!st.docs['meta/setup']) await datos.registrarPrimerAdmin();
   const leyenda = 'Estudio de ejemplo con respuestas simuladas: mirá el Análisis en vivo, los Resultados y el 📄 Informe.';
 
-  // ---- 1. ADC de cuatro Malbec, 8 panelistas, 2 repeticiones (V7 responde sin criterio: se ve en el desempeño)
-  const txtADC = '# Aroma\nFrutos rojos\nCiruela\nVioleta\nVainilla\n# Boca\nAcidez\nTaninos\nCuerpo\nPersistencia';
+  // ---- 1. ADC de cuatro yogures bebibles, 8 panelistas, 2 repeticiones (V7 responde sin criterio: se ve en el desempeño)
+  const txtADC = '# Aroma\nFrutilla\nLáctico\nVainilla\n# Sabor\nDulce\nÁcido\nAmargo residual\n# Textura\nEspesor\nCremosidad';
   const desc = parsearDescriptores(txtADC);
-  const malbecs = ['Malbec Gualtallary', 'Malbec Paraje Altamira', 'Malbec Luján de Cuyo', 'Malbec San Rafael'];
+  const yogures = ['Yogur entero', 'Yogur descremado', 'Yogur con 30 % menos azúcar', 'Yogur endulzado con stevia'];
   const perfil = {
-    'Malbec Gualtallary': [7.5, 5, 7, 3, 7.5, 6.5, 6, 7],
-    'Malbec Paraje Altamira': [6.5, 6, 5.5, 4, 6.5, 7.5, 7, 7.5],
-    'Malbec Luján de Cuyo': [5, 7.5, 3.5, 6.5, 5, 6, 7.5, 6],
-    'Malbec San Rafael': [6, 5, 3, 2.5, 6, 4, 4.5, 4],
+    'Yogur entero': [7.5, 3.5, 5.5, 7.5, 3, 1, 7.5, 8],
+    'Yogur descremado': [6, 5.5, 3, 6.5, 5, 1.5, 3, 2.5],
+    'Yogur con 30 % menos azúcar': [4, 7.5, 1.5, 3, 7, 1, 6.5, 6],
+    'Yogur endulzado con stevia': [5, 5, 4, 6.5, 5, 5.5, 5.5, 4.5],
   };
-  const cADC = conDiseno(base('Malbec de altura (ejemplo)', leyenda + ' Hay un panelista (V7) que responde sin criterio: miralo en “Desempeño de los panelistas”.', 'descriptiva',
-    { atributos: desc.claves, estructura: desc.estructura }), malbecs, { porSesion: 4, reps: 2, nPan: 8, semilla: 2026 });
+  const cADC = conDiseno(base('Yogures bebibles de frutilla (ejemplo)', leyenda + ' Hay un panelista (V7) que responde sin criterio: miralo en “Desempeño de los panelistas”.', 'descriptiva',
+    { atributos: desc.claves, estructura: desc.estructura }), yogures, { porSesion: 4, reps: 2, nPan: 8, semilla: 2026 });
   const eADC = await datos.crearEstudio(cADC);
   { const r = azar(11), sesgo = {};
     await responder(datos, eADC, cADC.diseno, f => {
@@ -58,7 +58,7 @@ export async function sembrarDemo(datos) {
       return v;
     }); }
 
-  // ---- 2. Triangular: corcho natural vs tapón sintético, 24 panelistas (15 aciertan)
+  // ---- 2. Triangular (el ejemplo de vino): corcho natural vs tapón sintético, 24 panelistas (15 aciertan)
   const pares = [{ a: 'Malbec con corcho natural', b: 'Malbec con tapón sintético' }];
   const dT = generarDisenoTriangular({ pares, nPanelistas: 24, semilla: 77 });
   const eT = await datos.crearEstudio({ ...base('Corcho natural vs. tapón sintético (ejemplo)', leyenda, 'triangular', { triangular: { pares: 1, comentario: true } }),
@@ -75,26 +75,26 @@ export async function sembrarDemo(datos) {
       await datos.guardarRespuesta(eT, { Sesion: 'S1', Valuador: V, Orden: 1, CodigoProducto: elegida.CodigoProducto, valores });
     } }
 
-  // ---- 3. CATA de consumidores con Torrontés, 30 consumidores, con aceptabilidad
-  const torrontes = ['Torrontés Cafayate', 'Torrontés Valle de Uco', 'Torrontés Chilecito'];
-  const terminos = ['Floral', 'Durazno', 'Cítrico', 'Miel', 'Herbal', 'Ácido', 'Dulce', 'Amargo', 'Equilibrado', 'Persistente'];
-  const pCata = { 'Torrontés Cafayate': [0.85, 0.7, 0.4, 0.3, 0.15, 0.3, 0.35, 0.15, 0.65, 0.6], 'Torrontés Valle de Uco': [0.6, 0.35, 0.75, 0.1, 0.4, 0.65, 0.1, 0.2, 0.45, 0.4],
-    'Torrontés Chilecito': [0.7, 0.55, 0.2, 0.6, 0.1, 0.15, 0.65, 0.4, 0.3, 0.35] };
-  const cC = conDiseno(base('Consumidores: Torrontés del norte y de Mendoza (ejemplo)', leyenda, 'cata', { atributos: terminos, cata: { gusto: true, ideal: false } }),
-    torrontes, { porSesion: 3, nPan: 30, semilla: 31 });
+  // ---- 3. CATA de consumidores con jugos de naranja, 30 consumidores, con aceptabilidad
+  const jugos = ['Jugo exprimido', 'Jugo de caja', 'Jugo en polvo'];
+  const terminos = ['Natural', 'Cítrico', 'Dulce', 'Ácido', 'Amargo', 'Artificial', 'Refrescante', 'Aguado', 'Con pulpa', 'Aroma intenso'];
+  const pCata = { 'Jugo exprimido': [0.85, 0.75, 0.35, 0.5, 0.3, 0.05, 0.7, 0.1, 0.7, 0.6], 'Jugo de caja': [0.35, 0.5, 0.55, 0.35, 0.1, 0.35, 0.5, 0.3, 0.15, 0.3],
+    'Jugo en polvo': [0.05, 0.4, 0.8, 0.2, 0.05, 0.85, 0.35, 0.45, 0.02, 0.4] };
+  const cC = conDiseno(base('Consumidores: jugos de naranja (ejemplo)', leyenda, 'cata', { atributos: terminos, cata: { gusto: true, ideal: false } }),
+    jugos, { porSesion: 3, nPan: 30, semilla: 31 });
   const eC = await datos.crearEstudio(cC);
   { const r = azar(23); await responder(datos, eC, cC.diseno, f => {
-      const v = {}; let g = 5.5;
+      const v = {}; let g = 5.3;
       terminos.forEach((t, i) => { v[t] = r() < pCata[f.NombreProducto][i] ? 1 : 0; });
-      g += v.Floral * 0.8 + v.Equilibrado * 1.2 + v.Durazno * 0.5 - v.Amargo * 1.4 - v.Herbal * 0.6 + (r() - 0.5) * 2.4;
+      g += v.Natural * 1.2 + v.Refrescante * 0.9 + v['Con pulpa'] * 0.3 - v.Artificial * 1.3 - v.Aguado * 1.1 - v.Amargo * 0.7 + (r() - 0.5) * 2.4;
       v[GUSTO] = Math.round(entre(g, 1, 9)); return v;
     }); }
 
-  // ---- 4. Aceptabilidad con JAR: rosados, 40 consumidores (al rosado dulce le sobra dulzor)
-  const rosados = ['Rosado de Malbec', 'Rosado de Pinot Noir', 'Rosado dulce de Bonarda'];
-  const jarAttrs = ['Dulzor', 'Acidez', 'Intensidad aromática'];
-  const pJar = { 'Rosado de Malbec': [3, 3, 2.7], 'Rosado de Pinot Noir': [2.6, 3.6, 3], 'Rosado dulce de Bonarda': [4.1, 2.4, 3.1] };
-  const cJ = conDiseno(base('Rosados: ¿justo como me gusta? (ejemplo)', leyenda, 'jar', { atributos: jarAttrs, escala: 5 }), rosados, { porSesion: 3, nPan: 40, semilla: 53 });
+  // ---- 4. Aceptabilidad con JAR: mermeladas de durazno, 40 consumidores (a la light le falta dulzor; a la casera le sobra)
+  const mermeladas = ['Mermelada clásica', 'Mermelada light', 'Mermelada casera'];
+  const jarAttrs = ['Dulzor', 'Acidez', 'Consistencia'];
+  const pJar = { 'Mermelada clásica': [3.1, 3, 3], 'Mermelada light': [2.1, 3.5, 2.5], 'Mermelada casera': [4, 2.6, 3.4] };
+  const cJ = conDiseno(base('Mermeladas: ¿justo como me gusta? (ejemplo)', leyenda, 'jar', { atributos: jarAttrs, escala: 5 }), mermeladas, { porSesion: 3, nPan: 40, semilla: 53 });
   const eJ = await datos.crearEstudio(cJ);
   { const r = azar(41); await responder(datos, eJ, cJ.diseno, f => {
       const v = {}; let g = 7.2;
@@ -102,13 +102,13 @@ export async function sembrarDemo(datos) {
       v[GUSTO] = Math.round(entre(g + (r() - 0.5) * 2, 1, 9)); return v;
     }); }
 
-  // ---- 5. TDS: tres Cabernet, 12 panelistas
-  const cabernets = ['Cabernet joven', 'Cabernet con 12 meses de barrica', 'Cabernet de altura'];
-  const tdsAttrs = ['Frutado', 'Ácido', 'Dulce', 'Amargo', 'Astringente', 'Madera'];
-  const secuencias = { 'Cabernet joven': ['Frutado', 'Ácido', 'Frutado', 'Astringente'], 'Cabernet con 12 meses de barrica': ['Dulce', 'Madera', 'Astringente', 'Madera', 'Amargo'],
-    'Cabernet de altura': ['Ácido', 'Frutado', 'Astringente', 'Amargo'] };
-  const cTDS = conDiseno(base('Cabernet: la sensación dominante en boca (ejemplo)', leyenda, 'tds', { atributos: tdsAttrs, temporal: { duracion: 60, fin: 'libre' } }),
-    cabernets, { porSesion: 3, nPan: 12, semilla: 67 });
+  // ---- 5. TDS: tres chocolates, 12 panelistas
+  const chocolates = ['Chocolate con leche', 'Chocolate 70 % cacao', 'Chocolate 85 % cacao'];
+  const tdsAttrs = ['Dulce', 'Cacao', 'Amargo', 'Ácido', 'Frutado', 'Cremoso'];
+  const secuencias = { 'Chocolate con leche': ['Dulce', 'Cremoso', 'Dulce', 'Cacao'], 'Chocolate 70 % cacao': ['Cacao', 'Frutado', 'Ácido', 'Amargo'],
+    'Chocolate 85 % cacao': ['Amargo', 'Cacao', 'Amargo', 'Ácido', 'Amargo'] };
+  const cTDS = conDiseno(base('Chocolates: la sensación dominante (ejemplo)', leyenda, 'tds', { atributos: tdsAttrs, temporal: { duracion: 60, fin: 'libre' } }),
+    chocolates, { porSesion: 3, nPan: 12, semilla: 67 });
   const eTDS = await datos.crearEstudio(cTDS);
   { const r = azar(19); await responder(datos, eTDS, cTDS.diseno, f => {
       const sec = [...secuencias[f.NombreProducto]];
@@ -121,7 +121,7 @@ export async function sembrarDemo(datos) {
   // ---- fichero de panelistas de ejemplo, vinculado al ADC
   const nombres = ['Lucía Fernández', 'Martín Gómez', 'Sofía Herrera', 'Diego Morales', 'Valentina Ruiz', 'Joaquín Pérez', 'Camila Sosa', 'Tomás Aguirre'];
   for (const [i, nombre] of nombres.entries()) {
-    const pid = await datos.guardarPersona({ nombre, grupo: 'Entrenado', notas: i === 6 ? 'Ejemplo: responde sin criterio en el ADC de Malbec.' : '' });
+    const pid = await datos.guardarPersona({ nombre, grupo: 'Entrenado', notas: i === 6 ? 'Ejemplo: responde sin criterio en el ADC de yogures.' : '' });
     await datos.asignarPersona(eADC, 'V' + (i + 1), pid, null);
   }
 

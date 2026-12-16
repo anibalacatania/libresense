@@ -441,7 +441,7 @@ function PanelApp() {
               {conIdeal && !idealHecho && misSesiones.length > 0 && misSesiones.every(s => respondidas(s.Sesion).size >= s.filas.length) && (
                 <button onClick={() => { const s = misSesiones[misSesiones.length - 1]; setSesion(s); setFilas(s.filas); setValores(Object.fromEntries(atributos.map(a => [a, 0]))); setVista('ideal'); }}
                   className="w-full text-left rounded-xl p-4 border-2 bg-sky-50 border-sky-300 hover:border-sky-500">
-                  <p className="font-bold text-lg text-gray-800">Falta una pregunta: tu vino ideal</p>
+                  <p className="font-bold text-lg text-gray-800">Falta una pregunta: tu producto ideal</p>
                   <p className="text-sm text-sky-700">Tocá para responderla →</p>
                 </button>)}
             </div>}
@@ -490,8 +490,8 @@ function PanelApp() {
       <div className="min-h-screen py-6 px-4">
         <div className="max-w-4xl mx-auto">
           <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-5 mb-5 border border-white/20">
-            <h2 className="text-2xl font-bold text-white">Tu vino ideal</h2>
-            <p className="text-purple-100 mt-1">Última pregunta, {nombre || valuador}: imaginá el vino de este tipo que más te gustaría tomar. Marcá todos los términos que lo describirían.</p>
+            <h2 className="text-2xl font-bold text-white">Tu producto ideal</h2>
+            <p className="text-purple-100 mt-1">Última pregunta, {nombre || valuador}: imaginá el producto de este tipo que más te gustaría probar. Marcá todos los términos que lo describirían.</p>
             <div className="mt-1"><EstadoNube pendientes={pendientes} oscuro /></div>
           </div>
           <AvisoCerrado/>
@@ -656,7 +656,7 @@ function PanelApp() {
 function EvaluacionTriangular({ copas, valores, cambiar, faltan = [], comentario = true }) {
   return (
     <div className="text-white" data-triada>
-      <p className="text-lg font-bold mb-1">Dos de estas copas son iguales y una es distinta.</p>
+      <p className="text-lg font-bold mb-1">Dos de estas muestras son iguales y una es distinta.</p>
       <p className="text-purple-200 text-sm mb-4">Probalas en este orden, de izquierda a derecha. Podés volver a probarlas. Tocá la que te parece <b>distinta</b>: si no estás seguro, elegí igual la que más te parezca.</p>
       <div className={`grid grid-cols-3 gap-3 rounded-xl ${faltan.includes('elegida') ? 'ring-2 ring-red-400 p-1' : ''}`}>
         {copas.map((c, i) => {
@@ -665,7 +665,7 @@ function EvaluacionTriangular({ copas, valores, cambiar, faltan = [], comentario
             <button key={c} type="button" onClick={() => cambiar('elegida', c)} aria-pressed={sel} data-copa={c}
               className={`rounded-2xl py-6 flex flex-col items-center gap-2 border-4 transition ${sel ? 'bg-yellow-400 border-yellow-200 text-gray-900 scale-105 shadow-2xl' : 'bg-white/10 border-white/20 hover:bg-white/20'}`}>
               <span className="w-12 h-12"><Wine/></span>
-              <span className="text-xs opacity-80">{i + 1}ª copa</span>
+              <span className="text-xs opacity-80">{i + 1}ª muestra</span>
               <span className="text-3xl font-black">{c}</span>
               {sel && <span className="text-xs font-bold">LA DISTINTA</span>}
             </button>);
@@ -958,7 +958,7 @@ function EvaluacionCata({ bloques, valores, cambiar, gusto, faltan, ideal = fals
         </div>
       )}
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-        <h3 className="text-xl font-bold text-white">{ideal ? '¿Cómo sería tu vino ideal?' : '¿Qué términos describen esta muestra?'}</h3>
+        <h3 className="text-xl font-bold text-white">{ideal ? '¿Cómo sería tu producto ideal?' : '¿Qué términos describen esta muestra?'}</h3>
         <span className="text-purple-200 text-sm">{marcados} marcado{marcados === 1 ? '' : 's'}</span>
       </div>
       <p className="text-purple-100 text-sm mb-4">Marcá <b>todos</b> los que correspondan (podés marcar varios o ninguno).</p>
@@ -1067,7 +1067,7 @@ function TableroOrden({ muestras, grupos, setGrupos, izq, der }) {
       {/* bandeja: copas sin ubicar */}
       <div ref={bandeja} onClick={() => tocar({ tipo: 'bandeja' })} data-zona="bandeja"
         className={`rounded-2xl border-2 border-dashed p-3 mb-4 min-h-[4.5rem] ${d && d.tipo === 'bandeja' ? 'border-pink-400 bg-pink-500/10' : 'border-white/30'}`}>
-        <p className="text-xs text-purple-200 mb-2">{sueltas.length ? 'Copas sin ubicar — arrastralas a la línea' : 'Todas las copas están ubicadas ✓'}</p>
+        <p className="text-xs text-purple-200 mb-2">{sueltas.length ? 'Muestras sin ubicar — arrastralas a la línea' : 'Todas las muestras están ubicadas ✓'}</p>
         <div className="flex flex-wrap gap-2">{sueltas.map(m => copa(m.Orden))}</div>
       </div>
 
@@ -1085,7 +1085,7 @@ function TableroOrden({ muestras, grupos, setGrupos, izq, der }) {
               {sel != null && <button onClick={() => tocar({ tipo: 'insertar', k: i + 1 })} className="self-stretch px-2 rounded-lg border-2 border-dashed border-pink-400 text-pink-300 font-bold" data-insertar={i + 1}>＋</button>}
             </React.Fragment>
           ))}
-          {!grupos.length && <p className="m-auto text-purple-200/70 text-sm text-center px-4">Arrastrá acá las copas: a la izquierda la que menos tiene, a la derecha la que más.<br/>Si dos son iguales, poné una encima de la otra.</p>}
+          {!grupos.length && <p className="m-auto text-purple-200/70 text-sm text-center px-4">Arrastrá acá las muestras: a la izquierda la que menos tiene, a la derecha la que más.<br/>Si dos son iguales, poné una encima de la otra.</p>}
           {d && d.tipo === 'insertar' && <div className="absolute top-2 bottom-2 w-1 rounded bg-pink-400 shadow-[0_0_12px_rgba(244,114,182,0.9)]" style={{ left: d.barra - 2 }} />}
         </div>
         <div className="flex items-center gap-2 mt-2 text-sm font-bold">
@@ -1095,7 +1095,7 @@ function TableroOrden({ muestras, grupos, setGrupos, izq, der }) {
         </div>
       </div>
 
-      {sel != null && <p className="text-xs text-pink-200 mt-2">Copa {porOrden[sel].CodigoProducto} elegida: tocá una columna para apilarla (empate), un ＋ para ponerla en un lugar nuevo, o la bandeja para sacarla.</p>}
+      {sel != null && <p className="text-xs text-pink-200 mt-2">Muestra {porOrden[sel].CodigoProducto} elegida: tocá una columna para apilarla (empate), un ＋ para ponerla en un lugar nuevo, o la bandeja para sacarla.</p>}
 
       {drag && (
         <div className="fixed z-50 pointer-events-none rounded-xl flex items-center justify-center font-black text-2xl shadow-2xl bg-gradient-to-br from-yellow-300 to-orange-500 text-gray-900 border-2 border-white"
@@ -1168,14 +1168,14 @@ function SesionFlash({ eid, estudio, valuador, rein = 0, quien = `Panelista ${va
       <div className="flex items-center justify-between mb-3">
         <div>
           <h2 className="text-xl font-bold text-white">{quien} · Sesión {sesion.Sesion.replace(/^S/, '')}</h2>
-          <p className="text-purple-200">Perfil Flash · {muestras.length} copas</p>
+          <p className="text-purple-200">Perfil Flash · {muestras.length} muestras</p>
           <div className="mt-1"><EstadoNube pendientes={pendientes} oscuro /></div>
         </div>
         <button onClick={salir} className="text-sm text-purple-200 hover:text-white underline">Pausa / salir (queda guardado)</button>
       </div>
       {cerrado && <p className="text-sm bg-red-50 text-red-700 p-3 rounded-lg mb-3">Este estudio fue cerrado por el administrador: las respuestas nuevas no se pueden guardar.</p>}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-purple-100 text-sm mr-1">Tus copas:</span>
+        <span className="text-purple-100 text-sm mr-1">Tus muestras:</span>
         {muestras.map(m => <span key={m.Orden} className="bg-gradient-to-br from-yellow-300 to-orange-500 text-gray-900 font-black text-lg w-9 h-9 flex items-center justify-center rounded-lg shadow">{m.CodigoProducto}</span>)}
       </div>
     </div>
@@ -1189,7 +1189,7 @@ function SesionFlash({ eid, estudio, valuador, rein = 0, quien = `Panelista ${va
         <div className={caja}>
           <h3 className="text-xl font-bold text-white mb-2">1. Tus descriptores</h3>
           <div className="text-purple-100 text-sm space-y-2 mb-4">
-            <p>Mirá, oledé y probá <b>todas las copas</b>, comparándolas entre sí (podés volver a probar cuantas veces quieras).
+            <p>Mirá, oledé y probá <b>todas las muestras</b>, comparándolas entre sí (podés volver a probar cuantas veces quieras).
               Anotá los descriptores que te sirven para <b>diferenciarlas</b>: color, aroma, sabor, sensaciones en boca…</p>
             <p>Usá tus propias palabras. <b>Nada de gustos</b> (“rico”, “feo”): solo características. Concentrate en las diferencias
               que percibís; no hace falta una lista larga. Podés agregar más descriptores después, mientras ordenás.</p>
@@ -1283,7 +1283,7 @@ function SesionFlash({ eid, estudio, valuador, rein = 0, quien = `Panelista ${va
   const grupos = gruposDe(at.n);
   const todosIguales = completo(at.n) && grupos.length === 1;
   const siguiente = () => {
-    if (!completo(at.n)) { setAviso('Falta ubicar alguna copa en la línea.'); return; }
+    if (!completo(at.n)) { setAviso('Falta ubicar alguna muestra en la línea.'); return; }
     setAviso('');
     if (i + 1 < nombres.length) upd({ i: i + 1 }); else upd({ paso: 'revisar' });
     window.scrollTo(0, 0);
@@ -1302,7 +1302,7 @@ function SesionFlash({ eid, estudio, valuador, rein = 0, quien = `Panelista ${va
         </p>
         <TableroOrden muestras={muestras} grupos={grupos} izq={at.izq} der={at.der}
           setGrupos={g => { setAviso(''); upd(prev => ({ orden: { ...prev.orden, [at.n]: g } })); }} />
-        {todosIguales && <p className="text-xs text-amber-300 mt-3">Pusiste todas las copas iguales: este descriptor no las diferencia. Si es así, podés quitarlo de tu lista.</p>}
+        {todosIguales && <p className="text-xs text-amber-300 mt-3">Pusiste todas las muestras iguales: este descriptor no las diferencia. Si es así, podés quitarlo de tu lista.</p>}
         <p className="text-xs text-purple-300 mt-3">Si te cansás, hacé una pausa entre descriptores: tu avance queda guardado en este dispositivo.</p>
       </div>
       {aviso && <p className="mb-3 bg-red-500/90 text-white font-semibold p-3 rounded-xl text-center">{aviso}</p>}
@@ -1736,7 +1736,7 @@ function SesionSorting({ eid, estudio, valuador, rein = 0, quien = `Panelista ${
         <p className="text-purple-100 text-sm mb-3">
           Juntá en un mismo grupo las muestras que te parecen <b>parecidas</b>. El criterio lo decidís vos y podés hacer
           {' '}<b>tantos grupos como quieras</b>, con la cantidad de muestras que quieras (un grupo puede tener una sola).
-          {' '}Solo dos reglas: no todas en un mismo grupo y no cada una sola. Arrastrá las copas, o tocá una copa y después el grupo.
+          {' '}Solo dos reglas: no todas en un mismo grupo y no cada una sola. Arrastrá las muestras, o tocá una muestra y después el grupo.
         </p>
         <div data-destino="bandeja" onClick={() => tocarZona('bandeja')}
           className={`rounded-2xl border-2 border-dashed p-3 mb-4 min-h-[5rem] ${drag && drag.sobre === 'bandeja' ? 'border-pink-400 bg-pink-500/10' : 'border-white/30'}`}>
@@ -1752,10 +1752,10 @@ function SesionSorting({ eid, estudio, valuador, rein = 0, quien = `Panelista ${
             </div>))}
           <div data-destino="nuevo" onClick={() => tocarZona('nuevo')}
             className={`rounded-2xl p-3 min-h-[7rem] border-2 border-dashed flex items-center justify-center text-center ${drag && drag.sobre === 'nuevo' ? 'border-pink-400 bg-pink-500/20 text-white' : sel != null ? 'border-pink-300 text-pink-100' : 'border-white/30 text-purple-200'}`}>
-            <span className="font-semibold">+ Nuevo grupo<br/><span className="text-xs font-normal">{sel != null ? 'tocá acá para empezar un grupo con la copa elegida' : 'soltá una copa acá'}</span></span>
+            <span className="font-semibold">+ Nuevo grupo<br/><span className="text-xs font-normal">{sel != null ? 'tocá acá para empezar un grupo con la muestra elegida' : 'soltá una muestra acá'}</span></span>
           </div>
         </div>
-        {sel != null && <p className="text-xs text-pink-200 mt-2">Copa {porOrden[sel].CodigoProducto} elegida: tocá un grupo, “Nuevo grupo”, o la zona de arriba para sacarla.</p>}
+        {sel != null && <p className="text-xs text-pink-200 mt-2">Muestra {porOrden[sel].CodigoProducto} elegida: tocá un grupo, “Nuevo grupo”, o la zona de arriba para sacarla.</p>}
       </div>
       {aviso && <p className="mb-3 bg-red-500/90 text-white font-semibold p-3 rounded-xl text-center">{aviso}</p>}
       <button onClick={listo} className={btnP}>{conPalabras ? 'Listo, describir los grupos →' : 'Revisar y enviar →'}</button>
@@ -2201,14 +2201,14 @@ function formDesde(est, priv) {
   const tareas = (est.napping && est.napping.tareas) || [];
   const parcial = tareas.length > 0 && !(tareas.length === 1 && tareas[0] === 'Global');
   const fila1 = priv.filas[0];
-  const prefijo = P.prefijo || (est.ordenFijo && est.tecnica !== 'napping' && fila1 ? String(fila1.CodigoProducto).replace(/\s*\d+$/, '') : 'Vino');
+  const prefijo = P.prefijo || (est.ordenFijo && est.tecnica !== 'napping' && fila1 ? String(fila1.CodigoProducto).replace(/\s*\d+$/, '') : 'Muestra');
   return {
     nombre: est.nombre, descripcion: est.descripcion || '', cuestionario: est.cuestionario || null, vinosTxt: vinos.join('\n'), porSesion: P.porSesion ?? 8, reps: P.reps ?? (est.sesiones || []).length ?? 1,
     nPan: P.nPanelistas ?? (est.panelistas || []).length, parejo: !!P.parejo, repetirCodigos: !!P.repetirCodigos, conNombre: !!est.conNombre, sesionesEnOrden: !!est.sesionesEnOrden, semilla: P.semilla ?? 1, atrTxt, tecnica: est.tecnica || 'descriptiva',
     escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugTxt: (est.sugerencias || []).join('\n'), dupTxt: (P.duplicados || []).join('\n'),
     hoja: (est.napping && est.napping.hoja) || 'rect', parcial, focosTxt: parcial ? tareas.join('\n') : 'Aspecto\nAroma\nBoca',
     palabras: (est.napping && est.napping.palabras) || (est.sorting && est.sorting.palabras) || 'opcional',
-    gusto: est.cata ? est.cata.gusto !== false : true, conIdeal: !!(est.cata && est.cata.ideal), fijo: !!est.ordenFijo, prefijo: prefijo || 'Vino',
+    gusto: est.cata ? est.cata.gusto !== false : true, conIdeal: !!(est.cata && est.cata.ideal), fijo: !!est.ordenFijo, prefijo: prefijo || 'Muestra',
     durTemp: (est.temporal && est.temporal.duracion) || 60, finTemp: (est.temporal && est.temporal.fin) || (est.tecnica === 'tcata' ? 'fijo' : 'libre'),
   };
 }
@@ -2264,7 +2264,7 @@ function EditorCuestionario({ valor, cambiar }) {
           <div>
             <p className="font-semibold text-gray-700">Preguntas propias (opcional)</p>
             <p className="text-xs text-gray-500 mb-1">Una por línea. Para dar opciones, separalas con punto y coma; sin opciones, la respuesta es libre.</p>
-            <textarea className={inp + ' h-20 font-mono text-xs'} value={txt} placeholder={'¿Comprás vino en supermercado? ; Sí ; No\n¿Qué uva preferís?'}
+            <textarea className={inp + ' h-20 font-mono text-xs'} value={txt} placeholder={'¿Comprás yogur en el supermercado? ; Sí ; No\n¿Qué sabor preferís?'}
               onChange={e => { setTxt(e.target.value); cambiar(armar(sel, e.target.value, momento)); }} />
           </div>
           <div className="flex flex-wrap gap-4">
@@ -2294,20 +2294,20 @@ const CATALOGO_TECNICAS = [
     panel: 'Cualquiera, 10 a 30', muestras: 'De a una y después todas en la hoja', sale: 'Mapa de consenso (AFM)' },
   { k: 'concurso', t: 'Concurso de vinos (ficha OIV-UIOE)', d: 'Cada jurado puntúa cada muestra con la ficha de la OIV (sobre 100): vinos tranquilos, espumosos y de aguja, o bebidas espirituosas.',
     panel: 'Jurados de 5 a 7 miembros', muestras: 'De a una, mismo orden, número de servicio', sale: 'Nota final, medallas y límite del 30 %' },
-  { k: 'triangular', t: 'Prueba triangular (ISO 4120)', d: '¿Se nota la diferencia? Cada panelista recibe tres copas, dos iguales y una distinta, y tiene que encontrar la distinta.',
-    panel: 'De 24 a 30 o más (múltiplo de 6)', muestras: 'Tríadas: 3 copas con códigos', sale: 'Binomial, mínimo de aciertos, similitud' },
-  { k: 'duotrio', t: 'Prueba dúo-trío (ISO 10399)', d: 'Una copa de referencia y dos con códigos: el panelista marca cuál es igual a la referencia. Simple y rápida, buena con productos que el panel conoce.',
-    panel: '32 a 40 o más', muestras: 'Referencia + 2 copas con códigos', sale: 'Binomial (p₀ = 1/2), mínimo de aciertos, similitud' },
-  { k: 'tetrada', t: 'Prueba de tétrada', d: 'Cuatro copas, dos de cada muestra: el panelista forma los dos pares iguales. Detecta la misma diferencia que la triangular con menos panelistas.',
-    panel: 'De 18 a 30 (múltiplo de 6)', muestras: '4 copas con códigos', sale: 'Binomial (p₀ = 1/3), mínimo de aciertos, similitud' },
-  { k: 'igualdif', t: 'Prueba igual-diferente', d: 'Dos copas: ¿son iguales o distintas? Cada panelista recibe un par igual y uno distinto. Útil con muestras intensas o que cansan.',
-    panel: '30 o más (múltiplo de 4)', muestras: 'Pares de copas con códigos', sale: 'Prueba exacta de Fisher (distintas vs iguales)' },
+  { k: 'triangular', t: 'Prueba triangular (ISO 4120)', d: '¿Se nota la diferencia? Cada panelista recibe tres muestras, dos iguales y una distinta, y tiene que encontrar la distinta.',
+    panel: 'De 24 a 30 o más (múltiplo de 6)', muestras: 'Tríadas: 3 muestras con códigos', sale: 'Binomial, mínimo de aciertos, similitud' },
+  { k: 'duotrio', t: 'Prueba dúo-trío (ISO 10399)', d: 'Una muestra de referencia y dos con códigos: el panelista marca cuál es igual a la referencia. Simple y rápida, buena con productos que el panel conoce.',
+    panel: '32 a 40 o más', muestras: 'Referencia + 2 muestras con códigos', sale: 'Binomial (p₀ = 1/2), mínimo de aciertos, similitud' },
+  { k: 'tetrada', t: 'Prueba de tétrada', d: 'Cuatro muestras, dos de cada muestra: el panelista forma los dos pares iguales. Detecta la misma diferencia que la triangular con menos panelistas.',
+    panel: 'De 18 a 30 (múltiplo de 6)', muestras: '4 muestras con códigos', sale: 'Binomial (p₀ = 1/3), mínimo de aciertos, similitud' },
+  { k: 'igualdif', t: 'Prueba igual-diferente', d: 'Dos muestras: ¿son iguales o distintas? Cada panelista recibe un par igual y uno distinto. Útil con muestras intensas o que cansan.',
+    panel: '30 o más (múltiplo de 4)', muestras: 'Pares de muestras con códigos', sale: 'Prueba exacta de Fisher (distintas vs iguales)' },
   { k: 'jar', t: 'Aceptabilidad con JAR', d: 'Consumidores: cuánto les gusta cada muestra (escala de 9 puntos) y, para cada característica, si le falta, está justa o le sobra. Con análisis de penalidades.',
     panel: 'Consumidores, 60 a 100 o más', muestras: 'De a una, orden de Williams', sale: 'Medias de agrado, distribución JAR, penalidades' },
   { k: 'tds', t: 'TDS (dominancia temporal de las sensaciones)', d: 'Mientras prueba la muestra, el panelista toca en cada momento la sensación dominante, con un cronómetro. Muestra cómo evoluciona la sensación en la boca.',
-    panel: 'Entrenado o semientrenado, 10 a 20 (también consumidores)', muestras: 'De a una, orden de Williams; hasta 10 atributos', sale: 'Curvas de dominancia con niveles de azar y significación, comparación entre vinos' },
+    panel: 'Entrenado o semientrenado, 10 a 20 (también consumidores)', muestras: 'De a una, orden de Williams; hasta 10 atributos', sale: 'Curvas de dominancia con niveles de azar y significación, comparación entre productos' },
   { k: 'tcata', t: 'TCATA (CATA temporal)', d: 'Mientras prueba la muestra, el panelista marca todo lo que percibe y lo desmarca cuando deja de percibirlo, con un cronómetro.',
-    panel: 'Consumidores o panel, 30 o más', muestras: 'De a una, orden de Williams', sale: 'Curvas de citación, comparación entre vinos (Fisher), tabla resumen' },
+    panel: 'Consumidores o panel, 30 o más', muestras: 'De a una, orden de Williams', sale: 'Curvas de citación, comparación entre productos (Fisher), tabla resumen' },
   { k: 'formulario', t: 'Cuestionario (como Google Forms)', d: 'Preguntas de opción múltiple, casillas, escalas, cuadrículas, texto, número o fecha, en una o varias páginas. Se responde con un link o un QR.',
     panel: 'Cualquiera, sin límite de respuestas', muestras: 'No hace falta', sale: 'Resumen con gráficos, respuestas individuales y planilla' },
 ];
@@ -2321,10 +2321,10 @@ const TRAZOS_TECNICA = {
   sorting: <><ellipse cx="7" cy="8" rx="4.5" ry="4"/><ellipse cx="17" cy="7" rx="4" ry="3.5"/><ellipse cx="12" cy="17.5" rx="5" ry="3.8"/><g fill="currentColor" stroke="none"><circle cx="5.6" cy="7.2" r="1.2"/><circle cx="8.4" cy="9" r="1.2"/><circle cx="16" cy="6.4" r="1.2"/><circle cx="18.2" cy="7.8" r="1.2"/><circle cx="9.8" cy="17.2" r="1.2"/><circle cx="12.6" cy="18.6" r="1.2"/><circle cx="14.6" cy="16.6" r="1.2"/></g></>,
   napping: <><rect x="2.5" y="4" width="19" height="16" rx="2"/><g fill="currentColor" stroke="none"><circle cx="7" cy="8.5" r="1.4"/><circle cx="9.5" cy="10.5" r="1.4"/><circle cx="16.5" cy="9" r="1.4"/><circle cx="14" cy="16" r="1.4"/><circle cx="6.5" cy="15.5" r="1.4"/></g></>,
   concurso: <><path d="M8 2.5l2.5 6M16 2.5l-2.5 6" /><circle cx="12" cy="14.5" r="6" fill="currentColor" fillOpacity=".2"/><path d="M12 11.3l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="currentColor" stroke="none"/></>,
-  triangular: <><path d="M12 6.5L5.5 17.5h13z" opacity=".35" strokeDasharray="2 2"/><path d="M9.5 2.5h5l-.6 4.2a1.9 1.9 0 01-3.8 0z"/><path d="M3 13.5h5l-.6 4.2a1.9 1.9 0 01-3.8 0z"/><path d="M16 13.5h5l-.6 4.2a1.9 1.9 0 01-3.8 0z" fill="currentColor" fillOpacity=".35"/><path d="M12 9v1.5M5.5 20v1.5M18.5 20v1.5"/></>,
-  duotrio: <><path d="M9.5 2.5h5l-.6 4.2a1.9 1.9 0 01-3.8 0z" fill="currentColor" fillOpacity=".35"/><path d="M12 9v1.5"/><path d="M3 13.5h5l-.6 4.2a1.9 1.9 0 01-3.8 0z" fill="currentColor" fillOpacity=".35"/><path d="M16 13.5h5l-.6 4.2a1.9 1.9 0 01-3.8 0z"/><path d="M5.5 20v1.5M18.5 20v1.5"/><path d="M10 9.5L6.5 12" strokeDasharray="1.5 1.5"/></>,
-  tetrada: <><path d="M3 4h5l-.6 4.2a1.9 1.9 0 01-3.8 0z" fill="currentColor" fillOpacity=".35"/><path d="M16 4h5l-.6 4.2a1.9 1.9 0 01-3.8 0z"/><path d="M3 14h5l-.6 4.2a1.9 1.9 0 01-3.8 0z"/><path d="M16 14h5l-.6 4.2a1.9 1.9 0 01-3.8 0z" fill="currentColor" fillOpacity=".35"/><path d="M5.5 10.5v1.5M18.5 10.5v1.5M5.5 20.5v1M18.5 20.5v1"/><path d="M8 6.5c4 0 4 10 8 10" strokeDasharray="1.5 1.5" opacity=".6"/></>,
-  igualdif: <><path d="M3.5 5h6l-.7 5a2.3 2.3 0 01-4.6 0z" fill="currentColor" fillOpacity=".3"/><path d="M14.5 5h6l-.7 5a2.3 2.3 0 01-4.6 0z"/><path d="M6.5 12.5v4M17.5 12.5v4"/><path d="M9.5 19.5h5M9.5 21.5h5" /><path d="M13 18.5l-2 4" /></>,
+  triangular: <><path d="M12 6.5L5.5 17.5h13z" opacity=".35" strokeDasharray="2 2"/><path d="M9.5 2.5h5l-.7 6h-3.6z"/><path d="M3 13.5h5l-.7 6h-3.6z"/><path d="M16 13.5h5l-.7 6h-3.6z" fill="currentColor" fillOpacity=".35"/></>,
+  duotrio: <><path d="M9.5 2.5h5l-.7 6h-3.6z" fill="currentColor" fillOpacity=".35"/><path d="M3 13.5h5l-.7 6h-3.6z" fill="currentColor" fillOpacity=".35"/><path d="M16 13.5h5l-.7 6h-3.6z"/><path d="M10 9.5L6.5 12" strokeDasharray="1.5 1.5"/></>,
+  tetrada: <><path d="M3 4h5l-.7 6h-3.6z" fill="currentColor" fillOpacity=".35"/><path d="M16 4h5l-.7 6h-3.6z"/><path d="M3 14h5l-.7 6h-3.6z"/><path d="M16 14h5l-.7 6h-3.6z" fill="currentColor" fillOpacity=".35"/><path d="M8 6.5c4 0 4 10 8 10" strokeDasharray="1.5 1.5" opacity=".6"/></>,
+  igualdif: <><path d="M3.5 4h6l-.9 8h-4.2z" fill="currentColor" fillOpacity=".3"/><path d="M14.5 4h6l-.9 8h-4.2z"/><path d="M9.5 19.5h5M9.5 21.5h5" /><path d="M13 18.5l-2 4" /></>,
   jar: <><path d="M3 12h18" opacity=".4"/><path d="M12 7v10" strokeWidth="2.4"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M4 9.5l-1.5 2.5L4 14.5M20 9.5l1.5 2.5-1.5 2.5"/><path d="M7 4.5c1.5-1.2 3.2-1.8 5-1.8s3.5.6 5 1.8" opacity=".6"/></>,
   tds: <><path d="M3 20.5h18M3 20.5V3.5" opacity=".45"/><path d="M5 17c2-1 3-9 5.5-9S13 15 15 15s3-6 5-6.5" strokeWidth="2"/><circle cx="10.5" cy="8" r="1.6" fill="currentColor"/><path d="M10.5 3v2" /></>,
   tcata: <><path d="M3 20.5h18M3 20.5V3.5" opacity=".45"/><rect x="6" y="5.5" width="8" height="3" rx="1" fill="currentColor" fillOpacity=".3"/><rect x="9" y="10.5" width="10" height="3" rx="1" fill="currentColor" fillOpacity=".3"/><rect x="5.5" y="15.5" width="6" height="3" rx="1" fill="currentColor" fillOpacity=".3"/></>,
@@ -2404,7 +2404,7 @@ function FormConcurso({ creado, cancelar, editar = null, base = null, cambiarTec
     if (!nombre.trim()) return setMsg({ t: 'error', m: 'Poné un nombre al concurso.' });
     if (vinos.length < 2) return setMsg({ t: 'error', m: 'Cargá al menos 2 muestras.' });
     const rep = vinos.filter((v, i) => vinos.indexOf(v) !== i);
-    if (rep.length) return setMsg({ t: 'error', m: 'Hay muestras repetidas: ' + [...new Set(rep)].join(', ') + '. Si son vinos distintos, agregales algo que las diferencie (bodega, cosecha…).' });
+    if (rep.length) return setMsg({ t: 'error', m: 'Hay muestras repetidas: ' + [...new Set(rep)].join(', ') + '. Si son productos distintos, agregales algo que las diferencie (marca, lote…).' });
     if (vinos.some(v => v.includes('|') || v.length > 120)) return setMsg({ t: 'error', m: 'Los nombres no pueden tener el carácter | ni más de 120 caracteres.' });
     if (vinos.length > 900) return setMsg({ t: 'error', m: 'Máximo 900 muestras (números de servicio de 3 cifras).' });
     if (!(Number(nJur) >= 1 && Number(nJur) <= 60)) return setMsg({ t: 'error', m: 'La cantidad de jurados tiene que estar entre 1 y 60.' });
@@ -2547,7 +2547,7 @@ function FormTriangular({ creado, cancelar, editar = null, base = null, cambiarT
     if (pares.some(p => (p.a + p.b).includes('|'))) return setMsg({ t: 'error', m: 'Los nombres no pueden tener el carácter |.' });
     const n = Number(nPan);
     if (!(n >= 2 && n <= 200)) return setMsg({ t: 'error', m: 'La cantidad de panelistas tiene que estar entre 2 y 200.' });
-    if (n * pares.length > 300) return setMsg({ t: 'error', m: 'Demasiadas copas para códigos de 3 cifras: panelistas × pares tiene que ser 300 o menos.' });
+    if (n * pares.length > 300) return setMsg({ t: 'error', m: 'Demasiadas muestras para códigos de 3 cifras: panelistas × pares tiene que ser 300 o menos.' });
     setPrev(generarDisenoTriangular({ pares, nPanelistas: n, semilla }));
   };
   const guardar = async () => {
@@ -2589,7 +2589,7 @@ function FormTriangular({ creado, cancelar, editar = null, base = null, cambiarT
           <Campo label="Descripción (opcional)" ayuda="La ven solo los administradores.">
             <textarea className={inp + ' h-16 text-sm'} value={descripcion} maxLength={2000} onChange={e => setDescripcion(e.target.value)} /></Campo>
           <Campo label={`Pares de muestras (${pares.length})`} ayuda="Un par por línea: las dos muestras a comparar, separadas por punto y coma. Cada par es una tríada para cada panelista.">
-            <textarea className={inp + ' h-28 font-mono text-sm'} value={paresTxt} onChange={e => setParesTxt(e.target.value)} placeholder={'Malbec testigo ; Malbec con levadura X\nMalbec testigo ; Malbec con levadura Y'} />
+            <textarea className={inp + ' h-28 font-mono text-sm'} value={paresTxt} onChange={e => setParesTxt(e.target.value)} placeholder={'Yogur testigo ; Yogur con menos azúcar\nYogur testigo ; Yogur con otro cultivo'} />
           </Campo>
           <Campo label="Panelistas" ayuda="Conviene un múltiplo de 6, para que los 6 órdenes de presentación salgan la misma cantidad de veces.">
             <input type="number" min="2" className={inp} value={nPan} onChange={e => setNPan(e.target.value)} /></Campo>
@@ -2603,7 +2603,7 @@ function FormTriangular({ creado, cancelar, editar = null, base = null, cambiarT
         <div className="lg:col-span-3 space-y-4">
           {prev ? (
             <div>
-              <p className="text-sm text-gray-700 mb-2"><b>{prev.pares.length}</b> par{prev.pares.length === 1 ? '' : 'es'} · <b>{nPan}</b> panelistas · <b>{prev.diseno.length}</b> copas con código</p>
+              <p className="text-sm text-gray-700 mb-2"><b>{prev.pares.length}</b> par{prev.pares.length === 1 ? '' : 'es'} · <b>{nPan}</b> panelistas · <b>{prev.diseno.length}</b> muestras con código</p>
               <div className="space-y-2" data-vista-previa>
                 {prev.pares.map((p, i) => (
                   <div key={i} className="border rounded-xl p-3 text-sm">
@@ -2611,15 +2611,15 @@ function FormTriangular({ creado, cancelar, editar = null, base = null, cambiarT
                     <p className="text-xs text-gray-500 mt-1">Órdenes de presentación: {['AAB', 'ABA', 'BAA', 'ABB', 'BAB', 'BBA'].map(o => `${o} ×${conteo[i][o] || 0}`).join(' · ')}</p>
                   </div>))}
               </div>
-              <p className="text-xs text-gray-500 mt-2">A = {prev.pares[0].a}; B = {prev.pares[0].b}. La planilla de servicio dice qué copa lleva cada código.</p>
+              <p className="text-xs text-gray-500 mt-2">A = {prev.pares[0].a}; B = {prev.pares[0].b}. La planilla de servicio dice qué muestra lleva cada código.</p>
               <button onClick={guardar} disabled={ocupado || (editar && (nResp == null || (nResp > 0 && !aceptaBorrar)))}
                 className={btn + ' w-full mt-3 bg-emerald-600 hover:bg-emerald-700 text-white py-3'}>{ocupado ? 'Guardando…' : editar ? 'Guardar los cambios' : 'Crear y publicar la prueba'}</button>
             </div>
           ) : (
             <div className="border-2 border-dashed rounded-xl p-5 text-sm text-gray-600 space-y-2">
               <p className="font-semibold text-gray-800">Cómo funciona</p>
-              <p>Cada panelista recibe, por cada par, <b>tres copas con códigos</b>: dos iguales y una distinta. Las prueba en el orden indicado y marca cuál es la distinta (aunque no esté seguro: es elección forzada).</p>
-              <p>Si los vinos no se diferencian, acierta por azar 1 de cada 3. El análisis calcula si hubo <b>más aciertos que los esperables por azar</b> (binomial, ISO 4120) y, si no los hubo, hasta qué punto se puede afirmar que son <b>similares</b>.</p>
+              <p>Cada panelista recibe, por cada par, <b>tres muestras con códigos</b>: dos iguales y una distinta. Las prueba en el orden indicado y marca cuál es la distinta (aunque no esté seguro: es elección forzada).</p>
+              <p>Si los productos no se diferencian, acierta por azar 1 de cada 3. El análisis calcula si hubo <b>más aciertos que los esperables por azar</b> (binomial, ISO 4120) y, si no los hubo, hasta qué punto se puede afirmar que son <b>similares</b>.</p>
             </div>)}
           <div className="rounded-xl bg-gray-50 border p-4 text-sm" data-calculadora>
             <p className="font-semibold text-gray-800 mb-2">¿Cuántos panelistas hacen falta?</p>
@@ -2668,7 +2668,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   const [gusto, setGusto] = useState(F.gusto ?? true);
   const [conIdeal, setConIdeal] = useState(F.conIdeal ?? false);
   const [fijo, setFijo] = useState(F.fijo ?? false);
-  const [prefijo, setPrefijo] = useState(F.prefijo ?? 'Vino');
+  const [prefijo, setPrefijo] = useState(F.prefijo ?? 'Muestra');
   const [durTemp, setDurTemp] = useState(F.durTemp ?? 60);
   const [finTemp, setFinTemp] = useState(F.finTemp ?? null);   // null = lo habitual de la técnica (TDS: lo termina el panelista; TCATA: duración fija)
   const [pideCodigo, setPideCodigo] = useState(false);          // por defecto no se pide código
@@ -2699,26 +2699,26 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   const dupMalos = duplicados.filter(d => !vinos.includes(d));
   const porSesionEf = esFlash ? Math.max(1, vinos.length) : esNap || esSort ? Math.max(1, vinos.length + duplicados.length) : Number(porSesion);
   const dup = vinos.filter((v, i) => vinos.indexOf(v) !== i);
-  const conFijo = fijo && (!juntas || esNap);   // orden fijo: "Vino 1, Vino 2…" (ADC, RATA, CATA) o letras A, B, C… (Napping)
+  const conFijo = fijo && (!juntas || esNap);   // orden fijo: "Muestra 1, Muestra 2…" (ADC, RATA, CATA) o letras A, B, C… (Napping)
   const nSesionesPrev = !juntas && vinos.length && Number(porSesion) > 0 ? tamaniosSesiones(vinos.length * Number(reps || 1), Number(porSesion), parejo).length : 0;
   const puedeRepetir = esRata && !conFijo && nSesionesPrev > 1;
   const conRepetir = puedeRepetir && repetirCodigos;
-  const pref = prefijo.replace(/[|]/g, '').replace(/\s+/g, ' ').trim() || 'Vino';
+  const pref = prefijo.replace(/[|]/g, '').replace(/\s+/g, ' ').trim() || 'Muestra';
 
   const generar = () => {
     setMsg(null);
     if (!nombre.trim()) return setMsg({ t: 'error', m: 'Poné un nombre al estudio.' });
-    if (vinos.length < 1) return setMsg({ t: 'error', m: 'Pegá al menos un vino.' });
-    if (dup.length) return setMsg({ t: 'error', m: 'Hay vinos repetidos: ' + [...new Set(dup)].join(', ') });
-    if (vinos.some(v => v.includes('|'))) return setMsg({ t: 'error', m: 'Los nombres de vinos no pueden tener el carácter |' });
+    if (vinos.length < 1) return setMsg({ t: 'error', m: 'Pegá al menos un producto.' });
+    if (dup.length) return setMsg({ t: 'error', m: 'Hay productos repetidos: ' + [...new Set(dup)].join(', ') });
+    if (vinos.some(v => v.includes('|'))) return setMsg({ t: 'error', m: 'Los nombres de productos no pueden tener el carácter |' });
     if (!juntas && !atributos.length) return setMsg({ t: 'error', m: 'Agregá al menos un descriptor.' });
     if (esNap && vinos.length + duplicados.length < 4) return setMsg({ t: 'error', m: 'El Napping necesita al menos 4 muestras para ocupar las dos dimensiones de la hoja.' });
     if (esSort && vinos.length + duplicados.length < 4) return setMsg({ t: 'error', m: 'El Sorting necesita al menos 4 muestras (lo habitual: de 6 a 20).' });
-    if ((esNap || esSort) && dupMalos.length) return setMsg({ t: 'error', m: 'Estos duplicados no están en la lista de vinos: ' + dupMalos.join(', ') });
+    if ((esNap || esSort) && dupMalos.length) return setMsg({ t: 'error', m: 'Estos duplicados no están en la lista de productos: ' + dupMalos.join(', ') });
     if (esNap && parcial && !focos.length) return setMsg({ t: 'error', m: 'Escribí al menos un foco para el Napping parcial (ej. Aroma).' });
     if (esFlash && vinos.length < 3) return setMsg({ t: 'error', m: 'El Perfil Flash necesita al menos 3 muestras para ordenar.' });
-    if (esFlash && vinos.length + duplicados.length > 26) return setMsg({ t: 'error', m: 'En Perfil Flash las copas se codifican con letras: máximo 26 (A–Z), duplicados incluidos.' });
-    if (esFlash && dupMalos.length) return setMsg({ t: 'error', m: 'Estos duplicados no están en la lista de vinos: ' + dupMalos.join(', ') });
+    if (esFlash && vinos.length + duplicados.length > 26) return setMsg({ t: 'error', m: 'En Perfil Flash las muestras se codifican con letras: máximo 26 (A–Z), duplicados incluidos.' });
+    if (esFlash && dupMalos.length) return setMsg({ t: 'error', m: 'Estos duplicados no están en la lista de productos: ' + dupMalos.join(', ') });
     if (!juntas && desc.dup.length) return setMsg({ t: 'error', m: 'Hay descriptores repetidos en el mismo grupo: ' + desc.dup.join(', ') });
     if (!juntas && desc.malos.length) return setMsg({ t: 'error', m: 'Descriptores con el carácter | o demasiado largos: ' + desc.malos.join(', ') });
     if (esCata && atributos.some(a => a.toLowerCase() === GUSTO.toLowerCase())) return setMsg({ t: 'error', m: `“${GUSTO}” está reservado para la escala de agrado: usá otro nombre de término.` });
@@ -2726,10 +2726,10 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
     if (esTemp && atributos.length > 20) return setMsg({ t: 'error', m: `En ${TECNICAS[tecnica].corto} los atributos tienen que entrar en una pantalla: máximo 20 (lo habitual es de 6 a 10).` });
     if (esTemp && !(Number(durTemp) >= 10 && Number(durTemp) <= 600)) return setMsg({ t: 'error', m: 'La duración tiene que estar entre 10 y 600 segundos.' });
     if (atributos.length > 300) return setMsg({ t: 'error', m: 'Máximo 300 descriptores por estudio.' });
-    if (!juntas && Number(porSesion) > vinos.length) return setMsg({ t: 'error', m: `No puede haber más vinos por sesión (${porSesion}) que vinos distintos (${vinos.length}): un vino no se repite dentro de una sesión.` });
+    if (!juntas && Number(porSesion) > vinos.length) return setMsg({ t: 'error', m: `No puede haber más productos por sesión (${porSesion}) que productos distintos (${vinos.length}): un producto no se repite dentro de una sesión.` });
     if (conFijo && esNap && vinos.length + duplicados.length > 26) return setMsg({ t: 'error', m: 'Con letras hay un máximo de 26 muestras (A–Z), duplicados incluidos.' });
     if (conFijo && !esNap && `${pref} ${vinos.length}`.length > 10) return setMsg({ t: 'error', m: `El nombre de las muestras es demasiado largo: “${pref} ${vinos.length}” (máximo 10 caracteres). Usá un prefijo más corto.` });
-    if (vinos.length * reps > 900) return setMsg({ t: 'error', m: 'Demasiadas muestras para códigos de 3 dígitos (máx. 900 vinos × repeticiones).' });
+    if (vinos.length * reps > 900) return setMsg({ t: 'error', m: 'Demasiadas muestras para códigos de 3 dígitos (máx. 900 productos × repeticiones).' });
     setPrev(esFlash
       ? generarDisenoFlash({ vinos, reps: Number(reps), duplicados, nPanelistas: Number(nPan), semilla: Number(semilla) })
       : esNap && conFijo
@@ -2798,11 +2798,11 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
         <h2 className="text-xl font-bold text-gray-800">{editar ? `Editar estudio: ${editar.est.nombre}` : base ? `Duplicar estudio: ${base.est.nombre}` : 'Nuevo estudio'}</h2>
         <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">Cancelar</button>
       </div>
-      {base && <p className="mb-4 rounded-lg bg-sky-50 text-sky-900 text-sm p-3">Es una copia de <b>{base.est.nombre}</b> con los mismos vinos, descriptores y opciones, <b>sin respuestas</b>.
+      {base && <p className="mb-4 rounded-lg bg-sky-50 text-sky-900 text-sm p-3">Es una copia de <b>{base.est.nombre}</b> con los mismos productos, descriptores y opciones, <b>sin respuestas</b>.
         Cambiá el nombre y lo que haga falta, tocá “Generar vista previa” y después “Crear y publicar”. Queda como un estudio aparte, con su propio link y QR; el original no se toca.</p>}
       {editar && (nResp > 0
         ? <div className="mb-4 rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 space-y-2">
-            <p>⚠️ Este estudio ya tiene <b>{nResp}</b> respuesta{nResp === 1 ? '' : 's'}. Si cambiás vinos, descriptores o el diseño, esas respuestas dejan de coincidir,
+            <p>⚠️ Este estudio ya tiene <b>{nResp}</b> respuesta{nResp === 1 ? '' : 's'}. Si cambiás productos, descriptores o el diseño, esas respuestas dejan de coincidir,
               así que <b>para guardar los cambios hay que borrarlas</b> (no se puede deshacer: si las necesitás, descargalas antes en Resultados).
               Para cambiar solo el nombre o la descripción, usá Configuración: no borra nada.</p>
             <label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={aceptaBorrar} onChange={e => setAceptaBorrar(e.target.checked)} className="w-4 h-4" />
@@ -2825,20 +2825,20 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
             <p className="text-xs text-gray-500 mt-1">{(CATALOGO_TECNICAS.find(x => x.k === tecnica) || CATALOGO_TECNICAS[0]).d}</p>
           </div>
           <Campo label="Nombre del estudio">
-            <input className={inp} value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Ej: Malbec 2026" />
+            <input className={inp} value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Ej: Yogures bebibles 2026" />
           </Campo>
           <Campo label="Descripción (opcional)" ayuda="De qué se trata: objetivo, tratamientos, quién evalúa… La ven solo los administradores, no los panelistas.">
             <textarea className={inp + ' h-20 text-sm'} value={descripcion} maxLength={2000} onChange={e => setDescripcion(e.target.value)}
-              placeholder="Ej: Efecto del tiempo en barrica (0, 6 y 12 meses) sobre Malbec de Luján de Cuyo. Panel entrenado de la facultad." />
+              placeholder="Ej: Efecto de reducir el azúcar (0, 15 y 30 %) en un yogur bebible. Panel entrenado de la facultad." />
           </Campo>
-          <Campo label={`Vinos (${vinos.length})`} ayuda="Uno por línea. Podés pegar una columna desde Excel.">
+          <Campo label={`Productos (${vinos.length})`} ayuda="Uno por línea. Podés pegar una columna desde Excel.">
             <textarea className={inp + ' h-40 font-mono text-sm'} value={vinosTxt} onChange={e => setVinosTxt(e.target.value)} placeholder={'T1R1\nT1R2\nT2R1\n…'} />
           </Campo>
           <div className="grid grid-cols-3 gap-3">
             <Campo label={juntas ? 'Repeticiones (= sesiones)' : 'Repeticiones'}><input type="number" min="1" className={inp} value={reps} onChange={e => setReps(e.target.value)} /></Campo>
             {juntas
               ? <Campo label="Muestras por sesión"><input disabled className={inp + ' bg-gray-100'} value={(vinos.length + duplicados.length) || '—'} /></Campo>
-              : <Campo label="Vinos por sesión"><input type="number" min="1" className={inp} value={porSesion} onChange={e => setPorSesion(e.target.value)} /></Campo>}
+              : <Campo label="Productos por sesión"><input type="number" min="1" className={inp} value={porSesion} onChange={e => setPorSesion(e.target.value)} /></Campo>}
             <Campo label="Panelistas"><input type="number" min="1" className={inp} value={nPan} onChange={e => setNPan(e.target.value)} /></Campo>
           </div>
           {esCata && (
@@ -2855,13 +2855,13 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
               </label>
               <label className="flex items-start gap-2 text-sm text-gray-700">
                 <input type="checkbox" checked={conIdeal} onChange={e => setConIdeal(e.target.checked)} className="w-4 h-4 mt-0.5" />
-                <span>Al final, preguntar por el <b>vino ideal</b> (mismos términos, una sola vez). Permite ver qué le falta o le sobra a cada muestra (penalidades con ideal).</span>
+                <span>Al final, preguntar por el <b>producto ideal</b> (mismos términos, una sola vez). Permite ver qué le falta o le sobra a cada muestra (penalidades con ideal).</span>
               </label>
             </div>
           )}
           {esFlash && (
             <div className="text-sm bg-amber-50 text-amber-900 rounded-lg p-3 space-y-1">
-              <p>Cada panelista recibe <b>todas las copas juntas</b>, marcadas con <b>letras</b> (A, B, C…): son más fáciles de reportar
+              <p>Cada panelista recibe <b>todas las muestras juntas</b>, marcadas con <b>letras</b> (A, B, C…): son más fáciles de reportar
                 que los números de 3 cifras. Las letras se sortean entre los vinos y son <b>las mismas para todos</b>. No se usa Williams.</p>
               <p>Cada repetición es una sesión con otro sorteo de letras (lo habitual es 1). Se recomiendan al menos 4–5 panelistas.</p>
               {Number(nPan) < 4 && <p className="font-semibold text-red-700">Con menos de 4 panelistas el mapa de consenso es poco estable.</p>}
@@ -2921,14 +2921,14 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
           )}
           {juntas && (
             <Campo label={`Duplicados (opcional) · ${duplicados.length}`}
-              ayuda="Vinos que se sirven dos veces en la misma sesión, con otra letra, para mirar la repetibilidad en el mapa. Pocos, y el panelista no debe saberlo. Uno por línea, con el mismo nombre que en la lista de vinos.">
+              ayuda="Productos que se sirven dos veces en la misma sesión, con otra letra, para mirar la repetibilidad en el mapa. Pocos, y el panelista no debe saberlo. Uno por línea, con el mismo nombre que en la lista de productos.">
               <textarea className={inp + ' h-16 text-sm'} value={dupTxt} onChange={e => setDupTxt(e.target.value)} />
-              {dupMalos.length > 0 && <span className="block text-xs text-red-600 mt-1">No están en la lista de vinos: {dupMalos.join(', ')}</span>}
+              {dupMalos.length > 0 && <span className="block text-xs text-red-600 mt-1">No están en la lista de productos: {dupMalos.join(', ')}</span>}
             </Campo>
           )}
           {!juntas && vinos.length > 0 && Number(reps) > 0 && Number(porSesion) > 0 && (
             <p className="text-sm bg-purple-50 text-purple-900 rounded-lg p-3">
-              {vinos.length} vinos × {reps} repeticiones = <b>{vinos.length * reps} muestras</b> →{' '}
+              {vinos.length} productos × {reps} repeticiones = <b>{vinos.length * reps} muestras</b> →{' '}
               <b>{tamaniosSesiones(vinos.length * reps, Number(porSesion), parejo).length} sesiones</b>{' '}
               ({tamaniosSesiones(vinos.length * reps, Number(porSesion), parejo).join(' + ')})
             </p>
@@ -2952,13 +2952,13 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
             <div className={`rounded-lg p-3 ${repetirCodigos ? 'bg-amber-50 border border-amber-200' : ''}`} data-repetir-codigos>
               <label className="flex items-start gap-2 text-sm text-gray-700">
                 <input type="checkbox" checked={repetirCodigos} onChange={e => setRepetirCodigos(e.target.checked)} className="w-4 h-4 mt-0.5" />
-                <span><b>Repetir los códigos en todas las sesiones</b> (se usan las mismas copas): todas las sesiones usan el mismo juego de códigos de 3 cifras.
+                <span><b>Repetir los códigos en todas las sesiones</b> (se usan las mismas muestras): todas las sesiones usan el mismo juego de códigos de 3 cifras.
                   Un vino que se repite conserva su código; los vinos nuevos toman los códigos libres.</span>
               </label>
               {repetirCodigos && <div className="mt-2 ml-6 text-xs text-amber-800 space-y-1">
-                {Number(reps) > 1 && <p>Con repeticiones, el panelista sabe que la misma copa es el mismo vino que en la sesión anterior y puede tender a repetir el puntaje:
+                {Number(reps) > 1 && <p>Con repeticiones, el panelista sabe que la misma muestra es el mismo producto que en la sesión anterior y puede tender a repetir el puntaje:
                   sirve para fines prácticos o didácticos, pero la repetibilidad del panel va a quedar sobrestimada.</p>}
-                {vinos.length > Math.max(1, Number(porSesion)) && <p>Como no todos los vinos entran en una sesión, un mismo código puede corresponder a vinos distintos en distintas sesiones:
+                {vinos.length > Math.max(1, Number(porSesion)) && <p>Como no todos los productos entran en una sesión, un mismo código puede corresponder a productos distintos en distintas sesiones:
                   en los resultados, el vino se identifica por la sesión y el código (o por la columna NombreProducto).</p>}
               </div>}
             </div>)}
@@ -2970,7 +2970,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
                   ? <span><b>Mismo orden para todos, con letras</b> (uso didáctico): sin diseño de Williams; todos prueban las muestras en el orden de la lista,
                       identificadas con letras como en el Perfil Flash: A = el primer vino de la lista, B = el segundo… (los duplicados, al final).
                       Cada panelista <b>escribe su nombre</b> al entrar, en vez de elegir un número.</span>
-                  : <span><b>Mismo orden para todos, sin códigos</b> (uso didáctico): sin diseño de Williams; todos prueban los vinos en el orden de la lista
+                  : <span><b>Mismo orden para todos, sin códigos</b> (uso didáctico): sin diseño de Williams; todos prueban los productos en el orden de la lista
                       y los ven como “{pref} 1”, “{pref} 2”… La app pasa de uno al siguiente al enviar. Cada panelista <b>escribe su nombre</b> al entrar, en vez de elegir un número.</span>}
               </label>
               {fijo && <p className="mt-2 ml-6 text-xs text-amber-800">En “Panelistas” poné la cantidad máxima de personas que pueden anotarse (por ejemplo, los alumnos del curso): cada nombre ocupa un lugar.</p>}
@@ -3068,7 +3068,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
                 <h2 className="text-lg font-bold text-gray-800 mb-1">Vista previa: {prev.sesiones.length} sesiones</h2>
                 <p className="text-sm text-gray-600 mb-3">
                   <b>{nombreTecnica(tecnica)}</b> · {esSort ? (palabras === 'no' ? 'sin palabras' : palabras === 'obligatorio' ? 'palabras obligatorias por grupo' : 'palabras opcionales por grupo') : esNap ? `${HOJAS[hoja].nombre} · ${parcial ? 'parcial: ' + focos.join(', ') : 'global'} · ${palabras === 'no' ? 'sin palabras' : palabras === 'obligatorio' ? 'palabras obligatorias' : 'palabras opcionales'}` : esFlash ? 'descriptores propios de cada panelista' : `${atributos.length} ${palabraLista(tecnica)}${esCata ? (gusto ? ' · con agrado' : ' · sin agrado') + (conIdeal ? ' · con ideal' : '') : ''}`}{!juntas && desc.hayGrupos ? ` en ${desc.estructura.filter(i => i.t === 'g1').length || desc.estructura.filter(i => i.t === 'g2').length} grupos` : ''} ·{' '}
-                  {prev.totalMuestras} muestras ({vinos.length}{juntas && duplicados.length ? ` + ${duplicados.length} duplicado${duplicados.length > 1 ? 's' : ''}` : ''} vinos × {reps} rep.) · {nPan} panelistas · {prev.diseno.length} evaluaciones en total
+                  {prev.totalMuestras} muestras ({vinos.length}{juntas && duplicados.length ? ` + ${duplicados.length} duplicado${duplicados.length > 1 ? 's' : ''}` : ''} productos × {reps} rep.) · {nPan} panelistas · {prev.diseno.length} evaluaciones en total
                 </p>
                 {!esFlash && !balanceado && (
                   <p className="text-sm bg-amber-50 text-amber-800 p-3 rounded-lg mb-3">
@@ -3079,7 +3079,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
                 <div className="overflow-auto max-h-[420px] border rounded-lg">
                   <table className="w-full text-sm">
                     <thead className="bg-gray-100 sticky top-0"><tr>
-                      <th className="p-2 text-left">Sesión</th><th className="p-2 text-left">N</th><th className="p-2 text-left">{esFlash ? 'Copas (letra: vino)' : conFijo ? 'Orden de servicio (igual para todos)' : 'Vinos (repetición, código)'}</th>
+                      <th className="p-2 text-left">Sesión</th><th className="p-2 text-left">N</th><th className="p-2 text-left">{esFlash ? 'Muestras (letra: producto)' : conFijo ? 'Orden de servicio (igual para todos)' : 'Productos (repetición, código)'}</th>
                     </tr></thead>
                     <tbody>{prev.sesiones.map(s => (
                       <tr key={s.Sesion} className="border-t align-top">
@@ -3268,18 +3268,18 @@ function ServicioTriangular({ est, priv }) {
   return (
     <div>
       <div className="flex items-start justify-between gap-4 mb-3 no-print">
-        <p className="text-sm text-gray-600 max-w-2xl">Cada panelista recibe sus tríadas en este orden; dentro de cada tríada, las copas van de izquierda a derecha. Marcá cada copa con su código antes de servir.
+        <p className="text-sm text-gray-600 max-w-2xl">Cada panelista recibe sus tríadas en este orden; dentro de cada tríada, las muestras van de izquierda a derecha. Marcá cada muestra con su código antes de servir.
           <b> La columna “Distinta” es solo para quien sirve</b>: el panelista no la ve.</p>
         <button onClick={() => window.print()} className={btn + ' bg-gray-100 hover:bg-gray-200 shrink-0'}>Imprimir</button>
       </div>
       <div className="flex flex-wrap items-center gap-3 mb-3">
         <p className="text-sm">{pares.map((p, i) => <span key={i} className="mr-4"><b>Par {i + 1}:</b> A = {p.a} · B = {p.b}</span>)}</p>
-        <DescargarTabla archivo={`${nombreBase(est)}_orden_de_servicio`} cols={['Estudio', 'Panelista', 'Triada', 'Par', 'Copa1', 'Copa1_vino', 'Copa2', 'Copa2_vino', 'Copa3', 'Copa3_vino', 'Distinta']}
+        <DescargarTabla archivo={`${nombreBase(est)}_orden_de_servicio`} cols={['Estudio', 'Panelista', 'Triada', 'Par', 'Codigo1', 'Producto1', 'Codigo2', 'Producto2', 'Codigo3', 'Producto3', 'Distinta']}
           filas={porPan.flatMap(({ v, ts }) => ts.map(t => ({ Estudio: est.nombre, Panelista: v, Triada: t.t, Par: t.par,
-            ...Object.fromEntries(t.copas.flatMap((c, k) => [[`Copa${k + 1}`, c.codigo], [`Copa${k + 1}_vino`, `${t.patron[k]} - ${c.producto}`]])), Distinta: t.distinta && t.distinta.codigo })))} />
+            ...Object.fromEntries(t.copas.flatMap((c, k) => [[`Codigo${k + 1}`, c.codigo], [`Producto${k + 1}`, `${t.patron[k]} - ${c.producto}`]])), Distinta: t.distinta && t.distinta.codigo })))} />
       </div>
       <table className="text-sm border" data-servicio-triangular>
-        <thead className="bg-gray-100"><tr><th className="p-2 border">Panelista</th><th className="p-2 border">Tríada</th><th className="p-2 border">Par</th><th className="p-2 border">1ª copa</th><th className="p-2 border">2ª copa</th><th className="p-2 border">3ª copa</th><th className="p-2 border">Distinta</th></tr></thead>
+        <thead className="bg-gray-100"><tr><th className="p-2 border">Panelista</th><th className="p-2 border">Tríada</th><th className="p-2 border">Par</th><th className="p-2 border">1ª muestra</th><th className="p-2 border">2ª muestra</th><th className="p-2 border">3ª muestra</th><th className="p-2 border">Distinta</th></tr></thead>
         <tbody>{porPan.flatMap(({ v, ts }) => ts.map((t, i) => (
           <tr key={v + t.t} className={i === 0 ? 'border-t-2 border-gray-400' : ''}>
             {i === 0 && <td className="p-2 border font-bold align-top" rowSpan={ts.length}>{v}</td>}
@@ -3356,10 +3356,10 @@ function filasTriangular(est, priv, resp, nombres = {}) {
   const pares = (priv.parametros && priv.parametros.pares) || [];
   return analizarTriangular(priv, resp).triadas.filter(t => t.elegida).sort((a, b) => a.Valuador.localeCompare(b.Valuador, 'es', { numeric: true }) || a.t - b.t).map(t => ({
     Estudio: est.nombre, Valuador: t.Valuador, Nombre: nombres[t.Valuador] || '', Triada: t.t, Par: t.par, MuestraA: (pares[t.par - 1] || {}).a, MuestraB: (pares[t.par - 1] || {}).b,
-    Patron: t.patron, Copa1: t.copas[0] && t.copas[0].codigo, Copa2: t.copas[1] && t.copas[1].codigo, Copa3: t.copas[2] && t.copas[2].codigo,
+    Patron: t.patron, Codigo1: t.copas[0] && t.copas[0].codigo, Codigo2: t.copas[1] && t.copas[1].codigo, Codigo3: t.copas[2] && t.copas[2].codigo,
     Distinta: t.distinta && t.distinta.codigo, ProductoDistinto: t.distinta && t.distinta.producto, Elegida: t.elegida, Correcta: t.correcta ? 1 : 0, Comentario: t.comentario, timestamp: t.ts }));
 }
-const COLS_TRIANGULAR = ['Estudio', 'Valuador', 'Nombre', 'Triada', 'Par', 'MuestraA', 'MuestraB', 'Patron', 'Copa1', 'Copa2', 'Copa3', 'Distinta', 'ProductoDistinto', 'Elegida', 'Correcta', 'Comentario', 'timestamp'];
+const COLS_TRIANGULAR = ['Estudio', 'Valuador', 'Nombre', 'Triada', 'Par', 'MuestraA', 'MuestraB', 'Patron', 'Codigo1', 'Codigo2', 'Codigo3', 'Distinta', 'ProductoDistinto', 'Elegida', 'Correcta', 'Comentario', 'timestamp'];
 function ResultadosTriangular({ eid, est, priv }) {
   const [filas, setFilas] = useState(null);
   const [msg, setMsg] = useState(null);
@@ -3375,7 +3375,7 @@ function ResultadosTriangular({ eid, est, priv }) {
         <button onClick={() => descargar(`${base}_triangular_excel.csv`, aCSV(filas, COLS_TRIANGULAR, ';', true))} disabled={!filas.length} className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}>Descargar CSV (para Excel en español)</button>
         <button onClick={cargar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>Actualizar</button>
       </div>
-      <p className="text-xs text-gray-500 mb-3">Una fila por tríada. Correcta = 1 si eligió la copa distinta. En R: <code>binom.test(sum(d$Correcta), nrow(d), p = 1/3, alternative = "greater")</code> (por par).</p>
+      <p className="text-xs text-gray-500 mb-3">Una fila por tríada. Correcta = 1 si eligió la muestra distinta. En R: <code>binom.test(sum(d$Correcta), nrow(d), p = 1/3, alternative = "greater")</code> (por par).</p>
       <div className="overflow-x-auto border rounded-xl"><table className="text-sm">
         <thead className="bg-gray-50"><tr>{COLS_TRIANGULAR.filter(c => c !== 'Estudio' && c !== 'Nombre').map(c => <th key={c} className="px-2 py-2 text-left">{c}</th>)}</tr></thead>
         <tbody>{filas.slice(0, 200).map((f, i) => <tr key={i} className="border-t">{COLS_TRIANGULAR.filter(c => c !== 'Estudio' && c !== 'Nombre').map(c => <td key={c} className="px-2 py-1">{String(f[c] ?? '')}</td>)}</tr>)}</tbody>
@@ -3510,7 +3510,7 @@ function Servicio({ est, priv }) {
   const clave = {}; filas.forEach(d => { clave[`${d.NombreProducto}|${d.Rep}`] = { vino: d.NombreProducto, codigo: d.CodigoProducto, rep: d.Rep }; });
   const conNom = Object.keys(nombres).length > 0;
   const ordenClave = (a, b) => est.ordenFijo ? ordenNatural(clave[a].codigo, clave[b].codigo) : ordenNatural(clave[a].vino, clave[b].vino) || Number(clave[a].rep) - Number(clave[b].rep);
-  const filasOrden = Object.keys(clave).sort(ordenClave).map(k => ({ Estudio: est.nombre, Sesion: sel, Vino: clave[k].vino, Repeticion: clave[k].rep, Codigo: clave[k].codigo }));
+  const filasOrden = Object.keys(clave).sort(ordenClave).map(k => ({ Estudio: est.nombre, Sesion: sel, Producto: clave[k].vino, Repeticion: clave[k].rep, Codigo: clave[k].codigo }));
   const filasBandeja = pans.map(v => { const o = { Estudio: est.nombre, Sesion: sel, Panelista: v, ...(conNom ? { Nombre: nombres[v] || '' } : {}) };
     filas.filter(d => d.Valuador === v).sort((a, b) => a.Orden - b.Orden).forEach(d => { o[`${d.Orden}º`] = `${d.CodigoProducto} - ${d.NombreProducto}`; }); return o; });
   const colsBandeja = ['Estudio', 'Sesion', 'Panelista', ...(conNom ? ['Nombre'] : []), ...Array.from({ length: ses ? ses.NMuestras : 0 }, (_, i) => `${i + 1}º`)];
@@ -3530,15 +3530,15 @@ function Servicio({ est, priv }) {
       </div>
       {est.tecnica === 'flash' ? (
         <div>
-          <p className="text-sm text-gray-600 mb-3">Perfil Flash: todos los panelistas reciben <b>las mismas copas, juntas</b>, cada una marcada con su letra.
-            Servir la misma cantidad, a la misma temperatura, en copas individuales que el panelista pueda mover; dejar agua y, si hace falta, más vino para volver a probar.</p>
+          <p className="text-sm text-gray-600 mb-3">Perfil Flash: todos los panelistas reciben <b>las mismas muestras, juntas</b>, cada una marcada con su letra.
+            Servir la misma cantidad, a la misma temperatura, en recipientes individuales que el panelista pueda mover; dejar agua y, si hace falta, más producto para volver a probar.</p>
           <table className="text-sm border mb-6">
-            <thead className="bg-gray-100"><tr><th className="p-2 border">Letra</th><th className="p-2 border">Vino</th></tr></thead>
+            <thead className="bg-gray-100"><tr><th className="p-2 border">Letra</th><th className="p-2 border">Producto</th></tr></thead>
             <tbody>{Object.keys(clave).map(v => [clave[v].codigo, v]).sort((a, b) => a[0].localeCompare(b[0])).map(([c, v]) => (
               <tr key={c}><td className="p-2 border text-center font-black text-2xl">{c}</td><td className="p-2 border">{v}</td></tr>))}
             </tbody>
           </table>
-          <h3 className="font-semibold mb-2">Etiquetas para las copas ({pans.length} juegos)</h3>
+          <h3 className="font-semibold mb-2">Etiquetas para las muestras ({pans.length} juegos)</h3>
           <div className="flex flex-wrap gap-2">{pans.flatMap(v => Object.values(clave).map(x => x.codigo).sort().map(c => (
             <div key={v + c} className="w-16 h-16 border-2 border-gray-800 rounded-lg flex flex-col items-center justify-center">
               <span className="font-black text-3xl leading-none">{c}</span><span className="text-[9px] text-gray-500">{v}</span>
@@ -3546,14 +3546,14 @@ function Servicio({ est, priv }) {
         </div>
       ) : (<>
       {priv.parametros && priv.parametros.repetirCodigos && est.sesiones.length > 1 &&
-        <p className="mt-3 text-sm rounded-lg bg-amber-50 border border-amber-200 text-amber-900 p-2">Los códigos se repiten en todas las sesiones: cada vino que se repite conserva su código y,
-          si en otra sesión hay vinos distintos, reutilizan los mismos códigos. Revisá esta planilla para cada sesión antes de servir.</p>}
+        <p className="mt-3 text-sm rounded-lg bg-amber-50 border border-amber-200 text-amber-900 p-2">Los códigos se repiten en todas las sesiones: cada producto que se repite conserva su código y,
+          si en otra sesión hay productos distintos, reutilizan los mismos códigos. Revisá esta planilla para cada sesión antes de servir.</p>}
       <div className="flex flex-wrap items-center gap-3 mt-4 mb-2">
-        <h3 className="font-semibold">{est.ordenFijo ? 'Orden de servicio (igual para todos los panelistas)' : 'Orden de servicio (vino → código)'}</h3>
-        <DescargarTabla archivo={`${nombreBase(est)}_${sel}_orden_de_servicio`} filas={filasOrden} cols={['Estudio', 'Sesion', 'Vino', 'Repeticion', 'Codigo']} />
+        <h3 className="font-semibold">{est.ordenFijo ? 'Orden de servicio (igual para todos los panelistas)' : 'Orden de servicio (producto → código)'}</h3>
+        <DescargarTabla archivo={`${nombreBase(est)}_${sel}_orden_de_servicio`} filas={filasOrden} cols={['Estudio', 'Sesion', 'Producto', 'Repeticion', 'Codigo']} />
       </div>
       <table className="text-sm border mb-6">
-        <thead className="bg-gray-100"><tr><th className="p-2 border">Vino</th><th className="p-2 border">Repetición</th><th className="p-2 border">Código</th></tr></thead>
+        <thead className="bg-gray-100"><tr><th className="p-2 border">Producto</th><th className="p-2 border">Repetición</th><th className="p-2 border">Código</th></tr></thead>
         <tbody>{Object.keys(clave).sort(ordenClave).map(k => (
           <tr key={k}><td className="p-2 border">{clave[k].vino}</td><td className="p-2 border text-center">{clave[k].rep}</td><td className="p-2 border text-center font-bold text-lg">{clave[k].codigo}</td></tr>))}
         </tbody>
@@ -3679,7 +3679,7 @@ function Analisis({ eid, est, priv }) {
     <div>
       <Mensaje msg={msg}/>
       <div className="flex flex-wrap items-center gap-3 mb-4 text-sm">
-        <span className="text-gray-700"><b>{res.filas.length}</b> evaluaciones · <b>{res.panelistas}</b> panelistas · <b>{res.vinos.length}</b> vinos</span>
+        <span className="text-gray-700"><b>{res.filas.length}</b> evaluaciones · <b>{res.panelistas}</b> panelistas · <b>{res.vinos.length}</b> productos</span>
         <span className="text-xs text-emerald-600">● en vivo</span>
         {esRata && <span className="ml-auto order-last"><BotonShiny eid={eid} tecnica="rata" setMsg={setMsg}/></span>}
         <select value={sesion} onChange={e => setSesion(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1">
@@ -3690,15 +3690,15 @@ function Analisis({ eid, est, priv }) {
           <option value="todos">PCA con todos los {esRata ? 'descriptores' : 'atributos'}</option>
           <option value="p05">Solo los que discriminan (p &lt; 0,05)</option>
           <option value="p10">Solo los que discriminan (p &lt; 0,10)</option>
-          {esRata && <option value="cit10">Solo los citados ≥ 10% en algún vino</option>}
+          {esRata && <option value="cit10">Solo los citados ≥ 10% en algún producto</option>}
         </select>
       </div>
       {res.vinos.length > 0 && minN < 3 && (
-        <p className="text-sm bg-amber-50 text-amber-800 p-3 rounded-lg mb-4">Todavía hay pocos datos (algún vino tiene {minN} evaluación{minN === 1 ? '' : 'es'}): los resultados van a cambiar bastante a medida que lleguen más respuestas.</p>
+        <p className="text-sm bg-amber-50 text-amber-800 p-3 rounded-lg mb-4">Todavía hay pocos datos (algún producto tiene {minN} evaluación{minN === 1 ? '' : 'es'}): los resultados van a cambiar bastante a medida que lleguen más respuestas.</p>
       )}
       <div className="grid xl:grid-cols-2 gap-6">
         <div>
-          <h3 className="font-bold text-gray-800 mb-2">PCA (medias por vino, estandarizado)</h3>
+          <h3 className="font-bold text-gray-800 mb-2">PCA (medias por producto, estandarizado)</h3>
           {res.pca
             ? <>
                 <Biplot pca={res.pca} inv1={inv1} inv2={inv2} svgRef={svgRef}/>
@@ -3710,10 +3710,10 @@ function Analisis({ eid, est, priv }) {
                 </div>
                 <p className="text-xs text-gray-500 mt-2">Igual que <code>FactoMineR::PCA(medias, scale.unit = TRUE)</code>. El signo de cada eje es arbitrario: si sale espejado respecto de R, usá “Invertir”.</p>
               </>
-            : <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Se necesitan al menos 3 vinos con datos y 2 {esRata ? 'descriptores' : 'atributos'} que varíen entre vinos.</p>}
+            : <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Se necesitan al menos 3 productos con datos y 2 {esRata ? 'descriptores' : 'atributos'} que varíen entre productos.</p>}
         </div>
         <div>
-          <h3 className="font-bold text-gray-800 mb-2">Medias por vino {esRata && <span className="font-normal text-gray-500 text-sm">(0–{est.escala || 3}; entre paréntesis, % de citación)</span>}</h3>
+          <h3 className="font-bold text-gray-800 mb-2">Medias por producto {esRata && <span className="font-normal text-gray-500 text-sm">(0–{est.escala || 3}; entre paréntesis, % de citación)</span>}</h3>
           <div className="overflow-auto max-h-[560px] border rounded-lg">
             <table className="text-xs">
               <thead className="bg-gray-100 sticky top-0"><tr>
@@ -3860,7 +3860,7 @@ function AnalisisCata({ eid, est, priv }) {
       <Mensaje msg={msg}/>
       {selectorSeg}
       <div className="flex flex-wrap items-center gap-3 text-sm">
-        <span className="text-gray-700"><b>{res.N}</b> evaluaciones · <b>{res.consumidores}</b> consumidores · <b>{res.vinos.length}</b> vinos{res.ideal ? <> · <b>{res.ideal.n}</b> ideales</> : ''}</span>
+        <span className="text-gray-700"><b>{res.N}</b> evaluaciones · <b>{res.consumidores}</b> consumidores · <b>{res.vinos.length}</b> productos{res.ideal ? <> · <b>{res.ideal.n}</b> ideales</> : ''}</span>
         <span className="text-xs text-emerald-600">● en vivo</span>
         <span className="ml-auto"><BotonShiny eid={eid} tecnica="cata" setMsg={setMsg}/></span>
         {est.sesiones.length > 1 && <select value={sesion} onChange={e => setSesion(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1">
@@ -3869,7 +3869,7 @@ function AnalisisCata({ eid, est, priv }) {
         </select>}
       </div>
       {res.vinos.length > 0 && minN < 20 && (
-        <p className="text-sm bg-amber-50 text-amber-800 p-3 rounded-lg">Todavía hay pocos datos (algún vino tiene {minN} evaluación{minN === 1 ? '' : 'es'}). CATA necesita muchos consumidores: los resultados se estabilizan a partir de 50–100.</p>
+        <p className="text-sm bg-amber-50 text-amber-800 p-3 rounded-lg">Todavía hay pocos datos (algún producto tiene {minN} evaluación{minN === 1 ? '' : 'es'}). CATA necesita muchos consumidores: los resultados se estabilizan a partir de 50–100.</p>
       )}
 
       {res.agrado && (
@@ -3877,7 +3877,7 @@ function AnalisisCata({ eid, est, priv }) {
           <h3 className="font-bold text-gray-800 mb-2">Aceptabilidad (1 = me disgusta muchísimo · 9 = me gusta muchísimo)</h3>
           <div className="overflow-auto border rounded-lg">
             <table className="text-sm w-full">
-              <thead className="bg-gray-100"><tr><th className="p-2 text-left">Vino</th><th className="p-2">n</th><th className="p-2">Media</th><th className="p-2">DE</th>
+              <thead className="bg-gray-100"><tr><th className="p-2 text-left">Producto</th><th className="p-2">n</th><th className="p-2">Media</th><th className="p-2">DE</th>
                 <th className="p-2 text-left w-1/3"></th><th className="p-2">Le gusta (6–9)</th><th className="p-2">Le disgusta (1–4)</th></tr></thead>
               <tbody>{[...res.agrado.vinos].sort((a, b) => (b.media ?? 0) - (a.media ?? 0)).map(a => (
                 <tr key={a.v} className="border-t">
@@ -3889,14 +3889,14 @@ function AnalisisCata({ eid, est, priv }) {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-gray-500 mt-2">Diferencia entre vinos (ANOVA vino + consumidor): F = {res.agrado.F == null ? '—' : fmt(res.agrado.F)} · p = {fmtP(res.agrado.p)} <b>{estrellas(res.agrado.p)}</b>.
+          <p className="text-xs text-gray-500 mt-2">Diferencia entre productos (ANOVA producto + consumidor): F = {res.agrado.F == null ? '—' : fmt(res.agrado.F)} · p = {fmtP(res.agrado.p)} <b>{estrellas(res.agrado.p)}</b>.
             Orientativo; para comparaciones de a pares usá el CSV en R.</p>
         </section>
       )}
 
       <section>
         <div className="flex flex-wrap items-baseline gap-3 mb-2">
-          <h3 className="font-bold text-gray-800">Frecuencia de citación por vino</h3>
+          <h3 className="font-bold text-gray-800">Frecuencia de citación por producto</h3>
           <button onClick={bajarFrec} className="text-xs underline text-purple-700">Descargar tabla (CSV)</button>
         </div>
         <div className="overflow-auto max-h-[560px] border rounded-lg">
@@ -3919,12 +3919,12 @@ function AnalisisCata({ eid, est, priv }) {
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-gray-500 mt-2">Q de Cochran por término (¿se marca más en unos vinos que en otros?), con {res.q.bloques} consumidor{res.q.bloques === 1 ? '' : 'es'} × repetición que evaluaron todos los vinos.
+        <p className="text-xs text-gray-500 mt-2">Q de Cochran por término (¿se marca más en unos productos que en otros?), con {res.q.bloques} consumidor{res.q.bloques === 1 ? '' : 'es'} × repetición que evaluaron todos los productos.
           Ordenado de más a menos discriminante. *** p&lt;0,001 · ** p&lt;0,01 · * p&lt;0,05 · “·” p&lt;0,10.</p>
       </section>
 
       <section>
-        <h3 className="font-bold text-gray-800 mb-2">Mapa de los vinos y los términos (análisis de correspondencias)</h3>
+        <h3 className="font-bold text-gray-800 mb-2">Mapa de los productos y los términos (análisis de correspondencias)</h3>
         {res.ca ? (
           <div className="grid xl:grid-cols-3 gap-4">
             <div className="xl:col-span-2">
@@ -3936,13 +3936,13 @@ function AnalisisCata({ eid, est, priv }) {
               </div>
             </div>
             <div className="text-xs text-gray-600 space-y-2">
-              <p>Los vinos cerca de un término son los que más se describieron con él. Como <code>FactoMineR::CA</code> sobre la tabla de frecuencias (mapa simétrico).
-                {res.ideal && <> La ★ es el vino ideal, proyectado como fila suplementaria: los vinos más cerca son los más parecidos a lo que buscan los consumidores.</>}</p>
+              <p>Los productos cerca de un término son los que más se describieron con él. Como <code>FactoMineR::CA</code> sobre la tabla de frecuencias (mapa simétrico).
+                {res.ideal && <> La ★ es el producto ideal, proyectado como fila suplementaria: los productos más cerca son los más parecidos a lo que buscan los consumidores.</>}</p>
               <p>Prueba χ² de independencia: χ² = {fmt(res.ca.chi2, 1)}, gl = {res.ca.gl}, p = {fmtP(res.ca.p)} <b>{estrellas(res.ca.p)}</b>.</p>
               {res.ca.fuera.length > 0 && <p>No entran (nunca marcados): {res.ca.fuera.join(', ')}</p>}
             </div>
           </div>
-        ) : <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Se necesitan al menos 3 vinos con términos marcados.</p>}
+        ) : <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Se necesitan al menos 3 productos con términos marcados.</p>}
       </section>
 
       {res.impacto && (
@@ -3974,11 +3974,11 @@ function AnalisisCata({ eid, est, priv }) {
 
       {res.penal && (
         <section>
-          <h3 className="font-bold text-gray-800 mb-2">Penalidades respecto del ideal: qué le falta o le sobra a los vinos</h3>
+          <h3 className="font-bold text-gray-800 mb-2">Penalidades respecto del ideal: qué le falta o le sobra a los productos</h3>
           <div className="overflow-auto max-h-[480px] border rounded-lg">
             <table className="text-xs w-full">
               <thead className="bg-gray-100 sticky top-0">
-                <tr><th className="p-2 text-left" rowSpan="2">Término</th><th className="p-2 text-center border-l" colSpan="3">Falta (está en el ideal, no en el vino)</th><th className="p-2 text-center border-l" colSpan="3">Sobra (está en el vino, no en el ideal)</th><th className="p-2 border-l" rowSpan="2">Conclusión</th></tr>
+                <tr><th className="p-2 text-left" rowSpan="2">Término</th><th className="p-2 text-center border-l" colSpan="3">Falta (está en el ideal, no en el producto)</th><th className="p-2 text-center border-l" colSpan="3">Sobra (está en el producto, no en el ideal)</th><th className="p-2 border-l" rowSpan="2">Conclusión</th></tr>
                 <tr><th className="p-2 border-l">% eval.</th><th className="p-2">Caída</th><th className="p-2">p</th><th className="p-2 border-l">% eval.</th><th className="p-2">Caída</th><th className="p-2">p</th></tr>
               </thead>
               <tbody>{[...res.penal].sort((a, b) => Math.max(b.falta.caida ?? -9, b.sobra.caida ?? -9) - Math.max(a.falta.caida ?? -9, a.sobra.caida ?? -9)).map(r => {
@@ -3992,7 +3992,7 @@ function AnalisisCata({ eid, est, priv }) {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-gray-500 mt-2">Como Ares et al. (2014): para cada término se compara el agrado cuando el vino coincide con el ideal y cuando no. “Caída” = cuántos puntos baja el agrado
+          <p className="text-xs text-gray-500 mt-2">Como Ares et al. (2014): para cada término se compara el agrado cuando el producto coincide con el ideal y cuando no. “Caída” = cuántos puntos baja el agrado
             cuando falta (o sobra) el término; % eval. = en qué proporción de las evaluaciones pasa eso. Se destacan los que pasan en al menos el 20% de las evaluaciones con caída significativa (p &lt; 0,05):
             son las primeras pistas para reformular.</p>
         </section>
@@ -4094,7 +4094,7 @@ async function armarRespaldo(e) {
     e.cuestionario ? `## Cuestionario del consumidor\n\n${e.cuestionario.preguntas.map(q => `- ${q.texto}${q.opciones.length ? ` (${q.opciones.join(' / ')})` : ''}`).join('\n')}` : '',
     '## Archivos',
     bloque('- `respuestas.csv`: las respuestas (el mismo archivo de la pestaña Resultados; separador coma, para R).',
-      '- `diseno.csv`: el orden de servicio (sesión, panelista, orden, código y vino).',
+      '- `diseno.csv`: el orden de servicio (sesión, panelista, orden, código y producto).',
       perf.length && '- `cuestionario.csv`: respuestas al cuestionario del consumidor.',
       '- `respaldo.json`: copia completa del estudio (para restaurar o para otro análisis).'),
     '_Generado por LibreSense · desarrollada por Aníbal Catania._',
@@ -4283,7 +4283,7 @@ function DescargarTodo({ lista }) {
         '                           (los formatos específicos de esas técnicas siguen en la pestaña Resultados de cada estudio).',
         'todas_las_respuestas.csv   Todas las respuestas de todos los estudios juntas, en formato largo: una fila por dato (Variable, Valor).',
         'cuestionarios_consumidor.csv  Respuestas al cuestionario del consumidor (edad, género…), si algún estudio lo tenía: una fila por pregunta.',
-        'respaldo_completo.json     Copia completa (estudio, diseño con los vinos, respuestas), para guardar como respaldo.', '',
+        'respaldo_completo.json     Copia completa (estudio, diseño con los productos, respuestas), para guardar como respaldo.', '',
         'Los CSV usan coma como separador y punto decimal (para R). En R:  read.csv("todas_las_respuestas.csv", fileEncoding = "UTF-8-BOM")',
         'Para Excel en español: Datos > Desde texto/CSV, origen UTF-8, delimitador coma.',
       ].join('\r\n'));
@@ -4324,7 +4324,7 @@ function Resultados({ eid, est, priv }) {
       <Mensaje msg={msg}/>
       {!filas ? <p className="text-gray-500">Cargando…</p> : (
         <div>
-          <p className="text-gray-700 mb-4"><b>{filas.length - nIdeal}</b> respuestas de <b>{esperadas}</b> esperadas{nIdeal ? <> · <b>{nIdeal}</b> vinos ideales</> : ''}.</p>
+          <p className="text-gray-700 mb-4"><b>{filas.length - nIdeal}</b> respuestas de <b>{esperadas}</b> esperadas{nIdeal ? <> · <b>{nIdeal}</b> productos ideales</> : ''}.</p>
           <div className="flex flex-wrap gap-3 mb-5">
             <button onClick={() => descargar(`${base}_respuestas.csv`, aCSV(filas, cols, ',', false))} disabled={!filas.length}
               className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white'}>Descargar CSV (para R)</button>
@@ -4437,7 +4437,7 @@ function AnalisisFlash({ eid, est, priv }) {
     <div>
       <Mensaje msg={msg}/>
       <div className="flex flex-wrap items-center gap-3 mb-4 text-sm">
-        <span className="text-gray-700"><b>{res.grupos.length}</b> panelistas con datos · <b>{res.productos.length}</b> vinos · <b>{res.grupos.reduce((s, g) => s + g.cols.length, 0)}</b> descriptores en total</span>
+        <span className="text-gray-700"><b>{res.grupos.length}</b> panelistas con datos · <b>{res.productos.length}</b> productos · <b>{res.grupos.reduce((s, g) => s + g.cols.length, 0)}</b> descriptores en total</span>
         <span className="text-xs text-emerald-600">● en vivo</span>
         <span className="ml-auto"><BotonShiny eid={eid} setMsg={setMsg}/></span>
         {est.sesiones.length > 1 && (
@@ -4448,7 +4448,7 @@ function AnalisisFlash({ eid, est, priv }) {
         <select value={mostrar} onChange={e => setMostrar(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1">
           <option value="buenos">Descriptores bien representados (r² ≥ 0,5)</option>
           <option value="todos">Todos los descriptores</option>
-          <option value="ninguno">Solo los vinos</option>
+          <option value="ninguno">Solo los productos</option>
         </select>
       </div>
       <div className="grid xl:grid-cols-2 gap-6">
@@ -4467,16 +4467,16 @@ function AnalisisFlash({ eid, est, priv }) {
                   según Delarue, GPA y MFA dan resultados muy parecidos (para GPA, descargá la matriz en Resultados).
                 </p>
                 <p className="text-xs text-amber-700 bg-amber-50 rounded p-2 mt-2">
-                  El resultado principal es la <b>posición de los vinos</b>. Interpretá las flechas con cuidado: dos panelistas pueden usar la misma palabra
+                  El resultado principal es la <b>posición de los productos</b>. Interpretá las flechas con cuidado: dos panelistas pueden usar la misma palabra
                   para cosas distintas, o palabras distintas para lo mismo.
                 </p>
                 {res.productos.some(p => / \(dup\)$/.test(p)) && (
                   <p className="text-xs text-indigo-800 bg-indigo-50 rounded p-2 mt-2">
-                    <b>Duplicados:</b> si cada “(dup)” queda cerca de su vino, el panel fue repetible. Si queda lejos, puede ser falta de repetibilidad
+                    <b>Duplicados:</b> si cada “(dup)” queda cerca de su producto, el panel fue repetible. Si queda lejos, puede ser falta de repetibilidad
                     o que los vinos del set son muy parecidos entre sí (el perfil flash es comparativo).
                   </p>)}
               </>
-            : <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Se necesitan al menos 3 vinos y algún panelista que haya terminado la sesión.</p>}
+            : <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Se necesitan al menos 3 productos y algún panelista que haya terminado la sesión.</p>}
         </div>
         <div className="space-y-6">
           <div>
@@ -4561,7 +4561,7 @@ gpa$consensus    # configuración de consenso (GPA)`;
         <BotonShiny eid={eid} setMsg={setMsg}/>
       </div>
       <p className="text-xs text-gray-500 mb-4">
-        <b>Matriz:</b> una fila por vino y una columna por descriptor de cada panelista (<code>V1_Frutado</code>…), con el rango
+        <b>Matriz:</b> una fila por producto y una columna por descriptor de cada panelista (<code>V1_Frutado</code>…), con el rango
         (1 = menos intenso; empates promediados; si hubo repeticiones, rango medio). Es la entrada de MFA / GPA.
         <b> Formato largo:</b> una fila por panelista × muestra × descriptor, con la sesión, la repetición y cómo evalúa cada descriptor.
       </p>
@@ -5210,7 +5210,7 @@ function Configuracion({ eid, est, rol, recargar, borrado, editar }) {
       </section>
       {editar && est.tecnica !== 'formulario' && <section>
         <h3 className="font-bold text-gray-800 mb-2">Editar el estudio</h3>
-        <p className="text-sm text-gray-600 mb-2">Cambiar vinos, descriptores o términos, repeticiones, panelistas y demás opciones. Se mantienen el link, el QR y el código de acceso.
+        <p className="text-sm text-gray-600 mb-2">Cambiar productos, descriptores o términos, repeticiones, panelistas y demás opciones. Se mantienen el link, el QR y el código de acceso.
           {nResp > 0 && <> Como ya tiene respuestas, para guardar los cambios hay que borrarlas.</>}</p>
         <button onClick={editar} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>✏️ Editar el estudio</button>
       </section>}
@@ -5957,7 +5957,7 @@ function AnalisisTemporal({ eid, est, priv }) {
         <span className="text-xs text-emerald-600">● en vivo</span>
         <span className="text-gray-600"><b>{regs.length}</b> evaluaciones de {priv.filas.length}</span>
         <div className="inline-flex rounded-lg bg-gray-100 p-1">
-          {[['curvas', esTds ? 'Curvas TDS' : 'Curvas TCATA'], ['comparar', 'Comparar dos vinos'], ['tabla', 'Tabla']].map(([v, t]) =>
+          {[['curvas', esTds ? 'Curvas TDS' : 'Curvas TCATA'], ['comparar', 'Comparar dos productos'], ['tabla', 'Tabla']].map(([v, t]) =>
             <button key={v} onClick={() => setVista(v)} className={`px-3 py-1 rounded-md font-semibold ${vista === v ? 'bg-white shadow text-purple-700' : 'text-gray-600'}`}>{t}</button>)}
         </div>
         {vista !== 'tabla' && <>
@@ -5989,7 +5989,7 @@ function AnalisisTemporal({ eid, est, priv }) {
         ? <>Tasa de dominancia: porcentaje de evaluaciones en que cada atributo es el dominante en cada instante. Por encima de la línea negra, la dominancia es mayor que la que se esperaría por azar (Pineau et al., 2009: P₀ = 1/k atributos; Pₛ = P₀ + 1,645·√(P₀(1−P₀)/n)). En TDS se acostumbra estandarizar el tiempo de cada evaluación, del primer toque al final.</>
         : <>Proporción de citación: porcentaje de evaluaciones en que cada atributo estaba marcado en cada instante (Castura, Antúnez, Giménez y Ares, 2016).</>}</p>}
       {vista === 'comparar' && (() => {
-        if (vinos.length < 2) return <p className="text-gray-500">Hacen falta al menos dos vinos con evaluaciones.</p>;
+        if (vinos.length < 2) return <p className="text-gray-500">Hacen falta al menos dos productos con evaluaciones.</p>;
         const cA = curvas(regs.filter(r => r.vino === A), attrs, modo, opc), cB = curvas(regs.filter(r => r.vino === B), attrs, modo, opc);
         const cmp = comparar(cA, cB, attrs, modo, alfa);
         const lim = Math.max(0.3, Math.min(1, Math.ceil(Math.max(...visibles.map(a => Math.max(...cmp[a].d.map(Math.abs)))) * 10 + 0.5) / 10));
@@ -6002,7 +6002,7 @@ function AnalisisTemporal({ eid, est, priv }) {
               <label className="ml-3">α <select value={alfa} onChange={e => setAlfa(Number(e.target.value))} className="border rounded px-1 py-0.5">{[0.1, 0.05, 0.01].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
               <span className="text-gray-500">({cA.n} y {cB.n} evaluaciones)</span>
             </div>
-            {A === B ? <p className="text-gray-500">Elegí dos vinos distintos.</p> : <>
+            {A === B ? <p className="text-gray-500">Elegí dos productos distintos.</p> : <>
               <GraficoCurvas x={cA.x} xFormato={xFmt} xTitulo={xTit} yMin={-lim} yMax={lim}
                 series={visibles.map(a => ({ nombre: a, color: color[a], valores: suavizar(cmp[a].d, k), sig: cmp[a].sig }))}
                 lineas={[{ y: 0, etiqueta: '', color: '#6b7280', guiones: '0' }]} />
@@ -6038,7 +6038,7 @@ function ResultadosTemporal({ eid, est, priv }) {
       const regs = registrosTemporales(priv, resp), modo = est.tecnica, out = [];
       [...new Set(regs.map(r => r.vino))].forEach(v => [true, false].forEach(estd => {
         const c = curvas(regs.filter(r => r.vino === v), est.atributos, modo, { estandarizar: estd, puntos: 101, tMax: Math.max(1, (est.temporal && est.temporal.duracion) || 0, ...regs.map(r => r.dur)) });
-        c.x.forEach((x, i) => est.atributos.forEach(a => out.push({ Vino: v, Tiempo: estd ? 'estandarizado' : 'segundos', x: estd ? Math.round(x * 100) / 100 : r2(x), Atributo: a, Proporcion: Math.round(c.prop[a][i] * 10000) / 10000, n: c.n })));
+        c.x.forEach((x, i) => est.atributos.forEach(a => out.push({ Producto: v, Tiempo: estd ? 'estandarizado' : 'segundos', x: estd ? Math.round(x * 100) / 100 : r2(x), Atributo: a, Proporcion: Math.round(c.prop[a][i] * 10000) / 10000, n: c.n })));
       }));
       setCurv(out);
     } catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
@@ -6050,13 +6050,13 @@ function ResultadosTemporal({ eid, est, priv }) {
       {!filas ? <p className="text-gray-500">Cargando…</p> : <>
         <div className="border rounded-2xl p-4">
           <h3 className="font-bold text-gray-800">Intervalos: una fila por {est.tecnica === 'tds' ? 'período de dominancia' : 'período marcado'}</h3>
-          <p className="text-sm text-gray-600 mb-3">Para cada evaluación (panelista, vino, repetición): el atributo, cuándo empezó y terminó en segundos y en tiempo estandarizado (0 a 1). {filas.length} filas.</p>
+          <p className="text-sm text-gray-600 mb-3">Para cada evaluación (panelista, producto, repetición): el atributo, cuándo empezó y terminó en segundos y en tiempo estandarizado (0 a 1). {filas.length} filas.</p>
           <DescargarTabla archivo={base + '_intervalos'} filas={filas} cols={COLS_TEMPORAL(est)} />
         </div>
         <div className="border rounded-2xl p-4">
           <h3 className="font-bold text-gray-800">Curvas</h3>
-          <p className="text-sm text-gray-600 mb-3">La proporción de {est.tecnica === 'tds' ? 'dominancia' : 'citación'} de cada atributo en 101 puntos del tiempo, por vino, estandarizado y en segundos: sirve para hacer los gráficos en Excel o en R.</p>
-          {curv && <DescargarTabla archivo={base + '_curvas'} filas={curv} cols={['Vino', 'Tiempo', 'x', 'Atributo', 'Proporcion', 'n']} />}
+          <p className="text-sm text-gray-600 mb-3">La proporción de {est.tecnica === 'tds' ? 'dominancia' : 'citación'} de cada atributo en 101 puntos del tiempo, por producto, estandarizado y en segundos: sirve para hacer los gráficos en Excel o en R.</p>
+          {curv && <DescargarTabla archivo={base + '_curvas'} filas={curv} cols={['Producto', 'Tiempo', 'x', 'Atributo', 'Proporcion', 'n']} />}
         </div>
         <p className="text-sm text-gray-500">Las curvas, las comparaciones y la tabla resumen se ven en <b>Análisis en vivo</b>; no hace falta Shiny. Para análisis más avanzados en R está el paquete <code>tempR</code> (Castura), que trabaja con estos mismos datos.</p>
       </>}
@@ -6068,11 +6068,11 @@ function ResultadosTemporal({ eid, est, priv }) {
 // =====================================================================
 const esDiferencia = t => t === 'duotrio' || t === 'tetrada' || t === 'igualdif';
 const TEXTO_DIF = {
-  duotrio: { como: <>Cada panelista recibe, por cada par, <b>una copa de referencia (R) y dos copas con códigos</b>: una es igual a la referencia. Marca cuál (elección forzada). Por azar acierta 1 de cada 2.</>,
+  duotrio: { como: <>Cada panelista recibe, por cada par, <b>una muestra de referencia (R) y dos muestras con códigos</b>: una es igual a la referencia. Marca cuál (elección forzada). Por azar acierta 1 de cada 2.</>,
     calc: true, ayudaPan: 'Conviene un múltiplo de 4 (referencia balanceada) o de 2 (referencia constante).', mult: ref => (ref ? 2 : 4) },
-  tetrada: { como: <>Cada panelista recibe, por cada par, <b>cuatro copas con códigos</b>: dos de una muestra y dos de la otra. Tiene que formar los dos pares de copas iguales. Por azar acierta 1 de cada 3,
+  tetrada: { como: <>Cada panelista recibe, por cada par, <b>cuatro muestras con códigos</b>: dos de una muestra y dos de la otra. Tiene que formar los dos pares de muestras iguales. Por azar acierta 1 de cada 3,
     pero necesita <b>menos panelistas que la triangular</b> para detectar la misma diferencia sensorial (Ennis, 2012).</>, calc: true, ayudaPan: 'Conviene un múltiplo de 6, para que los 6 órdenes salgan la misma cantidad de veces.', mult: () => 6 },
-  igualdif: { como: <>Cada panelista recibe, por cada par, <b>dos pares de copas</b>: uno con la misma muestra en las dos copas y otro con una de cada. Para cada par dice si son <b>iguales o distintas</b>.
+  igualdif: { como: <>Cada panelista recibe, por cada par, <b>dos pares de muestras</b>: uno con la misma muestra dos veces y otro con una de cada. Para cada par dice si son <b>iguales o distintas</b>.
     Sirve cuando las muestras son intensas o cansadoras y conviene probar pocas copas.</>, calc: false, ayudaPan: 'Conviene un múltiplo de 4.', mult: () => 4 },
 };
 
@@ -6113,7 +6113,7 @@ function FormDiferencia({ tipo, creado, cancelar, editar = null, base = null, ca
     if (pares.some(p => (p.a + p.b).includes('|'))) return setMsg({ t: 'error', m: 'Los nombres no pueden tener el carácter |.' });
     const n = Number(nPan);
     if (!(n >= 2 && n <= 200)) return setMsg({ t: 'error', m: 'La cantidad de panelistas tiene que estar entre 2 y 200.' });
-    if (n * pares.length * porPan * (tipo === 'duotrio' ? 2 : tam) > 900) return setMsg({ t: 'error', m: 'Demasiadas copas para códigos de 3 cifras: bajá los panelistas o los pares.' });
+    if (n * pares.length * porPan * (tipo === 'duotrio' ? 2 : tam) > 900) return setMsg({ t: 'error', m: 'Demasiadas muestras para códigos de 3 cifras: bajá los panelistas o los pares.' });
     setPrev(generarDisenoDiferencia({ tipo, pares, nPanelistas: n, semilla, refConstante }));
   };
   const guardar = async () => {
@@ -6156,7 +6156,7 @@ function FormDiferencia({ tipo, creado, cancelar, editar = null, base = null, ca
           <Campo label="Descripción (opcional)" ayuda="La ven solo los administradores.">
             <textarea className={inp + ' h-16 text-sm'} value={descripcion} maxLength={2000} onChange={e => setDescripcion(e.target.value)} /></Campo>
           <Campo label={`Pares de muestras (${pares.length})`} ayuda="Un par por línea: las dos muestras a comparar, separadas por punto y coma.">
-            <textarea className={inp + ' h-28 font-mono text-sm'} value={paresTxt} onChange={e => setParesTxt(e.target.value)} placeholder={'Malbec testigo ; Malbec con levadura X\nMalbec testigo ; Malbec con levadura Y'} />
+            <textarea className={inp + ' h-28 font-mono text-sm'} value={paresTxt} onChange={e => setParesTxt(e.target.value)} placeholder={'Yogur testigo ; Yogur con menos azúcar\nYogur testigo ; Yogur con otro cultivo'} />
           </Campo>
           {tipo === 'duotrio' && (
             <div className="text-sm space-y-1">
@@ -6175,7 +6175,7 @@ function FormDiferencia({ tipo, creado, cancelar, editar = null, base = null, ca
         <div className="lg:col-span-3 space-y-4">
           {prev ? (
             <div>
-              <p className="text-sm text-gray-700 mb-2"><b>{prev.pares.length}</b> par{prev.pares.length === 1 ? '' : 'es'} · <b>{nPan}</b> panelistas · <b>{prev.diseno.length}</b> copas</p>
+              <p className="text-sm text-gray-700 mb-2"><b>{prev.pares.length}</b> par{prev.pares.length === 1 ? '' : 'es'} · <b>{nPan}</b> panelistas · <b>{prev.diseno.length}</b> muestras</p>
               <div className="space-y-2" data-vista-previa>
                 {prev.pares.map((p, i) => (
                   <div key={i} className="border rounded-xl p-3 text-sm">
@@ -6183,7 +6183,7 @@ function FormDiferencia({ tipo, creado, cancelar, editar = null, base = null, ca
                     <p className="text-xs text-gray-500 mt-1">Órdenes de presentación: {Object.entries(conteo[i]).sort().map(([o, k]) => `${tipo === 'duotrio' ? `R=${o[0]} · ${o.slice(1)}` : o} ×${k}`).join(' · ')}</p>
                   </div>))}
               </div>
-              <p className="text-xs text-gray-500 mt-2">A = {prev.pares[0].a}; B = {prev.pares[0].b}. La planilla de servicio dice qué lleva cada copa.</p>
+              <p className="text-xs text-gray-500 mt-2">A = {prev.pares[0].a}; B = {prev.pares[0].b}. La planilla de servicio dice qué lleva cada muestra.</p>
               <button onClick={guardar} disabled={ocupado || (editar && (nResp == null || (nResp > 0 && !aceptaBorrar)))}
                 className={btn + ' w-full mt-3 bg-emerald-600 hover:bg-emerald-700 text-white py-3'}>{ocupado ? 'Guardando…' : editar ? 'Guardar los cambios' : 'Crear y publicar la prueba'}</button>
             </div>
@@ -6224,27 +6224,27 @@ function EvaluacionDiferencia({ tipo, copas, valores, cambiar, faltan = [], come
   return (
     <div className="text-white" data-juego={tipo}>
       {tipo === 'duotrio' && <>
-        <p className="text-lg font-bold mb-1">Probá primero la referencia (R). Una de las otras dos copas es igual a la referencia.</p>
-        <p className="text-purple-200 text-sm mb-4">Tocá la copa que es <b>igual a R</b>. Si no estás seguro, elegí igual la que más te parezca.</p>
+        <p className="text-lg font-bold mb-1">Probá primero la referencia (R). Una de las otras dos muestras es igual a la referencia.</p>
+        <p className="text-purple-200 text-sm mb-4">Tocá la muestra que es <b>igual a R</b>. Si no estás seguro, elegí igual la que más te parezca.</p>
         <div className={`grid grid-cols-3 gap-3 rounded-xl ${marco}`}>
           {copa(copas[0], 0, false, null, 'Referencia')}
-          {copas.slice(1).map((c, i) => copa(c, i + 1, valores.elegida === c, () => cambiar('elegida', c), `${i + 1}ª copa`))}
+          {copas.slice(1).map((c, i) => copa(c, i + 1, valores.elegida === c, () => cambiar('elegida', c), `${i + 1}ª muestra`))}
         </div>
       </>}
       {tipo === 'tetrada' && (() => {
         const g = Array.isArray(valores.grupo) ? valores.grupo : [];
         const tocar = c => cambiar('grupo', g.includes(c) ? g.filter(x => x !== c) : [...g, c].slice(-2));
         return <>
-          <p className="text-lg font-bold mb-1">Hay dos muestras distintas: dos copas de una y dos de la otra.</p>
-          <p className="text-purple-200 text-sm mb-4">Probalas de izquierda a derecha y tocá las <b>dos copas que van juntas</b> (las otras dos forman el otro par). Si no estás seguro, elegí igual.</p>
-          <div className={`grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl ${marco}`}>{copas.map((c, i) => copa(c, i, g.includes(c), () => tocar(c), `${i + 1}ª copa`))}</div>
+          <p className="text-lg font-bold mb-1">Hay dos productos distintos: dos muestras de uno y dos del otro.</p>
+          <p className="text-purple-200 text-sm mb-4">Probalas de izquierda a derecha y tocá las <b>dos muestras que van juntas</b> (las otras dos forman el otro par). Si no estás seguro, elegí igual.</p>
+          <div className={`grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl ${marco}`}>{copas.map((c, i) => copa(c, i, g.includes(c), () => tocar(c), `${i + 1}ª muestra`))}</div>
           {g.length === 2 && <p className="text-sm text-yellow-200 mt-3">Juntaste {g.join(' y ')}; las otras dos ({copas.filter(c => !g.includes(c)).join(' y ')}) quedan como el otro par.</p>}
         </>;
       })()}
       {tipo === 'igualdif' && <>
-        <p className="text-lg font-bold mb-1">Probá estas dos copas, de izquierda a derecha.</p>
+        <p className="text-lg font-bold mb-1">Probá estas dos muestras, de izquierda a derecha.</p>
         <p className="text-purple-200 text-sm mb-4">¿Son la <b>misma</b> muestra o son <b>distintas</b>?</p>
-        <div className="grid grid-cols-2 gap-3 mb-4">{copas.map((c, i) => copa(c, i, false, null, `${i + 1}ª copa`, 'cursor-default'))}</div>
+        <div className="grid grid-cols-2 gap-3 mb-4">{copas.map((c, i) => copa(c, i, false, null, `${i + 1}ª muestra`, 'cursor-default'))}</div>
         <div className={`grid grid-cols-2 gap-3 rounded-xl ${marco}`}>
           {[['igual', 'Iguales'], ['distinto', 'Distintas']].map(([k, t]) => (
             <button key={k} type="button" onClick={() => cambiar('respuesta', k)} aria-pressed={valores.respuesta === k} data-respuesta-dif={k}
@@ -6271,20 +6271,20 @@ function ServicioDiferencia({ est, priv }) {
   return (
     <div>
       <div className="flex items-start justify-between gap-4 mb-3 no-print">
-        <p className="text-sm text-gray-600 max-w-2xl">Cada panelista recibe sus {info.juegos} en este orden; dentro de cada uno, las copas van de izquierda a derecha.
+        <p className="text-sm text-gray-600 max-w-2xl">Cada panelista recibe sus {info.juegos} en este orden; dentro de cada uno, las muestras van de izquierda a derecha.
           {tipo === 'duotrio' && ' La primera es la referencia: se marca con R.'} <b>La última columna es solo para quien sirve.</b></p>
         <button onClick={() => window.print()} className={btn + ' bg-gray-100 hover:bg-gray-200 shrink-0'}>Imprimir</button>
       </div>
       <div className="flex flex-wrap items-center gap-3 mb-3">
         <p className="text-sm">{pares.map((p, i) => <span key={i} className="mr-4"><b>Par {i + 1}:</b> A = {p.a} · B = {p.b}</span>)}</p>
         <DescargarTabla archivo={`${nombreBase(est)}_orden_de_servicio`}
-          cols={['Estudio', 'Panelista', 'Juego', 'Par', ...Array.from({ length: tam }, (_, k) => [`Copa${k + 1}`, `Copa${k + 1}_vino`]).flat(), 'Clave']}
+          cols={['Estudio', 'Panelista', 'Juego', 'Par', ...Array.from({ length: tam }, (_, k) => [`Codigo${k + 1}`, `Producto${k + 1}`]).flat(), 'Clave']}
           filas={porPan.flatMap(({ v, js }) => js.map(t => ({ Estudio: est.nombre, Panelista: v, Juego: t.t, Par: t.par,
-            ...Object.fromEntries(t.copas.flatMap((c, k) => [[`Copa${k + 1}`, nombreCopa(c, k)], [`Copa${k + 1}_vino`, `${c.letra} - ${c.producto}`]])), Clave: clave(t) })))} />
+            ...Object.fromEntries(t.copas.flatMap((c, k) => [[`Codigo${k + 1}`, nombreCopa(c, k)], [`Producto${k + 1}`, `${c.letra} - ${c.producto}`]])), Clave: clave(t) })))} />
       </div>
       <table className="text-sm border" data-servicio-diferencia>
         <thead className="bg-gray-100"><tr><th className="p-2 border">Panelista</th><th className="p-2 border">{info.juego[0].toUpperCase() + info.juego.slice(1)}</th><th className="p-2 border">Par</th>
-          {Array.from({ length: tam }, (_, k) => <th key={k} className="p-2 border">{tipo === 'duotrio' && k === 0 ? 'Referencia' : `${tipo === 'duotrio' ? k : k + 1}ª copa`}</th>)}<th className="p-2 border">{titClave}</th></tr></thead>
+          {Array.from({ length: tam }, (_, k) => <th key={k} className="p-2 border">{tipo === 'duotrio' && k === 0 ? 'Referencia' : `${tipo === 'duotrio' ? k : k + 1}ª muestra`}</th>)}<th className="p-2 border">{titClave}</th></tr></thead>
         <tbody>{porPan.flatMap(({ v, js }) => js.map((t, i) => (
           <tr key={v + t.t} className={i === 0 ? 'border-t-2 border-gray-400' : ''}>
             {i === 0 && <td className="p-2 border font-bold align-top" rowSpan={js.length}>{v}</td>}
@@ -6328,7 +6328,7 @@ function AnalisisDiferencia({ eid, est, priv }) {
             </div>
             <p className={`rounded-xl p-3 text-sm ${hay ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-sky-50 text-sky-900 border border-sky-200'}`} data-conclusion>
               {p.p == null ? 'Faltan respuestas de pares iguales o distintos para comparar.' : hay
-                ? <><b>Hay diferencia perceptible</b> (α = {alfa}): cuando las copas eran distintas, se dijo “distintas” bastante más seguido que cuando eran iguales.</>
+                ? <><b>Hay diferencia perceptible</b> (α = {alfa}): cuando las muestras eran distintas, se dijo “distintas” bastante más seguido que cuando eran iguales.</>
                 : <><b>No se demostró diferencia</b> (α = {alfa}): se dijo “distintas” con una frecuencia parecida en los pares iguales y en los distintos.</>}
             </p>
           </>;
@@ -6376,11 +6376,11 @@ function filasDiferencia(est, priv, resp, nombres = {}) {
   const tipo = est.tecnica, pares = (priv.parametros && priv.parametros.pares) || [], tam = TAM_DIF[tipo];
   return analizarDiferencia(tipo, priv, resp).juegos.filter(t => t.respondida).sort((a, b) => a.Valuador.localeCompare(b.Valuador, 'es', { numeric: true }) || a.t - b.t).map(t => ({
     Estudio: est.nombre, Prueba: tipo, Valuador: t.Valuador, Nombre: nombres[t.Valuador] || '', Juego: t.t, Par: t.par, MuestraA: (pares[t.par - 1] || {}).a, MuestraB: (pares[t.par - 1] || {}).b, Patron: t.patron,
-    ...Object.fromEntries(Array.from({ length: 4 }, (_, k) => [`Copa${k + 1}`, k < tam && t.copas[k] ? t.copas[k].codigo : ''])),
+    ...Object.fromEntries(Array.from({ length: 4 }, (_, k) => [`Codigo${k + 1}`, k < tam && t.copas[k] ? t.copas[k].codigo : ''])),
     Respuesta: tipo === 'duotrio' ? t.elegida : tipo === 'tetrada' ? (t.grupo || []).join('+') : t.respuesta, ParIgual: tipo === 'igualdif' ? (t.iguales ? 1 : 0) : '',
     Correcta: t.correcta ? 1 : 0, Comentario: t.comentario, timestamp: t.ts }));
 }
-const COLS_DIF = ['Estudio', 'Prueba', 'Valuador', 'Nombre', 'Juego', 'Par', 'MuestraA', 'MuestraB', 'Patron', 'Copa1', 'Copa2', 'Copa3', 'Copa4', 'Respuesta', 'ParIgual', 'Correcta', 'Comentario', 'timestamp'];
+const COLS_DIF = ['Estudio', 'Prueba', 'Valuador', 'Nombre', 'Juego', 'Par', 'MuestraA', 'MuestraB', 'Patron', 'Codigo1', 'Codigo2', 'Codigo3', 'Codigo4', 'Respuesta', 'ParIgual', 'Correcta', 'Comentario', 'timestamp'];
 function ResultadosDiferencia({ eid, est, priv }) {
   const [filas, setFilas] = useState(null);
   const [msg, setMsg] = useState(null);
@@ -6392,7 +6392,7 @@ function ResultadosDiferencia({ eid, est, priv }) {
       <p className="text-gray-700"><b>{filas.length}</b> {info.juegos} {info.resp}.</p>
       <DescargarTabla archivo={`${nombreBase(est)}_${tipo}`} filas={filas} cols={COLS_DIF} />
       <p className="text-xs text-gray-500">Una fila por {info.juego}. Correcta = 1 si acertó.{tipo === 'igualdif'
-        ? <> ParIgual = 1 si las dos copas eran la misma muestra. En R: <code>fisher.test(table(d$ParIgual, d$Respuesta))</code> (por par).</>
+        ? <> ParIgual = 1 si las dos muestras eran la misma muestra. En R: <code>fisher.test(table(d$ParIgual, d$Respuesta))</code> (por par).</>
         : <> En R: <code>binom.test(sum(d$Correcta), nrow(d), p = {tipo === 'duotrio' ? '1/2' : '1/3'}, alternative = "greater")</code> (por par).</>}</p>
       <div className="overflow-x-auto border rounded-xl"><table className="text-sm">
         <thead className="bg-gray-50"><tr>{COLS_DIF.filter(c => !['Estudio', 'Nombre', 'Prueba'].includes(c)).map(c => <th key={c} className="px-2 py-2 text-left">{c}</th>)}</tr></thead>
@@ -6463,11 +6463,11 @@ function AnalisisJar({ eid, est, priv }) {
       <div className="flex items-center gap-3 text-sm"><span className="text-xs text-emerald-600">● en vivo</span><span className="text-gray-600"><b>{R.n}</b> evaluaciones</span></div>
       <section className="border rounded-2xl p-5">
         <h3 className="font-bold text-gray-800 mb-2">Aceptabilidad (1 a 9)</h3>
-        <table className="text-sm"><thead><tr className="text-gray-500"><th className="text-left pr-6">Vino</th><th className="px-3">n</th><th className="px-3">Media</th><th className="px-3">Desvío</th><th className="px-3">Les gusta (6 a 9)</th><th /></tr></thead>
+        <table className="text-sm"><thead><tr className="text-gray-500"><th className="text-left pr-6">Producto</th><th className="px-3">n</th><th className="px-3">Media</th><th className="px-3">Desvío</th><th className="px-3">Les gusta (6 a 9)</th><th /></tr></thead>
           <tbody>{[...R.agrado.vinos].sort((a, b) => (b.media || 0) - (a.media || 0)).map(x => (
             <tr key={x.v} className="border-t"><td className="pr-6 py-1.5 font-medium">{x.v}</td><td className="px-3 text-center">{x.n}</td><td className="px-3 text-center font-bold">{f1(x.media)}</td><td className="px-3 text-center">{f1(x.sd)}</td>
               <td className="px-3 text-center">{x.n ? pct(x.gustan / x.n) : '—'}</td><td className="w-48"><div className="h-3 bg-gray-100 rounded"><div className="h-full bg-purple-500 rounded" style={{ width: `${((x.media || 0) / 9) * 100}%` }} /></div></td></tr>))}</tbody></table>
-        <p className="text-xs text-gray-500 mt-2">ANOVA (vino + consumidor): F = {R.agrado.F == null ? '—' : f1(R.agrado.F)}, p = {fP(R.agrado.p)} {estrellas(R.agrado.p)}</p>
+        <p className="text-xs text-gray-500 mt-2">ANOVA (producto + consumidor): F = {R.agrado.F == null ? '—' : f1(R.agrado.F)}, p = {fP(R.agrado.p)} {estrellas(R.agrado.p)}</p>
       </section>
       <section className="border rounded-2xl p-5">
         <h3 className="font-bold text-gray-800 mb-1">¿Cómo está cada característica?</h3>
@@ -6489,7 +6489,7 @@ function AnalisisJar({ eid, est, priv }) {
       <section className="border rounded-2xl p-5" data-penalidades>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <h3 className="font-bold text-gray-800">Penalidades</h3>
-          <select value={vino} onChange={e => setVino(e.target.value)} className="border rounded px-2 py-1 text-sm"><option value="__todos">Todos los vinos juntos</option>{R.vinos.map(v => <option key={v}>{v}</option>)}</select>
+          <select value={vino} onChange={e => setVino(e.target.value)} className="border rounded px-2 py-1 text-sm"><option value="__todos">Todos los productos juntos</option>{R.vinos.map(v => <option key={v}>{v}</option>)}</select>
         </div>
         <p className="text-xs text-gray-500 mb-3">Para cada característica, cuánto baja la aceptabilidad de los que dicen que le falta o le sobra, comparados con los que dicen que está justo.
           Lo que conviene corregir está <b>arriba a la derecha</b>: muchos consumidores (20 % o más) y una caída grande (1 punto o más en la escala de 9).</p>
@@ -6520,7 +6520,7 @@ function AnalisisJar({ eid, est, priv }) {
 // =====================================================================
 // Fichero de panelistas: personas, su participación en los estudios y su desempeño (ver desempeno.js)
 // =====================================================================
-const GRUPOS_FICHERO = ['Entrenado', 'Semientrenado', 'Consumidor', 'Experto / enólogo', 'Estudiante'];
+const GRUPOS_FICHERO = ['Entrenado', 'Semientrenado', 'Consumidor', 'Experto', 'Estudiante'];
 const normNombre = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const errorFichero = e => (e && e.code === 'permission-denied'
   ? 'Firebase no deja leer el fichero: hay que publicar las reglas nuevas (firestore.rules) en la consola de Firebase. Está explicado en el manual, en “Configuración, fichero de panelistas y buenas prácticas”.'
@@ -6690,7 +6690,7 @@ function PersonaFichero({ id, rol, volver, abrirEstudio }) {
                 {d && d.panel && d.panel.alertas.length > 0 && <div className="text-amber-700 font-semibold mt-0.5">⚠ {d.panel.alertas.join(', ')}</div>}</td>
             </tr>); })}</tbody>
         </table>)}
-      <p className="text-xs text-gray-500 mt-3">Acuerdo: correlación entre sus medias por vino y las del resto del panel, promedio de los atributos. Discriminación: en qué parte de los atributos sus puntajes separan los vinos (ANOVA con sus repeticiones, p ≤ 0,05).
+      <p className="text-xs text-gray-500 mt-3">Acuerdo: correlación entre sus medias por producto y las del resto del panel, promedio de los atributos. Discriminación: en qué parte de los atributos sus puntajes separan los productos (ANOVA con sus repeticiones, p ≤ 0,05).
         Repetibilidad: su error entre repeticiones comparado con la mediana del panel (1 = igual; más de 1,75 = poco repetible). Sin repeticiones solo se calcula el acuerdo.</p>
     </div>);
 }
@@ -6773,7 +6773,7 @@ function DesempenoPanel({ eid, est, priv, rol }) {
   return (
     <div className="space-y-5" data-desempeno>
       <Mensaje msg={msg}/>
-      {!D.conReps && <p className="text-sm bg-sky-50 text-sky-900 rounded-lg p-3">Este estudio no tiene repeticiones: se puede medir el <b>acuerdo</b> de cada panelista con el panel, pero no su discriminación ni su repetibilidad (para eso, cada panelista tiene que probar cada vino al menos dos veces).</p>}
+      {!D.conReps && <p className="text-sm bg-sky-50 text-sky-900 rounded-lg p-3">Este estudio no tiene repeticiones: se puede medir el <b>acuerdo</b> de cada panelista con el panel, pero no su discriminación ni su repetibilidad (para eso, cada panelista tiene que probar cada producto al menos dos veces).</p>}
       <table className="text-sm" data-tabla-desempeno>
         <thead className="bg-gray-50 text-gray-600"><tr><th className="p-2 text-left">Panelista</th><th className="p-2">Evaluaciones</th><th className="p-2">Acuerdo (r)</th>{D.conReps && <><th className="p-2">Discrimina</th><th className="p-2">Repetibilidad</th></>}<th className="p-2 text-left">Atención</th></tr></thead>
         <tbody>{D.panelistas.map(V => { const R = D.res[V]; return (
@@ -6799,7 +6799,7 @@ function DesempenoPanel({ eid, est, priv, rol }) {
             <tbody>{D.panelistas.map(V => { const x = D.res[V].porAtr[atr]; return <tr key={V} className="border-t"><td className="p-2 font-mono">{V}</td><td className={`p-2 text-center ${colorR(x.r)}`}>{f2(x.r)}</td>
               {D.conReps && <><td className="p-2 text-center">{f2(x.F)}</td><td className={`p-2 text-center ${colorP(x.p)}`}>{fP(x.p)}</td><td className="p-2 text-center">{f2(x.mse)}</td></>}</tr>; })}</tbody></table>)}
       </div>
-      <p className="text-xs text-gray-500">Acuerdo: correlación entre las medias por vino del panelista y las del resto del panel (verde ≥ 0,7; rojo &lt; 0,5). Discrimina: porcentaje de atributos en que sus puntajes separan los vinos
+      <p className="text-xs text-gray-500">Acuerdo: correlación entre las medias por producto del panelista y las del resto del panel (verde ≥ 0,7; rojo &lt; 0,5). Discrimina: porcentaje de atributos en que sus puntajes separan los productos
         (ANOVA de un factor con sus repeticiones, p ≤ 0,05). Repetibilidad: su cuadrado medio del error dividido por la mediana del panel (1 = como el panel; más de 1,75 = poco repetible). Mismo enfoque que PanelCheck y SensoMineR::panelperf.</p>
     </div>);
 }

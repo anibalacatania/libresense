@@ -4,7 +4,7 @@
 <p>Este capítulo resume las ideas que se repiten en todas las técnicas. No reemplaza a un curso de estadística, pero alcanza para leer con criterio lo que muestra la app.</p>
 
 <h2>Significancia: el valor p</h2>
-<p>El valor <b>p</b> responde a la pregunta: <i>si en realidad los vinos fueran iguales, ¿qué tan probable sería ver diferencias como las observadas, solo por azar?</i>
+<p>El valor <b>p</b> responde a la pregunta: <i>si en realidad los productos fueran iguales, ¿qué tan probable sería ver diferencias como las observadas, solo por azar?</i>
 Cuando p es chico (por convención, menor que 0,05) se dice que la diferencia es <b>significativa</b>. La app usa la notación habitual:</p>
 <table>
   <tr><th>Símbolo</th><td><b>***</b> p &lt; 0,001</td><td><b>**</b> p &lt; 0,01</td><td><b>*</b> p &lt; 0,05</td><td><b>·</b> p &lt; 0,10</td><td><b>ns</b> no significativo</td></tr>
@@ -16,34 +16,34 @@ Cuando p es chico (por convención, menor que 0,05) se dice que la diferencia es
 </ul>
 
 <h2>Letras de comparaciones de a pares</h2>
-<p>Las letras (a, b, c…) resumen qué vinos difieren entre sí: <b>dos vinos que no comparten ninguna letra difieren significativamente</b>; si comparten alguna, no.
-Por ejemplo, con A = “a”, B = “ab” y C = “b”: A y C difieren, pero B no difiere de ninguno de los dos. La “a” la lleva el vino con el valor más alto.</p>
+<p>Las letras (a, b, c…) resumen qué productos difieren entre sí: <b>dos productos que no comparten ninguna letra difieren significativamente</b>; si comparten alguna, no.
+Por ejemplo, con A = “a”, B = “ab” y C = “b”: A y C difieren, pero B no difiere de ninguno de los dos. La “a” la lleva el producto con el valor más alto.</p>
 
 <h2>Mapas: PCA, AFM, correspondencias, MCA, DISTATIS</h2>
 <p>Todas las técnicas terminan en un mapa de dos dimensiones que resume una tabla más grande. Las reglas para leerlos son las mismas:</p>
 <ul>
-  <li><b>Los vinos cerca entre sí se parecen</b> (en sus atributos, en cómo los ordenaron o agruparon los panelistas).</li>
+  <li><b>Los productos cerca entre sí se parecen</b> (en sus atributos, en cómo los ordenaron o agruparon los panelistas).</li>
   <li><b>El % de cada eje</b> (“Dim 1 (47,5%)”) indica cuánta de la información total resume. Si las dos primeras dimensiones juntan poco (menos del 50–60%),
   conviene mirar también la dimensión 3 (las apps de R permiten elegir 1-3 o 2-3).</li>
   <li><b>El signo de los ejes es arbitrario</b>: un mapa espejado es el mismo mapa. Por eso los gráficos tienen la opción “Invertir Dim 1 / Dim 2”, para que coincida con el de R o con uno anterior.</li>
   <li><b>Flechas</b> (PCA, AFM): señalan hacia dónde aumenta un atributo. Su largo indica qué tan bien está representado en ese plano; una flecha corta casi no tiene que ver con esas dimensiones.</li>
-  <li><b>Términos y palabras</b> (correspondencias, Napping, Sorting): se ubican cerca de los vinos que más describen.</li>
-  <li>Interpretá los grandes patrones (grupos de vinos, oposiciones a lo largo del eje 1), no distancias chicas.</li>
+  <li><b>Términos y palabras</b> (correspondencias, Napping, Sorting): se ubican cerca de los productos que más describen.</li>
+  <li>Interpretá los grandes patrones (grupos de productos, oposiciones a lo largo del eje 1), no distancias chicas.</li>
 </ul>
 <table>
   <tr><th style="width:24%">Método</th><th style="width:22%">Dónde aparece</th><th>Qué hace</th></tr>
-  <tr><td>PCA</td><td>ADC, RATA</td><td>Resume la tabla vinos × atributos (medias), estandarizada.</td></tr>
+  <tr><td>PCA</td><td>ADC, RATA</td><td>Resume la tabla productos × atributos (medias), estandarizada.</td></tr>
   <tr><td>AFM / MFA</td><td>Perfil Flash, Napping</td><td>Combina las tablas de todos los panelistas dándole a cada uno el mismo peso máximo, aunque usen distinta cantidad de descriptores.</td></tr>
   <tr><td>GPA</td><td>Perfil Flash (Shiny)</td><td>Rota y escala el mapa de cada panelista para que se parezca lo más posible al de consenso.</td></tr>
-  <tr><td>Correspondencias (CA)</td><td>CATA</td><td>Resume la tabla de frecuencias vinos × términos.</td></tr>
+  <tr><td>Correspondencias (CA)</td><td>CATA</td><td>Resume la tabla de frecuencias productos × términos.</td></tr>
   <tr><td>MCA</td><td>Sorting (Shiny)</td><td>Trata a cada panelista como una variable categórica cuyas categorías son sus grupos.</td></tr>
   <tr><td>DISTATIS</td><td>Sorting (Shiny)</td><td>Combina una matriz de distancias por panelista, dándole más peso a los que coinciden con el resto.</td></tr>
-  <tr><td>MDS</td><td>Sorting</td><td>Ubica los vinos para que sus distancias reflejen cuán seguido no se agruparon juntos.</td></tr>
+  <tr><td>MDS</td><td>Sorting</td><td>Ubica los productos para que sus distancias reflejen cuán seguido no se agruparon juntos.</td></tr>
 </table>
 
 <h2>Elipses de confianza</h2>
-<p>Las elipses (en las apps de R) muestran cuánto se movería cada vino en el mapa si se repitiera el estudio con otros panelistas parecidos. Se calculan armando cientos de
-“paneles virtuales” por sorteo. <b>Dos vinos cuyas elipses no se superponen fueron diferenciados por el panel</b>; si se superponen mucho, el panel no los distinguió con claridad.
+<p>Las elipses (en las apps de R) muestran cuánto se movería cada producto en el mapa si se repitiera el estudio con otros panelistas parecidos. Se calculan armando cientos de
+“paneles virtuales” por sorteo. <b>Dos productos cuyas elipses no se superponen fueron diferenciados por el panel</b>; si se superponen mucho, el panel no los distinguió con claridad.
 Elipses grandes en general indican un panel poco consistente o pocas personas.</p>
 
 <h2>Los panelistas</h2>
@@ -67,7 +67,7 @@ Elipses grandes en general indican un panel poco consistente o pocas personas.</
 <!-- ===================================================================== 13 RESULTADOS Y R -->
 <h1 id="c15"><span class="num">17</span>Resultados, descargas y R</h1>
 <h2>La pestaña Resultados</h2>
-<p>Tiene todas las respuestas, con el nombre real del vino y la repetición (que el panelista no ve), listas para descargar:</p>
+<p>Tiene todas las respuestas, con el nombre real del producto y la repetición (que el panelista no ve), listas para descargar:</p>
 <ul>
   <li><b>CSV para R</b>: separador coma y punto decimal (se lee con <code>read.csv</code>).</li>
   <li><b>CSV para Excel en español</b>: separador punto y coma y coma decimal (se abre con doble clic en un Excel configurado en español).</li>
@@ -75,7 +75,7 @@ Elipses grandes en general indican un panel poco consistente o pocas personas.</
   y un bloque de <b>código R</b> para correr el análisis con esos archivos.</li>
 </ul>
 <figure class="medio"><img src="img/sort_resultados.jpg"><figcaption>Resultados de un Sorting: descargas, código R y la matriz de grupos.</figcaption></figure>
-<p>Las columnas comunes son: Estudio, Sesion, Valuador (V1, V2…), Orden (posición en que se sirvió), NombreProducto (el vino real), Rep, CodigoProducto y timestamp.
+<p>Las columnas comunes son: Estudio, Sesion, Valuador (V1, V2…), Orden (posición en que se sirvió), NombreProducto (el producto real), Rep, CodigoProducto y timestamp.
 En ADC y RATA sigue una columna por atributo; en CATA, Aceptabilidad y una columna por término (las filas con NombreProducto = IDEAL son el ideal de cada consumidor).</p>
 
 <h2>Informe automático (Word o PDF)</h2>
@@ -155,18 +155,18 @@ el botón <b>Vincular por el nombre que escribieron</b> lo hace solo: busca el n
 <h2>Desempeño de los panelistas</h2>
 <p>En ADC y RATA, <b>Análisis en vivo → Desempeño de los panelistas</b> muestra, para cada panelista, tres indicadores (el mismo enfoque que PanelCheck y SensoMineR::panelperf):</p>
 <ul>
-  <li><b>Acuerdo</b>: correlación entre sus medias por vino y las del resto del panel, promedio de los atributos. Cerca de 1, ordena los vinos como los demás; menos de 0,5 es una alerta.</li>
-  <li><b>Discriminación</b>: en qué parte de los atributos sus puntajes separan los vinos (ANOVA de un factor con sus repeticiones, p ≤ 0,05).</li>
+  <li><b>Acuerdo</b>: correlación entre sus medias por producto y las del resto del panel, promedio de los atributos. Cerca de 1, ordena los productos como los demás; menos de 0,5 es una alerta.</li>
+  <li><b>Discriminación</b>: en qué parte de los atributos sus puntajes separan los productos (ANOVA de un factor con sus repeticiones, p ≤ 0,05).</li>
   <li><b>Repetibilidad</b>: su error entre repeticiones, comparado con la mediana del panel (1 = como el panel; más de 1,75 = poco repetible).</li>
 </ul>
-<p>Discriminación y repetibilidad necesitan <b>repeticiones</b> (cada panelista prueba cada vino al menos dos veces); sin ellas solo se calcula el acuerdo. Debajo hay un mapa de acuerdo por atributo,
+<p>Discriminación y repetibilidad necesitan <b>repeticiones</b> (cada panelista prueba cada producto al menos dos veces); sin ellas solo se calcula el acuerdo. Debajo hay un mapa de acuerdo por atributo,
 para ver en qué atributo conviene reforzar el entrenamiento. En las pruebas de diferencia, la ficha de cada persona muestra sus aciertos.</p>
 <figure><img src="img/desempeno_panel.jpg"><figcaption>Desempeño: V4 responde distinto que el resto, no discrimina y no repite sus puntajes.</figcaption></figure>
 <h2>Buenas prácticas</h2>
 <ol>
   <li><b>Probá el estudio antes</b>: entrá como panelista desde un celular, hacé una sesión completa y mirá el análisis en vivo y los resultados. Después, <b>Borrar los datos</b> y queda listo para la evaluación real.</li>
   <li><b>Imprimí la planilla de servicio</b> y anotá qué persona tiene cada número de panelista.</li>
-  <li><b>Antes de servir, revisá el código</b> de cada copa contra la planilla: un error de servicio no se puede corregir después.</li>
+  <li><b>Antes de servir, revisá el código</b> de cada muestra contra la planilla: un error de servicio no se puede corregir después.</li>
   <li><b>Mirá el progreso</b> antes de dejar ir a los panelistas: que cada sesión esté en verde.</li>
   <li><b>Descargá el CSV</b> al terminar cada estudio y guardalo junto con la planilla. Es el respaldo de los datos.</li>
   <li><b>Cerrá el estudio</b> cuando termine, para que nadie agregue respuestas por error.</li>
@@ -186,7 +186,7 @@ de sobra para un laboratorio (cada muestra evaluada es una escritura). El límit
 <h4>Un panelista eligió el número equivocado.</h4>
 <p>Si todavía no envió nada, que toque “Cambiar” y elija el correcto. Si ya envió muestras con otro número, esas respuestas quedan con ese número: anotalo y corregilo en el CSV antes del análisis
 (o, si fue en una prueba, usá “Borrar los datos”).</p>
-<h4>Me equivoqué en el diseño (vinos, cantidad de panelistas, atributos).</h4>
+<h4>Me equivoqué en el diseño (productos, cantidad de panelistas, atributos).</h4>
 <p>El diseño no se edita una vez creado, porque los códigos ya pueden estar impresos o servidos. Creá un estudio nuevo con los datos corregidos y borrá el anterior.</p>
 <h4>¿Puedo agregar panelistas a un estudio en curso?</h4>
 <p>No a un estudio creado. Conviene crear el estudio con algunos puestos de más (por ejemplo 16 si esperás 13); los que no se usen simplemente no tienen respuestas.</p>
@@ -197,14 +197,14 @@ de sobra para un laboratorio (cada muestra evaluada es una escritura). El límit
 Si sos administrador “solo sus estudios”, solo podés abrir los estudios que creaste.</p>
 <h4>Quiero que otra persona vea los resultados sin poder tocar nada.</h4>
 <p>Descargale el CSV o el Excel / informe de la app de R. Darle acceso de administrador le permite modificar sus propios estudios, pero no los tuyos si es administrador “solo sus estudios”.</p>
-<h4>¿Se puede usar para otra cosa que vinos?</h4>
-<p>Sí: los textos dicen “vinos” y “copas”, pero los nombres de las muestras son libres. Funciona igual para cerveza, aceite de oliva, quesos o cualquier producto.</p>
+<h4>¿Para qué productos sirve?</h4>
+<p>Para cualquier producto que se pruebe, se huela o se mire: lácteos, panificados, bebidas, frutas, aceite de oliva, café, vino o cosmética. Los nombres de las muestras son libres. Para concursos de vinos hay además una técnica propia, con las fichas de la OIV (capítulo 12).</p>
 
 <!-- ===================================================================== 16 GLOSARIO -->
 <h1 id="c18"><span class="num">20</span>Glosario y bibliografía</h1>
 <dl class="glosario">
   <dt>AFM / MFA</dt><dd>Análisis Factorial Múltiple: combina varias tablas de las mismas muestras (una por panelista) en un mapa de consenso.</dd>
-  <dt>ANOVA</dt><dd>Análisis de la varianza: prueba si las medias de los vinos difieren más de lo esperable por azar, descontando las diferencias entre panelistas.</dd>
+  <dt>ANOVA</dt><dd>Análisis de la varianza: prueba si las medias de los productos difieren más de lo esperable por azar, descontando las diferencias entre panelistas.</dd>
   <dt>Bootstrap</dt><dd>Repetir un cálculo muchas veces sorteando panelistas con reposición, para ver cuán estable es un resultado.</dd>
   <dt>CATA / RATA</dt><dd>Check-All-That-Apply / Rate-All-That-Apply: marcar todos los términos que corresponden (y, en RATA, su intensidad).</dd>
   <dt>Co-ocurrencia</dt><dd>En Sorting, cantidad de panelistas que pusieron dos muestras en el mismo grupo.</dd>
@@ -214,7 +214,7 @@ Si sos administrador “solo sus estudios”, solo podés abrir los estudios que
   <dt>Inercia (%)</dt><dd>Parte de la información total que resume cada dimensión de un mapa.</dd>
   <dt>McNemar / Q de Cochran</dt><dd>Pruebas para datos 0/1 de los mismos consumidores: McNemar compara dos productos, Cochran compara todos a la vez.</dd>
   <dt>Penalidad</dt><dd>Cuánto baja el agrado cuando un término falta o sobra respecto del ideal (o cuando se marca vs. no se marca).</dd>
-  <dt>Rango</dt><dd>En Perfil Flash, la posición de una copa en el ordenamiento de un descriptor (1 = menos intensa). Empates: rango promedio.</dd>
+  <dt>Rango</dt><dd>En Perfil Flash, la posición de una muestra en el ordenamiento de un descriptor (1 = menos intensa). Empates: rango promedio.</dd>
   <dt>RV</dt><dd>Coeficiente de 0 a 1 que mide el parecido entre dos configuraciones de las mismas muestras.</dd>
   <dt>Semilla</dt><dd>Número que fija el sorteo del diseño y los códigos, para poder reproducirlo.</dd>
   <dt>Tukey</dt><dd>Prueba de comparaciones de a pares entre medias que controla el error al hacer muchas comparaciones.</dd>

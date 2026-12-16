@@ -151,12 +151,12 @@ export const claveX = t => `${t}_X`, claveY = t => `${t}_Y`;
 export const PREGUNTAS_PERFIL = [
   { id: 'edad', texto: 'Edad', opciones: ['18 a 24', '25 a 34', '35 a 44', '45 a 54', '55 a 64', '65 o más'] },
   { id: 'genero', texto: 'Género', opciones: ['Mujer', 'Varón', 'Otro', 'Prefiero no decir'] },
-  { id: 'frecuencia', texto: '¿Con qué frecuencia tomás vino?', opciones: ['Todos los días', 'Varias veces por semana', 'Una vez por semana', 'Una o dos veces por mes', 'Menos de una vez por mes', 'Nunca'] },
-  { id: 'tipo', texto: '¿Qué vino tomás más seguido?', opciones: ['Tinto', 'Blanco', 'Rosado', 'Espumante', 'No tomo vino'] },
-  { id: 'conocimiento', texto: '¿Cuánto sabés de vinos?', opciones: ['Nada', 'Poco', 'Bastante', 'Mucho / trabajo en el sector'] },
+  { id: 'frecuencia', texto: '¿Con qué frecuencia consumís este tipo de producto?', opciones: ['Todos los días', 'Varias veces por semana', 'Una vez por semana', 'Una o dos veces por mes', 'Menos de una vez por mes', 'Nunca'] },
+  { id: 'compra', texto: '¿Dónde lo comprás habitualmente?', opciones: ['Supermercado', 'Almacén o autoservicio', 'Tienda especializada o dietética', 'Por internet', 'No lo compro'] },
+  { id: 'conocimiento', texto: '¿Cuánto sabés de este tipo de producto?', opciones: ['Nada', 'Poco', 'Bastante', 'Mucho / trabajo en el sector'] },
   { id: 'residencia', texto: '¿Dónde vivís? (provincia o país)', opciones: [] },
 ];
-export const PERFIL_POR_DEFECTO = ['edad', 'genero', 'frecuencia', 'tipo', 'conocimiento'];
+export const PERFIL_POR_DEFECTO = ['edad', 'genero', 'frecuencia', 'compra', 'conocimiento'];
 // preguntas propias, una por línea: "Pregunta ; opción ; opción …" (sin opciones = respuesta libre)
 export function parsearPreguntasPropias(txt) {
   return String(txt || '').split(/\r?\n/).map(l => l.split(';').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean)).filter(x => x.length)
