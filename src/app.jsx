@@ -3642,10 +3642,39 @@ function Biplot({ pca, inv1, inv2, svgRef }) {
       {ind.map(p => (
         <g key={p.v}>
           <circle cx={X(p.x)} cy={Y(p.y)} r="5" fill="#4f46e5"/>
-          <text x={X(p.x) + 7} y={Y(p.y) - 7} fontSize="13" fontWeight="bold" fill="#1e1b4b">{p.v}</text>
+          <text x={X(p.x) > W * 0.62 ? X(p.x) - 7 : X(p.x) + 7} y={Y(p.y) - 7} textAnchor={X(p.x) > W * 0.62 ? 'end' : 'start'} fontSize="13" fontWeight="bold" fill="#1e1b4b">{p.v}</text>
         </g>))}
     </svg>
   );
+}
+
+// muestra un bloque (gráfico o tabla) a pantalla completa, con botón Ampliar / Cerrar y Esc para salir
+function Ampliable({ titulo, children, grande }) {
+  const [abierto, setAbierto] = useState(false);
+  useEffect(() => {
+    if (!abierto) return;
+    const f = e => { if (e.key === 'Escape') setAbierto(false); };
+    window.addEventListener('keydown', f); const ov = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', f); document.body.style.overflow = ov; };
+  }, [abierto]);
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <h3 className="font-bold text-gray-800">{titulo}</h3>
+        <button type="button" onClick={() => setAbierto(true)} className="no-print shrink-0 text-sm px-2.5 py-1 rounded-lg border-2 border-gray-200 text-gray-700 hover:border-purple-400 hover:text-purple-700" title={tx('Ver a pantalla completa (Esc para salir)')} data-ampliar>⛶ {tx('Ampliar')}</button>
+      </div>
+      {children}
+      {abierto && (
+        <div className="fixed inset-0 z-[60] bg-black/60 flex items-stretch justify-center p-3 sm:p-6" onClick={() => setAbierto(false)} role="dialog" aria-modal="true" aria-label={typeof titulo === 'string' ? titulo : undefined}>
+          <div className="bg-white rounded-2xl w-full max-w-[1600px] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between gap-3 px-5 py-3 border-b">
+              <h3 className="font-bold text-gray-800">{titulo}</h3>
+              <button type="button" onClick={() => setAbierto(false)} className="text-sm px-3 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 font-semibold" data-cerrar-ampliado>✕ {tx('Cerrar')}</button>
+            </div>
+            <div className="flex-1 min-h-0 overflow-auto p-4">{grande || children}</div>
+          </div>
+        </div>)}
+    </div>);
 }
 
 function Analisis({ eid, est, priv }) {
@@ -3673,6 +3702,26 @@ function Analisis({ eid, est, priv }) {
   const maxM = esRata ? (est.escala || 3) : 10;
   const color = x => `rgba(219,39,119,${Math.min(1, x / maxM) * 0.85})`;
   const minN = Math.min(...res.vinos.map(v => res.n[v]));
+  const tablaMedias = (
+          <table className="text-xs">
+            <thead className="bg-gray-100 sticky top-0"><tr>
+              <th className="p-2 text-left sticky left-0 bg-gray-100">{esRata ? 'Descriptor' : 'Atributo'}</th>
+              {res.vinos.map(v => <th key={v} className="p-2 text-center whitespace-nowrap">{v}<div className="font-normal text-gray-500">n={res.n[v]}</div></th>)}
+              <th className="p-2 text-center">F</th><th className="p-2 text-center">p</th>
+            </tr></thead>
+            <tbody>{orden.map(a => (
+              <tr key={a} className={`border-t ${res.usar.includes(a) ? '' : 'opacity-50'}`}>
+                <td className="p-2 font-semibold whitespace-nowrap sticky left-0 bg-white">{a}</td>
+                {res.vinos.map(v => (
+                  <td key={v} className="p-2 text-center whitespace-nowrap" style={{ background: color(res.medias[v][a]), color: res.medias[v][a] / maxM > 0.55 ? 'white' : undefined }}>
+                    {fmt(res.medias[v][a])}{esRata && <span className="opacity-75"> ({Math.round(100 * res.frec[v][a])}%)</span>}
+                  </td>))}
+                <td className="p-2 text-center">{res.anova[a].p == null ? '—' : isFinite(res.anova[a].F) ? fmt(res.anova[a].F) : '∞'}</td>
+                <td className="p-2 text-center whitespace-nowrap">{fmtP(res.anova[a].p)} <b>{estrellas(res.anova[a].p)}</b></td>
+              </tr>))}
+            </tbody>
+          </table>
+  );
   const bajarSVG = () => {
     const t = new XMLSerializer().serializeToString(svgRef.current);
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'image/svg+xml' }));
@@ -3700,8 +3749,8 @@ function Analisis({ eid, est, priv }) {
         <p className="text-sm bg-amber-50 text-amber-800 p-3 rounded-lg mb-4">Todavía hay pocos datos (algún producto tiene {minN} evaluación{minN === 1 ? '' : 'es'}): los resultados van a cambiar bastante a medida que lleguen más respuestas.</p>
       )}
       <div className="grid xl:grid-cols-2 gap-6">
-        <div>
-          <h3 className="font-bold text-gray-800 mb-2">PCA (medias por producto, estandarizado)</h3>
+        <Ampliable titulo="PCA (medias por producto, estandarizado)"
+          grande={res.pca && <div className="mx-auto" style={{ width: 'min(100%, calc((100vh - 9rem) * 640 / 520))' }}><Biplot pca={res.pca} inv1={inv1} inv2={inv2}/></div>}>
           {res.pca
             ? <>
                 <Biplot pca={res.pca} inv1={inv1} inv2={inv2} svgRef={svgRef}/>
@@ -3714,34 +3763,17 @@ function Analisis({ eid, est, priv }) {
                 <p className="text-xs text-gray-500 mt-2">Igual que <code>FactoMineR::PCA(medias, scale.unit = TRUE)</code>. El signo de cada eje es arbitrario: si sale espejado respecto de R, usá “Invertir”.</p>
               </>
             : <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Se necesitan al menos 3 productos con datos y 2 {esRata ? 'descriptores' : 'atributos'} que varíen entre productos.</p>}
-        </div>
-        <div>
-          <h3 className="font-bold text-gray-800 mb-2">Medias por producto {esRata && <span className="font-normal text-gray-500 text-sm">(0–{est.escala || 3}; entre paréntesis, % de citación)</span>}</h3>
+        </Ampliable>
+        <Ampliable titulo={<>Medias por producto {esRata && <span className="font-normal text-gray-500 text-sm">(0–{est.escala || 3}; entre paréntesis, % de citación)</span>}</>}
+          grande={<div className="border rounded-lg overflow-auto text-sm [&_table]:text-sm">{tablaMedias}</div>}>
           <div className="overflow-auto max-h-[560px] border rounded-lg">
-            <table className="text-xs">
-              <thead className="bg-gray-100 sticky top-0"><tr>
-                <th className="p-2 text-left sticky left-0 bg-gray-100">{esRata ? 'Descriptor' : 'Atributo'}</th>
-                {res.vinos.map(v => <th key={v} className="p-2 text-center whitespace-nowrap">{v}<div className="font-normal text-gray-500">n={res.n[v]}</div></th>)}
-                <th className="p-2 text-center">F</th><th className="p-2 text-center">p</th>
-              </tr></thead>
-              <tbody>{orden.map(a => (
-                <tr key={a} className={`border-t ${res.usar.includes(a) ? '' : 'opacity-50'}`}>
-                  <td className="p-2 font-semibold whitespace-nowrap sticky left-0 bg-white">{a}</td>
-                  {res.vinos.map(v => (
-                    <td key={v} className="p-2 text-center whitespace-nowrap" style={{ background: color(res.medias[v][a]), color: res.medias[v][a] / maxM > 0.55 ? 'white' : undefined }}>
-                      {fmt(res.medias[v][a])}{esRata && <span className="opacity-75"> ({Math.round(100 * res.frec[v][a])}%)</span>}
-                    </td>))}
-                  <td className="p-2 text-center">{res.anova[a].p == null ? '—' : isFinite(res.anova[a].F) ? fmt(res.anova[a].F) : '∞'}</td>
-                  <td className="p-2 text-center whitespace-nowrap">{fmtP(res.anova[a].p)} <b>{estrellas(res.anova[a].p)}</b></td>
-                </tr>))}
-              </tbody>
-            </table>
+            {tablaMedias}
           </div>
           <p className="text-xs text-gray-500 mt-2">
             F y p: ANOVA de dos factores (vino + panelista) por {esRata ? 'descriptor, con el 0 de “no marcado” incluido, como recomiendan Meyners, Jaeger y Ares (2016)' : 'atributo'}.
             Es orientativa para mirar en el momento; para el análisis formal usá el CSV en R. *** p&lt;0,001 · ** p&lt;0,01 · * p&lt;0,05 · “·” p&lt;0,10.
           </p>
-        </div>
+        </Ampliable>
       </div>
     </div>
   );

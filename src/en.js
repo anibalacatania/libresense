@@ -1387,4 +1387,6 @@ export default {
   'Atributos ({0})': 'Attributes ({0})',
   '{0} par de muestras': '{0} pair of samples',
   '{0} pares de muestras': '{0} pairs of samples',
+  'Ampliar': 'Enlarge',
+  'Ver a pantalla completa (Esc para salir)': 'View full screen (Esc to exit)',
 };
