@@ -326,7 +326,7 @@ export default {
   '☕ Invitame un café': '☕ Buy me a coffee',
   '🧪 Modo demostración.': '🧪 Demo mode.',
   'Probá LibreSense con estudios de ejemplo: lo que hagas queda solo en este navegador y no se guarda en la nube.': 'Try LibreSense with example studies: everything you do stays in this browser and is not saved to the cloud.',
-  'Para hacer de panelista, abrí el link de un estudio (en Configuración) en otra pestaña.': 'To act as a panelist, open a study link (in Configuración) in another tab.',
+  'Para hacer de panelista, abrí el link de un estudio (en Configuración) en otra pestaña y elegí uno de los últimos 3 números: todavía no respondieron.': 'To act as a panelist, open a study link (in Settings) in another tab and pick one of the last 3 numbers: they have not answered yet.',
   '¿Borrar todo y volver a los ejemplos?': 'Delete everything and go back to the examples?',
   'Sí, empezar de nuevo': 'Yes, start over',
   'No': 'No',

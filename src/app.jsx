@@ -7215,7 +7215,7 @@ function AvisoDemo() {
   return (
     <div className="no-print sticky top-0 z-50 bg-amber-300 text-amber-950 text-sm px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 shadow" data-aviso-demo>
       <span><b>{tx('🧪 Modo demostración.')}</b> {tx('Probá LibreSense con estudios de ejemplo: lo que hagas queda solo en este navegador y no se guarda en la nube.')}
-        <span className="hidden md:inline"> {tx('Para hacer de panelista, abrí el link de un estudio (en Configuración) en otra pestaña.')}</span></span>
+        <span className="hidden md:inline"> {tx('Para hacer de panelista, abrí el link de un estudio (en Configuración) en otra pestaña y elegí uno de los últimos 3 números: todavía no respondieron.')}</span></span>
       <span className="ml-auto flex items-center gap-3">
         {seguro ? <><span>{tx('¿Borrar todo y volver a los ejemplos?')}</span><button onClick={() => import('./demo.js').then(m => m.reiniciarDemo())} className="font-bold underline" data-reiniciar-demo>{tx('Sí, empezar de nuevo')}</button>
             <button onClick={() => setSeguro(false)} className="underline">{tx('No')}</button></>

@@ -16,14 +16,20 @@ function base(nombre, descripcion, tecnica, extra = {}) {
   return { nombre, descripcion, tecnica, atributos: [], estructura: null, escala: 3, ordenAzar: false, sugerencias: [], napping: null, sorting: null,
     cata: null, concurso: null, ordenFijo: false, codigoAcceso: '', cuestionario: null, ...extra };
 }
-function conDiseno(campos, vinos, { porSesion, reps = 1, nPan, semilla }) {
+function conDiseno(campos, vinos, { porSesion, reps = 1, nPan: nResp, semilla }) {
+  const nPan = nResp + LIBRES;   // los últimos LIBRES panelistas quedan sin responder
   const d = generarDiseno({ vinos, porSesion, reps, nPanelistas: nPan, parejo: true, semilla });
   return { ...campos, sesiones: d.sesiones.map(s => ({ Sesion: s.Sesion, NMuestras: s.NMuestras, Vinos: s.Vinos })),
     panelistas: Array.from({ length: nPan }, (_, i) => 'V' + (i + 1)), diseno: d.diseno,
     parametros: { vinos, duplicados: [], reps, porSesion, nPanelistas: nPan, parejo: true, semilla } };
 }
-async function responder(datos, eid, diseno, valoresDe) {
+// cada estudio deja unos panelistas libres (sin respuestas) para que el invitado pueda entrar a evaluar
+const LIBRES = 3;
+// subir este número cuando cambian los ejemplos: quien ya tenía la demo abierta recibe los nuevos
+const VERSION_DEMO = 2;
+async function responder(datos, eid, diseno, valoresDe, hasta = Infinity) {
   for (const f of diseno) {
+    if (Number(String(f.Valuador).slice(1)) > hasta) continue;
     const valores = valoresDe(f);
     if (valores) await datos.guardarRespuesta(eid, { Sesion: f.Sesion, Valuador: f.Valuador, Orden: f.Orden, CodigoProducto: f.CodigoProducto, valores });
   }
@@ -31,7 +37,8 @@ async function responder(datos, eid, diseno, valoresDe) {
 
 export async function sembrarDemo(datos) {
   const st = window.__falso;
-  if (st.demoSembrado) return;
+  if (st.demoSembrado === VERSION_DEMO) return;
+  if (st.demoSembrado) st.docs = {};   // ejemplos de una versión anterior de la demo: se cargan de nuevo
   const latencia = st.latencia; st.latencia = 0;
   st.usuario = USUARIO_DEMO; st.proximoUsuario = USUARIO_DEMO;
   if (!st.docs['meta/setup']) await datos.registrarPrimerAdmin();
@@ -56,14 +63,14 @@ export async function sembrarDemo(datos) {
       sesgo[f.Valuador] = sesgo[f.Valuador] ?? (r() - 0.5) * 1.6;
       desc.claves.forEach((a, i) => { v[a] = r1(entre(f.Valuador === 'V7' ? r() * 10 : p[i] + sesgo[f.Valuador] + (r() - 0.5) * 2, 0, 10)); });
       return v;
-    }); }
+    }, 8); }
 
   // ---- 2. Triangular (el ejemplo de vino): corcho natural vs tapón sintético, 24 panelistas (15 aciertan)
   const pares = [{ a: 'Malbec con corcho natural', b: 'Malbec con tapón sintético' }];
-  const dT = generarDisenoTriangular({ pares, nPanelistas: 24, semilla: 77 });
+  const dT = generarDisenoTriangular({ pares, nPanelistas: 24 + LIBRES, semilla: 77 });
   const eT = await datos.crearEstudio({ ...base('Corcho natural vs. tapón sintético (ejemplo)', leyenda, 'triangular', { triangular: { pares: 1, comentario: true } }),
-    sesiones: dT.sesiones, panelistas: Array.from({ length: 24 }, (_, i) => 'V' + (i + 1)), diseno: dT.diseno,
-    parametros: { vinos: [pares[0].a, pares[0].b], pares, duplicados: [], reps: 1, porSesion: 1, nPanelistas: 24, parejo: true, semilla: 77 } });
+    sesiones: dT.sesiones, panelistas: Array.from({ length: 24 + LIBRES }, (_, i) => 'V' + (i + 1)), diseno: dT.diseno,
+    parametros: { vinos: [pares[0].a, pares[0].b], pares, duplicados: [], reps: 1, porSesion: 1, nPanelistas: 24 + LIBRES, parejo: true, semilla: 77 } });
   { const r = azar(5), coment = ['Más fruta en la distinta', 'La distinta tiene algo de oxidación', 'Muy parecidas, dudé', 'Menos aroma', ''];
     for (let i = 1; i <= 24; i++) {
       const V = 'V' + i, copas = dT.diseno.filter(f => f.Valuador === V).sort((a, b) => a.Orden - b.Orden);
@@ -88,7 +95,7 @@ export async function sembrarDemo(datos) {
       terminos.forEach((t, i) => { v[t] = r() < pCata[f.NombreProducto][i] ? 1 : 0; });
       g += v.Natural * 1.2 + v.Refrescante * 0.9 + v['Con pulpa'] * 0.3 - v.Artificial * 1.3 - v.Aguado * 1.1 - v.Amargo * 0.7 + (r() - 0.5) * 2.4;
       v[GUSTO] = Math.round(entre(g, 1, 9)); return v;
-    }); }
+    }, 30); }
 
   // ---- 4. Aceptabilidad con JAR: mermeladas de durazno, 40 consumidores (a la light le falta dulzor; a la casera le sobra)
   const mermeladas = ['Mermelada clásica', 'Mermelada light', 'Mermelada casera'];
@@ -100,7 +107,7 @@ export async function sembrarDemo(datos) {
       const v = {}; let g = 7.2;
       jarAttrs.forEach((a, i) => { const x = Math.round(entre(pJar[f.NombreProducto][i] + (r() - 0.5) * 2, 1, 5)); v[a] = x; g -= Math.abs(x - 3) * (i === 0 ? 1.1 : 0.6); });
       v[GUSTO] = Math.round(entre(g + (r() - 0.5) * 2, 1, 9)); return v;
-    }); }
+    }, 40); }
 
   // ---- 5. TDS: tres chocolates, 12 panelistas
   const chocolates = ['Chocolate con leche', 'Chocolate 70 % cacao', 'Chocolate 85 % cacao'];
@@ -116,7 +123,7 @@ export async function sembrarDemo(datos) {
       const dur = r1(28 + r() * 22); let t = r1(1 + r() * 2.5); const ts = [], as = [];
       sec.forEach((a, i) => { if (as[as.length - 1] !== a) { ts.push(t); as.push(a); } t = r1(t + (dur - 4) / sec.length * (0.6 + r() * 0.8)); });
       return { dur, t: ts.filter(x => x < dur), a: as.slice(0, ts.filter(x => x < dur).length) };
-    }); }
+    }, 12); }
 
   // ---- fichero de panelistas de ejemplo, vinculado al QDA
   const nombres = ['Lucía Fernández', 'Martín Gómez', 'Sofía Herrera', 'Diego Morales', 'Valentina Ruiz', 'Joaquín Pérez', 'Camila Sosa', 'Tomás Aguirre'];
@@ -125,7 +132,7 @@ export async function sembrarDemo(datos) {
     await datos.asignarPersona(eADC, 'V' + (i + 1), pid, null);
   }
 
-  st.demoSembrado = true; st.latencia = latencia;
+  st.demoSembrado = VERSION_DEMO; st.latencia = latencia;
   try { localStorage.setItem('__falso', JSON.stringify(st)); } catch {}
 }
 
