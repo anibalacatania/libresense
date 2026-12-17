@@ -31,6 +31,10 @@ g_medias <- function(A, R, escala, solo_sig = FALSE) {
     tema() + theme(legend.position = "right", panel.grid = element_blank())
 }
 
+# coordenadas polares con líneas rectas entre ejes (coord_polar las curva)
+coord_radar <- function() ggproto("CoordRadar", CoordPolar, theta = "x", r = "y", start = 0, direction = 1, clip = "off",
+  is_linear = function(coord) TRUE)
+
 # perfiles (radar) de los productos elegidos
 g_radar <- function(A, R, productos, atrs, escala) {
   if (length(atrs) < 3) stop("Elegí al menos 3 descriptores para el gráfico de perfiles.")
@@ -38,10 +42,11 @@ g_radar <- function(A, R, productos, atrs, escala) {
   df$Descriptor <- factor(df$Descriptor, levels = atrs)
   cierre <- do.call(rbind, lapply(split(df, df$Producto), function(x) rbind(x, x[1, ])))
   ggplot(cierre, aes(Descriptor, m, group = Producto, colour = Producto)) +
-    geom_polygon(aes(fill = Producto), alpha = 0.06, linewidth = 0.9) + geom_point(size = 2) +
-    coord_polar() + scale_y_continuous(limits = c(0, escala)) +
-    scale_colour_manual(values = col_n(length(productos))) + scale_fill_manual(values = col_n(length(productos))) +
-    labs(x = NULL, y = NULL, title = "Perfil sensorial", colour = NULL, fill = NULL) + tema() +
+    geom_path(linewidth = 1) + geom_point(size = 2.2) +   # solo la línea de las medias, sin relleno: el área no se interpreta
+    coord_radar() + scale_y_continuous(limits = c(0, escala)) +
+    scale_colour_manual(values = col_n(length(productos))) +
+    labs(x = NULL, y = NULL, title = "Perfil sensorial", colour = NULL,
+         subtitle = "Intensidad media en cada descriptor.\nSe compara eje por eje: el área encerrada no se interpreta.") + tema() +
     theme(axis.text.x = element_text(size = 10, face = "bold"), panel.grid.major = element_line(colour = "grey85"))
 }
 
