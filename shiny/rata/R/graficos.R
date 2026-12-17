@@ -51,14 +51,15 @@ g_descriptor <- function(A, R, a, escala) {
   se <- tapply(A$d[[a]], A$d$Producto, function(x) stats::sd(x) / sqrt(length(x)))[A$productos]
   orden <- A$productos[order(-r$medias)]
   df <- data.frame(Producto = factor(A$productos, levels = orden), m = r$medias, se = se, l = r$letras, cita = r$cita)
-  etiquetas <- setNames(sprintf("%s\n%.0f%% lo marcó", df$Producto, 100 * df$cita), as.character(df$Producto))
+  partir <- function(x) vapply(x, function(t) paste(strwrap(t, 14), collapse = "\n"), "")
+  etiquetas <- setNames(sprintf("%s\n%.0f%% lo marcó", partir(as.character(df$Producto)), 100 * df$cita), as.character(df$Producto))
   ggplot(df, aes(Producto, m)) + geom_col(fill = "#f472b6", width = 0.65) +
     geom_errorbar(aes(ymin = pmax(0, m - se), ymax = m + se), width = 0.2, colour = "#831843") +
     geom_text(aes(y = m + se + escala * 0.03, label = sprintf("%.2f %s", m, l)), vjust = 0, size = 3.8, fontface = "bold") +
     scale_x_discrete(labels = etiquetas) +
     scale_y_continuous(limits = c(0, escala * 1.15), breaks = 0:escala, expand = expansion(mult = c(0, 0.02))) +
     labs(x = NULL, y = "Media ± error estándar", title = a,
-         subtitle = sprintf("ANOVA: F = %.2f, p = %s · letras distintas = Tukey (p < 0,05)", r$an$F, format.pval(r$an$p, digits = 3))) +
+         subtitle = sprintf("ANOVA: F = %.2f, p = %s\nLetras distintas = Tukey (p < 0,05)", r$an$F, format.pval(r$an$p, digits = 3))) +
     tema() + theme(panel.grid.major.x = element_blank(),
                    axis.text.x = element_text(size = 10, angle = if (length(A$productos) > 6) 30 else 0, hjust = if (length(A$productos) > 6) 1 else 0.5))
 }

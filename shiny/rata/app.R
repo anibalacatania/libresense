@@ -26,8 +26,12 @@ origenes_extra <- strsplit(Sys.getenv("PF_ORIGENES_EXTRA", ""), ",")[[1]]
 origenes_extra <- origenes_extra[nzchar(origenes_extra)]
 tema_app <- bs_theme(version = 5, primary = "#db2777", secondary = "#7c3aed", base_font = font_collection("Inter", "system-ui", "sans-serif"))
 ayuda <- function(...) tags$p(class = "text-muted small mb-2", ...)
-tarjeta <- function(titulo, ..., descargar = NULL) card(full_screen = TRUE,
-  card_header(class = "d-flex justify-content-between align-items-center", titulo, descargar), card_body(...))
+# botón visible para ver un gráfico a pantalla completa (hace lo mismo que el ⤢ de la esquina)
+ampliar <- function() tags$button(type = "button", class = "btn btn-sm btn-outline-secondary", title = "Ver a pantalla completa (Esc para salir)",
+  onclick = "var c=this.closest('.bslib-card');var b=c&&c.querySelector('.bslib-full-screen-enter');if(b)b.click();", icon("expand"), " Ampliar")
+cabecera <- function(titulo, descargar = NULL) card_header(class = "d-flex justify-content-between align-items-center gap-2", titulo,
+  div(class = "d-flex gap-2 ms-auto", if (!is.null(descargar)) ampliar(), descargar))
+tarjeta <- function(titulo, ..., descargar = NULL) card(full_screen = TRUE, cabecera(titulo, descargar), card_body(...))
 bajar <- function(id) downloadButton(id, "PNG", class = "btn-sm btn-outline-secondary")
 tabla <- function(x, n = 25) datatable(x, rownames = FALSE, options = list(pageLength = n, dom = if (nrow(x) > n) "tp" else "t", scrollX = TRUE))
 `%||%` <- function(a, b) if (is.null(a)) b else a
@@ -66,7 +70,7 @@ ui <- page_navbar(
     layout_columns(col_widths = c(6, 6),
       # con ⤢ (abajo a la derecha) se amplía a pantalla completa y el gráfico ocupa todo el espacio
       card(full_screen = TRUE, height = 560,
-        card_header(class = "d-flex justify-content-between align-items-center", "Un descriptor", bajar("d_atr")),
+        cabecera("Un descriptor", bajar("d_atr")),
         card_body(fillable = TRUE, selectInput("atr", NULL, choices = NULL), plotOutput("p_atr", height = "100%", fill = TRUE))),
       tarjeta("Producto × panelista", plotOutput("p_inter", height = "440px"), descargar = bajar("d_inter")))),
 
@@ -82,7 +86,7 @@ ui <- page_navbar(
   nav_panel("Mapa", icon = icon("map"),
     # el panel de opciones va a la derecha y se puede cerrar (flecha), como el de la izquierda: así el mapa ocupa todo el ancho
     card(full_screen = TRUE,
-      card_header(class = "d-flex justify-content-between align-items-center", "Productos y descriptores", bajar("d_pca")),
+      cabecera("Productos y descriptores", bajar("d_pca")),
       layout_sidebar(fillable = FALSE,
         sidebar = sidebar(title = "Opciones", position = "right", width = 320, open = "desktop", id = "opciones_mapa",
           selectInput("dims", "Dimensiones", c("1 y 2" = "1,2", "1 y 3" = "1,3", "2 y 3" = "2,3")),
