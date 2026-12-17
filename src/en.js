@@ -1389,4 +1389,6 @@ export default {
   '{0} pares de muestras': '{0} pairs of samples',
   'Ampliar': 'Enlarge',
   'Ver a pantalla completa (Esc para salir)': 'View full screen (Esc to exit)',
+  '↺ Etiquetas como antes': '↺ Labels as before',
+  '✨ Acomodar etiquetas': '✨ Tidy up labels',
 };

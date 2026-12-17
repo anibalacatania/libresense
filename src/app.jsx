@@ -3618,7 +3618,32 @@ const estrellas = p => p == null ? '' : p < 0.001 ? '***' : p < 0.01 ? '**' : p 
 const fmtP = p => p == null ? '—' : p < 0.001 ? '<0,001' : p.toFixed(3).replace('.', ',');
 const fmt = (x, d = 2) => Number(x).toFixed(d).replace('.', ',');
 
-function Biplot({ pca, inv1, inv2, svgRef }) {
+// acomoda etiquetas para que no se pisen: empuja las que se superponen (en x o en y, lo que sea menos),
+// las mantiene dentro del gráfico y cerca de su punto; los puntos de los productos son obstáculos fijos
+function acomodarEtiquetas(et, obst, W, H) {
+  const todos = () => et.concat(obst);
+  for (let it = 0; it < 300; it++) {
+    let movio = false;
+    const L = todos();
+    for (let a = 0; a < et.length; a++) for (let b = 0; b < L.length; b++) {
+      const A = et[a], B = L[b]; if (A === B) continue;
+      const ox = (A.w + B.w) / 2 + 2 - Math.abs(A.x - B.x), oy = (A.h + B.h) / 2 + 1 - Math.abs(A.y - B.y);
+      if (ox <= 0 || oy <= 0) continue;
+      movio = true;
+      const mitad = !B.fijo && b < et.length ? 0.5 : 1;   // contra un obstáculo fijo se mueve solo la etiqueta
+      if (oy < ox) { const s = A.y <= B.y ? -1 : 1; A.y += s * oy * mitad; if (mitad < 1) B.y -= s * oy * mitad; }
+      else { const s = A.x <= B.x ? -1 : 1; A.x += s * ox * mitad; if (mitad < 1) B.x -= s * ox * mitad; }
+    }
+    for (const A of et) {   // resorte suave hacia su punto y dentro de los bordes
+      A.x += (A.x0 - A.x) * 0.02; A.y += (A.y0 - A.y) * 0.02;
+      A.x = Math.min(W - 3 - A.w / 2, Math.max(3 + A.w / 2, A.x)); A.y = Math.min(H - 3 - A.h / 2, Math.max(3 + A.h / 2, A.y));
+    }
+    if (!movio && it > 20) break;
+  }
+  return et;
+}
+
+function Biplot({ pca, inv1, inv2, svgRef, acomodar = false }) {
   const W = 640, H = 520, m = 40;
   const s1 = inv1 ? -1 : 1, s2 = inv2 ? -1 : 1;
   const ind = pca.ind.map(p => ({ ...p, x: p.x * s1, y: p.y * s2 }));
@@ -3627,6 +3652,34 @@ function Biplot({ pca, inv1, inv2, svgRef }) {
   const k = rInd * 0.95; // flechas (correlaciones, máx. 1) escaladas al tamaño de la nube de vinos
   const lim = rInd * 1.25;
   const X = x => W / 2 + (x / lim) * (W / 2 - m), Y = y => H / 2 - (y / lim) * (H / 2 - m);
+  // etiquetas acomodadas: flechas casi iguales (menos de 10° y largo parecido) comparten una etiqueta; después se separan
+  const etq = useMemo(() => {
+    if (!acomodar) return null;
+    const ancho = (t, fs, negrita) => t.length * fs * (negrita ? 0.62 : 0.56) + 4;
+    const pv = vars.map(v => ({ ...v, ang: Math.atan2(v.y, v.x), len: Math.hypot(v.x, v.y) })).sort((a, b) => a.ang - b.ang);
+    const grupos = [];
+    for (const v of pv) {
+      const g = grupos.find(g => g.some(u => { let d = Math.abs(u.ang - v.ang); d = Math.min(d, 2 * Math.PI - d);
+        return d < (10 * Math.PI / 180) && Math.max(u.len, v.len) / Math.max(1e-9, Math.min(u.len, v.len)) < 1.25; }));
+      if (g) g.push(v); else grupos.push([v]);
+    }
+    const et = grupos.map(g => {
+      const x = g.reduce((s, v) => s + v.x, 0) / g.length, y = g.reduce((s, v) => s + v.y, 0) / g.length;
+      const t = g.map(v => v.a).join(' · '), w = ancho(t, 11), ax = X(x * k * 1.0), ay = Y(y * k * 1.0);
+      const cx = X(x * k * 1.1) + (x >= 0 ? w / 2 : -w / 2);
+      return { t, tipo: 'var', w, h: 13, x: cx, y: Y(y * k * 1.1), x0: cx, y0: Y(y * k * 1.1), ax, ay };
+    }).concat(ind.map(p => {
+      const w = ancho(p.v, 13, true), der = X(p.x) > W * 0.62, cx = der ? X(p.x) - 7 - w / 2 : X(p.x) + 7 + w / 2, cy = Y(p.y) - 9;
+      return { t: p.v, tipo: 'ind', w, h: 15, x: cx, y: cy, x0: cx, y0: cy, ax: X(p.x), ay: Y(p.y) };
+    }));
+    const obst = ind.map(p => ({ x: X(p.x), y: Y(p.y), w: 12, h: 12, fijo: true }));
+    return acomodarEtiquetas(et, obst, W, H);
+  }, [acomodar, pca, inv1, inv2]);
+  // línea guía desde el punto hasta el borde más cercano de la etiqueta, si quedó lejos
+  const guia = e => {
+    const bx = Math.max(e.x - e.w / 2, Math.min(e.ax, e.x + e.w / 2)), by = Math.max(e.y - e.h / 2, Math.min(e.ay, e.y + e.h / 2));
+    return Math.hypot(bx - e.ax, by - e.ay) > (e.tipo === 'ind' ? 16 : 10) ? { bx, by } : null;
+  };
   return (
     <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="w-full h-auto bg-white border rounded-lg" xmlns="http://www.w3.org/2000/svg" fontFamily="sans-serif">
       <defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#db2777"/></marker></defs>
@@ -3637,13 +3690,19 @@ function Biplot({ pca, inv1, inv2, svgRef }) {
       {vars.map(v => (
         <g key={v.a}>
           <line x1={X(0)} y1={Y(0)} x2={X(v.x * k)} y2={Y(v.y * k)} stroke="#db2777" strokeWidth="1.5" markerEnd="url(#flecha)" opacity="0.75"/>
-          <text x={X(v.x * k * 1.08)} y={Y(v.y * k * 1.08)} fontSize="11" fill="#be185d" textAnchor={v.x >= 0 ? 'start' : 'end'} dominantBaseline="middle">{v.a}</text>
+          {!etq && <text x={X(v.x * k * 1.08)} y={Y(v.y * k * 1.08)} fontSize="11" fill="#be185d" textAnchor={v.x >= 0 ? 'start' : 'end'} dominantBaseline="middle">{v.a}</text>}
         </g>))}
       {ind.map(p => (
         <g key={p.v}>
           <circle cx={X(p.x)} cy={Y(p.y)} r="5" fill="#4f46e5"/>
-          <text x={X(p.x) > W * 0.62 ? X(p.x) - 7 : X(p.x) + 7} y={Y(p.y) - 7} textAnchor={X(p.x) > W * 0.62 ? 'end' : 'start'} fontSize="13" fontWeight="bold" fill="#1e1b4b">{p.v}</text>
+          {!etq && <text x={X(p.x) > W * 0.62 ? X(p.x) - 7 : X(p.x) + 7} y={Y(p.y) - 7} textAnchor={X(p.x) > W * 0.62 ? 'end' : 'start'} fontSize="13" fontWeight="bold" fill="#1e1b4b">{p.v}</text>}
         </g>))}
+      {etq && etq.map((e, i) => { const g = guia(e); return (
+        <g key={'e' + i} data-etiqueta={e.tipo}>
+          {g && <line x1={e.ax} y1={e.ay} x2={g.bx} y2={g.by} stroke="#94a3b8" strokeWidth="0.8"/>}
+          <text x={e.x} y={e.y} textAnchor="middle" dominantBaseline="middle" fontSize={e.tipo === 'ind' ? 13 : 11} fontWeight={e.tipo === 'ind' ? 'bold' : undefined}
+            fill={e.tipo === 'ind' ? '#1e1b4b' : '#be185d'}>{e.t}</text>
+        </g>); })}
     </svg>
   );
 }
@@ -3683,6 +3742,7 @@ function Analisis({ eid, est, priv }) {
   const [filtro, setFiltro] = useState('todos');
   const [sesion, setSesion] = useState('');
   const [inv1, setInv1] = useState(false), [inv2, setInv2] = useState(false);
+  const [acomodar, setAcomodar] = useState(false);   // prueba: acomodar las etiquetas del PCA con un botón
   const svgRef = React.useRef(null);
   useEffect(() => datos.observarRespuestas(eid, setResp, e => setMsg({ t: 'error', m: textoError(e) })), [eid]);
   const esRata = est.tecnica === 'rata';
@@ -3750,11 +3810,14 @@ function Analisis({ eid, est, priv }) {
       )}
       <div className="grid xl:grid-cols-2 gap-6">
         <Ampliable titulo="PCA (medias por producto, estandarizado)"
-          grande={res.pca && <div className="mx-auto" style={{ width: 'min(100%, calc((100vh - 9rem) * 640 / 520))' }}><Biplot pca={res.pca} inv1={inv1} inv2={inv2}/></div>}>
+          grande={res.pca && <div className="mx-auto" style={{ width: 'min(100%, calc((100vh - 9rem) * 640 / 520))' }}><Biplot pca={res.pca} inv1={inv1} inv2={inv2} acomodar={acomodar}/></div>}>
           {res.pca
             ? <>
-                <Biplot pca={res.pca} inv1={inv1} inv2={inv2} svgRef={svgRef}/>
+                <Biplot pca={res.pca} inv1={inv1} inv2={inv2} svgRef={svgRef} acomodar={acomodar}/>
                 <div className="flex flex-wrap gap-4 items-center text-xs text-gray-600 mt-2">
+                  <button type="button" onClick={() => setAcomodar(!acomodar)} data-acomodar
+                    className={`px-2.5 py-1 rounded-lg border-2 font-semibold ${acomodar ? 'border-purple-500 bg-purple-50 text-purple-800' : 'border-gray-200 text-gray-700 hover:border-purple-400'}`}>
+                    {acomodar ? tx('↺ Etiquetas como antes') : tx('✨ Acomodar etiquetas')}</button>
                   <label className="flex items-center gap-1"><input type="checkbox" checked={inv1} onChange={e => setInv1(e.target.checked)}/> Invertir Dim 1</label>
                   <label className="flex items-center gap-1"><input type="checkbox" checked={inv2} onChange={e => setInv2(e.target.checked)}/> Invertir Dim 2</label>
                   <button onClick={bajarSVG} className="underline text-purple-700">Descargar gráfico (SVG)</button>
