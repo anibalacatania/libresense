@@ -12,7 +12,9 @@ class ErrorGithub extends Error { constructor(m, status) { super(m); this.status
 async function gh(token, ruta, { method = 'GET', body } = {}) {
   let r;
   try {
-    r = await fetch(API + ruta, { method, headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28',
+    // cache: 'no-store': el navegador guarda las respuestas de GitHub hasta 60 s; una rama o un índice viejos
+    // hacían fallar el segundo guardado seguido con 'Update is not a fast forward'
+    r = await fetch(API + ruta, { method, cache: 'no-store', headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28',
       ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
   } catch { throw new ErrorGithub('No se pudo conectar con GitHub. Revisá la conexión a internet.', 0); }
   if (r.status === 204) return null;
@@ -47,22 +49,34 @@ export async function subirAGithub({ token, repo }, archivos, mensaje, actualiza
     await gh(token, `${base}/contents/README.md`, { method: 'PUT', body: { message: 'Inicio del repositorio de respaldos', content: b64('# Respaldos de LibreSense\n'), branch: rama } });
     ref = await gh(token, `${base}/git/ref/heads/${rama}`);
   }
-  const ultimo = await gh(token, `${base}/git/commits/${ref.object.sha}`);
-  let todos = { ...archivos };
-  if (actualizarIndice) {
-    let indice = [];
-    try { const c = await gh(token, `${base}/contents/estudios.json?ref=${rama}`); indice = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.content.replace(/\n/g, '')), ch => ch.charCodeAt(0)))); }
-    catch (e) { if (e.status !== 404) throw e; }
-    const x = actualizarIndice(Array.isArray(indice) ? indice : []);
-    todos = { ...todos, ...x.archivosExtra };
+  // los archivos del estudio se suben una sola vez; el commit se arma sobre la última versión de la rama.
+  // Si alguien guardó otra cosa mientras tanto (422: no es "fast forward"), se vuelve a leer y se reintenta.
+  const blobs = {};
+  const subirBlob = async (path, contenido) => {
+    if (blobs[path]?.contenido !== contenido) blobs[path] = { contenido, sha: (await gh(token, `${base}/git/blobs`, { method: 'POST', body: { content: contenido, encoding: 'utf-8' } })).sha };
+    return { path, mode: '100644', type: 'blob', sha: blobs[path].sha };
+  };
+  for (let intento = 1; ; intento++) {
+    if (intento > 1) ref = await gh(token, `${base}/git/ref/heads/${rama}`);
+    const ultimo = await gh(token, `${base}/git/commits/${ref.object.sha}`);
+    let todos = { ...archivos };
+    if (actualizarIndice) {
+      let indice = [];
+      try { const c = await gh(token, `${base}/contents/estudios.json?ref=${ultimo.sha}`); indice = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.content.replace(/\n/g, '')), ch => ch.charCodeAt(0)))); }
+      catch (e) { if (e.status !== 404) throw e; }
+      const x = actualizarIndice(Array.isArray(indice) ? indice : []);
+      todos = { ...todos, ...x.archivosExtra };
+    }
+    const tree = [];
+    for (const [path, contenido] of Object.entries(todos)) tree.push(await subirBlob(path, contenido));
+    const arbol = await gh(token, `${base}/git/trees`, { method: 'POST', body: { base_tree: ultimo.tree.sha, tree } });
+    const commit = await gh(token, `${base}/git/commits`, { method: 'POST', body: { message: mensaje, tree: arbol.sha, parents: [ultimo.sha] } });
+    try {
+      await gh(token, `${base}/git/refs/heads/${rama}`, { method: 'PATCH', body: { sha: commit.sha } });
+      return { url, usuario, rama, privado, commit: commit.sha };
+    } catch (e) {
+      if (e.status !== 422 || intento >= 4) throw e;
+      await new Promise(r => setTimeout(r, 600 * intento));
+    }
   }
-  const tree = [];
-  for (const [path, contenido] of Object.entries(todos)) {
-    const blob = await gh(token, `${base}/git/blobs`, { method: 'POST', body: { content: contenido, encoding: 'utf-8' } });
-    tree.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
-  }
-  const arbol = await gh(token, `${base}/git/trees`, { method: 'POST', body: { base_tree: ultimo.tree.sha, tree } });
-  const commit = await gh(token, `${base}/git/commits`, { method: 'POST', body: { message: mensaje, tree: arbol.sha, parents: [ultimo.sha] } });
-  await gh(token, `${base}/git/refs/heads/${rama}`, { method: 'PATCH', body: { sha: commit.sha } });
-  return { url, usuario, rama, privado, commit: commit.sha };
 }
