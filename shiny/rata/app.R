@@ -64,7 +64,10 @@ ui <- page_navbar(
     tarjeta("Tabla", radioButtons("que_tabla", NULL, c("Media (con letras)" = "medias", "% de panelistas que lo marcó" = "cita", "Intensidad media cuando se marcó" = "cond"), inline = TRUE),
       DTOutput("t_medias")),
     layout_columns(col_widths = c(6, 6),
-      tarjeta("Un descriptor", selectInput("atr", NULL, choices = NULL), plotOutput("p_atr", height = "380px"), descargar = bajar("d_atr")),
+      # con ⤢ (abajo a la derecha) se amplía a pantalla completa y el gráfico ocupa todo el espacio
+      card(full_screen = TRUE, height = 560,
+        card_header(class = "d-flex justify-content-between align-items-center", "Un descriptor", bajar("d_atr")),
+        card_body(fillable = TRUE, selectInput("atr", NULL, choices = NULL), plotOutput("p_atr", height = "100%", fill = TRUE))),
       tarjeta("Producto × panelista", plotOutput("p_inter", height = "440px"), descargar = bajar("d_inter")))),
 
   nav_panel("Citación", icon = icon("check-double"),
@@ -241,7 +244,7 @@ server <- function(input, output, session) {
   # ---------------- Descargas
   png_de <- function(g, w = 10, h = 8) downloadHandler(filename = function() paste0("rata_", format(Sys.time(), "%Y%m%d_%H%M"), ".png"),
     content = function(file) ggsave(file, g(), width = w, height = h, dpi = 200, bg = "white"))
-  output$d_medias <- png_de(g_me, 10, 8); output$d_atr <- png_de(g_at, 9, 5); output$d_inter <- png_de(g_in, 10, 6); output$d_citas <- png_de(g_ci, 10, 8)
+  output$d_medias <- png_de(g_me, 10, 8); output$d_atr <- png_de(g_at, 9, 6); output$d_inter <- png_de(g_in, 10, 6); output$d_citas <- png_de(g_ci, 10, 8)
   output$d_pca <- png_de(g_pc); output$d_radar <- png_de(g_ra, 9, 8); output$d_acu <- png_de(g_ac, 11, 7); output$d_disc <- png_de(g_di, 11, 7); output$d_rep <- png_de(g_re, 11, 7)
   nombre_archivo <- reactive(gsub("[^A-Za-z0-9_-]+", "_", datos()$nombre))
   output$d_csv <- downloadHandler(function() paste0(nombre_archivo(), "_rata.csv"), function(file) utils::write.csv(datos()$ancho, file, row.names = FALSE, fileEncoding = "UTF-8"))
