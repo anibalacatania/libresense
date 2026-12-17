@@ -33,6 +33,7 @@ The user interface and the user manual are in **Spanish** (rioplatense); this RE
 | **Same-different** | 30+ | One matched and one unmatched pair per panelist | Says "same" or "different" | One-sided Fisher exact test (different vs same pairs) |
 | **TDS** (Temporal Dominance of Sensations) | Trained or semi-trained, 10–20 | One at a time, Williams order, up to ~10 attributes | Taps the dominant sensation at each moment, with a timer (Start/Stop, free or fixed duration) | Dominance-rate curves (standardized or in seconds) with chance and significance levels, A−B difference curves with z tests, duration table — all in the app, no Shiny |
 | **TCATA** (Temporal CATA) | Consumers or panel, 30+ | One at a time, Williams order | Checks and unchecks every sensation perceived over time, with a timer | Citation-proportion curves, A−B contrast curves with Fisher exact tests, summary table — all in the app |
+| **Time-intensity (TI)** | Trained, 8–15 | One at a time, Williams order; 1–3 attributes | Moves a 0–10 bar to follow the intensity of one attribute over time, with a timer | Mean curves; Imax, Tmax, onset, total time, duration, area, plateau and Td with ANOVA and Fisher's LSD — all in the app |
 | **Questionnaire** (like Google Forms) | Anyone, unlimited responses | No samples: link or QR | Short answer, paragraph, multiple choice, checkboxes, dropdown, linear scale, grid, number, date; required questions; sections as pages; optional "Other" | Live summary with charts, individual responses, spreadsheet view, CSV for Excel and R |
 
 Methods follow *Novel Techniques in Sensory Characterization and Consumer Profiling* (Varela & Ares, eds.) and related literature; the in-browser analyses were validated against R (FactoMineR and base R).
@@ -40,7 +41,7 @@ Methods follow *Novel Techniques in Sensory Characterization and Consumer Profil
 
 ## Automatic report
 
-Each study has a **📄 Informe** button that builds a report (design, participation and the main results of its technique: means and ANOVA, panel performance, CATA frequencies, JAR penalties, difference-test conclusions, TDS/TCATA curves, contest medals…). Download it as **Word (.docx)** to edit, or print it / save it as **PDF** from the browser.
+Each study has a **📄 Informe** button that builds a report (design, participation and the main results of its technique: means and ANOVA, panel performance, CATA frequencies, JAR penalties, difference-test conclusions, TDS/TCATA curves, time-intensity curves and parameters, contest medals…). Download it as **Word (.docx)** to edit, or print it / save it as **PDF** from the browser.
 
 ## Panelist file and performance
 

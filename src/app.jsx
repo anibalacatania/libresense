@@ -12,6 +12,7 @@ import { hojasSorting, coocurrencias, mdsSorting, palabrasSorting, palabrasEnMap
 import { FICHAS_OIV, NIVELES_FICHA, fichaDe, MEDALLAS_OIV, PREGUNTAS_PERFIL, PERFIL_POR_DEFECTO, parsearPreguntasPropias, TIPOS_PREGUNTA, nuevaPregunta, cambiarTipo, duplicarPregunta, esPregunta, tipoPregunta, paginasFormulario, OTRA, respondida } from './tecnicas.js';
 import { resultadosConcurso } from './concurso.js';
 import { intervalos, ventana, curvas, suavizar, nivelesTDS, resumen, comparar } from './temporal.js';
+import { ESCALA_TI, parametros, PARAMETROS_TI, curvaMedia, anovaLSD, registrosTI, valorEn } from './ti.js';
 import { TECNICAS, nombreTecnica, palabraLista, etiquetasRata, parsearDescriptores, bloquesDe, rangosDesdePosiciones, HOJAS, claveX, claveY } from './tecnicas.js';
 import { analizar, afm } from './analisis.js';
 import { LIMITE_GRATIS, LIMITE_ESCRITURAS } from './tamanio.js';
@@ -585,7 +586,11 @@ function PanelApp() {
         </div>
 
         <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-5 mb-5 border border-white/20">
-          {esTempo
+          {estudio.tecnica === 'ti'
+            ? <EvaluacionTI key={sesion.Sesion + '_' + f.Orden} atributos={bloques.flatMap(b => b.attrs.map(x => x.k))}
+                duracion={(estudio.temporal && estudio.temporal.duracion) || 60} fin={(estudio.temporal && estudio.temporal.fin) || 'libre'}
+                valores={valores} cambiar={(k, v) => { setValores(prev => { const n = { ...prev }; if (v === undefined) delete n[k]; else n[k] = v; return n; }); setFaltan([]); }} />
+            : esTempo
             ? <EvaluacionTemporal key={sesion.Sesion + '_' + f.Orden} modo={estudio.tecnica} atributos={bloques.flatMap(b => b.attrs.map(x => x.k))}
                 duracion={(estudio.temporal && estudio.temporal.duracion) || 60} fin={(estudio.temporal && estudio.temporal.fin) || (estudio.tecnica === 'tcata' ? 'fijo' : 'libre')}
                 valores={valores} cambiar={(k, v) => { setValores(prev => { const n = { ...prev }; if (v === undefined) delete n[k]; else n[k] = v; return n; }); setFaltan([]); }} />
@@ -605,7 +610,7 @@ function PanelApp() {
         </div>
         {faltan.length > 0 && (
           <p className="mb-3 bg-red-500/90 text-white font-semibold p-3 rounded-xl text-center">
-            {esJar ? (faltan.includes(GUSTO) ? tx('Falta indicar cuánto te gusta la muestra') : tx('Falta responder: {0}', faltan.map(txSiHay).join(', '))) : esDif ? (estudio.tecnica === 'duotrio' ? tx('Elegí cuál muestra es igual a la referencia (aunque no estés seguro)') : estudio.tecnica === 'tetrada' ? tx('Elegí las dos muestras que van juntas (aunque no estés seguro)') : tx('Indicá si las muestras son iguales o distintas')) : esTempo ? (faltan[0] === '_vacio' ? tx('No elegiste ninguna sensación dominante: tocá “Repetir esta muestra” y volvé a probarla') : tx('Primero tocá Empezar y registrá la muestra hasta el final')) : esTriangular ? tx('Elegí cuál es la muestra distinta (aunque no estés seguro)') : esCata ? tx('Falta indicar cuánto te gustó la muestra') : esConcurso ? (faltan.length > 3 ? tx('Faltan puntuar {0} criterios (marcados en rojo)', faltan.length) : tx('Falta puntuar: {0}', faltan.map(txSiHay).join(', '))) : tx('Falta indicar la intensidad de: {0}', faltan.join(', '))}
+            {esJar ? (faltan.includes(GUSTO) ? tx('Falta indicar cuánto te gusta la muestra') : tx('Falta responder: {0}', faltan.map(txSiHay).join(', '))) : esDif ? (estudio.tecnica === 'duotrio' ? tx('Elegí cuál muestra es igual a la referencia (aunque no estés seguro)') : estudio.tecnica === 'tetrada' ? tx('Elegí las dos muestras que van juntas (aunque no estés seguro)') : tx('Indicá si las muestras son iguales o distintas')) : esTempo ? (faltan[0] === '_vacio' ? tx('No elegiste ninguna sensación dominante: tocá “Repetir esta muestra” y volvé a probarla') : (estudio.tecnica === 'ti' ? tx('Falta registrar: {0}', bloques.flatMap(b => b.attrs.map(x => x.k)).filter(a => !(valores._ti || {})[a]).join(', ')) : tx('Primero tocá Empezar y registrá la muestra hasta el final'))) : esTriangular ? tx('Elegí cuál es la muestra distinta (aunque no estés seguro)') : esCata ? tx('Falta indicar cuánto te gustó la muestra') : esConcurso ? (faltan.length > 3 ? tx('Faltan puntuar {0} criterios (marcados en rojo)', faltan.length) : tx('Falta puntuar: {0}', faltan.map(txSiHay).join(', '))) : tx('Falta indicar la intensidad de: {0}', faltan.join(', '))}
           </p>
         )}
 
@@ -2311,6 +2316,8 @@ const catalogoTecnicas = () => [
     panel: tx('Entrenado o semientrenado, 10 a 20 (también consumidores)'), muestras: tx('De a una, orden de Williams; hasta 10 atributos'), sale: tx('Curvas de dominancia con niveles de azar y significación, comparación entre productos') },
   { k: 'tcata', t: tx('TCATA (CATA temporal)'), d: tx('Mientras prueba la muestra, el panelista marca todo lo que percibe y lo desmarca cuando deja de percibirlo, con un cronómetro.'),
     panel: tx('Consumidores o panel, 30 o más'), muestras: tx('De a una, orden de Williams'), sale: tx('Curvas de citación, comparación entre productos (Fisher), tabla resumen') },
+  { k: 'ti', t: tx('Tiempo-intensidad (TI)'), d: tx('Mientras prueba la muestra, el panelista mueve una barra según la intensidad de un atributo (por ejemplo, el amargor), con un cronómetro. Muestra cómo sube, llega al máximo y se apaga.'),
+    panel: tx('Entrenado, 8 a 15'), muestras: tx('De a una, orden de Williams; 1 a 3 atributos'), sale: tx('Curvas medias, intensidad máxima, tiempo al máximo, duración y área con ANOVA') },
   { k: 'formulario', t: tx('Cuestionario (como Google Forms)'), d: tx('Preguntas de opción múltiple, casillas, escalas, cuadrículas, texto, número o fecha, en una o varias páginas. Se responde con un link o un QR.'),
     panel: tx('Cualquiera, sin límite de respuestas'), muestras: tx('No hace falta'), sale: tx('Resumen con gráficos, respuestas individuales y planilla') },
 ];
@@ -2331,6 +2338,7 @@ const TRAZOS_TECNICA = {
   jar: <><path d="M3 12h18" opacity=".4"/><path d="M12 7v10" strokeWidth="2.4"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M4 9.5l-1.5 2.5L4 14.5M20 9.5l1.5 2.5-1.5 2.5"/><path d="M7 4.5c1.5-1.2 3.2-1.8 5-1.8s3.5.6 5 1.8" opacity=".6"/></>,
   tds: <><path d="M3 20.5h18M3 20.5V3.5" opacity=".45"/><path d="M5 17c2-1 3-9 5.5-9S13 15 15 15s3-6 5-6.5" strokeWidth="2"/><circle cx="10.5" cy="8" r="1.6" fill="currentColor"/><path d="M10.5 3v2" /></>,
   tcata: <><path d="M3 20.5h18M3 20.5V3.5" opacity=".45"/><rect x="6" y="5.5" width="8" height="3" rx="1" fill="currentColor" fillOpacity=".3"/><rect x="9" y="10.5" width="10" height="3" rx="1" fill="currentColor" fillOpacity=".3"/><rect x="5.5" y="15.5" width="6" height="3" rx="1" fill="currentColor" fillOpacity=".3"/></>,
+  ti: <><path d="M3 20.5h18M3 20.5V3.5" opacity=".45"/><path d="M4.5 19c2.5 0 3-12.5 6-12.5S14 15 21 18" strokeWidth="2" fill="currentColor" fillOpacity=".2"/><path d="M10.5 6.5V3" strokeDasharray="1.5 1.5" opacity=".6"/></>,
   formulario: <><rect x="4.5" y="3.5" width="15" height="18" rx="2"/><path d="M9 3.5V2.5h6v1"/><circle cx="8.5" cy="9" r="1.2"/><path d="M11.5 9h5"/><rect x="7.3" y="12.8" width="2.4" height="2.4" rx=".4"/><path d="M11.5 14h5M8 18.5h8.5"/></>,
 };
 function IconoTecnica({ k, className = 'w-6 h-6' }) {
@@ -2726,6 +2734,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
     if (!juntas && desc.malos.length) return setMsg({ t: 'error', m: tx('Descriptores con el carácter | o demasiado largos: ') + desc.malos.join(', ') });
     if (esCata && atributos.some(a => a.toLowerCase() === GUSTO.toLowerCase())) return setMsg({ t: 'error', m: tx('“{0}” está reservado para la escala de agrado: usá otro nombre de término.', GUSTO) });
     if (pideCodigo && normalizarCodigo(codigoNuevo).length < 4) return setMsg({ t: 'error', m: tx('El código de acceso tiene que tener al menos 4 letras o números.') });
+    if (tecnica === 'ti' && atributos.length > 6) return setMsg({ t: 'error', m: tx('En tiempo-intensidad el máximo es de 6 atributos: cada uno es otra prueba de la muestra.') });
     if (esTemp && atributos.length > 20) return setMsg({ t: 'error', m: tx('En {0} los atributos tienen que entrar en una pantalla: máximo 20 (lo habitual es de 6 a 10).', txSiHay(TECNICAS[tecnica].corto)) });
     if (esTemp && !(Number(durTemp) >= 10 && Number(durTemp) <= 600)) return setMsg({ t: 'error', m: tx('La duración tiene que estar entre 10 y 600 segundos.') });
     if (atributos.length > 300) return setMsg({ t: 'error', m: tx('Máximo 300 descriptores por estudio.') });
@@ -3016,10 +3025,11 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
             <div className="rounded-lg border border-gray-200 p-3 space-y-2 text-sm" data-opciones-temporal>
               <p className="font-semibold text-gray-700">{tx('Tiempo de cada muestra')}</p>
               {tecnica === 'tds' && atributos.length > 10 && <p className="text-amber-700 text-xs">{tx('En TDS se recomiendan hasta 10 atributos: con más, cuesta elegir el dominante a tiempo.')}</p>}
+              {tecnica === 'ti' && <p className={atributos.length > 3 ? 'text-amber-700 text-xs' : 'text-gray-500 text-xs'}>{tx('En tiempo-intensidad cada atributo se registra en una prueba aparte de la muestra (otro sorbo o bocado): lo habitual es de 1 a 3 atributos, como máximo 6.')}</p>}
               <label className="flex items-center gap-2">{tx('Duración')} {finT === 'fijo' ? '' : tx('máxima')}
                 <input type="number" min={10} max={600} value={durTemp} onChange={e => setDurTemp(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1 w-24" /> {tx('segundos')}</label>
               <label className="flex items-start gap-2"><input type="radio" name="finT" checked={finT === 'libre'} onChange={() => setFinTemp('libre')} className="mt-1" />
-                <span>{tx('El panelista toca')} <b>{tx('Terminar')}</b> {tx('cuando ya no siente nada (o se corta sola en la duración máxima).')}{tecnica === 'tds' && <span className="text-gray-500"> {tx('Lo habitual en TDS.')}</span>}</span></label>
+                <span>{tx('El panelista toca')} <b>{tx('Terminar')}</b> {tx('cuando ya no siente nada (o se corta sola en la duración máxima).')}{(tecnica === 'tds' || tecnica === 'ti') && <span className="text-gray-500"> {tecnica === 'ti' ? tx('Lo habitual en TI.') : tx('Lo habitual en TDS.')}</span>}</span></label>
               <label className="flex items-start gap-2"><input type="radio" name="finT" checked={finT === 'fijo'} onChange={() => setFinTemp('fijo')} className="mt-1" />
                 <span>{tx('Duración')} <b>{tx('fija')}</b>{tx(': el cronómetro corre y termina solo.')}{tecnica === 'tcata' && <span className="text-gray-500"> {tx('Lo habitual en TCATA.')}</span>}</span></label>
             </div>)}
@@ -3149,10 +3159,10 @@ function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }
       {esForm && tab === 'preguntas' && <FormFormulario key={eid} editar={{ eid, est }} embebido creado={() => recargar()} cancelar={() => {}} />}
       {tab === 'progreso' && <Progreso eid={eid} est={est} editable={!soloLectura} />}
       {tab === 'servicio' && (esDiferencia(est.tecnica) ? <ServicioDiferencia est={est} priv={priv} /> : est.tecnica === 'triangular' ? <ServicioTriangular est={est} priv={priv} /> : est.tecnica === 'concurso' ? <ServicioConcurso est={est} priv={priv} /> : <Servicio est={est} priv={priv} />)}
-      {tab === 'analisis' && (est.tecnica === 'jar' ? <AnalisisJar eid={eid} est={est} priv={priv} /> : esDiferencia(est.tecnica) ? <AnalisisDiferencia eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <AnalisisTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <AnalisisTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'concurso' ? <AnalisisConcurso eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <AnalisisConDesempeno eid={eid} est={est} priv={priv} rol={rol} />)}
+      {tab === 'analisis' && (est.tecnica === 'jar' ? <AnalisisJar eid={eid} est={est} priv={priv} /> : esDiferencia(est.tecnica) ? <AnalisisDiferencia eid={eid} est={est} priv={priv} /> : est.tecnica === 'ti' ? <AnalisisTI eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <AnalisisTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <AnalisisTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'concurso' ? <AnalisisConcurso eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <AnalisisConDesempeno eid={eid} est={est} priv={priv} rol={rol} />)}
       {tab === 'resultados' && rol === 'super' && <BarraGithub est={est} recargar={recargar} />}
       {tab === 'resultados' && est.cuestionario && <PerfilConsumidores eid={eid} est={est} />}
-      {tab === 'resultados' && (esDiferencia(est.tecnica) ? <ResultadosDiferencia eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <ResultadosTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <ResultadosTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
+      {tab === 'resultados' && (esDiferencia(est.tecnica) ? <ResultadosDiferencia eid={eid} est={est} priv={priv} /> : est.tecnica === 'ti' ? <ResultadosTI eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <ResultadosTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <ResultadosTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
       {tab === 'config' && !soloLectura && <Configuracion eid={eid} est={est} rol={rol} recargar={recargar} borrado={() => volver(est.carpeta, true)} editar={editar} />}
     </div>
   );
@@ -4156,7 +4166,7 @@ async function armarRespaldo(e) {
   const perf = e.cuestionario ? await datos.perfilesEstudio(e.id).catch(() => []) : [];
   let filas, cols;
   if (e.tecnica === 'formulario') ({ filas, cols } = filasFormulario(e, resp));
-  else if (esTemporal(e.tecnica)) { filas = filasTemporal(e, priv, resp, nombres); cols = COLS_TEMPORAL(e); } else if (esDiferencia(e.tecnica)) { filas = filasDiferencia(e, priv, resp, nombres); cols = COLS_DIF; }
+  else if (e.tecnica === 'ti') { filas = filasTI(e, priv, resp, nombres); cols = COLS_TI(e); } else if (esTemporal(e.tecnica)) { filas = filasTemporal(e, priv, resp, nombres); cols = COLS_TEMPORAL(e); } else if (esDiferencia(e.tecnica)) { filas = filasDiferencia(e, priv, resp, nombres); cols = COLS_DIF; }
   else if (e.tecnica === 'triangular') { filas = filasTriangular(e, priv, resp, nombres); cols = COLS_TRIANGULAR; }
   else if (['descriptiva', 'rata', 'cata', 'concurso'].includes(e.tecnica)) { filas = filasResultados(e, priv, resp, nombres); cols = columnasResultados(e); }
   else {
@@ -4335,7 +4345,7 @@ function DescargarTodo({ lista }) {
         // para Flash, Napping y Sorting, una fila por respuesta con una columna por dato
         let filas, cols;
         if (e.tecnica === 'formulario') ({ filas, cols } = filasFormulario(e, resp));
-        else if (esTemporal(e.tecnica)) { filas = filasTemporal(e, priv, resp, nombres); cols = COLS_TEMPORAL(e); } else if (esDiferencia(e.tecnica)) { filas = filasDiferencia(e, priv, resp, nombres); cols = COLS_DIF; }
+        else if (e.tecnica === 'ti') { filas = filasTI(e, priv, resp, nombres); cols = COLS_TI(e); } else if (esTemporal(e.tecnica)) { filas = filasTemporal(e, priv, resp, nombres); cols = COLS_TEMPORAL(e); } else if (esDiferencia(e.tecnica)) { filas = filasDiferencia(e, priv, resp, nombres); cols = COLS_DIF; }
         else if (e.tecnica === 'triangular') { filas = filasTriangular(e, priv, resp, nombres); cols = COLS_TRIANGULAR; }
         else if (['descriptiva', 'rata', 'cata', 'concurso'].includes(e.tecnica)) { filas = filasResultados(e, priv, resp, nombres); cols = columnasResultados(e); }
         else {
@@ -4353,7 +4363,8 @@ function DescargarTodo({ lista }) {
         const porCodigo = {}; priv.filas.forEach(f => { porCodigo[f.CodigoProducto] = f; });
         const nomVar = e.tecnica === 'formulario' ? Object.fromEntries(columnasFormulario(e).map(m => [m.clave, m.col])) : {};
         resp.forEach(r => { const f = (e.tecnica === 'triangular' ? porCodigo[r.CodigoProducto] : prod[`${r.Sesion}|${r.Valuador}|${r.Orden}`]) || {};
-          (esTemporal(e.tecnica) && r.valores && Array.isArray(r.valores.t) ? intervalos(r.valores, e.tecnica).map(iv => [iv.a, `${r2(iv.ini)}-${r2(iv.fin)} s`]) : Object.entries(r.valores || {})).forEach(([k, v]) => todas.push({ EstudioId: e.id, Estudio: e.nombre, Tecnica: e.tecnica, Sesion: r.Sesion, Valuador: r.Valuador,
+          (e.tecnica === 'ti' && r.valores && r.valores.ti ? Object.entries(r.valores.ti).flatMap(([a, g]) => { const p = parametros(g); return ['Imax', 'Timax', 'Ttot', 'Area'].map(k => [`${a}: ${k}`, p[k] == null ? '' : r2(p[k])]); })
+           : esTemporal(e.tecnica) && r.valores && Array.isArray(r.valores.t) ? intervalos(r.valores, e.tecnica).map(iv => [iv.a, `${r2(iv.ini)}-${r2(iv.fin)} s`]) : Object.entries(r.valores || {})).forEach(([k, v]) => todas.push({ EstudioId: e.id, Estudio: e.nombre, Tecnica: e.tecnica, Sesion: r.Sesion, Valuador: r.Valuador,
             Nombre: nombres[r.Valuador] || '', Orden: r.Orden, CodigoProducto: r.CodigoProducto, NombreProducto: f.NombreProducto || (r.CodigoProducto === 'IDEAL' ? 'IDEAL' : ''),
             Rep: f.Rep || '', Variable: nomVar[k] || k, Valor: textoValor(v), timestamp: r.ts })); });
         indice.push({ Id: e.id, Estudio: e.nombre, Archivo: `por_estudio/${nom}.csv`, Tecnica: nombreTecnica(e.tecnica), Descripcion: e.descripcion || '', Activo: e.activo ? 'sí' : 'no',
@@ -5889,7 +5900,7 @@ function RespuestasFormulario({ eid, est, editable, recargar }) {
 // TDS y TCATA: la evaluación con cronómetro (panelista) y el análisis con curvas (sin Shiny; ver temporal.js)
 // =====================================================================
 const COLORES_CURVAS = ['#7c3aed', '#db2777', '#0891b2', '#ea580c', '#16a34a', '#ca8a04', '#2563eb', '#dc2626', '#0d9488', '#9333ea', '#65a30d', '#c026d3', '#475569', '#b45309', '#0284c7', '#be123c'];
-const esTemporal = t => t === 'tds' || t === 'tcata';
+const esTemporal = t => t === 'tds' || t === 'tcata' || t === 'ti';   // con cronómetro (TI tiene su propio análisis: ver más abajo)
 const r2 = x => Math.round(x * 100) / 100;
 
 function EvaluacionTemporal({ modo, atributos, duracion = 60, fin = 'libre', valores, cambiar, faltan = [] }) {
@@ -5964,9 +5975,9 @@ function EvaluacionTemporal({ modo, atributos, duracion = 60, fin = 'libre', val
 }
 
 // ---- gráfico de curvas (SVG), con línea que sigue al mouse
-function GraficoCurvas({ x, series, yMin = 0, yMax = 1, lineas = [], xFormato = v => v, xTitulo = '', alto = 320, pct = true }) {
+function GraficoCurvas({ x, series, yMin = 0, yMax = 1, lineas = [], xFormato = v => v, xTitulo = '', alto = 320, pct = true, fy = null, yTitulo = '', bandas = [] }) {
   const [hover, setHover] = useState(null);
-  const W = 760, H = alto, m = { l: 48, r: 26, t: 12, b: 38 };
+  const W = 760, H = alto, m = { l: yTitulo ? 58 : 48, r: 26, t: 12, b: 38 };
   const X = i => m.l + (i / (x.length - 1)) * (W - m.l - m.r);
   const Y = v => m.t + (1 - (v - yMin) / (yMax - yMin)) * (H - m.t - m.b);
   const ticksY = []; const paso = (yMax - yMin) > 0.6 ? 0.2 : 0.1; for (let v = Math.ceil(yMin / paso) * paso; v <= yMax + 1e-9; v += paso) ticksY.push(Math.round(v * 100) / 100);
@@ -5979,11 +5990,13 @@ function GraficoCurvas({ x, series, yMin = 0, yMax = 1, lineas = [], xFormato = 
     return out;
   };
   const mover = e => { const r = e.currentTarget.getBoundingClientRect(); const px = ((e.clientX - r.left) / r.width) * W; const i = Math.round(((px - m.l) / (W - m.l - m.r)) * (x.length - 1)); setHover(i >= 0 && i < x.length ? i : null); };
-  const f = v => (pct ? `${Math.round(v * 100)} %` : v.toFixed(2));
+  const f = v => (fy ? fy(v) : pct ? `${Math.round(v * 100)} %` : v.toFixed(2));
   return (
     <div className="relative">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto select-none" onMouseMove={mover} onMouseLeave={() => setHover(null)} role="img">
-        {ticksY.map(v => <g key={v}><line x1={m.l} x2={W - m.r} y1={Y(v)} y2={Y(v)} stroke={v === 0 ? '#9ca3af' : '#e5e7eb'} /><text x={m.l - 6} y={Y(v) + 4} textAnchor="end" fontSize="11" fill="#6b7280">{pct ? `${Math.round(v * 100)}%` : v}</text></g>)}
+        {ticksY.map(v => <g key={v}><line x1={m.l} x2={W - m.r} y1={Y(v)} y2={Y(v)} stroke={v === 0 ? '#9ca3af' : '#e5e7eb'} /><text x={m.l - 6} y={Y(v) + 4} textAnchor="end" fontSize="11" fill="#6b7280">{fy ? fy(v) : pct ? `${Math.round(v * 100)}%` : v}</text></g>)}
+        {yTitulo && <text transform={`translate(12 ${(H - m.b + m.t) / 2}) rotate(-90)`} textAnchor="middle" fontSize="11" fill="#374151">{yTitulo}</text>}
+        {bandas.map(b => <path key={'b' + b.nombre} d={camino(b.alto) + b.bajo.map((v, j) => `L${X(b.bajo.length - 1 - j).toFixed(1)},${Y(b.bajo[b.bajo.length - 1 - j]).toFixed(1)}`).join('') + 'Z'} fill={b.color} fillOpacity=".12" stroke="none" />)}
         {ticksX.map(i => <text key={i} x={X(i)} y={H - m.b + 16} textAnchor="middle" fontSize="11" fill="#6b7280">{xFormato(x[i])}</text>)}
         {xTitulo && <text x={(W + m.l) / 2} y={H - 4} textAnchor="middle" fontSize="11" fill="#374151">{xTitulo}</text>}
         {lineas.map((l, k) => <g key={k}><line x1={m.l} x2={W - m.r} y1={Y(l.y)} y2={Y(l.y)} stroke={l.color || '#6b7280'} strokeDasharray={l.guiones || '5 4'} /><text x={W - m.r - 4} y={Y(l.y) - 4} textAnchor="end" fontSize="10.5" fill={l.color || '#6b7280'}>{l.etiqueta}</text></g>)}
@@ -6157,6 +6170,238 @@ function ResultadosTemporal({ eid, est, priv }) {
           {curv && <DescargarTabla archivo={base + '_curvas'} filas={curv} cols={['Producto', 'Tiempo', 'x', 'Atributo', 'Proporcion', 'n']} />}
         </div>
         <p className="text-sm text-gray-500">Las curvas, las comparaciones y la tabla resumen se ven en <b>Análisis en vivo</b>; no hace falta Shiny. Para análisis más avanzados en R está el paquete <code>tempR</code> (Castura), que trabaja con estos mismos datos.</p>
+      </>}
+    </div>);
+}
+
+// =====================================================================
+// Tiempo-intensidad (TI): una barra de 0 a 10 que el panelista mueve mientras prueba la muestra (ver ti.js)
+// =====================================================================
+const NOMBRES_PARAM_TI = () => ({ Imax: tx('Intensidad máxima'), Timax: tx('Tiempo al máximo (s)'), Tini: tx('Inicio (s)'), Ttot: tx('Tiempo total (s)'), Duracion: tx('Duración (s)'), Area: tx('Área bajo la curva'), Plateau: tx('Plateau (s)'), Td: tx('Td: empieza a bajar (s)') });
+const fmtTI = v => (v == null || !isFinite(v) ? '—' : (Math.round(v * 10) / 10).toLocaleString(loc()));
+
+// barra vertical: se toca o se arrastra; también con las flechas del teclado
+function BarraIntensidad({ valor, cambiar, activa }) {
+  const ref = useRef(null), apretado = useRef(false);
+  const desde = e => { const r = ref.current.getBoundingClientRect(); const v = (1 - (e.clientY - r.top) / r.height) * ESCALA_TI; cambiar(Math.max(0, Math.min(ESCALA_TI, Math.round(v * 10) / 10))); };
+  const abajo = e => { if (!activa) return; apretado.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch {} desde(e); };
+  const mover = e => { if (activa && apretado.current) desde(e); };
+  const soltar = () => { apretado.current = false; };
+  const tecla = e => { if (!activa) return; const d = { ArrowUp: 0.5, ArrowRight: 0.5, ArrowDown: -0.5, ArrowLeft: -0.5, PageUp: 2, PageDown: -2 }[e.key]; if (d != null) { e.preventDefault(); cambiar(Math.max(0, Math.min(ESCALA_TI, Math.round((valor + d) * 10) / 10))); } else if (e.key === 'Home' || e.key === '0') { e.preventDefault(); cambiar(0); } };
+  const alto = `${(valor / ESCALA_TI) * 100}%`;
+  return (
+    <div className="flex items-stretch justify-center gap-3 select-none">
+      <div className="flex flex-col justify-between text-right text-white/90 text-sm py-1 w-28 sm:w-36">
+        <span className="font-semibold">{tx('Extremadamente intenso')}</span><span className="text-white/60">{tx('Moderado')}</span><span className="font-semibold">{tx('Nada')}</span>
+      </div>
+      <div ref={ref} role="slider" tabIndex={0} aria-label={tx('Intensidad')} aria-valuemin={0} aria-valuemax={ESCALA_TI} aria-valuenow={valor}
+        onPointerDown={abajo} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar} onKeyDown={tecla} data-barra-ti
+        className={`relative w-24 sm:w-28 h-[46vh] min-h-[260px] max-h-[420px] rounded-2xl border-2 overflow-hidden focus:outline-none focus:ring-4 focus:ring-yellow-300/60 ${activa ? 'border-white/70 bg-white/10 cursor-pointer' : 'border-white/30 bg-white/5 opacity-60'}`}
+        style={{ touchAction: 'none' }}>
+        {Array.from({ length: 11 }, (_, i) => <div key={i} className="absolute left-0 right-0 border-t border-white/20" style={{ bottom: `${i * 10}%` }} />)}
+        <div className="absolute left-0 right-0 bottom-0 bg-gradient-to-t from-yellow-500 to-yellow-300" style={{ height: alto }} />
+        <div className="absolute left-0 right-0 h-1.5 bg-white shadow" style={{ bottom: `calc(${alto} - 3px)` }} />
+      </div>
+      <div className="flex flex-col justify-center w-16 sm:w-20"><span className="text-white font-black text-4xl tabular-nums" data-valor-ti>{fmtTI(valor)}</span></div>
+    </div>);
+}
+
+function EvaluacionTI({ atributos, duracion = 60, fin = 'libre', valores, cambiar }) {
+  const hechos = valores._ti || {};
+  const actual = atributos.find(a => !hechos[a]);
+  const [estado, setEstado] = useState('listo');
+  const [ahora, setAhora] = useState(0);
+  const [nivel, setNivel] = useState(0);
+  const t0 = useRef(0), ev = useRef({ t: [0], y: [0] }), nivelRef = useRef(0);
+  const transcurrido = () => r2((performance.now() - t0.current) / 1000);
+  const guardar = nuevo => { cambiar('_ti', nuevo); cambiar('_reg', atributos.every(a => nuevo[a]) ? { ti: nuevo } : undefined); };
+  const terminar = () => {
+    const dur = Math.min(duracion, transcurrido());
+    const reg = { dur, t: ev.current.t.filter(t => t <= dur), y: ev.current.y.slice(0, ev.current.t.filter(t => t <= dur).length) };
+    setEstado('listo'); setNivel(0); nivelRef.current = 0;
+    guardar({ ...hechos, [actual]: reg });
+  };
+  useEffect(() => {
+    if (estado !== 'corriendo') return;
+    const id = setInterval(() => { const s = transcurrido(); setAhora(s); if (s >= duracion) terminar(); }, 100);
+    return () => clearInterval(id);
+  }, [estado, actual]);
+  const empezar = () => { t0.current = performance.now(); ev.current = { t: [0], y: [0] }; nivelRef.current = 0; setNivel(0); setAhora(0); setEstado('corriendo'); cambiar('_reg', undefined); };
+  const mover = v => {
+    if (estado !== 'corriendo') return;
+    nivelRef.current = v; setNivel(v);
+    const t = Math.min(duracion, transcurrido()), T = ev.current.t, Y = ev.current.y, k = T.length - 1;
+    if (Y[k] === v) return;
+    if (t - T[k] < 0.1 && k > 0) { Y[k] = v; if (Y[k] === Y[k - 1]) { T.pop(); Y.pop(); } }
+    else { T.push(t); Y.push(v); }
+  };
+  const repetir = a => { const n = { ...hechos }; delete n[a]; guardar(n); setEstado('listo'); };
+  const varios = atributos.length > 1;
+  return (
+    <div data-ti>
+      {atributos.filter(a => hechos[a]).length > 0 && (
+        <div className="space-y-2 mb-4">
+          {atributos.filter(a => hechos[a]).map(a => { const p = parametros(hechos[a]); return (
+            <div key={a} className="rounded-xl bg-emerald-500/20 border-2 border-emerald-300/60 px-4 py-2 text-white flex flex-wrap items-center gap-3" data-ti-registrado={a}>
+              <span className="text-xl">✓</span>
+              <span className="flex-1"><b>{a}</b>: {tx('máximo {0} a los {1} s · {2} s en total', fmtTI(p.Imax), fmtTI(p.Timax), fmtTI(hechos[a].dur))}</span>
+              {estado !== 'corriendo' && <button type="button" onClick={() => repetir(a)} className="text-sm underline text-purple-100 hover:text-white" data-repetir-ti={a}>↺ {tx('Repetir')}</button>}
+            </div>); })}
+        </div>)}
+      {actual ? <>
+        <p className="text-white font-bold text-lg">{varios ? tx('Atributo {0} de {1}:', atributos.indexOf(actual) + 1, atributos.length) : tx('Intensidad en el tiempo:')} <span className="text-yellow-300" data-ti-atributo>{actual}</span></p>
+        {estado === 'listo' && <>
+          <p className="text-purple-100 text-sm mt-1">{Object.keys(hechos).length > 0 && <>{tx('Volvé a probar la muestra para este atributo.')} </>}
+            {tx('Llevá la muestra a la boca y tocá')} <b>{tx('Empezar')}</b>{tx('. Mové la barra según la intensidad que sentís en cada momento: subila cuando aumenta y bajala cuando disminuye.')} {fin === 'fijo' ? tx('Termina sola a los {0} segundos.', duracion) : <>{tx('Cuando ya no sientas nada, bajala a 0 y tocá')} <b>{tx('Terminar')}</b>.</>}</p>
+          <button type="button" onClick={empezar} className="mt-4 mb-4 w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xl py-4 rounded-xl shadow-lg" data-empezar>▶ {tx('Empezar')}</button>
+        </>}
+        {estado === 'corriendo' && (
+          <div className="flex items-center gap-3 my-4">
+            <span className="text-white font-black text-3xl tabular-nums w-24" data-cronometro>{Math.floor(ahora)} s</span>
+            <div className="flex-1 h-3 bg-white/20 rounded-full overflow-hidden"><div className="h-full bg-emerald-400" style={{ width: `${Math.min(100, (ahora / duracion) * 100)}%` }} /></div>
+            {fin !== 'fijo' && <button type="button" onClick={terminar} className="bg-red-500 hover:bg-red-600 text-white font-bold px-5 py-3 rounded-xl" data-terminar>■ {tx('Terminar')}</button>}
+          </div>)}
+        <BarraIntensidad valor={nivel} cambiar={mover} activa={estado === 'corriendo'} />
+      </> : <p className="text-white font-semibold">{varios ? tx('Listo: registraste todos los atributos de esta muestra.') : tx('Listo: registraste esta muestra.')}</p>}
+    </div>);
+}
+
+// ---- análisis
+function filasTI(est, priv, resp, nombres = {}) {
+  return registrosTI(priv, resp).sort((a, b) => ordenNatural(a.Sesion, b.Sesion) || ordenNatural(a.Valuador, b.Valuador) || a.Orden - b.Orden || est.atributos.indexOf(a.atributo) - est.atributos.indexOf(b.atributo)).map(r => {
+    const p = parametros(r);
+    return { Estudio: est.nombre, Sesion: r.Sesion, Valuador: r.Valuador, Nombre: nombres[r.Valuador] || '', Orden: r.Orden, NombreProducto: r.vino, Rep: r.Rep, CodigoProducto: r.CodigoProducto, Atributo: r.atributo,
+      ...Object.fromEntries(PARAMETROS_TI.map(k => [k, p[k] == null ? '' : r2(p[k])])), DuracionRegistro: r2(r.dur) };
+  });
+}
+const COLS_TI = est => ['Estudio', 'Sesion', 'Valuador', ...(est.conNombre || est.ordenFijo ? ['Nombre'] : []), 'Orden', 'NombreProducto', 'Rep', 'CodigoProducto', 'Atributo', ...PARAMETROS_TI, 'DuracionRegistro'];
+const tMaxTI = (est, regs) => Math.max(1, (est.temporal && est.temporal.duracion) || 0, ...regs.map(r => r.dur));
+const productosTI = (priv, regs) => { const P = priv.parametros || {}; const usados = [...new Set(regs.map(r => r.vino))]; return [...(P.vinos || []).filter(v => usados.includes(v)), ...usados.filter(v => !(P.vinos || []).includes(v))]; };
+// tabla de parámetros: medias por producto, letras (LSD de Fisher) y p de la ANOVA
+function tablaParametrosTI(regs, prods, params = ['Imax', 'Timax', 'Ttot', 'Area', 'Plateau']) {
+  const pr = regs.map(r => ({ r, p: parametros(r) }));
+  return Object.fromEntries(params.map(k => [k, anovaLSD(pr.map(({ r, p }) => ({ producto: r.vino, panelista: r.Valuador, valor: p[k] })).filter(f => prods.includes(f.producto)))]));
+}
+
+function AnalisisTI({ eid, est, priv }) {
+  const [resp, setResp] = useState(null);
+  const [msg, setMsg] = useState(null);
+  const [attr, setAttr] = useState(est.atributos[0]);
+  const [vista, setVista] = useState('curvas');
+  const [individual, setIndividual] = useState('');
+  const [banda, setBanda] = useState(false);
+  useEffect(() => datos.observarRespuestas(eid, setResp, e => setMsg({ t: 'error', m: textoError(e) })), [eid]);
+  const todos = useMemo(() => (resp ? registrosTI(priv, resp) : []), [resp]);
+  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando respuestas…')}</p></div>;
+  const regs = todos.filter(r => r.atributo === attr);
+  const prods = productosTI(priv, todos);
+  const color = Object.fromEntries(prods.map((v, i) => [v, COLORES_CURVAS[i % COLORES_CURVAS.length]]));
+  const tMax = tMaxTI(est, todos);
+  const xFmt = v => `${Math.round(v)} s`;
+  const fy = v => fmtTI(v * ESCALA_TI);
+  const nEval = new Set(resp.filter(r => r.valores && r.valores.ti).map(r => `${r.Valuador}_${r.Sesion}_${r.Orden}`)).size;
+  const NP = NOMBRES_PARAM_TI();
+  return (
+    <div className="space-y-5" data-analisis-ti>
+      <Mensaje msg={msg}/>
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <span className="text-xs text-emerald-600">● {tx('en vivo')}</span>
+        <span className="text-gray-600">{tx('{0} evaluaciones de {1}', nEval, priv.filas.length)}</span>
+        {est.atributos.length > 1 && <label className="flex items-center gap-1">{tx('Atributo')} <select value={attr} onChange={e => setAttr(e.target.value)} className="border rounded px-2 py-1" data-atributo-ti>{est.atributos.map(a => <option key={a}>{a}</option>)}</select></label>}
+        <div className="inline-flex rounded-lg bg-gray-100 p-1">
+          {[['curvas', tx('Curvas')], ['parametros', tx('Parámetros')], ['panelistas', tx('Curvas por panelista')]].map(([v, t]) =>
+            <button key={v} onClick={() => setVista(v)} data-vista-ti={v} className={`px-3 py-1 rounded-md font-semibold ${vista === v ? 'bg-white shadow text-purple-700' : 'text-gray-600'}`}>{t}</button>)}
+        </div>
+      </div>
+      {!regs.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">{tx('Todavía no hay evaluaciones.')}</p> : <>
+      {vista === 'curvas' && (() => {
+        const cs = Object.fromEntries(prods.map(v => [v, curvaMedia(regs.filter(r => r.vino === v), tMax)]));
+        const yMax = Math.min(1, Math.max(0.4, Math.ceil(Math.max(...prods.map(v => Math.max(...cs[v].media.map((m, i) => m + (banda ? cs[v].de[i] : 0))))) / ESCALA_TI * 5 + 0.2) / 5));
+        const x = cs[prods[0]].x;
+        return (
+          <div className="border rounded-2xl p-4" data-curvas-ti>
+            <div className="flex flex-wrap items-center gap-3 mb-1">
+              <h3 className="font-bold text-gray-800">{tx('{0}: curva media por producto', attr)}</h3>
+              <label className="flex items-center gap-1 text-sm ml-auto"><input type="checkbox" checked={banda} onChange={e => setBanda(e.target.checked)} /> {tx('Mostrar ± 1 desvío')}</label>
+            </div>
+            <GraficoCurvas x={x} xFormato={xFmt} xTitulo={tx('Segundos desde “Empezar”')} yTitulo={tx('Intensidad (0 a 10)')} yMax={yMax} fy={fy}
+              series={prods.map(v => ({ nombre: `${v} (n = ${cs[v].n})`, color: color[v], valores: cs[v].media.map(m => m / ESCALA_TI) }))}
+              bandas={banda ? prods.map(v => ({ nombre: v, color: color[v], alto: cs[v].media.map((m, i) => Math.min(ESCALA_TI, m + cs[v].de[i]) / ESCALA_TI), bajo: cs[v].media.map((m, i) => Math.max(0, m - cs[v].de[i]) / ESCALA_TI) })) : []} />
+            <p className="text-xs text-gray-500 mt-2">{tx('Promedio de las curvas individuales en cada instante (después de que un panelista toca Terminar, su intensidad cuenta como 0). El promedio suaviza las diferencias de forma entre panelistas: mirá también los parámetros y las curvas por panelista.')}</p>
+          </div>);
+      })()}
+      {vista === 'parametros' && (() => {
+        const T = tablaParametrosTI(regs, prods, PARAMETROS_TI);
+        return (
+          <div className="overflow-x-auto" data-parametros-ti>
+            <table className="text-sm border">
+              <thead className="bg-gray-100"><tr><th className="p-2 text-left">{tx('Parámetro')}</th>{prods.map(v => <th key={v} className="p-2 text-center"><span className="inline-block w-2.5 h-2.5 rounded-full mr-1" style={{ background: color[v] }} />{v}</th>)}<th className="p-2 text-center">F</th><th className="p-2 text-center">p</th></tr></thead>
+              <tbody>{PARAMETROS_TI.map(k => { const A = T[k], sig = A.p != null && A.p <= 0.05; return (
+                <tr key={k} className="border-t"><td className="p-2 font-medium">{NP[k]}</td>
+                  {prods.map(v => <td key={v} className="p-2 text-center tabular-nums">{A.media[v] == null ? '—' : fmtTI(A.media[v])}{sig && A.letras[v] ? <sup className="ml-0.5 text-purple-700 font-bold">{A.letras[v]}</sup> : null}</td>)}
+                  <td className="p-2 text-center tabular-nums">{A.F == null ? '—' : fx(A.F)}</td><td className={`p-2 text-center tabular-nums ${sig ? 'font-bold text-emerald-700' : 'text-gray-500'}`}>{fP(A.p)}</td></tr>); })}</tbody>
+            </table>
+            <p className="text-xs text-gray-500 mt-2">{tx('Medias de los parámetros de cada curva individual. ANOVA con producto y panelista; cuando p ≤ 0,05, los productos con distinta letra difieren (LSD de Fisher, α = 0,05). Plateau: tiempo alrededor del máximo con al menos el 90 % de la intensidad máxima; Td: cuando la intensidad empieza a bajar de ese nivel. Área en unidades de intensidad × segundo. Inicio y tiempo total se miden solo en las curvas que pasaron de 0.')}</p>
+          </div>);
+      })()}
+      {vista === 'panelistas' && (() => {
+        const v = individual || prods[0];
+        const rv = regs.filter(r => r.vino === v).sort((a, b) => ordenNatural(a.Valuador, b.Valuador));
+        const x = curvaMedia([], tMax).x;
+        const pans = [...new Set(rv.map(r => r.Valuador))];
+        const cp = Object.fromEntries(pans.map((p, i) => [p, COLORES_CURVAS[i % COLORES_CURVAS.length]]));
+        const med = curvaMedia(rv, tMax);
+        return (
+          <div className="border rounded-2xl p-4" data-individuales-ti>
+            <div className="flex flex-wrap items-center gap-2 mb-1 text-sm">
+              <h3 className="font-bold text-gray-800">{tx('{0}: curvas individuales de', attr)}</h3>
+              <select value={v} onChange={e => setIndividual(e.target.value)} className="border rounded px-2 py-1">{prods.map(p => <option key={p}>{p}</option>)}</select>
+            </div>
+            <GraficoCurvas x={x} xFormato={xFmt} xTitulo={tx('Segundos desde “Empezar”')} yTitulo={tx('Intensidad (0 a 10)')} yMax={1} fy={fy}
+              series={[...rv.map(r => ({ nombre: `${r.Valuador}${r.Rep && Number(r.Rep) > 1 ? ' · ' + tx('rep. {0}', r.Rep) : ''}`, color: cp[r.Valuador], valores: x.map(s => (s <= r.dur ? valorEn(r, s) : 0) / ESCALA_TI) })),
+                { nombre: tx('Media'), color: '#111827', valores: med.media.map(m => m / ESCALA_TI) }]} />
+            <p className="text-xs text-gray-500 mt-2">{tx('Cada panelista tiene su “firma”: su forma propia de curva. Sirve para ver quién no siguió la consigna (por ejemplo, una barra que nunca vuelve a 0) antes de sacar conclusiones.')}</p>
+          </div>);
+      })()}
+      </>}
+    </div>);
+}
+
+function ResultadosTI({ eid, est, priv }) {
+  const [filas, setFilas] = useState(null), [curv, setCurv] = useState(null), [crudos, setCrudos] = useState(null);
+  const [msg, setMsg] = useState(null);
+  useEffect(() => { (async () => {
+    try {
+      const [resp, nombres] = await Promise.all([datos.respuestasEstudio(eid), est.conNombre || est.ordenFijo ? datos.nombresPanelistas(eid) : {}]);
+      setFilas(filasTI(est, priv, resp, nombres));
+      const regs = registrosTI(priv, resp), prods = productosTI(priv, regs), tMax = tMaxTI(est, regs), out = [], raw = [];
+      est.atributos.forEach(a => prods.forEach(v => { const c = curvaMedia(regs.filter(r => r.atributo === a && r.vino === v), tMax); if (!c.n) return;
+        c.x.forEach((x, i) => out.push({ Atributo: a, Producto: v, Segundo: r2(x), IntensidadMedia: r2(c.media[i]), Desvio: r2(c.de[i]), n: c.n })); }));
+      regs.forEach(r => r.t.forEach((t, i) => raw.push({ Estudio: est.nombre, Sesion: r.Sesion, Valuador: r.Valuador, Nombre: nombres[r.Valuador] || '', NombreProducto: r.vino, Rep: r.Rep, CodigoProducto: r.CodigoProducto, Atributo: r.atributo, Segundo: t, Intensidad: r.y[i] })));
+      setCurv(out); setCrudos(raw);
+    } catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
+  })(); }, [eid]);
+  const base = nombreArchivo(est.nombre);
+  return (
+    <div className="space-y-5 max-w-3xl">
+      <Mensaje msg={msg}/>
+      {!filas ? <p className="text-gray-500">{tx('Cargando…')}</p> : <>
+        <div className="border rounded-2xl p-4">
+          <h3 className="font-bold text-gray-800">{tx('Parámetros: una fila por curva')}</h3>
+          <p className="text-sm text-gray-600 mb-3">{tx('Para cada evaluación (panelista, producto, repetición) y atributo: intensidad máxima, tiempo al máximo, inicio, tiempo total, duración, área, plateau y Td. Es la tabla para hacer la ANOVA en R o en Excel. {0} filas.', filas.length)}</p>
+          <DescargarTabla archivo={base + '_parametros'} filas={filas} cols={COLS_TI(est)} />
+        </div>
+        <div className="border rounded-2xl p-4">
+          <h3 className="font-bold text-gray-800">{tx('Curvas medias')}</h3>
+          <p className="text-sm text-gray-600 mb-3">{tx('Intensidad media y desvío de cada producto y atributo en 121 instantes: sirve para hacer los gráficos en Excel o en R.')}</p>
+          {curv && <DescargarTabla archivo={base + '_curvas'} filas={curv} cols={['Atributo', 'Producto', 'Segundo', 'IntensidadMedia', 'Desvio', 'n']} />}
+        </div>
+        <div className="border rounded-2xl p-4">
+          <h3 className="font-bold text-gray-800">{tx('Registros completos')}</h3>
+          <p className="text-sm text-gray-600 mb-3">{tx('Cada movimiento de la barra: segundo e intensidad desde ese momento (la intensidad se mantiene hasta el siguiente movimiento).')}</p>
+          {crudos && <DescargarTabla archivo={base + '_registros'} filas={crudos} cols={['Estudio', 'Sesion', 'Valuador', ...(est.conNombre || est.ordenFijo ? ['Nombre'] : []), 'NombreProducto', 'Rep', 'CodigoProducto', 'Atributo', 'Segundo', 'Intensidad']} />}
+        </div>
+        <p className="text-sm text-gray-500">{tx('Las curvas, los parámetros con su ANOVA y las curvas por panelista se ven en')} <b>{tx('Análisis en vivo')}</b>{tx('; no hace falta Shiny.')}</p>
       </>}
     </div>);
 }
@@ -6921,16 +7166,16 @@ function svgBarrasInf(items, max, titulo = '') {
       <text x={W - 62} y={15} fontSize="12" fill="#111827">{fx(it.valor)}</text></g>)}
   </svg>;
 }
-function svgCurvasInf(x, series, { estd, lineas = [], yMax = 1, yMin = 0 }) {
+function svgCurvasInf(x, series, { estd, lineas = [], yMax = 1, yMin = 0, fy = null, xTit = null }) {
   const W = 680, m = { l: 44, r: 12, t: 10, b: 34 }, Hp = 240, leyFilas = Math.ceil(series.length / 4), H = Hp + 8 + leyFilas * 18;
   const X = i => m.l + (i / (x.length - 1)) * (W - m.l - m.r), Y = v => m.t + (1 - (v - yMin) / (yMax - yMin)) * (Hp - m.t - m.b);
   const camino = v => v.map((y, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join('');
   const ticks = []; for (let v = Math.ceil(yMin * 10) / 10; v <= yMax + 1e-9; v += yMax - yMin > 0.6 ? 0.2 : 0.1) ticks.push(Math.round(v * 100) / 100);
   return <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} xmlns="http://www.w3.org/2000/svg" fontFamily="Arial, sans-serif">
     <rect width={W} height={H} fill="white" />
-    {ticks.map(v => <g key={v}><line x1={m.l} x2={W - m.r} y1={Y(v)} y2={Y(v)} stroke={v === 0 ? '#9ca3af' : '#e5e7eb'} /><text x={m.l - 5} y={Y(v) + 4} textAnchor="end" fontSize="10" fill="#6b7280">{Math.round(v * 100)}%</text></g>)}
+    {ticks.map(v => <g key={v}><line x1={m.l} x2={W - m.r} y1={Y(v)} y2={Y(v)} stroke={v === 0 ? '#9ca3af' : '#e5e7eb'} /><text x={m.l - 5} y={Y(v) + 4} textAnchor="end" fontSize="10" fill="#6b7280">{fy ? fy(v) : `${Math.round(v * 100)}%`}</text></g>)}
     {[0, 0.25, 0.5, 0.75, 1].map(f => { const i = Math.round(f * (x.length - 1)); return <text key={f} x={X(i)} y={Hp - m.b + 14} textAnchor="middle" fontSize="10" fill="#6b7280">{estd ? `${Math.round(x[i] * 100)}%` : `${Math.round(x[i])} s`}</text>; })}
-    <text x={(W + m.l) / 2} y={Hp - 6} textAnchor="middle" fontSize="10" fill="#374151">{estd ? 'Tiempo estandarizado' : 'Segundos'}</text>
+    <text x={(W + m.l) / 2} y={Hp - 6} textAnchor="middle" fontSize="10" fill="#374151">{xTit || (estd ? 'Tiempo estandarizado' : 'Segundos')}</text>
     {lineas.map((l, k) => <g key={k}><line x1={m.l} x2={W - m.r} y1={Y(l.y)} y2={Y(l.y)} stroke={l.color} strokeDasharray="5 4" /><text x={W - m.r - 3} y={Y(l.y) - 3} textAnchor="end" fontSize="9.5" fill={l.color}>{l.etiqueta}</text></g>)}
     {series.map(s => <path key={s.nombre} d={camino(s.valores)} fill="none" stroke={s.color} strokeWidth="2" />)}
     {series.map((s, i) => <g key={'l' + i} transform={`translate(${m.l + (i % 4) * 155} ${Hp + 8 + Math.floor(i / 4) * 18})`}><rect width="14" height="4" y="5" fill={s.color} /><text x="19" y="11" fontSize="11" fill="#111827">{s.nombre.slice(0, 20)}</text></g>)}
@@ -7007,6 +7252,18 @@ function bloquesInforme(est, priv, resp, nombres = {}) {
       filas: pares.map(p => { const min = p.n ? minimoCorrectasP(p.n, 0.05, p0) : null, d = discriminadoresP(p.x, p.n, p0, 0.05);
         return [`${p.a} vs ${p.b}`, `${p.x} de ${p.n}`, min == null ? '—' : String(min), fP(p.p), `${pct(d.pd)} (${pct(d.limSup)})`, p.p != null && p.p <= 0.05 ? 'Hay diferencia' : 'No se demostró diferencia']; }) });
     B.push({ t: 'p', chico: true, x: t === 'igualdif' ? 'Prueba exacta de Fisher unilateral sobre la tabla tipo de par × respuesta.' : `Binomial exacta con p₀ = ${p0 === 0.5 ? '1/2' : '1/3'}. pd: proporción estimada de personas que perciben la diferencia.` });
+  } else if (t === 'ti') {
+    const todos = registrosTI(priv, resp), prods = productosTI(priv, todos), tMax = tMaxTI(est, todos), NP = NOMBRES_PARAM_TI();
+    est.atributos.forEach(a => {
+      const regs = todos.filter(r => r.atributo === a); if (!regs.length) return;
+      const cs = prods.map(v => ({ v, c: curvaMedia(regs.filter(r => r.vino === v), tMax) })).filter(o => o.c.n);
+      const yMax = Math.min(1, Math.max(0.4, Math.ceil(Math.max(...cs.map(o => Math.max(...o.c.media))) / ESCALA_TI * 5 + 0.2) / 5));
+      if (est.atributos.length > 1) B.push({ t: 'h3', x: a });
+      B.push({ t: 'fig', titulo: `${a}: curva media de intensidad por producto`, svg: svgCurvasInf(cs[0].c.x, cs.map((o, i) => ({ nombre: o.v, color: PALETA_INF[i % PALETA_INF.length], valores: o.c.media.map(m => m / ESCALA_TI) })), { yMax, fy: v => fmtTI(v * ESCALA_TI), xTit: 'Segundos (intensidad de 0 a 10)' }) });
+      const T = tablaParametrosTI(regs, cs.map(o => o.v));
+      B.push({ t: 'tabla', cols: ['Parámetro', ...cs.map(o => o.v), 'p (ANOVA)'], filas: Object.keys(T).map(k => [NP[k], ...cs.map(o => `${fmtTI(T[k].media[o.v])}${T[k].p != null && T[k].p <= 0.05 && T[k].letras[o.v] ? ' ' + T[k].letras[o.v] : ''}`), fP(T[k].p)]) });
+    });
+    B.push({ t: 'p', chico: true, x: 'Medias de los parámetros de las curvas individuales; ANOVA con producto y panelista. Si p ≤ 0,05, los productos con distinta letra difieren (LSD de Fisher, α = 0,05). Plateau: tiempo con al menos el 90 % de la intensidad máxima. Área en intensidad × segundo.' });
   } else if (esTemporal(t)) {
     const regs = registrosTemporales(priv, resp), esT = t === 'tds', tMax = Math.max(1, (est.temporal && est.temporal.duracion) || 0, ...regs.map(r => r.dur));
     const usados = new Set(regs.map(r => r.vino)), vs = [...vinos.filter(v => usados.has(v)), ...[...usados].filter(v => !vinos.includes(v))];

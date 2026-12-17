@@ -17,6 +17,7 @@ export const TECNICAS = {
   jar: { nombre: 'Aceptabilidad con JAR (justo como me gusta)', corto: 'JAR', color: 'bg-yellow-100 text-yellow-800' },
   tds: { nombre: 'TDS (dominancia temporal de las sensaciones)', corto: 'TDS', color: 'bg-orange-100 text-orange-800' },
   tcata: { nombre: 'TCATA (CATA temporal)', corto: 'TCATA', color: 'bg-cyan-100 text-cyan-800' },
+  ti: { nombre: 'Tiempo-intensidad (TI)', corto: 'TI', color: 'bg-red-100 text-red-800' },
   formulario: { nombre: 'Cuestionario', corto: 'Cuestionario', color: 'bg-lime-100 text-lime-800' },
 };
 

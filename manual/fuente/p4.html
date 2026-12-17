@@ -213,13 +213,14 @@ y el análisis en vivo usa la misma lógica: aciertos, mínimo para el α elegid
 </ul>
 <figure class="medio"><img src="img/duotrio_panelista.jpg"><figcaption>Dúo-trío en el celular: la referencia R y las dos muestras con códigos.</figcaption></figure>
 
-<h1 id="t-temporal"><span class="num">14</span>TDS y TCATA (técnicas temporales)</h1>
+<h1 id="t-temporal"><span class="num">14</span>TDS, TCATA y tiempo-intensidad (técnicas temporales)</h1>
 <div class="tecnica-cab"><p>Las demás técnicas describen la muestra como un todo. Las temporales registran <b>cómo cambia la sensación mientras está en la boca</b>: qué aparece primero,
 qué domina después y qué queda en el final. Sirven, por ejemplo, para comparar la evolución de la acidez, el amargor y la astringencia, o el efecto de la madera.
 Todo el análisis se hace en LibreSense, sin apps de Shiny.</p></div>
 <div class="ficha">
   <b>TDS</b><span>Dominancia temporal de las sensaciones (Pineau et al., 2009). En cada momento el panelista toca <b>una sola</b> sensación: la dominante, la que más le llama la atención. Panel entrenado o semientrenado, 10 a 20 personas, hasta 10 atributos.</span>
   <b>TCATA</b><span>CATA temporal (Castura et al., 2016). El panelista marca <b>todas</b> las sensaciones que percibe y las desmarca cuando dejan de estar. Consumidores o panel, 30 o más.</span>
+  <b>TI</b><span>Tiempo-intensidad (Cadena, Vidal, Ares y Varela, 2014). El panelista sigue con una barra de 0 a 10 la intensidad de <b>un</b> atributo mientras dura. Panel entrenado, 8 a 15 personas, 1 a 3 atributos.</span>
   <b>Muestras</b><span>De a una, con códigos de 3 cifras y orden de Williams, como en QDA y RATA.</span>
   <b>Datos</b><span>Para cada evaluación, cada toque con su segundo. De ahí salen los intervalos y las curvas.</span>
 </div>
@@ -247,6 +248,30 @@ por producto y atributo, el porcentaje medio del tiempo en que fue dominante (o 
 <figure><img src="img/tds_comparar.jpg"><figcaption>Comparación de dos productos: arriba de 0, más en el primero; los tramos gruesos son significativos.</figcaption></figure>
 <p>En <b>Resultados</b> se descargan los <b>intervalos</b> (una fila por período: panelista, producto, repetición, atributo, inicio y fin en segundos y estandarizados) y las <b>curvas</b>
 en 101 puntos, para Excel o R. Para análisis más avanzados en R existe el paquete <code>tempR</code>.</p>
+
+<h2>Tiempo-intensidad (TI)</h2>
+<p>Es la técnica temporal clásica: en vez de elegir entre varias sensaciones, el panelista sigue <b>la intensidad de un solo atributo</b> (el amargor, el dulzor, la astringencia)
+desde que lleva la muestra a la boca hasta que deja de sentirlo. Sirve para comparar cuánto llega a intensificarse un atributo, cuándo y cuánto persiste: por ejemplo,
+un edulcorante que tarda en aparecer o un amargor que queda en el final.</p>
+<p>Se arma como TDS: elegí <b>Tiempo-intensidad (TI)</b>, cargá los productos y escribí los atributos, uno por línea. Cada atributo se registra en una <b>prueba aparte</b>
+de la muestra (otro sorbo o bocado), así que conviene de 1 a 3 (como máximo 6). La duración máxima tiene que alcanzar para que la sensación se apague; lo habitual es que
+el panelista termine con <b>Terminar</b>. El libro de Varela y Ares recomienda entrenar antes al panel con soluciones de gustos básicos y fijar la cantidad de muestra y el protocolo
+(cuándo tragar o escupir).</p>
+<figure class="medio"><img src="img/ti_panelista.jpg"><figcaption>TI en el celular: el panelista sube y baja la barra mientras corre el cronómetro.</figcaption></figure>
+<p>El panelista ve el nombre del atributo, toca <b>Empezar</b> y arrastra la barra (con el dedo o el mouse) según lo que siente: la sube cuando la sensación aumenta y la baja cuando
+disminuye; si la suelta, queda en ese valor. Cuando ya no siente nada la baja a 0 y toca <b>Terminar</b>. Con varios atributos, la pantalla le pide volver a probar la muestra para el siguiente.
+Puede repetir cualquiera antes de enviar.</p>
+<p>En <b>Análisis en vivo</b> hay tres vistas, para el atributo que elijas arriba:</p>
+<ul>
+  <li><b>Curvas</b>: la curva media de cada producto (el promedio de las curvas individuales segundo a segundo), con la opción de mostrar ± 1 desvío.</li>
+  <li><b>Parámetros</b>: de cada curva individual se calculan la <b>intensidad máxima</b> (Imax), el <b>tiempo al máximo</b> (Timax), el <b>inicio</b>, el <b>tiempo total</b>
+  (cuándo se apaga), la <b>duración</b>, el <b>área bajo la curva</b>, el <b>plateau</b> (tiempo con al menos el 90 % del máximo) y <b>Td</b> (cuándo empieza a bajar).
+  La tabla muestra sus medias por producto con una ANOVA (producto y panelista) y letras de la LSD de Fisher cuando hay diferencias.</li>
+  <li><b>Curvas por panelista</b>: todas las curvas de un producto. Cada persona tiene su “firma”; sirve para ver quién no siguió la consigna antes de sacar conclusiones.</li>
+</ul>
+<figure><img src="img/ti_curvas.jpg"><figcaption>Curvas medias del amargor de tres cafés: el torrado llega más alto y tarda mucho más en apagarse.</figcaption></figure>
+<p>En <b>Resultados</b> se descargan los <b>parámetros</b> (una fila por curva, listos para la ANOVA en R o Excel), las <b>curvas medias</b> y los <b>registros completos</b>
+(cada movimiento de la barra con su segundo). El <b>📄 Informe</b> incluye las curvas y la tabla de parámetros de cada atributo.</p>
 
 <h1 id="t-formulario"><span class="num">15</span>Cuestionario</h1>
 <div class="tecnica-cab"><p>Un cuestionario como los formularios de Google, sin muestras ni códigos: encuestas en una feria o un stand, preguntas a consumidores, inscripciones,

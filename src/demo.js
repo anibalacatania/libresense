@@ -26,7 +26,7 @@ function conDiseno(campos, vinos, { porSesion, reps = 1, nPan: nResp, semilla })
 // cada estudio deja unos panelistas libres (sin respuestas) para que el invitado pueda entrar a evaluar
 const LIBRES = 3;
 // subir este número cuando cambian los ejemplos: quien ya tenía la demo abierta recibe los nuevos
-const VERSION_DEMO = 2;
+const VERSION_DEMO = 3;
 async function responder(datos, eid, diseno, valoresDe, hasta = Infinity) {
   for (const f of diseno) {
     if (Number(String(f.Valuador).slice(1)) > hasta) continue;
@@ -124,6 +124,34 @@ export async function sembrarDemo(datos) {
       sec.forEach((a, i) => { if (as[as.length - 1] !== a) { ts.push(t); as.push(a); } t = r1(t + (dur - 4) / sec.length * (0.6 + r() * 0.8)); });
       return { dur, t: ts.filter(x => x < dur), a: as.slice(0, ts.filter(x => x < dur).length) };
     }, 12); }
+
+  // ---- 6. Tiempo-intensidad: tres cafés, amargor y acidez, 10 panelistas
+  const cafes = ['Café de filtro', 'Espresso', 'Café torrado'];
+  const tiAttrs = ['Amargor', 'Acidez'];
+  // intensidad máxima, segundo del máximo y segundo en que se apaga, por café y atributo
+  const perfilTI = { 'Café de filtro': { Amargor: [5, 6, 26], Acidez: [6.2, 4, 18] }, 'Espresso': { Amargor: [7.4, 5, 36], Acidez: [4.6, 4, 16] },
+    'Café torrado': { Amargor: [8.6, 7, 50], Acidez: [2.6, 5, 12] } };
+  const cTI = conDiseno(base('Cafés: amargor y acidez en el tiempo (ejemplo)', leyenda, 'ti', { atributos: tiAttrs, temporal: { duracion: 60, fin: 'libre' } }),
+    cafes, { porSesion: 3, nPan: 10, semilla: 71 });
+  const eTI = await datos.crearEstudio(cTI);
+  { const r = azar(23), estilo = {};
+    await responder(datos, eTI, cTI.diseno, f => {
+      const pe = estilo[f.Valuador] || (estilo[f.Valuador] = { esc: 0.8 + r() * 0.35, vel: 0.85 + r() * 0.35 });
+      const ti = {};
+      tiAttrs.forEach(a => {
+        const [im, tm, tf] = perfilTI[f.NombreProducto][a];
+        const imax = Math.min(10, im * pe.esc * (0.9 + r() * 0.2)), tmax = tm * pe.vel * (0.85 + r() * 0.3), tfin = Math.max(tm * pe.vel * 1.4 + 6, tf * pe.vel * (0.85 + r() * 0.3)), tini = 0.8 + r() * 1.5;
+        const dur = r1(Math.min(60, tfin + 2 + r() * 4));
+        const t = [0], y = [0];
+        for (let s = r1(tini); s < dur; s = r1(s + 0.5)) {
+          let v = s < tmax ? imax * Math.pow((s - tini) / (tmax - tini), 0.8) : s < tmax + 2 ? imax : s < tfin ? imax * Math.pow(1 - (s - tmax - 2) / (tfin - tmax - 2), 1.6) : 0;
+          v = Math.max(0, Math.min(10, Math.round((v + (v > 0 ? (r() - 0.5) * 0.4 : 0)) * 10) / 10));
+          if (v !== y[y.length - 1]) { t.push(s); y.push(v); }
+        }
+        ti[a] = { dur, t, y };
+      });
+      return { ti };
+    }, 10); }
 
   // ---- fichero de panelistas de ejemplo, vinculado al QDA
   const nombres = ['Lucía Fernández', 'Martín Gómez', 'Sofía Herrera', 'Diego Morales', 'Valentina Ruiz', 'Joaquín Pérez', 'Camila Sosa', 'Tomás Aguirre'];
