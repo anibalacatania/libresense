@@ -14,6 +14,7 @@ import { resultadosConcurso } from './concurso.js';
 import { intervalos, ventana, curvas, suavizar, nivelesTDS, resumen, comparar } from './temporal.js';
 import { modoAgregar, cicloBalance, filasNuevosPanelistas } from './agregar.js';
 import { analizarRanking, bloquesRanking } from './ranking.js';
+const decSep = () => (getIdioma() === 'en' ? '.' : ',');   // separador decimal en pantalla (los CSV para Excel siguen con coma)
 import { ESCALA_TI, parametros, PARAMETROS_TI, curvaMedia, anovaLSD, registrosTI, valorEn } from './ti.js';
 import { TECNICAS, nombreTecnica, palabraLista, etiquetasRata, parsearDescriptores, bloquesDe, rangosDesdePosiciones, HOJAS, claveX, claveY } from './tecnicas.js';
 import { analizar, afm } from './analisis.js';
@@ -2308,7 +2309,7 @@ function Barra({ pct }) {
       <div className={`h-full ${color} rounded-full`} style={{ width: `${Math.max(Math.min(pct, 100), pct > 0 ? 0.8 : 0)}%` }} />
     </div>);
 }
-const fmtPct = p => (p > 0 && p < 0.1 ? '< 0,1' : p.toLocaleString(loc(), { maximumFractionDigits: 1 }));
+const fmtPct = p => (p > 0 && p < 0.1 ? `< 0${decSep()}1` : p.toLocaleString(loc(), { maximumFractionDigits: 1 }));
 const hora = d => new Date(d).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' });
 function Almacenamiento({ grande = false }) {
   const [d, setD] = useState(() => LS.get('pf_almac2', null));
@@ -3605,7 +3606,7 @@ function Progreso({ eid, est, priv = null, editable = false, recargar = null }) 
             </div>);
         })}
       </div>
-      <p className="text-xs text-gray-400 mt-2">{sesiones.length > 1 && <>{tx('Cada casilla es una sesión, en orden (')}{sesiones.map(s => s.Sesion).join(', ')}). Pasá el mouse por encima para ver el detalle. </>}
+      <p className="text-xs text-gray-400 mt-2">{sesiones.length > 1 && <>{tx('Cada casilla es una sesión, en orden (')}{sesiones.map(s => s.Sesion).join(', ')}{tx('). Pasá el mouse por encima para ver el detalle.')} </>}
         {editable && <>{tx('Para que un panelista empiece de nuevo, o para que otra persona use ese número (por ejemplo, si alguien abandonó), tocá su tarjeta.')}</>}</p>
       {elegido && <BorrarPanelistaDialogo eid={eid} est={est} v={elegido} prog={prog[elegido]} cerrar={() => setElegido(null)} />}
       {agregando && <AgregarPanelistasDialogo eid={eid} est={est} priv={priv} cerrar={() => setAgregando(false)} listo={recargar} />}
@@ -3644,7 +3645,7 @@ function ServicioTriangular({ est, priv }) {
             ...Object.fromEntries(t.copas.flatMap((c, k) => [[`Codigo${k + 1}`, c.codigo], [`Producto${k + 1}`, `${t.patron[k]} - ${c.producto}`]])), Distinta: t.distinta && t.distinta.codigo })))} />
       </div>
       <table className="text-sm border" data-servicio-triangular>
-        <thead className="bg-gray-100"><tr><th className="p-2 border">{tx('Panelista')}</th><th className="p-2 border">{tx('Tríada')}</th><th className="p-2 border">{tx('Par')}</th><th className="p-2 border">1ª muestra</th><th className="p-2 border">2ª muestra</th><th className="p-2 border">3ª muestra</th><th className="p-2 border">{tx('Distinta')}</th></tr></thead>
+        <thead className="bg-gray-100"><tr><th className="p-2 border">{tx('Panelista')}</th><th className="p-2 border">{tx('Tríada')}</th><th className="p-2 border">{tx('Par')}</th><th className="p-2 border">{tx('1ª muestra')}</th><th className="p-2 border">{tx('2ª muestra')}</th><th className="p-2 border">{tx('3ª muestra')}</th><th className="p-2 border">{tx('Distinta')}</th></tr></thead>
         <tbody>{porPan.flatMap(({ v, ts }) => ts.map((t, i) => (
           <tr key={v + t.t} className={i === 0 ? 'border-t-2 border-gray-400' : ''}>
             {i === 0 && <td className="p-2 border font-bold align-top" rowSpan={ts.length}>{v}</td>}
@@ -3657,7 +3658,7 @@ function ServicioTriangular({ est, priv }) {
   );
 }
 
-const fP = p => (p == null ? '—' : p < 0.001 ? '< 0,001' : p.toLocaleString(loc(), { maximumFractionDigits: 3 }));
+const fP = p => (p == null ? '—' : p < 0.001 ? `< 0${decSep()}001` : p.toLocaleString(loc(), { maximumFractionDigits: 3 }));
 const pct = x => `${Math.round(x * 100)} %`;
 function AnalisisTriangular({ eid, est, priv }) {
   const [resp, setResp] = useState(null);
@@ -3665,15 +3666,15 @@ function AnalisisTriangular({ eid, est, priv }) {
   const [alfa, setAlfa] = useState(0.05);
   const [beta, setBeta] = useState(0.05);
   useEffect(() => datos.observarRespuestas(eid, setResp, e => setMsg({ t: 'error', m: textoError(e) })), [eid]);
-  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando respuestas…</p></div>;
+  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando respuestas…')}</p></div>;
   const R = analizarTriangular(priv, resp);
   return (
     <div className="space-y-6" data-analisis-triangular>
       <Mensaje msg={msg}/>
       <div className="flex flex-wrap items-center gap-4 text-sm">
-        <span className="text-xs text-emerald-600">● en vivo</span>
-        <label>Nivel de significación α <select value={alfa} onChange={e => setAlfa(Number(e.target.value))} className="border rounded px-1 py-0.5">{[0.1, 0.05, 0.01, 0.001].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
-        <label>Para similitud: β <select value={beta} onChange={e => setBeta(Number(e.target.value))} className="border rounded px-1 py-0.5">{[0.2, 0.1, 0.05, 0.01].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
+        <span className="text-xs text-emerald-600">{tx('● en vivo')}</span>
+        <label>{tx('Nivel de significación α')} <select value={alfa} onChange={e => setAlfa(Number(e.target.value))} className="border rounded px-1 py-0.5">{[0.1, 0.05, 0.01, 0.001].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
+        <label>{tx('Para similitud: β')} <select value={beta} onChange={e => setBeta(Number(e.target.value))} className="border rounded px-1 py-0.5">{[0.2, 0.1, 0.05, 0.01].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
       </div>
       {R.porPar.map(p => {
         const min = p.n ? minimoCorrectas(p.n, alfa) : null;
@@ -3683,36 +3684,36 @@ function AnalisisTriangular({ eid, est, priv }) {
         return (
           <div key={p.i} className="border rounded-2xl p-5" data-par={p.i}>
             <div className="flex flex-wrap items-baseline justify-between gap-3 mb-3">
-              <h3 className="text-lg font-bold text-gray-800">Par {p.i}: {p.a} <span className="text-gray-400 font-normal">vs</span> {p.b}</h3>
-              <span className="text-sm text-gray-500">{p.n} de {est.panelistas.length} panelistas respondieron</span>
+              <h3 className="text-lg font-bold text-gray-800">{tx('Par')} {p.i}: {p.a} <span className="text-gray-400 font-normal">{tx('vs')}</span> {p.b}</h3>
+              <span className="text-sm text-gray-500">{p.n} {tx('de')} {est.panelistas.length} {tx('panelistas respondieron')}</span>
             </div>
-            {!p.n ? <p className="text-gray-500">Todavía no hay respuestas.</p> : (<>
+            {!p.n ? <p className="text-gray-500">{tx('Todavía no hay respuestas.')}</p> : (<>
               <div className="grid sm:grid-cols-4 gap-3 mb-4">
-                <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">Aciertos</p><p className="text-2xl font-black">{p.x} <span className="text-base font-normal text-gray-500">de {p.n} ({pct(p.x / p.n)})</span></p><p className="text-xs text-gray-400">por azar se espera 1 de 3 ({Math.round(p.n / 3)})</p></div>
-                <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">Mínimo para α = {alfa}</p><p className="text-2xl font-black">{min ?? '—'}</p><p className="text-xs text-gray-400">aciertos con {p.n} panelistas</p></div>
-                <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">Valor p (binomial, p₀ = 1/3)</p><p className="text-2xl font-black">{fP(p.p)}</p><p className="text-xs text-gray-400">{estrellas(p.p)}</p></div>
-                <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">Discriminadores (pd)</p><p className="text-2xl font-black">{pct(d.pd)}</p><p className="text-xs text-gray-400">como mucho {pct(d.sup)} (confianza {Math.round((1 - beta) * 100)} %)</p></div>
+                <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">{tx('Aciertos')}</p><p className="text-2xl font-black">{p.x} <span className="text-base font-normal text-gray-500">{tx('de')} {p.n} ({pct(p.x / p.n)})</span></p><p className="text-xs text-gray-400">{tx('por azar se espera 1 de 3 (')}{Math.round(p.n / 3)})</p></div>
+                <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">{tx('Mínimo para α =')} {alfa}</p><p className="text-2xl font-black">{min ?? '—'}</p><p className="text-xs text-gray-400">{tx('aciertos con')} {p.n} {tx('panelistas')}</p></div>
+                <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">{tx('Valor p (binomial, p₀ = 1/3)')}</p><p className="text-2xl font-black">{fP(p.p)}</p><p className="text-xs text-gray-400">{estrellas(p.p)}</p></div>
+                <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">{tx('Discriminadores (pd)')}</p><p className="text-2xl font-black">{pct(d.pd)}</p><p className="text-xs text-gray-400">{tx('como mucho')} {pct(d.sup)} {tx('(confianza')} {Math.round((1 - beta) * 100)} %)</p></div>
               </div>
               <p className={`rounded-xl p-3 text-sm ${hay ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-sky-50 text-sky-900 border border-sky-200'}`} data-conclusion>
-                {hay ? <><b>Hay diferencia perceptible</b> entre las muestras (α = {alfa}): {p.x} aciertos de {p.n} es más de lo esperable por azar (hacían falta {min}).</>
-                  : <><b>No se demostró diferencia</b> (α = {alfa}): {p.x} aciertos de {p.n} no alcanzan el mínimo de {min ?? '—'}. Eso no prueba que sean iguales:
-                    con un {Math.round((1 - beta) * 100)} % de confianza, como mucho el <b>{pct(d.sup)}</b> de las personas percibe la diferencia.
- Si esa proporción te parece despreciable (lo habitual es fijar el máximo aceptable antes de la prueba, por ejemplo 20 o 30 %), se puede hablar de <b>similitud</b>;
-                    si no, harían falta más panelistas.</>}
+                {hay ? <><b>{tx('Hay diferencia perceptible')}</b> {tx('entre las muestras (α =')} {alfa}): {p.x} {tx('aciertos de')} {p.n} {tx('es más de lo esperable por azar (hacían falta')} {min}).</>
+                  : <><b>{tx('No se demostró diferencia')}</b> (α = {alfa}): {p.x} {tx('aciertos de')} {p.n} {tx('no alcanzan el mínimo de')} {min ?? '—'}{tx('. Eso no prueba que sean iguales:')}
+                    {tx('con un')} {Math.round((1 - beta) * 100)} {tx('% de confianza, como mucho el')} <b>{pct(d.sup)}</b> {tx('de las personas percibe la diferencia.')}
+ {tx('Si esa proporción te parece despreciable (lo habitual es fijar el máximo aceptable antes de la prueba, por ejemplo 20 o 30 %), se puede hablar de')} <b>{tx('similitud')}</b>;
+                    {tx('si no, harían falta más panelistas.')}</>}
               </p>
               <details className="mt-3 text-sm">
-                <summary className="cursor-pointer text-purple-700">Respuestas por panelista y comentarios</summary>
+                <summary className="cursor-pointer text-purple-700">{tx('Respuestas por panelista y comentarios')}</summary>
                 <div className="mt-2 flex flex-wrap gap-1">{p.triadas.sort((a, b) => a.Valuador.localeCompare(b.Valuador, 'es', { numeric: true })).map(t => (
-                  <span key={t.Valuador} title={`${t.patron} · eligió ${t.elegida}${t.comentario ? ' · ' + t.comentario : ''}`}
+                  <span key={t.Valuador} title={tx('{0} · eligió {1}{2}', t.patron, t.elegida, t.comentario ? ' · ' + t.comentario : '')}
                     className={`text-xs px-2 py-1 rounded ${t.correcta ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-500'}`}>{t.Valuador} {t.correcta ? '✓' : '✗'}</span>))}</div>
                 {p.triadas.some(t => t.comentario) && <ul className="mt-2 text-gray-700 space-y-0.5">{p.triadas.filter(t => t.comentario).map(t => (
-                  <li key={t.Valuador}><b>{t.Valuador}</b> {t.correcta ? '(acertó)' : '(no acertó)'}: {t.comentario}</li>))}</ul>}
+                  <li key={t.Valuador}><b>{t.Valuador}</b> {t.correcta ? tx('(acertó)') : tx('(no acertó)')}: {t.comentario}</li>))}</ul>}
               </details>
             </>)}
           </div>);
       })}
-      <p className="text-xs text-gray-500">Prueba de elección forzada según ISO 4120: con muestras iguales, la probabilidad de acertar es 1/3. Valor p: probabilidad de obtener esos aciertos o más solo por azar (binomial exacta).
-        pd = (proporción de aciertos − 1/3) / (2/3): proporción estimada de personas que perciben la diferencia; su límite superior se usa para concluir similitud.</p>
+      <p className="text-xs text-gray-500">{tx('Prueba de elección forzada según ISO 4120: con muestras iguales, la probabilidad de acertar es 1/3. Valor p: probabilidad de obtener esos aciertos o más solo por azar (binomial exacta).')}
+        {tx('pd = (proporción de aciertos − 1/3) / (2/3): proporción estimada de personas que perciben la diferencia; su límite superior se usa para concluir similitud.')}</p>
     </div>
   );
 }
@@ -3731,16 +3732,16 @@ function ResultadosTriangular({ eid, est, priv }) {
   const cargar = async () => { setMsg(null); try { setFilas(filasTriangular(est, priv, await datos.respuestasEstudio(eid))); } catch (e) { setMsg({ t: 'error', m: textoError(e) }); } };
   useEffect(() => { cargar(); }, [eid]);
   const base = est.nombre.replace(/[^\w\-]+/g, '_');
-  if (!filas) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
+  if (!filas) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando…')}</p></div>;
   return (
     <div>
-      <p className="text-gray-700 mb-4"><b>{filas.length}</b> tríadas respondidas de <b>{est.panelistas.length * ((est.triangular && est.triangular.pares) || 1)}</b>.</p>
+      <p className="text-gray-700 mb-4"><b>{filas.length}</b> {tx('tríadas respondidas de')} <b>{est.panelistas.length * ((est.triangular && est.triangular.pares) || 1)}</b>.</p>
       <div className="flex flex-wrap gap-3 mb-5">
-        <button onClick={() => descargar(`${base}_triangular.csv`, aCSV(filas, COLS_TRIANGULAR, ',', false))} disabled={!filas.length} className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white'}>Descargar CSV (para R)</button>
-        <button onClick={() => descargar(`${base}_triangular_excel.csv`, aCSV(filas, COLS_TRIANGULAR, ';', true))} disabled={!filas.length} className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}>Descargar CSV (para Excel en español)</button>
-        <button onClick={cargar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>Actualizar</button>
+        <button onClick={() => descargar(`${base}_triangular.csv`, aCSV(filas, COLS_TRIANGULAR, ',', false))} disabled={!filas.length} className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white'}>{tx('Descargar CSV (para R)')}</button>
+        <button onClick={() => descargar(`${base}_triangular_excel.csv`, aCSV(filas, COLS_TRIANGULAR, ';', true))} disabled={!filas.length} className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}>{tx('Descargar CSV (para Excel en español)')}</button>
+        <button onClick={cargar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>{tx('Actualizar')}</button>
       </div>
-      <p className="text-xs text-gray-500 mb-3">Una fila por tríada. Correcta = 1 si eligió la muestra distinta. En R: <code>binom.test(sum(d$Correcta), nrow(d), p = 1/3, alternative = "greater")</code> (por par).</p>
+      <p className="text-xs text-gray-500 mb-3">{tx('Una fila por tríada. Correcta = 1 si eligió la muestra distinta. En R:')} <code>binom.test(sum(d$Correcta), nrow(d), p = 1/3, alternative = "greater")</code> {tx('(por par).')}</p>
       <div className="overflow-x-auto border rounded-xl"><table className="text-sm">
         <thead className="bg-gray-50"><tr>{COLS_TRIANGULAR.filter(c => c !== 'Estudio' && c !== 'Nombre').map(c => <th key={c} className="px-2 py-2 text-left">{c}</th>)}</tr></thead>
         <tbody>{filas.slice(0, 200).map((f, i) => <tr key={i} className="border-t">{COLS_TRIANGULAR.filter(c => c !== 'Estudio' && c !== 'Nombre').map(c => <td key={c} className="px-2 py-1">{String(f[c] ?? '')}</td>)}</tr>)}</tbody>
@@ -3789,7 +3790,7 @@ function AnalisisConcurso({ eid, est, priv }) {
   const [abierta, setAbierta] = useState(null);
   const cargar = async () => { setMsg(null); try { const [r, n] = await Promise.all([datos.respuestasEstudio(eid), datos.nombresPanelistas(eid)]); setResp(r); setNombres(n); } catch (e) { setMsg({ t: 'error', m: textoError(e) }); } };
   useEffect(() => { cargar(); }, [eid]);
-  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
+  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando…')}</p></div>;
   const R = resultadosConcurso(est, priv, resp, { descartar7, porCategoria });
   const hayCats = R.muestras.some(m => m.categoria);
   const jur = v => nombres[v] ? `${v} · ${nombres[v]}` : v;
@@ -3797,7 +3798,7 @@ function AnalisisConcurso({ eid, est, priv }) {
   const completas = R.muestras.filter(m => m.completo).length;
   const filasCSV = R.muestras.map((m, i) => ({ Puesto: i + 1, NumeroServicio: m.codigo, Muestra: m.vino, Categoria: m.categoria, Serie: m.sesion, Jurados: m.n,
     NotaFinal: m.nota == null ? '' : Math.round(m.nota * 100) / 100, PromedioSinDescartar: m.promedioBruto == null ? '' : Math.round(m.promedioBruto * 100) / 100,
-    Descartadas: m.descartadas.join(' '), Eliminaciones: m.elim, Medalla: m.medalla, Observacion: m.fueraDeCupo ? `${m.fueraDeCupo} sin medalla por el límite del 30 %` : m.motivo || '',
+    Descartadas: m.descartadas.join(' '), Eliminaciones: m.elim, Medalla: m.medalla, Observacion: m.fueraDeCupo ? tx('{0} sin medalla por el límite del 30 %', m.fueraDeCupo) : m.motivo || '',
     ...Object.fromEntries(est.panelistas.map(v => [v, m.notas[v] ? m.notas[v].total : ''])) }));
   const colsCSV = ['Puesto', 'NumeroServicio', 'Muestra', 'Categoria', 'Serie', 'Jurados', 'NotaFinal', 'PromedioSinDescartar', 'Descartadas', 'Eliminaciones', 'Medalla', 'Observacion', ...est.panelistas];
   const base = est.nombre.replace(/[^\w\-]+/g, '_');
@@ -3805,21 +3806,21 @@ function AnalisisConcurso({ eid, est, priv }) {
     <div data-analisis-concurso>
       <Mensaje msg={msg}/>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-4">
-        <p className="text-gray-700"><b>{completas}</b> de <b>{R.total}</b> muestras con todas las fichas · <b>{premiadas}</b> premiadas
-          (máximo {Object.values(R.cupos).reduce((a, c) => a + c.cupo, 0)}, el 30 %{porCategoria ? ' de cada categoría' : ''})</p>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={descartar7} onChange={e => setDescartar7(e.target.checked)} /> Descartar notas a 7 puntos o más del promedio</label>
-        {hayCats && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={porCategoria} onChange={e => setPorCategoria(e.target.checked)} /> Límite del 30 % por categoría</label>}
+        <p className="text-gray-700"><b>{completas}</b> {tx('de')} <b>{R.total}</b> {tx('muestras con todas las fichas ·')} <b>{premiadas}</b> {tx('premiadas')}
+          (máximo {Object.values(R.cupos).reduce((a, c) => a + c.cupo, 0)}, el 30 %{porCategoria ? tx(' de cada categoría') : ''})</p>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={descartar7} onChange={e => setDescartar7(e.target.checked)} /> {tx('Descartar notas a 7 puntos o más del promedio')}</label>
+        {hayCats && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={porCategoria} onChange={e => setPorCategoria(e.target.checked)} /> {tx('Límite del 30 % por categoría')}</label>}
         <span className="flex gap-2">
-          <button onClick={() => descargar(`${base}_concurso.csv`, aCSV(filasCSV, colsCSV, ',', false))} className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 text-sm'}>CSV (R)</button>
-          <button onClick={() => descargar(`${base}_concurso_excel.csv`, aCSV(filasCSV, colsCSV, ';', true))} className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800 py-1.5 text-sm'}>CSV (Excel)</button>
-          <button onClick={cargar} className={btn + ' bg-gray-100 hover:bg-gray-200 py-1.5 text-sm'}>Actualizar</button>
+          <button onClick={() => descargar(`${base}_concurso.csv`, aCSV(filasCSV, colsCSV, ',', false))} className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 text-sm'}>{tx('CSV (R)')}</button>
+          <button onClick={() => descargar(`${base}_concurso_excel.csv`, aCSV(filasCSV, colsCSV, ';', true))} className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800 py-1.5 text-sm'}>{tx('CSV (Excel)')}</button>
+          <button onClick={cargar} className={btn + ' bg-gray-100 hover:bg-gray-200 py-1.5 text-sm'}>{tx('Actualizar')}</button>
         </span>
       </div>
       <div className="overflow-x-auto">
         <table className="text-sm w-full" data-ranking>
           <thead><tr className="text-left text-gray-500 border-b">
-            <th className="py-2 pr-2">#</th><th className="py-2 pr-2">Nº</th><th className="py-2 pr-2">Muestra</th>{hayCats && <th className="py-2 pr-2">Categoría</th>}
-            <th className="py-2 pr-2 text-right">Nota final</th><th className="py-2 pr-2">Medalla</th><th className="py-2 pr-2">Jurados</th><th className="py-2">Notas de los jurados</th>
+            <th className="py-2 pr-2">#</th><th className="py-2 pr-2">Nº</th><th className="py-2 pr-2">{tx('Muestra')}</th>{hayCats && <th className="py-2 pr-2">{tx('Categoría')}</th>}
+            <th className="py-2 pr-2 text-right">{tx('Nota final')}</th><th className="py-2 pr-2">{tx('Medalla')}</th><th className="py-2 pr-2">{tx('Jurados')}</th><th className="py-2">{tx('Notas de los jurados')}</th>
           </tr></thead>
           <tbody>{R.muestras.map((m, i) => (<React.Fragment key={m.codigo}>
             <tr className="border-b hover:bg-gray-50 cursor-pointer" onClick={() => setAbierta(abierta === m.codigo ? null : m.codigo)} data-muestra={m.codigo}>
@@ -3829,8 +3830,8 @@ function AnalisisConcurso({ eid, est, priv }) {
               {hayCats && <td className="py-2 pr-2 text-gray-500">{m.categoria}</td>}
               <td className="py-2 pr-2 text-right font-bold text-base tabular-nums">{f1(m.nota)}</td>
               <td className="py-2 pr-2">{m.medalla ? <span className={`text-xs font-bold px-2 py-1 rounded-full ${COLOR_MEDALLA[m.medalla]}`}>{m.medalla}</span>
-                : <span className="text-xs text-gray-400">{m.fueraDeCupo ? `${m.fueraDeCupo}: fuera del 30 %${m.empateCupo ? ' (empate)' : ''}` : m.motivo || ''}</span>}</td>
-              <td className={`py-2 pr-2 ${m.completo ? 'text-gray-600' : 'text-amber-700'}`}>{m.n}/{est.panelistas.length}{m.elim ? <span className="text-red-600"> · {m.elim} elim.</span> : ''}</td>
+                : <span className="text-xs text-gray-400">{m.fueraDeCupo ? tx('{0}: fuera del 30 %{1}', m.fueraDeCupo, m.empateCupo ? tx(' (empate)') : '') : m.motivo ? txSiHay(m.motivo) : ''}</span>}</td>
+              <td className={`py-2 pr-2 ${m.completo ? 'text-gray-600' : 'text-amber-700'}`}>{m.n}/{est.panelistas.length}{m.elim ? <span className="text-red-600"> · {m.elim} {tx('elim.')}</span> : ''}</td>
               <td className="py-2 text-xs tabular-nums">{est.panelistas.map(v => {
                 const n = m.notas[v]; if (!n) return <span key={v} className="inline-block w-9 text-gray-300">·</span>;
                 const des = m.descartadas.includes(v);
@@ -3839,23 +3840,23 @@ function AnalisisConcurso({ eid, est, priv }) {
             </tr>
             {abierta === m.codigo && (
               <tr className="bg-gray-50"><td colSpan={hayCats ? 8 : 7} className="p-3 text-sm">
-                <p className="text-gray-600 mb-1">Promedio de todas las notas: <b>{f1(m.promedioBruto)}</b>{m.descartadas.length ? <> · descartadas (a 7 puntos o más): {m.descartadas.map(jur).join(', ')}</> : ''}</p>
+                <p className="text-gray-600 mb-1">{tx('Promedio de todas las notas:')} <b>{f1(m.promedioBruto)}</b>{m.descartadas.length ? <> {tx('· descartadas (a 7 puntos o más):')} {m.descartadas.map(jur).join(', ')}</> : ''}</p>
                 {Object.entries(m.notas).filter(([, n]) => n.obs).map(([v, n]) => <p key={v} className="text-gray-700"><b>{jur(v)}:</b> {n.obs}</p>)}
-                {!Object.values(m.notas).some(n => n.obs) && <p className="text-gray-400">Sin observaciones.</p>}
+                {!Object.values(m.notas).some(n => n.obs) && <p className="text-gray-400">{tx('Sin observaciones.')}</p>}
               </td></tr>)}
           </React.Fragment>))}</tbody>
         </table>
       </div>
-      <p className="text-xs text-gray-500 mt-2">Notas tachadas: descartadas por apartarse 7 puntos o más del promedio. E: eliminado por defecto mayor (nota 0); con 2 o más, la muestra no puede recibir medalla.
-        Tocá una fila para ver las observaciones.</p>
-      <h3 className="font-semibold text-gray-800 mt-6 mb-2">Jurados</h3>
+      <p className="text-xs text-gray-500 mt-2">{tx('Notas tachadas: descartadas por apartarse 7 puntos o más del promedio. E: eliminado por defecto mayor (nota 0); con 2 o más, la muestra no puede recibir medalla.')}
+        {tx('Tocá una fila para ver las observaciones.')}</p>
+      <h3 className="font-semibold text-gray-800 mt-6 mb-2">{tx('Jurados')}</h3>
       <table className="text-sm" data-jurados>
-        <thead><tr className="text-left text-gray-500 border-b"><th className="py-1 pr-4">Jurado</th><th className="py-1 pr-4 text-right">Fichas</th><th className="py-1 pr-4 text-right">Nota media</th><th className="py-1 pr-4 text-right">Descartadas</th><th className="py-1 text-right">Eliminaciones</th></tr></thead>
+        <thead><tr className="text-left text-gray-500 border-b"><th className="py-1 pr-4">{tx('Jurado')}</th><th className="py-1 pr-4 text-right">{tx('Fichas')}</th><th className="py-1 pr-4 text-right">{tx('Nota media')}</th><th className="py-1 pr-4 text-right">{tx('Descartadas')}</th><th className="py-1 text-right">{tx('Eliminaciones')}</th></tr></thead>
         <tbody>{R.porJurado.map(j => (
           <tr key={j.v} className="border-b"><td className="py-1 pr-4">{jur(j.v)}</td><td className="py-1 pr-4 text-right">{j.n}</td><td className="py-1 pr-4 text-right tabular-nums">{f1(j.media)}</td>
             <td className={`py-1 pr-4 text-right ${j.descartadas > Math.max(1, j.n * 0.2) ? 'text-red-600 font-bold' : ''}`}>{j.descartadas}</td><td className="py-1 text-right">{j.eliminadas}</td></tr>))}</tbody>
       </table>
-      <p className="text-xs text-gray-500 mt-1">Un jurado con muchas notas descartadas se aparta del resto: conviene revisarlo con el presidente del jurado.</p>
+      <p className="text-xs text-gray-500 mt-1">{tx('Un jurado con muchas notas descartadas se aparta del resto: conviene revisarlo con el presidente del jurado.')}</p>
     </div>
   );
 }
@@ -3977,8 +3978,8 @@ function descargar(nombre, texto) {
 
 // ---- Análisis en vivo: medias, frecuencias (RATA), ANOVA orientativa y PCA
 const estrellas = p => p == null ? '' : p < 0.001 ? '***' : p < 0.01 ? '**' : p < 0.05 ? '*' : p < 0.1 ? '·' : 'ns';
-const fmtP = p => p == null ? '—' : p < 0.001 ? '<0,001' : p.toFixed(3).replace('.', ',');
-const fmt = (x, d = 2) => Number(x).toFixed(d).replace('.', ',');
+const fmtP = p => p == null ? '—' : p < 0.001 ? `<0${decSep()}001` : p.toFixed(3).replace('.', decSep());
+const fmt = (x, d = 2) => Number(x).toFixed(d).replace('.', decSep());
 
 // acomoda etiquetas para que no se pisen: empuja las que se superponen (en x o en y, lo que sea menos),
 // las mantiene dentro del gráfico y cerca de su punto; los puntos de los productos son obstáculos fijos
@@ -4047,8 +4048,8 @@ function Biplot({ pca, inv1, inv2, svgRef, acomodar = false }) {
       <defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#db2777"/></marker></defs>
       <line x1={m} x2={W - m} y1={H / 2} y2={H / 2} stroke="#cbd5e1" strokeDasharray="4 4"/>
       <line y1={m} y2={H - m} x1={W / 2} x2={W / 2} stroke="#cbd5e1" strokeDasharray="4 4"/>
-      <text x={W - 4} y={H / 2 + 16} textAnchor="end" fontSize="12" fill="#64748b">Dim 1 ({fmt(pca.pct[0], 1)}%)</text>
-      <text x={W / 2 + 6} y={14} fontSize="12" fill="#64748b">Dim 2 ({fmt(pca.pct[1], 1)}%)</text>
+      <text x={W - 4} y={H / 2 + 16} textAnchor="end" fontSize="12" fill="#64748b">{tx('Dim 1 (')}{fmt(pca.pct[0], 1)}%)</text>
+      <text x={W / 2 + 6} y={14} fontSize="12" fill="#64748b">{tx('Dim 2 (')}{fmt(pca.pct[1], 1)}%)</text>
       {vars.map(v => (
         <g key={v.a}>
           <line x1={X(0)} y1={Y(0)} x2={X(v.x * k)} y2={Y(v.y * k)} stroke="#db2777" strokeWidth="1.5" markerEnd="url(#flecha)" opacity="0.75"/>
@@ -4119,7 +4120,7 @@ function Analisis({ eid, est, priv }) {
     const final = usar.length === est.atributos.length ? base : { ...base, pca: analizar(filas, usar, { rata: esRata }).pca };
     return { ...final, filas, usar, panelistas: new Set(filas.map(f => f.Valuador)).size };
   }, [resp, filtro, sesion]);
-  if (!res) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando respuestas…</p></div>;
+  if (!res) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando respuestas…')}</p></div>;
   const orden = [...est.atributos].sort((a, b) => (res.anova[a].p ?? 2) - (res.anova[b].p ?? 2));
   const maxM = esRata ? (est.escala || 3) : 10;
   const color = x => `rgba(219,39,119,${Math.min(1, x / maxM) * 0.85})`;
@@ -4127,7 +4128,7 @@ function Analisis({ eid, est, priv }) {
   const tablaMedias = (
           <table className="text-xs">
             <thead className="bg-gray-100 sticky top-0"><tr>
-              <th className="p-2 text-left sticky left-0 bg-gray-100">{esRata ? 'Descriptor' : 'Atributo'}</th>
+              <th className="p-2 text-left sticky left-0 bg-gray-100">{esRata ? tx('Descriptor') : tx('Atributo')}</th>
               {res.vinos.map(v => <th key={v} className="p-2 text-center whitespace-nowrap">{v}<div className="font-normal text-gray-500">n={res.n[v]}</div></th>)}
               <th className="p-2 text-center">F</th><th className="p-2 text-center">p</th>
             </tr></thead>
@@ -4153,25 +4154,25 @@ function Analisis({ eid, est, priv }) {
     <div>
       <Mensaje msg={msg}/>
       <div className="flex flex-wrap items-center gap-3 mb-4 text-sm">
-        <span className="text-gray-700"><b>{res.filas.length}</b> evaluaciones · <b>{res.panelistas}</b> panelistas · <b>{res.vinos.length}</b> productos</span>
-        <span className="text-xs text-emerald-600">● en vivo</span>
+        <span className="text-gray-700"><b>{res.filas.length}</b> {tx('evaluaciones ·')} <b>{res.panelistas}</b> {tx('panelistas ·')} <b>{res.vinos.length}</b> {tx('productos')}</span>
+        <span className="text-xs text-emerald-600">{tx('● en vivo')}</span>
         {esRata && <span className="ml-auto order-last"><BotonShiny eid={eid} tecnica="rata" setMsg={setMsg}/></span>}
         <select value={sesion} onChange={e => setSesion(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1">
-          <option value="">Todas las sesiones</option>
-          {est.sesiones.map(s => <option key={s.Sesion} value={s.Sesion}>Sesión {s.Sesion}</option>)}
+          <option value="">{tx('Todas las sesiones')}</option>
+          {est.sesiones.map(s => <option key={s.Sesion} value={s.Sesion}>{tx('Sesión')} {s.Sesion}</option>)}
         </select>
         <select value={filtro} onChange={e => setFiltro(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1">
-          <option value="todos">PCA con todos los {esRata ? 'descriptores' : 'atributos'}</option>
-          <option value="p05">Solo los que discriminan (p &lt; 0,05)</option>
-          <option value="p10">Solo los que discriminan (p &lt; 0,10)</option>
-          {esRata && <option value="cit10">Solo los citados ≥ 10% en algún producto</option>}
+          <option value="todos">{tx('PCA con todos los')} {esRata ? tx('descriptores') : tx('atributos')}</option>
+          <option value="p05">{tx('Solo los que discriminan (p < 0,05)')}</option>
+          <option value="p10">{tx('Solo los que discriminan (p < 0,10)')}</option>
+          {esRata && <option value="cit10">{tx('Solo los citados ≥ 10% en algún producto')}</option>}
         </select>
       </div>
       {res.vinos.length > 0 && minN < 3 && (
-        <p className="text-sm bg-amber-50 text-amber-800 p-3 rounded-lg mb-4">Todavía hay pocos datos (algún producto tiene {minN} evaluación{minN === 1 ? '' : 'es'}): los resultados van a cambiar bastante a medida que lleguen más respuestas.</p>
+        <p className="text-sm bg-amber-50 text-amber-800 p-3 rounded-lg mb-4">{tx('Todavía hay pocos datos (algún producto tiene')} {minN} {tx('evaluación')}{minN === 1 ? '' : 'es'}{tx('): los resultados van a cambiar bastante a medida que lleguen más respuestas.')}</p>
       )}
       <div className="grid xl:grid-cols-2 gap-6">
-        <Ampliable titulo="PCA (medias por producto, estandarizado)"
+        <Ampliable titulo={tx('PCA (medias por producto, estandarizado)')}
           grande={res.pca && <div className="mx-auto" style={{ width: 'min(100%, calc((100vh - 9rem) * 640 / 520))' }}><Biplot pca={res.pca} inv1={inv1} inv2={inv2} acomodar={acomodar}/></div>}>
           {res.pca
             ? <>
@@ -4182,21 +4183,21 @@ function Analisis({ eid, est, priv }) {
                     {acomodar ? tx('↺ Etiquetas como antes') : tx('✨ Acomodar etiquetas')}</button>
                   <label className="flex items-center gap-1"><input type="checkbox" checked={inv1} onChange={e => setInv1(e.target.checked)}/> Invertir Dim 1</label>
                   <label className="flex items-center gap-1"><input type="checkbox" checked={inv2} onChange={e => setInv2(e.target.checked)}/> Invertir Dim 2</label>
-                  <button onClick={bajarSVG} className="underline text-purple-700">Descargar gráfico (SVG)</button>
-                  {res.pca.excluidos.length > 0 && <span>Sin variación (no entran): {res.pca.excluidos.join(', ')}</span>}
+                  <button onClick={bajarSVG} className="underline text-purple-700">{tx('Descargar gráfico (SVG)')}</button>
+                  {res.pca.excluidos.length > 0 && <span>{tx('Sin variación (no entran):')} {res.pca.excluidos.join(', ')}</span>}
                 </div>
-                <p className="text-xs text-gray-500 mt-2">Igual que <code>FactoMineR::PCA(medias, scale.unit = TRUE)</code>. El signo de cada eje es arbitrario: si sale espejado respecto de R, usá “Invertir”.</p>
+                <p className="text-xs text-gray-500 mt-2">{tx('Igual que')} <code>FactoMineR::PCA(medias, scale.unit = TRUE)</code>{tx('. El signo de cada eje es arbitrario: si sale espejado respecto de R, usá “Invertir”.')}</p>
               </>
-            : <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Se necesitan al menos 3 productos con datos y 2 {esRata ? 'descriptores' : 'atributos'} que varíen entre productos.</p>}
+            : <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">{tx('Se necesitan al menos 3 productos con datos y 2')} {esRata ? tx('descriptores') : tx('atributos')} {tx('que varíen entre productos.')}</p>}
         </Ampliable>
-        <Ampliable titulo={<>Medias por producto {esRata && <span className="font-normal text-gray-500 text-sm">(0–{est.escala || 3}; entre paréntesis, % de citación)</span>}</>}
+        <Ampliable titulo={<>{tx('Medias por producto')} {esRata && <span className="font-normal text-gray-500 text-sm">(0–{est.escala || 3}{tx('; entre paréntesis, % de citación)')}</span>}</>}
           grande={<div className="border rounded-lg overflow-auto text-sm [&_table]:text-sm">{tablaMedias}</div>}>
           <div className="overflow-auto max-h-[560px] border rounded-lg">
             {tablaMedias}
           </div>
           <p className="text-xs text-gray-500 mt-2">
-            F y p: ANOVA de dos factores (vino + panelista) por {esRata ? 'descriptor, con el 0 de “no marcado” incluido, como recomiendan Meyners, Jaeger y Ares (2016)' : 'atributo'}.
-            Es orientativa para mirar en el momento; para el análisis formal usá el CSV en R. *** p&lt;0,001 · ** p&lt;0,01 · * p&lt;0,05 · “·” p&lt;0,10.
+            {tx('F y p: ANOVA de dos factores (vino + panelista) por')} {esRata ? tx('descriptor, con el 0 de “no marcado” incluido, como recomiendan Meyners, Jaeger y Ares (2016)') : tx('atributo')}.
+            {tx('Es orientativa para mirar en el momento; para el análisis formal usá el CSV en R. *** p<0,001 · ** p<0,01 · * p<0,05 · “·” p<0,10.')}
           </p>
         </Ampliable>
       </div>
@@ -4250,8 +4251,8 @@ function MapaCA({ ca, inv1, inv2, svgRef, fotos = null }) {
     <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="w-full h-auto bg-white border rounded-lg" xmlns="http://www.w3.org/2000/svg" fontFamily="sans-serif">
       <line x1={m} x2={W - m} y1={H / 2} y2={H / 2} stroke="#cbd5e1" strokeDasharray="4 4"/>
       <line y1={m} y2={H - m} x1={W / 2} x2={W / 2} stroke="#cbd5e1" strokeDasharray="4 4"/>
-      <text x={W - 4} y={H / 2 + 16} textAnchor="end" fontSize="12" fill="#64748b">Dim 1 ({fmt(ca.pct[0], 1)}%)</text>
-      <text x={W / 2 + 6} y={14} fontSize="12" fill="#64748b">Dim 2 ({fmt(ca.pct[1], 1)}%)</text>
+      <text x={W - 4} y={H / 2 + 16} textAnchor="end" fontSize="12" fill="#64748b">{tx('Dim 1 (')}{fmt(ca.pct[0], 1)}%)</text>
+      <text x={W / 2 + 6} y={14} fontSize="12" fill="#64748b">{tx('Dim 2 (')}{fmt(ca.pct[1], 1)}%)</text>
       {fil.map(p => fotoDe(p.v)
         ? <g key={p.v}>{Math.hypot(LX(p) - X(p.x), LY(p) - Y(p.y)) > 3 && <><line x1={X(p.x)} y1={Y(p.y)} x2={LX(p)} y2={LY(p)} stroke="#a5b4fc" strokeWidth="1"/><circle cx={X(p.x)} cy={Y(p.y)} r="3" fill="#4f46e5"/></>}
             <rect x={LX(p) - 23} y={LY(p) - 23} width="46" height="46" rx="5" fill="#fff" stroke="#4f46e5" strokeWidth="2"/>
@@ -4280,9 +4281,9 @@ function MapaImpacto({ impacto, svgRef }) {
     <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="w-full h-auto bg-white border rounded-lg" xmlns="http://www.w3.org/2000/svg" fontFamily="sans-serif">
       <line x1={m} x2={W - m} y1={Y(0)} y2={Y(0)} stroke="#94a3b8"/>
       <line x1={m} x2={m} y1={m / 2} y2={H - m / 2} stroke="#cbd5e1"/>
-      <text x={W - m} y={H - 6} textAnchor="end" fontSize="12" fill="#64748b">% de evaluaciones en que se marcó →</text>
-      <text x={m + 4} y={m / 2 + 4} fontSize="12" fill="#15803d">↑ sube el agrado</text>
-      <text x={m + 4} y={H - m / 2 - 4} fontSize="12" fill="#b91c1c">↓ baja el agrado</text>
+      <text x={W - m} y={H - 6} textAnchor="end" fontSize="12" fill="#64748b">{tx('% de evaluaciones en que se marcó →')}</text>
+      <text x={m + 4} y={m / 2 + 4} fontSize="12" fill="#15803d">{tx('↑ sube el agrado')}</text>
+      <text x={m + 4} y={H - m / 2 - 4} fontSize="12" fill="#b91c1c">{tx('↓ baja el agrado')}</text>
       {pts.map(p => { const sig = p.p != null && p.p < 0.05; const col = !sig ? '#94a3b8' : p.efecto > 0 ? '#16a34a' : '#dc2626'; return (
         <g key={p.t}><circle cx={X(p.pct)} cy={Y(p.efecto)} r={sig ? 5 : 3.5} fill={col}/>
           <text x={X(p.pct) + 7} y={Y(p.efecto) + 4} fontSize="11" fill={sig ? '#0f172a' : '#64748b'} fontWeight={sig ? 'bold' : 'normal'}>{p.t}</text></g>); })}
@@ -4309,16 +4310,16 @@ function AnalisisCata({ eid, est, priv }) {
     const ideales = {}; todas.filter(f => f.CodigoProducto === 'IDEAL').forEach(f => { ideales[f.Valuador] = f; });
     return { ...analizarCata(filas, est.atributos, { gusto, ideales: Object.keys(ideales).length ? ideales : null }), consumidores: new Set(filas.map(f => f.Valuador)).size };
   }, [resp, sesion, seg, perf]);
-  if (!res) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando respuestas…</p></div>;
+  if (!res) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando respuestas…')}</p></div>;
   const opcionesSeg = est.cuestionario && perf ? est.cuestionario.preguntas.filter(q => q.opciones.length).map(q => ({ q, ops: q.opciones.map(o => [o, perf.filter(p => p.valores[q.id] === o).length]).filter(([, n]) => n > 0) })).filter(x => x.ops.length) : [];
   const selectorSeg = opcionesSeg.length > 0 && (
     <label className="flex flex-wrap items-center gap-2 text-sm mb-4 rounded-lg bg-sky-50 border border-sky-200 px-3 py-2" data-segmento>
-      <span className="font-semibold text-gray-700">Analizar:</span>
+      <span className="font-semibold text-gray-700">{tx('Analizar:')}</span>
       <select value={seg} onChange={e => setSeg(e.target.value)} className="border rounded-lg px-2 py-1 bg-white">
-        <option value="">Todos los consumidores</option>
+        <option value="">{tx('Todos los consumidores')}</option>
         {opcionesSeg.map(({ q, ops }) => <optgroup key={q.id} label={q.texto}>{ops.map(([o, n]) => <option key={o} value={`${q.id}|${o}`}>{o} ({n})</option>)}</optgroup>)}
       </select>
-      {seg && <span className="text-gray-600">· {res.consumidores} consumidores en este grupo{res.consumidores < 30 ? ' (pocos: tomalo con cuidado)' : ''}</span>}
+      {seg && <span className="text-gray-600">· {res.consumidores} {tx('consumidores en este grupo')}{res.consumidores < 30 ? tx(' (pocos: tomalo con cuidado)') : ''}</span>}
     </label>);
   const bajar = (ref, suf) => {
     const t = new XMLSerializer().serializeToString(ref.current);
@@ -4339,25 +4340,25 @@ function AnalisisCata({ eid, est, priv }) {
       <Mensaje msg={msg}/>
       {selectorSeg}
       <div className="flex flex-wrap items-center gap-3 text-sm">
-        <span className="text-gray-700"><b>{res.N}</b> evaluaciones · <b>{res.consumidores}</b> consumidores · <b>{res.vinos.length}</b> productos{res.ideal ? <> · <b>{res.ideal.n}</b> ideales</> : ''}</span>
-        <span className="text-xs text-emerald-600">● en vivo</span>
+        <span className="text-gray-700"><b>{res.N}</b> {tx('evaluaciones ·')} <b>{res.consumidores}</b> {tx('consumidores ·')} <b>{res.vinos.length}</b> {tx('productos')}{res.ideal ? <> · <b>{res.ideal.n}</b> {tx('ideales')}</> : ''}</span>
+        <span className="text-xs text-emerald-600">{tx('● en vivo')}</span>
         <span className="ml-auto"><BotonShiny eid={eid} tecnica="cata" setMsg={setMsg}/></span>
         {est.sesiones.length > 1 && <select value={sesion} onChange={e => setSesion(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1">
-          <option value="">Todas las sesiones</option>
-          {est.sesiones.map(s => <option key={s.Sesion} value={s.Sesion}>Sesión {s.Sesion}</option>)}
+          <option value="">{tx('Todas las sesiones')}</option>
+          {est.sesiones.map(s => <option key={s.Sesion} value={s.Sesion}>{tx('Sesión')} {s.Sesion}</option>)}
         </select>}
       </div>
       {res.vinos.length > 0 && minN < 20 && (
-        <p className="text-sm bg-amber-50 text-amber-800 p-3 rounded-lg">Todavía hay pocos datos (algún producto tiene {minN} evaluación{minN === 1 ? '' : 'es'}). CATA necesita muchos consumidores: los resultados se estabilizan a partir de 50–100.</p>
+        <p className="text-sm bg-amber-50 text-amber-800 p-3 rounded-lg">{tx('Todavía hay pocos datos (algún producto tiene')} {minN} {tx('evaluación')}{minN === 1 ? '' : 'es'}{tx('). CATA necesita muchos consumidores: los resultados se estabilizan a partir de 50–100.')}</p>
       )}
 
       {res.agrado && (
         <section>
-          <h3 className="font-bold text-gray-800 mb-2">Aceptabilidad (1 = me disgusta muchísimo · 9 = me gusta muchísimo)</h3>
+          <h3 className="font-bold text-gray-800 mb-2">{tx('Aceptabilidad (1 = me disgusta muchísimo · 9 = me gusta muchísimo)')}</h3>
           <div className="overflow-auto border rounded-lg">
             <table className="text-sm w-full">
-              <thead className="bg-gray-100"><tr><th className="p-2 text-left">Producto</th><th className="p-2">n</th><th className="p-2">Media</th><th className="p-2">DE</th>
-                <th className="p-2 text-left w-1/3"></th><th className="p-2">Le gusta (6–9)</th><th className="p-2">Le disgusta (1–4)</th></tr></thead>
+              <thead className="bg-gray-100"><tr><th className="p-2 text-left">{tx('Producto')}</th><th className="p-2">n</th><th className="p-2">{tx('Media')}</th><th className="p-2">{tx('DE')}</th>
+                <th className="p-2 text-left w-1/3"></th><th className="p-2">{tx('Le gusta (6–9)')}</th><th className="p-2">{tx('Le disgusta (1–4)')}</th></tr></thead>
               <tbody>{[...res.agrado.vinos].sort((a, b) => (b.media ?? 0) - (a.media ?? 0)).map(a => (
                 <tr key={a.v} className="border-t">
                   <td className="p-2 font-semibold">{a.v}</td><td className="p-2 text-center">{a.n}</td>
@@ -4368,22 +4369,22 @@ function AnalisisCata({ eid, est, priv }) {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-gray-500 mt-2">Diferencia entre productos (ANOVA producto + consumidor): F = {res.agrado.F == null ? '—' : fmt(res.agrado.F)} · p = {fmtP(res.agrado.p)} <b>{estrellas(res.agrado.p)}</b>.
-            Orientativo; para comparaciones de a pares usá el CSV en R.</p>
+          <p className="text-xs text-gray-500 mt-2">{tx('Diferencia entre productos (ANOVA producto + consumidor): F =')} {res.agrado.F == null ? '—' : fmt(res.agrado.F)} · p = {fmtP(res.agrado.p)} <b>{estrellas(res.agrado.p)}</b>.
+            {tx('Orientativo; para comparaciones de a pares usá el CSV en R.')}</p>
         </section>
       )}
 
       <section>
         <div className="flex flex-wrap items-baseline gap-3 mb-2">
-          <h3 className="font-bold text-gray-800">Frecuencia de citación por producto</h3>
-          <button onClick={bajarFrec} className="text-xs underline text-purple-700">Descargar tabla (CSV)</button>
+          <h3 className="font-bold text-gray-800">{tx('Frecuencia de citación por producto')}</h3>
+          <button onClick={bajarFrec} className="text-xs underline text-purple-700">{tx('Descargar tabla (CSV)')}</button>
         </div>
         <div className="overflow-auto max-h-[560px] border rounded-lg">
           <table className="text-xs">
             <thead className="bg-gray-100 sticky top-0"><tr>
-              <th className="p-2 text-left sticky left-0 bg-gray-100">Término</th>
+              <th className="p-2 text-left sticky left-0 bg-gray-100">{tx('Término')}</th>
               {res.vinos.map(v => <th key={v} className="p-2 text-center whitespace-nowrap">{v}<div className="font-normal text-gray-500">n={res.n[v]}</div></th>)}
-              {res.ideal && <th className="p-2 text-center text-amber-700">★ Ideal<div className="font-normal text-gray-500">n={res.ideal.n}</div></th>}
+              {res.ideal && <th className="p-2 text-center text-amber-700">{tx('★ Ideal')}<div className="font-normal text-gray-500">n={res.ideal.n}</div></th>}
               <th className="p-2 text-center">Q</th><th className="p-2 text-center">p</th>
             </tr></thead>
             <tbody>{orden.map(t => (
@@ -4398,12 +4399,12 @@ function AnalisisCata({ eid, est, priv }) {
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-gray-500 mt-2">Q de Cochran por término (¿se marca más en unos productos que en otros?), con {res.q.bloques} consumidor{res.q.bloques === 1 ? '' : 'es'} × repetición que evaluaron todos los productos.
-          Ordenado de más a menos discriminante. *** p&lt;0,001 · ** p&lt;0,01 · * p&lt;0,05 · “·” p&lt;0,10.</p>
+        <p className="text-xs text-gray-500 mt-2">{tx('Q de Cochran por término (¿se marca más en unos productos que en otros?), con')} {res.q.bloques} {res.q.bloques === 1 ? tx('consumidor') : tx('consumidores')} {tx('× repetición que evaluaron todos los productos.')}
+          {' '}{tx('Ordenado de más a menos discriminante. *** p<0,001 · ** p<0,01 · * p<0,05 · “·” p<0,10.')}</p>
       </section>
 
       <section>
-        <h3 className="font-bold text-gray-800 mb-2">Mapa de los productos y los términos (análisis de correspondencias)</h3>
+        <h3 className="font-bold text-gray-800 mb-2">{tx('Mapa de los productos y los términos (análisis de correspondencias)')}</h3>
         {res.ca ? (
           <div className="grid xl:grid-cols-3 gap-4">
             <div className="xl:col-span-2">
@@ -4411,30 +4412,30 @@ function AnalisisCata({ eid, est, priv }) {
               <div className="flex flex-wrap gap-4 items-center text-xs text-gray-600 mt-2">
                 <label className="flex items-center gap-1"><input type="checkbox" checked={inv1} onChange={e => setInv1(e.target.checked)}/> Invertir Dim 1</label>
                 <label className="flex items-center gap-1"><input type="checkbox" checked={inv2} onChange={e => setInv2(e.target.checked)}/> Invertir Dim 2</label>
-                <button onClick={() => bajar(svgCA, '_CA')} className="underline text-purple-700">Descargar gráfico (SVG)</button>
+                <button onClick={() => bajar(svgCA, '_CA')} className="underline text-purple-700">{tx('Descargar gráfico (SVG)')}</button>
               </div>
             </div>
             <div className="text-xs text-gray-600 space-y-2">
-              <p>Los productos cerca de un término son los que más se describieron con él. Como <code>FactoMineR::CA</code> sobre la tabla de frecuencias (mapa simétrico).
-                {res.ideal && <> La ★ es el producto ideal, proyectado como fila suplementaria: los productos más cerca son los más parecidos a lo que buscan los consumidores.</>}</p>
-              <p>Prueba χ² de independencia: χ² = {fmt(res.ca.chi2, 1)}, gl = {res.ca.gl}, p = {fmtP(res.ca.p)} <b>{estrellas(res.ca.p)}</b>.</p>
-              {res.ca.fuera.length > 0 && <p>No entran (nunca marcados): {res.ca.fuera.join(', ')}</p>}
+              <p>{tx('Los productos cerca de un término son los que más se describieron con él. Como')} <code>FactoMineR::CA</code> {tx('sobre la tabla de frecuencias (mapa simétrico).')}
+                {res.ideal && <> {tx('La ★ es el producto ideal, proyectado como fila suplementaria: los productos más cerca son los más parecidos a lo que buscan los consumidores.')}</>}</p>
+              <p>{tx('Prueba χ² de independencia: χ² =')} {fmt(res.ca.chi2, 1)}, {tx('gl')} = {res.ca.gl}, p = {fmtP(res.ca.p)} <b>{estrellas(res.ca.p)}</b>.</p>
+              {res.ca.fuera.length > 0 && <p>{tx('No entran (nunca marcados):')} {res.ca.fuera.join(', ')}</p>}
             </div>
           </div>
-        ) : <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Se necesitan al menos 3 productos con términos marcados.</p>}
+        ) : <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">{tx('Se necesitan al menos 3 productos con términos marcados.')}</p>}
       </section>
 
       {res.impacto && (
         <section>
-          <h3 className="font-bold text-gray-800 mb-2">¿Qué términos suben o bajan el agrado? (análisis de penalidades)</h3>
+          <h3 className="font-bold text-gray-800 mb-2">{tx('¿Qué términos suben o bajan el agrado? (análisis de penalidades)')}</h3>
           <div className="grid xl:grid-cols-2 gap-4">
             <div>
               <MapaImpacto impacto={res.impacto} svgRef={svgImp}/>
-              <button onClick={() => bajar(svgImp, '_penalidades')} className="text-xs underline text-purple-700 mt-2">Descargar gráfico (SVG)</button>
+              <button onClick={() => bajar(svgImp, '_penalidades')} className="text-xs underline text-purple-700 mt-2">{tx('Descargar gráfico (SVG)')}</button>
             </div>
             <div className="overflow-auto max-h-[420px] border rounded-lg">
               <table className="text-xs w-full">
-                <thead className="bg-gray-100 sticky top-0"><tr><th className="p-2 text-left">Término</th><th className="p-2">% marcado</th><th className="p-2">Agrado con</th><th className="p-2">sin</th><th className="p-2">Diferencia</th><th className="p-2">p</th></tr></thead>
+                <thead className="bg-gray-100 sticky top-0"><tr><th className="p-2 text-left">{tx('Término')}</th><th className="p-2">{tx('% marcado')}</th><th className="p-2">{tx('Agrado con')}</th><th className="p-2">{tx('sin')}</th><th className="p-2">{tx('Diferencia')}</th><th className="p-2">p</th></tr></thead>
                 <tbody>{[...res.impacto].sort((a, b) => (b.efecto ?? -99) - (a.efecto ?? -99)).map(i => { const sig = i.p != null && i.p < 0.05; return (
                   <tr key={i.t} className={`border-t ${sig ? (i.efecto > 0 ? 'bg-green-50' : 'bg-red-50') : ''}`}>
                     <td className="p-2 font-semibold">{i.t}</td><td className="p-2 text-center">{Math.round(i.pct)}%</td>
@@ -4446,23 +4447,23 @@ function AnalisisCata({ eid, est, priv }) {
               </table>
             </div>
           </div>
-          <p className="text-xs text-gray-500 mt-2">Diferencia = agrado medio de las evaluaciones en que se marcó el término menos el de las que no (todas las muestras juntas); p de la prueba t de Welch.
-            En verde, términos asociados a más agrado (impulsores); en rojo, a menos (defectos). Los que se marcan poco pesan poco aunque la diferencia sea grande.</p>
+          <p className="text-xs text-gray-500 mt-2">{tx('Diferencia = agrado medio de las evaluaciones en que se marcó el término menos el de las que no (todas las muestras juntas); p de la prueba t de Welch.')}
+            {tx('En verde, términos asociados a más agrado (impulsores); en rojo, a menos (defectos). Los que se marcan poco pesan poco aunque la diferencia sea grande.')}</p>
         </section>
       )}
 
       {res.penal && (
         <section>
-          <h3 className="font-bold text-gray-800 mb-2">Penalidades respecto del ideal: qué le falta o le sobra a los productos</h3>
+          <h3 className="font-bold text-gray-800 mb-2">{tx('Penalidades respecto del ideal: qué le falta o le sobra a los productos')}</h3>
           <div className="overflow-auto max-h-[480px] border rounded-lg">
             <table className="text-xs w-full">
               <thead className="bg-gray-100 sticky top-0">
-                <tr><th className="p-2 text-left" rowSpan="2">Término</th><th className="p-2 text-center border-l" colSpan="3">Falta (está en el ideal, no en el producto)</th><th className="p-2 text-center border-l" colSpan="3">Sobra (está en el producto, no en el ideal)</th><th className="p-2 border-l" rowSpan="2">Conclusión</th></tr>
-                <tr><th className="p-2 border-l">% eval.</th><th className="p-2">Caída</th><th className="p-2">p</th><th className="p-2 border-l">% eval.</th><th className="p-2">Caída</th><th className="p-2">p</th></tr>
+                <tr><th className="p-2 text-left" rowSpan="2">{tx('Término')}</th><th className="p-2 text-center border-l" colSpan="3">{tx('Falta (está en el ideal, no en el producto)')}</th><th className="p-2 text-center border-l" colSpan="3">{tx('Sobra (está en el producto, no en el ideal)')}</th><th className="p-2 border-l" rowSpan="2">{tx('Conclusión')}</th></tr>
+                <tr><th className="p-2 border-l">{tx('% eval.')}</th><th className="p-2">{tx('Caída')}</th><th className="p-2">p</th><th className="p-2 border-l">{tx('% eval.')}</th><th className="p-2">{tx('Caída')}</th><th className="p-2">p</th></tr>
               </thead>
               <tbody>{[...res.penal].sort((a, b) => Math.max(b.falta.caida ?? -9, b.sobra.caida ?? -9) - Math.max(a.falta.caida ?? -9, a.sobra.caida ?? -9)).map(r => {
                 const pesa = x => x.pct >= 20 && x.p != null && x.p < 0.05 && x.caida > 0;
-                const conc = [pesa(r.falta) && 'Debe estar: su falta penaliza', pesa(r.sobra) && 'No debe estar: penaliza'].filter(Boolean).join(' · ');
+                const conc = [pesa(r.falta) && tx('Debe estar: su falta penaliza'), pesa(r.sobra) && tx('No debe estar: penaliza')].filter(Boolean).join(' · ');
                 const cel = x => <><td className="p-2 text-center border-l">{Math.round(x.pct)}%</td><td className={`p-2 text-center ${pesa(x) ? 'font-bold text-red-700' : ''}`}>{x.caida == null ? '—' : fmt(x.caida)}</td><td className="p-2 text-center whitespace-nowrap">{fmtP(x.p)} <b>{estrellas(x.p)}</b></td></>;
                 return (
                   <tr key={r.t} className={`border-t ${conc ? 'bg-red-50' : ''}`}>
@@ -4471,9 +4472,9 @@ function AnalisisCata({ eid, est, priv }) {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-gray-500 mt-2">Como Ares et al. (2014): para cada término se compara el agrado cuando el producto coincide con el ideal y cuando no. “Caída” = cuántos puntos baja el agrado
-            cuando falta (o sobra) el término; % eval. = en qué proporción de las evaluaciones pasa eso. Se destacan los que pasan en al menos el 20% de las evaluaciones con caída significativa (p &lt; 0,05):
-            son las primeras pistas para reformular.</p>
+          <p className="text-xs text-gray-500 mt-2">{tx('Como Ares et al. (2014): para cada término se compara el agrado cuando el producto coincide con el ideal y cuando no. “Caída” = cuántos puntos baja el agrado')}
+            {tx('cuando falta (o sobra) el término; % eval. = en qué proporción de las evaluaciones pasa eso. Se destacan los que pasan en al menos el 20% de las evaluaciones con caída significativa (p < 0,05):')}
+            {tx('son las primeras pistas para reformular.')}</p>
         </section>
       )}
     </div>
@@ -4488,7 +4489,7 @@ function PerfilConsumidores({ eid, est }) {
   const cargar = async () => { try { const [p, n] = await Promise.all([datos.perfilesEstudio(eid), datos.nombresPanelistas(eid).catch(() => ({}))]); setPerf(p); setNombres(n); } catch (e) { setMsg({ t: 'error', m: textoError(e) }); } };
   useEffect(() => { cargar(); }, [eid]);
   const preg = est.cuestionario.preguntas;
-  if (!perf) return <div className="mb-6"><Mensaje msg={msg}/><p className="text-gray-500 text-sm">Cargando el cuestionario…</p></div>;
+  if (!perf) return <div className="mb-6"><Mensaje msg={msg}/><p className="text-gray-500 text-sm">{tx('Cargando el cuestionario…')}</p></div>;
   const filas = perf.map(p => ({ Valuador: p.Valuador, Nombre: nombres[p.Valuador] || '', ...Object.fromEntries(preg.map(q => [q.texto, p.valores[q.id] || ''])), timestamp: p.ts }))
     .sort((a, b) => a.Valuador.localeCompare(b.Valuador, 'es', { numeric: true }));
   const cols = ['Valuador', ...(Object.keys(nombres).length ? ['Nombre'] : []), ...preg.map(q => q.texto), 'timestamp'];
@@ -4496,20 +4497,20 @@ function PerfilConsumidores({ eid, est }) {
   return (
     <section className="mb-8 pb-6 border-b" data-perfil-consumidores>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <h3 className="font-bold text-gray-800">Cuestionario del consumidor <span className="font-normal text-gray-500">· {perf.length} de {est.panelistas.length} panelistas respondieron</span></h3>
+        <h3 className="font-bold text-gray-800">{tx('Cuestionario del consumidor')} <span className="font-normal text-gray-500">· {perf.length} {tx('de')} {est.panelistas.length} {tx('panelistas respondieron')}</span></h3>
         <span className="flex gap-2">
-          <button onClick={() => descargar(`${base}_cuestionario.csv`, aCSV(filas, cols, ',', false))} disabled={!perf.length} className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 text-sm'}>CSV (R)</button>
-          <button onClick={() => descargar(`${base}_cuestionario_excel.csv`, aCSV(filas, cols, ';', true))} disabled={!perf.length} className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800 py-1.5 text-sm'}>CSV (Excel)</button>
-          <button onClick={cargar} className={btn + ' bg-gray-100 hover:bg-gray-200 py-1.5 text-sm'}>Actualizar</button>
+          <button onClick={() => descargar(`${base}_cuestionario.csv`, aCSV(filas, cols, ',', false))} disabled={!perf.length} className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 text-sm'}>{tx('CSV (R)')}</button>
+          <button onClick={() => descargar(`${base}_cuestionario_excel.csv`, aCSV(filas, cols, ';', true))} disabled={!perf.length} className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800 py-1.5 text-sm'}>{tx('CSV (Excel)')}</button>
+          <button onClick={cargar} className={btn + ' bg-gray-100 hover:bg-gray-200 py-1.5 text-sm'}>{tx('Actualizar')}</button>
         </span>
       </div>
-      {!perf.length ? <p className="text-sm text-gray-500">Todavía nadie respondió el cuestionario.</p> : (
+      {!perf.length ? <p className="text-sm text-gray-500">{tx('Todavía nadie respondió el cuestionario.')}</p> : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {preg.map(q => {
             const resp = perf.map(p => p.valores[q.id]).filter(x => x);
             if (!q.opciones.length) return (
               <div key={q.id} className="border rounded-xl p-3"><p className="font-semibold text-sm text-gray-800 mb-1">{q.texto}</p>
-                {resp.length ? <ul className="text-xs text-gray-600 max-h-32 overflow-y-auto">{resp.map((x, i) => <li key={i}>· {x}</li>)}</ul> : <p className="text-xs text-gray-400">Sin respuestas.</p>}</div>);
+                {resp.length ? <ul className="text-xs text-gray-600 max-h-32 overflow-y-auto">{resp.map((x, i) => <li key={i}>· {x}</li>)}</ul> : <p className="text-xs text-gray-400">{tx('Sin respuestas.')}</p>}</div>);
             const cuenta = Object.fromEntries(q.opciones.map(o => [o, resp.filter(x => x === o).length]));
             return (
               <div key={q.id} className="border rounded-xl p-3"><p className="font-semibold text-sm text-gray-800 mb-2">{q.texto}</p>
@@ -4805,25 +4806,26 @@ function Resultados({ eid, est, priv }) {
   const cols = columnasResultados(est);
   const base = est.nombre.replace(/[^\w\-]+/g, '_');
   const esperadas = priv.filas.length;
+  const conGusto = est.tecnica === 'cata' && !(est.cata && est.cata.gusto === false);
   const nIdeal = filas ? filas.filter(f => f.CodigoProducto === 'IDEAL').length : 0;
   return (
     <div>
       <Mensaje msg={msg}/>
-      {!filas ? <p className="text-gray-500">Cargando…</p> : (
+      {!filas ? <p className="text-gray-500">{tx('Cargando…')}</p> : (
         <div>
-          <p className="text-gray-700 mb-4"><b>{filas.length - nIdeal}</b> respuestas de <b>{esperadas}</b> esperadas{nIdeal ? <> · <b>{nIdeal}</b> productos ideales</> : ''}.</p>
+          <p className="text-gray-700 mb-4"><b>{filas.length - nIdeal}</b> {tx('respuestas de')} <b>{esperadas}</b> {tx('esperadas')}{nIdeal ? <> · <b>{nIdeal}</b> {tx('productos ideales')}</> : ''}.</p>
           <div className="flex flex-wrap gap-3 mb-5">
             <button onClick={() => descargar(`${base}_respuestas.csv`, aCSV(filas, cols, ',', false))} disabled={!filas.length}
-              className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white'}>Descargar CSV (para R)</button>
+              className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white'}>{tx('Descargar CSV (para R)')}</button>
             <button onClick={() => descargar(`${base}_respuestas_excel.csv`, aCSV(filas, cols, ';', true))} disabled={!filas.length}
-              className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}>Descargar CSV (para Excel en español)</button>
-            <button onClick={cargar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>Actualizar</button>
+              className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}>{tx('Descargar CSV (para Excel en español)')}</button>
+            <button onClick={cargar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>{tx('Actualizar')}</button>
             {est.tecnica === 'rata' && <BotonShiny eid={eid} tecnica="rata" setMsg={setMsg}/>}
           </div>
-          <p className="text-xs text-gray-500 mb-2">“Para R”: separador coma y punto decimal (read.csv). “Para Excel”: separador punto y coma y coma decimal.
-            {est.tecnica === 'rata' && <> En RATA cada descriptor vale 0 si no fue marcado y 1–{est.escala || 3} según la intensidad elegida.</>}
-            {est.tecnica === 'cata' && <> En CATA cada término vale 1 si fue marcado y 0 si no{conGusto ? <>; {GUSTO} va de 1 (me disgusta muchísimo) a 9 (me gusta muchísimo)</> : ''}.
-              Las filas con NombreProducto = IDEAL son el vino ideal de cada consumidor (Orden 100).</>}</p>
+          <p className="text-xs text-gray-500 mb-2">{tx('“Para R”: separador coma y punto decimal (read.csv). “Para Excel”: separador punto y coma y coma decimal.')}
+            {est.tecnica === 'rata' && <> {tx('En RATA cada descriptor vale 0 si no fue marcado y 1–')}{est.escala || 3} {tx('según la intensidad elegida.')}</>}
+            {est.tecnica === 'cata' && <> {tx('En CATA cada término vale 1 si fue marcado y 0 si no')}{conGusto ? <>; {GUSTO} {tx('va de 1 (me disgusta muchísimo) a 9 (me gusta muchísimo)')}</> : ''}.
+              {est.cata && est.cata.ideal && <> {tx('Las filas con NombreProducto = IDEAL son el producto ideal de cada consumidor (Orden 100).')}</>}</>}</p>
           {filas.length > 0 && (
             <div className="overflow-auto max-h-[50vh] border rounded-lg">
               <table className="text-xs">
@@ -4873,7 +4875,7 @@ function abrirShiny(eid, tecnica, setMsg) {
   const url = datos.configShiny(tecnica); if (!url) return;
   const origen = new URL(url).origin;
   const w = window.open(url + (url.includes('?') ? '&' : '?') + 'e=' + encodeURIComponent(eid), 'pf_shiny_' + eid);
-  if (!w) { setMsg && setMsg({ t: 'error', m: 'El navegador bloqueó la ventana nueva: permití ventanas emergentes para este sitio.' }); return; }
+  if (!w) { setMsg && setMsg({ t: 'error', m: tx('El navegador bloqueó la ventana nueva: permití ventanas emergentes para este sitio.') }); return; }
   const enviar = async (destino, forzar) => {
     const token = await datos.tokenAdmin(forzar);
     if (token) destino.postMessage({ tipo: 'pf-token', token, proyecto: datos.proyectoId(), eid }, origen);
@@ -4893,7 +4895,7 @@ function abrirShiny(eid, tecnica, setMsg) {
   window.addEventListener('message', oyente);
 }
 const BotonShiny = ({ eid, tecnica = 'flash', setMsg }) => datos.configShiny(tecnica)
-  ? <button onClick={() => abrirShiny(eid, tecnica, setMsg)} className={btn + ' bg-indigo-600 hover:bg-indigo-700 text-white'}>Análisis completo en R (Shiny) ↗</button>
+  ? <button onClick={() => abrirShiny(eid, tecnica, setMsg)} className={btn + ' bg-indigo-600 hover:bg-indigo-700 text-white'}>{tx('Análisis completo en R (Shiny) ↗')}</button>
   : null;
 
 function AnalisisFlash({ eid, est, priv }) {
@@ -4913,7 +4915,7 @@ function AnalisisFlash({ eid, est, priv }) {
     d.grupos.forEach(g => g.cols.forEach(c => { const k = c.a.toLowerCase(); (terminos[k] = terminos[k] || new Set()).add(g.v); }));
     return { ...d, afm: r, terminos: Object.entries(terminos).map(([t, set]) => [t, set.size]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es')) };
   }, [resp, sesion]);
-  if (!res) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando respuestas…</p></div>;
+  if (!res) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando respuestas…')}</p></div>;
   const vis = res.afm ? { ...res.afm, vars: mostrar === 'ninguno' ? [] : mostrar === 'todos' ? res.afm.vars : res.afm.vars.filter(v => v.x * v.x + v.y * v.y >= 0.5) } : null;
   const bajarSVG = () => {
     const t = new XMLSerializer().serializeToString(svgRef.current);
@@ -4924,67 +4926,67 @@ function AnalisisFlash({ eid, est, priv }) {
     <div>
       <Mensaje msg={msg}/>
       <div className="flex flex-wrap items-center gap-3 mb-4 text-sm">
-        <span className="text-gray-700"><b>{res.grupos.length}</b> panelistas con datos · <b>{res.productos.length}</b> productos · <b>{res.grupos.reduce((s, g) => s + g.cols.length, 0)}</b> descriptores en total</span>
-        <span className="text-xs text-emerald-600">● en vivo</span>
+        <span className="text-gray-700"><b>{res.grupos.length}</b> {tx('panelistas con datos ·')} <b>{res.productos.length}</b> {tx('productos ·')} <b>{res.grupos.reduce((s, g) => s + g.cols.length, 0)}</b> {tx('descriptores en total')}</span>
+        <span className="text-xs text-emerald-600">{tx('● en vivo')}</span>
         <span className="ml-auto"><BotonShiny eid={eid} setMsg={setMsg}/></span>
         {est.sesiones.length > 1 && (
           <select value={sesion} onChange={e => setSesion(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1">
-            <option value="">Todas las sesiones (rango medio)</option>
-            {est.sesiones.map(s => <option key={s.Sesion} value={s.Sesion}>Sesión {s.Sesion}</option>)}
+            <option value="">{tx('Todas las sesiones (rango medio)')}</option>
+            {est.sesiones.map(s => <option key={s.Sesion} value={s.Sesion}>{tx('Sesión')} {s.Sesion}</option>)}
           </select>)}
         <select value={mostrar} onChange={e => setMostrar(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1">
-          <option value="buenos">Descriptores bien representados (r² ≥ 0,5)</option>
-          <option value="todos">Todos los descriptores</option>
-          <option value="ninguno">Solo los productos</option>
+          <option value="buenos">{tx('Descriptores bien representados (r² ≥ 0,5)')}</option>
+          <option value="todos">{tx('Todos los descriptores')}</option>
+          <option value="ninguno">{tx('Solo los productos')}</option>
         </select>
       </div>
       <div className="grid xl:grid-cols-2 gap-6">
         <div>
-          <h3 className="font-bold text-gray-800 mb-2">Mapa de consenso (Análisis Factorial Múltiple)</h3>
+          <h3 className="font-bold text-gray-800 mb-2">{tx('Mapa de consenso (Análisis Factorial Múltiple)')}</h3>
           {vis
             ? <>
                 <Biplot pca={vis} inv1={inv1} inv2={inv2} svgRef={svgRef}/>
                 <div className="flex flex-wrap gap-4 items-center text-xs text-gray-600 mt-2">
                   <label className="flex items-center gap-1"><input type="checkbox" checked={inv1} onChange={e => setInv1(e.target.checked)}/> Invertir Dim 1</label>
                   <label className="flex items-center gap-1"><input type="checkbox" checked={inv2} onChange={e => setInv2(e.target.checked)}/> Invertir Dim 2</label>
-                  <button onClick={bajarSVG} className="underline text-purple-700">Descargar gráfico (SVG)</button>
+                  <button onClick={bajarSVG} className="underline text-purple-700">{tx('Descargar gráfico (SVG)')}</button>
                 </div>
                 <p className="text-xs text-gray-500 mt-2">
-                  Cada panelista es un grupo con sus propios descriptores (rangos, empates promediados). Igual que <code>FactoMineR::MFA(..., type = rep("s", {res.afm.grupos.length}))</code>;
-                  según Delarue, GPA y MFA dan resultados muy parecidos (para GPA, descargá la matriz en Resultados).
+                  {tx('Cada panelista es un grupo con sus propios descriptores (rangos, empates promediados). Igual que')} <code>FactoMineR::MFA(..., type = rep("s", {res.afm.grupos.length}))</code>;
+                  {tx('según Delarue, GPA y MFA dan resultados muy parecidos (para GPA, descargá la matriz en Resultados).')}
                 </p>
                 <p className="text-xs text-amber-700 bg-amber-50 rounded p-2 mt-2">
-                  El resultado principal es la <b>posición de los productos</b>. Interpretá las flechas con cuidado: dos panelistas pueden usar la misma palabra
-                  para cosas distintas, o palabras distintas para lo mismo.
+                  {tx('El resultado principal es la')} <b>{tx('posición de los productos')}</b>{tx('. Interpretá las flechas con cuidado: dos panelistas pueden usar la misma palabra')}
+                  {tx('para cosas distintas, o palabras distintas para lo mismo.')}
                 </p>
                 {res.productos.some(p => / \(dup\)$/.test(p)) && (
                   <p className="text-xs text-indigo-800 bg-indigo-50 rounded p-2 mt-2">
-                    <b>Duplicados:</b> si cada “(dup)” queda cerca de su producto, el panel fue repetible. Si queda lejos, puede ser falta de repetibilidad
-                    o que los vinos del set son muy parecidos entre sí (el perfil flash es comparativo).
+                    <b>{tx('Duplicados:')}</b> {tx('si cada “(dup)” queda cerca de su producto, el panel fue repetible. Si queda lejos, puede ser falta de repetibilidad')}
+                    {tx('o que los vinos del set son muy parecidos entre sí (el perfil flash es comparativo).')}
                   </p>)}
               </>
-            : <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Se necesitan al menos 3 productos y algún panelista que haya terminado la sesión.</p>}
+            : <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">{tx('Se necesitan al menos 3 productos y algún panelista que haya terminado la sesión.')}</p>}
         </div>
         <div className="space-y-6">
           <div>
-            <h3 className="font-bold text-gray-800 mb-2">Términos más usados</h3>
-            {!res.terminos.length ? <p className="text-gray-500 text-sm">Todavía no hay datos.</p>
+            <h3 className="font-bold text-gray-800 mb-2">{tx('Términos más usados')}</h3>
+            {!res.terminos.length ? <p className="text-gray-500 text-sm">{tx('Todavía no hay datos.')}</p>
               : <div className="flex flex-wrap gap-1">{res.terminos.slice(0, 60).map(([t, k]) => (
                   <span key={t} className="text-sm rounded-full px-3 py-1 bg-amber-100 text-amber-900" style={{ fontSize: `${Math.min(1.25, 0.8 + 0.1 * k)}rem` }}>{t} <b>{k}</b></span>))}</div>}
-            <p className="text-xs text-gray-500 mt-1">El número es cuántos panelistas usaron ese término.</p>
+            <p className="text-xs text-gray-500 mt-1">{tx('El número es cuántos panelistas usaron ese término.')}</p>
           </div>
           <div>
-            <h3 className="font-bold text-gray-800 mb-2">Descriptores de cada panelista y acuerdo con el consenso</h3>
+            <h3 className="font-bold text-gray-800 mb-2">{tx('Descriptores de cada panelista y acuerdo con el consenso')}</h3>
             <div className="overflow-auto max-h-[420px] border rounded-lg">
               <table className="text-sm w-full">
-                <thead className="bg-gray-100 sticky top-0 text-xs"><tr><th className="p-2 text-left">Panelista</th><th className="p-2 text-left">RV</th><th className="p-2 text-left">Descriptores</th></tr></thead>
+                <thead className="bg-gray-100 sticky top-0 text-xs"><tr><th className="p-2 text-left">{tx('Panelista')}</th><th className="p-2 text-left">{tx('RV')}</th><th className="p-2 text-left">{tx('Descriptores')}</th></tr></thead>
                 <tbody>{res.grupos.map(g => {
                   const rv = res.afm && (res.afm.grupos.find(x => x.nombre === g.v) || {}).rv;
                   return (
                   <tr key={g.v} className="border-t align-top">
                     <td className="p-2 font-bold whitespace-nowrap">{g.v}</td>
                     <td className="p-2 whitespace-nowrap">{rv == null ? '—' : (
-                      <div className="flex items-center gap-1" title="Coeficiente RV con la configuración de consenso (0 a 1)">
+                      <div className="flex items-center gap-1" title={tx('Coeficiente RV con la configuración de consenso (0 a 1)')}>
                         <div className="w-14 h-2 bg-gray-200 rounded"><div className={`h-2 rounded ${rv >= 0.7 ? 'bg-emerald-500' : rv >= 0.5 ? 'bg-amber-400' : 'bg-red-400'}`} style={{ width: `${Math.max(0, rv) * 100}%` }}/></div>
                         <span className="text-xs">{fmt(rv)}</span>
                       </div>)}</td>
@@ -4994,9 +4996,9 @@ function AnalisisFlash({ eid, est, priv }) {
                 </tbody>
               </table>
             </div>
-            <p className="text-xs text-gray-500 mt-1">RV: parecido entre el mapa de cada panelista y el de consenso (1 = igual). Un valor bajo marca a alguien
-              que vio las diferencias de otra manera (no necesariamente “mal”: en perfil flash las percepciones pueden diferir).
-              Pasá el mouse sobre los subrayados para ver cómo evalúa cada descriptor.</p>
+            <p className="text-xs text-gray-500 mt-1">{tx('RV: parecido entre el mapa de cada panelista y el de consenso (1 = igual). Un valor bajo marca a alguien')}
+              {tx('que vio las diferencias de otra manera (no necesariamente “mal”: en perfil flash las percepciones pueden diferir).')}
+              {tx('Pasá el mouse sobre los subrayados para ver cómo evalúa cada descriptor.')}</p>
           </div>
         </div>
       </div>
@@ -5009,7 +5011,7 @@ function ResultadosFlash({ eid, est, priv }) {
   const [msg, setMsg] = useState(null);
   const cargar = async () => { setMsg(null); try { setResp(await datos.respuestasEstudio(eid)); } catch (e) { setMsg({ t: 'error', m: textoError(e) }); } };
   useEffect(() => { cargar(); }, [eid]);
-  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
+  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando…')}</p></div>;
   const d = datosFlash(est, priv, resp, '');
   const base = est.nombre.replace(/[^\w\-]+/g, '_');
   const colsL = ['Estudio', 'Sesion', 'Valuador', 'Orden', 'NombreProducto', 'Rep', 'CodigoProducto', 'Atributo', 'Rango', 'Definicion', 'timestamp'];
@@ -5031,30 +5033,30 @@ gpa$consensus    # configuración de consenso (GPA)`;
   return (
     <div>
       <Mensaje msg={msg}/>
-      <p className="text-gray-700 mb-4"><b>{new Set(resp.map(r => `${r.Valuador}_${r.Sesion}`)).size}</b> sesiones de panelista enviadas de <b>{est.panelistas.length * est.sesiones.length}</b> · {d.largo.length} rangos.</p>
+      <p className="text-gray-700 mb-4"><b>{new Set(resp.map(r => `${r.Valuador}_${r.Sesion}`)).size}</b> {tx('sesiones de panelista enviadas de')} <b>{est.panelistas.length * est.sesiones.length}</b> · {d.largo.length} {tx('rangos.')}</p>
       {d.largo.length > 0 && (malSuma.length
-        ? <p className="text-sm bg-red-50 text-red-700 p-3 rounded-lg mb-3">Revisar: la suma de rangos no da p(p+1)/2 en {malSuma.join(', ')}.</p>
-        : <p className="text-sm text-emerald-700 mb-3">✓ Control: en todos los descriptores la suma de rangos es p(p+1)/2.</p>)}
+        ? <p className="text-sm bg-red-50 text-red-700 p-3 rounded-lg mb-3">{tx('Revisar: la suma de rangos no da p(p+1)/2 en')} {malSuma.join(', ')}.</p>
+        : <p className="text-sm text-emerald-700 mb-3">{tx('✓ Control: en todos los descriptores la suma de rangos es p(p+1)/2.')}</p>)}
       <div className="flex flex-wrap gap-3 mb-3">
         <button onClick={() => descargar(`${base}_matriz.csv`, aCSV(matriz, colsM, ',', false))} disabled={!grupos.length}
-          className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white'}>Matriz para MFA / GPA (R)</button>
+          className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white'}>{tx('Matriz para MFA / GPA (R)')}</button>
         <button onClick={() => descargar(`${base}_matriz_excel.csv`, aCSV(matriz, colsM, ';', true))} disabled={!grupos.length}
-          className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}>Matriz (Excel)</button>
+          className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}>{tx('Matriz (Excel)')}</button>
         <button onClick={() => descargar(`${base}_rangos_largo.csv`, aCSV(d.largo, colsL, ',', false))} disabled={!d.largo.length}
-          className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white'}>Formato largo (R)</button>
+          className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white'}>{tx('Formato largo (R)')}</button>
         <button onClick={() => descargar(`${base}_rangos_largo_excel.csv`, aCSV(d.largo, colsL, ';', true))} disabled={!d.largo.length}
-          className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}>Formato largo (Excel)</button>
-        <button onClick={cargar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>Actualizar</button>
+          className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}>{tx('Formato largo (Excel)')}</button>
+        <button onClick={cargar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>{tx('Actualizar')}</button>
         <BotonShiny eid={eid} setMsg={setMsg}/>
       </div>
       <p className="text-xs text-gray-500 mb-4">
-        <b>Matriz:</b> una fila por producto y una columna por descriptor de cada panelista (<code>V1_Frutado</code>…), con el rango
-        (1 = menos intenso; empates promediados; si hubo repeticiones, rango medio). Es la entrada de MFA / GPA.
-        <b> Formato largo:</b> una fila por panelista × muestra × descriptor, con la sesión, la repetición y cómo evalúa cada descriptor.
+        <b>{tx('Matriz:')}</b> {tx('una fila por producto y una columna por descriptor de cada panelista (')}<code>V1_Frutado</code>{tx('…), con el rango')}
+        {tx('(1 = menos intenso; empates promediados; si hubo repeticiones, rango medio). Es la entrada de MFA / GPA.')}
+        <b> {tx('Formato largo:')}</b> {tx('una fila por panelista × muestra × descriptor, con la sesión, la repetición y cómo evalúa cada descriptor.')}
       </p>
       {grupos.length > 0 && (
         <>
-          <p className="text-sm font-semibold text-gray-700 mb-1">Código R para esta matriz</p>
+          <p className="text-sm font-semibold text-gray-700 mb-1">{tx('Código R para esta matriz')}</p>
           <pre className="bg-gray-900 text-gray-100 text-xs rounded-lg p-3 overflow-auto mb-4">{codigoR}</pre>
           <div className="overflow-auto max-h-[50vh] border rounded-lg">
             <table className="text-xs">
@@ -5115,7 +5117,7 @@ function MiniHoja({ grupo, productos, hoja, rv }) {
   const X = x => pad + (x / H.ancho) * (W - 2 * pad), Y = y => h - pad - (y / H.alto) * (h - 2 * pad);
   return (
     <div className="border rounded-lg p-2 bg-white">
-      <p className="text-xs font-bold text-gray-700 mb-1">{grupo.v}{grupo.s && ` · ${grupo.s}`}{rv != null && <span className="font-normal text-gray-500"> · RV {fmt(rv)}</span>}</p>
+      <p className="text-xs font-bold text-gray-700 mb-1">{grupo.v}{grupo.s && ` · ${grupo.s}`}{rv != null && <span className="font-normal text-gray-500"> {tx('· RV')} {fmt(rv)}</span>}</p>
       <svg viewBox={`0 0 ${W} ${h}`} className="w-full">
         {H.redonda ? <circle cx={W / 2} cy={h / 2} r={W / 2 - 1} fill="#f8fafc" stroke="#cbd5e1"/> : <rect x="1" y="1" width={W - 2} height={h - 2} fill="#f8fafc" stroke="#cbd5e1" rx="3"/>}
         {productos.map(p => grupo.pos[p] && (
@@ -5154,7 +5156,7 @@ function AnalisisNapping({ eid, est, priv }) {
     const top = d.productos.map(p => ({ p, ws: Object.entries(d.palabras).map(([w, f]) => [w, f[p] || 0]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 6) }));
     return { ...d, afm: r, vars, top, ppi: indiceDesempeno(d) };
   }, [resp, sesion, tarea]);
-  if (!res) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando respuestas…</p></div>;
+  if (!res) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando respuestas…')}</p></div>;
   const rvDe = g => res.afm && (res.afm.grupos.find(x => x.nombre === g) || {}).rv;
   const vis = res.afm ? { ...res.afm, vars: verPal ? res.vars : [] } : null;
   const bajarSVG = () => {
@@ -5166,66 +5168,66 @@ function AnalisisNapping({ eid, est, priv }) {
     <div>
       <Mensaje msg={msg}/>
       <div className="flex flex-wrap items-center gap-3 mb-4 text-sm">
-        <span className="text-gray-700"><b>{new Set(res.nombresG.map(g => res.grupos[g].v)).size}</b> panelistas con datos · <b>{res.productos.length}</b> muestras</span>
-        <span className="text-xs text-emerald-600">● en vivo</span>
+        <span className="text-gray-700"><b>{new Set(res.nombresG.map(g => res.grupos[g].v)).size}</b> {tx('panelistas con datos ·')} <b>{res.productos.length}</b> {tx('muestras')}</span>
+        <span className="text-xs text-emerald-600">{tx('● en vivo')}</span>
         {tareas.length > 1 && (
           <select value={tarea} onChange={e => setTarea(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1">
-            <option value="">Todos los focos juntos</option>
-            {tareas.map(t => <option key={t} value={t}>Napping parcial: {t}</option>)}
+            <option value="">{tx('Todos los focos juntos')}</option>
+            {tareas.map(t => <option key={t} value={t}>{tx('Napping parcial:')} {t}</option>)}
           </select>)}
         {est.sesiones.length > 1 && (
           <select value={sesion} onChange={e => setSesion(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1">
-            <option value="">Todas las sesiones</option>
-            {est.sesiones.map(s => <option key={s.Sesion} value={s.Sesion}>Sesión {s.Sesion}</option>)}
+            <option value="">{tx('Todas las sesiones')}</option>
+            {est.sesiones.map(s => <option key={s.Sesion} value={s.Sesion}>{tx('Sesión')} {s.Sesion}</option>)}
           </select>)}
-        <label className="flex items-center gap-1"><input type="checkbox" checked={verPal} onChange={e => setVerPal(e.target.checked)}/> Palabras en el mapa</label>
+        <label className="flex items-center gap-1"><input type="checkbox" checked={verPal} onChange={e => setVerPal(e.target.checked)}/> {tx('Palabras en el mapa')}</label>
         <span className="ml-auto"><BotonShiny eid={eid} tecnica="napping" setMsg={setMsg}/></span>
       </div>
       <div className="grid xl:grid-cols-2 gap-6">
         <div>
-          <h3 className="font-bold text-gray-800 mb-2">Mapa de consenso (Análisis Factorial Múltiple)</h3>
+          <h3 className="font-bold text-gray-800 mb-2">{tx('Mapa de consenso (Análisis Factorial Múltiple)')}</h3>
           {vis
             ? <>
                 <Biplot pca={vis} inv1={inv1} inv2={inv2} svgRef={svgRef}/>
                 <div className="flex flex-wrap gap-4 items-center text-xs text-gray-600 mt-2">
                   <label className="flex items-center gap-1"><input type="checkbox" checked={inv1} onChange={e => setInv1(e.target.checked)}/> Invertir Dim 1</label>
                   <label className="flex items-center gap-1"><input type="checkbox" checked={inv2} onChange={e => setInv2(e.target.checked)}/> Invertir Dim 2</label>
-                  <button onClick={bajarSVG} className="underline text-purple-700">Descargar gráfico (SVG)</button>
+                  <button onClick={bajarSVG} className="underline text-purple-700">{tx('Descargar gráfico (SVG)')}</button>
                 </div>
                 <p className="text-xs text-gray-500 mt-2">
-                  Cada panelista aporta sus coordenadas X e Y (en cm, sin estandarizar), igual que <code>FactoMineR::MFA(..., type = rep("c", {res.afm.grupos.length}))</code>.
-                  Las palabras (usadas al menos 2 veces) se muestran por su correlación con las dimensiones y no influyen en el mapa.
+                  {tx('Cada panelista aporta sus coordenadas X e Y (en cm, sin estandarizar), igual que')} <code>FactoMineR::MFA(..., type = rep("c", {res.afm.grupos.length}))</code>.
+                  {tx('Las palabras (usadas al menos 2 veces) se muestran por su correlación con las dimensiones y no influyen en el mapa.')}
                 </p>
-                <p className="text-xs text-amber-700 bg-amber-50 rounded p-2 mt-2">El Napping es rápido pero poco preciso: interpretá sobre todo las dos primeras dimensiones y los grupos de muestras, no diferencias finas.</p>
+                <p className="text-xs text-amber-700 bg-amber-50 rounded p-2 mt-2">{tx('El Napping es rápido pero poco preciso: interpretá sobre todo las dos primeras dimensiones y los grupos de muestras, no diferencias finas.')}</p>
               </>
-            : <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Se necesitan al menos 3 muestras y algún panelista que haya terminado la sesión.</p>}
+            : <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">{tx('Se necesitan al menos 3 muestras y algún panelista que haya terminado la sesión.')}</p>}
         </div>
         <div className="space-y-6">
           <div>
-            <h3 className="font-bold text-gray-800 mb-2">Palabras más usadas por muestra</h3>
-            {!Object.keys(res.palabras).length ? <p className="text-gray-500 text-sm">Todavía no hay palabras.</p>
+            <h3 className="font-bold text-gray-800 mb-2">{tx('Palabras más usadas por muestra')}</h3>
+            {!Object.keys(res.palabras).length ? <p className="text-gray-500 text-sm">{tx('Todavía no hay palabras.')}</p>
               : <table className="text-sm w-full border rounded-lg"><tbody>{res.top.map(t => (
                   <tr key={t.p} className="border-t align-top"><td className="p-2 font-bold whitespace-nowrap">{t.p}</td>
                     <td className="p-2">{t.ws.map(([w, k]) => <span key={w} className="inline-block bg-emerald-50 text-emerald-900 rounded px-2 py-0.5 mr-1 mb-1">{w} <b>{k}</b></span>)}</td></tr>))}
                 </tbody></table>}
           </div>
           <div>
-            <h3 className="font-bold text-gray-800 mb-2">Panelistas</h3>
+            <h3 className="font-bold text-gray-800 mb-2">{tx('Panelistas')}</h3>
             <table className="text-sm w-full border rounded-lg">
-              <thead className="bg-gray-100 text-xs"><tr><th className="p-2 text-left">Panelista</th><th className="p-2 text-left">RV con el consenso</th>{res.ppi && <th className="p-2 text-left">Índice de desempeño (duplicados)</th>}</tr></thead>
+              <thead className="bg-gray-100 text-xs"><tr><th className="p-2 text-left">{tx('Panelista')}</th><th className="p-2 text-left">{tx('RV con el consenso')}</th>{res.ppi && <th className="p-2 text-left">{tx('Índice de desempeño (duplicados)')}</th>}</tr></thead>
               <tbody>{res.nombresG.map(g => { const rv = rvDe(g), pp = res.ppi && res.ppi.find(x => x.g === g); return (
                 <tr key={g} className="border-t"><td className="p-2 font-bold">{g}</td>
                   <td className="p-2">{rv == null ? '—' : <div className="flex items-center gap-1"><div className="w-16 h-2 bg-gray-200 rounded"><div className={`h-2 rounded ${rv >= 0.7 ? 'bg-emerald-500' : rv >= 0.5 ? 'bg-amber-400' : 'bg-red-400'}`} style={{ width: `${Math.max(0, rv) * 100}%` }}/></div><span className="text-xs">{fmt(rv)}</span></div>}</td>
                   {res.ppi && <td className="p-2 text-xs">{pp ? fmt(pp.media) : '—'}</td>}
                 </tr>); })}</tbody>
             </table>
-            <p className="text-xs text-gray-500 mt-1">RV: parecido del mapa de cada panelista con el consenso (1 = igual).
-              {res.ppi && ' Índice de desempeño (Hopfer y Heymann, 2013): distancia entre el duplicado y su muestra dividida por la distancia máxima entre muestras de ese panelista; más bajo = mejor.'}</p>
+            <p className="text-xs text-gray-500 mt-1">{tx('RV: parecido del mapa de cada panelista con el consenso (1 = igual).')}
+              {res.ppi && tx(' Índice de desempeño (Hopfer y Heymann, 2013): distancia entre el duplicado y su muestra dividida por la distancia máxima entre muestras de ese panelista; más bajo = mejor.')}</p>
           </div>
         </div>
       </div>
-      <h3 className="font-bold text-gray-800 mt-6 mb-2">Mapas individuales</h3>
-      <p className="text-xs text-gray-500 mb-2">Cómo ubicó cada panelista las muestras en su hoja. Sirve para ver estrategias distintas (en línea, en grupos, todas juntas…) que describe Dehlholm.</p>
+      <h3 className="font-bold text-gray-800 mt-6 mb-2">{tx('Mapas individuales')}</h3>
+      <p className="text-xs text-gray-500 mb-2">{tx('Cómo ubicó cada panelista las muestras en su hoja. Sirve para ver estrategias distintas (en línea, en grupos, todas juntas…) que describe Dehlholm.')}</p>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
         {res.nombresG.map(g => <MiniHoja key={g} grupo={{ ...res.grupos[g], s: res.grupos[g].s && est.sesiones.length > 1 ? res.grupos[g].s : '' , v: g }} productos={res.productos} hoja={res.cfg.hoja} rv={rvDe(g)} />)}
       </div>
@@ -5239,7 +5241,7 @@ function ResultadosNapping({ eid, est, priv }) {
   const [nombres, setNombres] = useState({});
   const cargar = async () => { setMsg(null); try { setResp(await datos.respuestasEstudio(eid)); if (est.ordenFijo) setNombres(await datos.nombresPanelistas(eid)); } catch (e) { setMsg({ t: 'error', m: textoError(e) }); } };
   useEffect(() => { cargar(); }, [eid]);
-  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
+  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando…')}</p></div>;
   const d = datosNapping(est, priv, resp);
   if (est.ordenFijo) d.largo.forEach(x => { x.Nombre = nombres[x.Valuador] || ''; });
   const base = est.nombre.replace(/[^\w\-]+/g, '_');
@@ -5256,7 +5258,7 @@ function ResultadosNapping({ eid, est, priv }) {
 d <- read.csv("${base}_matriz.csv", row.names = 1, check.names = FALSE)
 k <- ${k}   # grupos de coordenadas (X, Y de cada panelista${d.tareas.length > 1 ? ' y foco' : ''})${palabras.length ? `
 afm <- MFA(d, group = c(rep(2, k), ${palabras.length}), type = c(rep("c", k), "f"),
-           num.group.sup = k + 1, name.group = c(${d.nombresG.map(g => `"${g}"`).join(', ')}, "Palabras"))` : `
+           num.group.sup = k + 1, name.group = c(${d.nombresG.map(g => `"${g}"`).join(', ')}, tx('Palabras')))` : `
 afm <- MFA(d, group = rep(2, k), type = rep("c", k), name.group = c(${d.nombresG.map(g => `"${g}"`).join(', ')}))`}
 afm$group$RV                             # acuerdo de cada panelista con el consenso
 coord <- d[, 1:(2 * k)]
@@ -5266,29 +5268,29 @@ descfreq(d[, (2 * k + 1):ncol(d)])       # palabras que caracterizan a cada mues
   return (
     <div>
       <Mensaje msg={msg}/>
-      <p className="text-gray-700 mb-4"><b>{new Set(resp.map(r => `${r.Valuador}_${r.Sesion}`)).size}</b> sesiones de panelista enviadas de <b>{est.panelistas.length * est.sesiones.length}</b>.
-        Hoja: {(HOJAS[d.cfg.hoja] || HOJAS.rect).nombre}; coordenadas en cm desde la esquina inferior izquierda.</p>
+      <p className="text-gray-700 mb-4"><b>{new Set(resp.map(r => `${r.Valuador}_${r.Sesion}`)).size}</b> {tx('sesiones de panelista enviadas de')} <b>{est.panelistas.length * est.sesiones.length}</b>.
+        Hoja: {(HOJAS[d.cfg.hoja] || HOJAS.rect).nombre}{tx('; coordenadas en cm desde la esquina inferior izquierda.')}</p>
       <div className="flex flex-wrap gap-3 mb-3">
         <button onClick={() => descargar(`${base}_matriz.csv`, aCSV(matriz, colsM, ',', false))} disabled={!k}
-          className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white'}>Matriz para MFA (R)</button>
+          className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white'}>{tx('Matriz para MFA (R)')}</button>
         <button onClick={() => descargar(`${base}_matriz_excel.csv`, aCSV(matriz, colsM, ';', true))} disabled={!k}
-          className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}>Matriz (Excel)</button>
+          className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}>{tx('Matriz (Excel)')}</button>
         <button onClick={() => descargar(`${base}_napping_largo.csv`, aCSV(d.largo, colsL, ',', false))} disabled={!d.largo.length}
-          className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white'}>Formato largo (R)</button>
+          className={btn + ' bg-emerald-600 hover:bg-emerald-700 text-white'}>{tx('Formato largo (R)')}</button>
         <button onClick={() => descargar(`${base}_napping_largo_excel.csv`, aCSV(d.largo, colsL, ';', true))} disabled={!d.largo.length}
-          className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}>Formato largo (Excel)</button>
+          className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}>{tx('Formato largo (Excel)')}</button>
         <button onClick={() => descargar(`${base}_palabras_textual.csv`, aCSV(textual, ['Valuador', 'Tarea', 'Producto', 'Palabras'], ',', false))} disabled={!textual.length}
-          className={btn + ' bg-gray-100 hover:bg-gray-200'}>Palabras (para textual)</button>
-        <button onClick={cargar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>Actualizar</button>
+          className={btn + ' bg-gray-100 hover:bg-gray-200'}>{tx('Palabras (para textual)')}</button>
+        <button onClick={cargar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>{tx('Actualizar')}</button>
         <BotonShiny eid={eid} tecnica="napping" setMsg={setMsg}/>
       </div>
       <p className="text-xs text-gray-500 mb-4">
-        <b>Matriz:</b> una fila por muestra; dos columnas (X, Y) por panelista{d.tareas.length > 1 ? ' y foco' : ''}, y después la tabla de frecuencia de palabras
-        (como la fig. 9.3 del capítulo). <b>Formato largo:</b> una fila por panelista × muestra × hoja. <b>Palabras:</b> panelista, muestra y palabras, para <code>FactoMineR::textual</code>.
+        <b>{tx('Matriz:')}</b> {tx('una fila por muestra; dos columnas (X, Y) por panelista')}{d.tareas.length > 1 ? tx(' y foco') : ''}{tx(', y después la tabla de frecuencia de palabras')}
+        {tx('(como la fig. 9.3 del capítulo).')} <b>{tx('Formato largo:')}</b> {tx('una fila por panelista × muestra × hoja.')} <b>{tx('Palabras:')}</b> {tx('panelista, muestra y palabras, para')} <code>FactoMineR::textual</code>.
       </p>
       {k > 0 && (
         <>
-          <p className="text-sm font-semibold text-gray-700 mb-1">Código R para esta matriz</p>
+          <p className="text-sm font-semibold text-gray-700 mb-1">{tx('Código R para esta matriz')}</p>
           <pre className="bg-gray-900 text-gray-100 text-xs rounded-lg p-3 overflow-auto mb-4">{codigoR}</pre>
           <div className="overflow-auto max-h-[50vh] border rounded-lg">
             <table className="text-xs">
@@ -5335,7 +5337,7 @@ function AnalisisSorting({ eid, est, priv }) {
     const pal = palabrasSorting(d.productos, d.hojas);
     return { ...d, co, mapa, pal };
   }, [resp, sesion]);
-  if (!res) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando respuestas…</p></div>;
+  if (!res) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando respuestas…')}</p></div>;
   const P = res.productos, n = P.length;
   const ordenMapa = res.mapa ? [...res.mapa.filas].sort((a, b) => a.x - b.x).map(f => P.indexOf(f.v)) : P.map((_, i) => i);
   const prop = (i, j) => (res.co.N[i][j] ? res.co.C[i][j] / res.co.N[i][j] : 0);
@@ -5356,17 +5358,17 @@ function AnalisisSorting({ eid, est, priv }) {
     <div className="space-y-8">
       <Mensaje msg={msg}/>
       <div className="flex flex-wrap items-center gap-3 text-sm">
-        <span className="text-gray-700"><b>{res.hojas.length}</b> panelistas · <b>{n}</b> muestras{nGr.length ? <> · <b>{fmt(nGr.reduce((s, x) => s + x, 0) / nGr.length, 1)}</b> grupos por panelista en promedio ({Math.min(...nGr)}–{Math.max(...nGr)})</> : ''}</span>
-        <span className="text-xs text-emerald-600">● en vivo</span>
+        <span className="text-gray-700"><b>{res.hojas.length}</b> {tx('panelistas ·')} <b>{n}</b> {tx('muestras')}{nGr.length ? <> · <b>{fmt(nGr.reduce((s, x) => s + x, 0) / nGr.length, 1)}</b> {tx('grupos por panelista en promedio (')}{Math.min(...nGr)}–{Math.max(...nGr)})</> : ''}</span>
+        <span className="text-xs text-emerald-600">{tx('● en vivo')}</span>
         {est.sesiones.length > 1 && <select value={sesion} onChange={e => setSesion(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1">
-          <option value="">Todas las sesiones</option>{est.sesiones.map(s => <option key={s.Sesion} value={s.Sesion}>Sesión {s.Sesion}</option>)}</select>}
+          <option value="">{tx('Todas las sesiones')}</option>{est.sesiones.map(s => <option key={s.Sesion} value={s.Sesion}>{tx('Sesión')} {s.Sesion}</option>)}</select>}
         <span className="ml-auto"><BotonShiny eid={eid} tecnica="sorting" setMsg={setMsg}/></span>
       </div>
-      {res.hojas.length > 0 && res.hojas.length < 15 && <p className="text-sm bg-amber-50 text-amber-800 p-3 rounded-lg">Todavía hay pocos panelistas ({res.hojas.length}): el mapa se estabiliza a partir de 15–20.</p>}
+      {res.hojas.length > 0 && res.hojas.length < 15 && <p className="text-sm bg-amber-50 text-amber-800 p-3 rounded-lg">{tx('Todavía hay pocos panelistas (')}{res.hojas.length}{tx('): el mapa se estabiliza a partir de 15–20.')}</p>}
 
       <section className="grid xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2">
-          <h3 className="font-bold text-gray-800 mb-2">Mapa de las muestras</h3>
+          <h3 className="font-bold text-gray-800 mb-2">{tx('Mapa de las muestras')}</h3>
           {res.mapa
             ? <>
                 <MapaCA ca={{ filas: res.mapa.filas, cols: palMapa, sup: [], pct: res.mapa.pct }} inv1={inv1} inv2={inv2} svgRef={svgRef} fotos={conFotos ? fotos : null}/>
@@ -5374,31 +5376,31 @@ function AnalisisSorting({ eid, est, priv }) {
                   <label className="flex items-center gap-1"><input type="checkbox" checked={inv1} onChange={e => setInv1(e.target.checked)}/> Invertir Dim 1</label>
                   <label className="flex items-center gap-1"><input type="checkbox" checked={inv2} onChange={e => setInv2(e.target.checked)}/> Invertir Dim 2</label>
                   {fotos && <label className="flex items-center gap-1"><input type="checkbox" checked={conFotos} onChange={e => setConFotos(e.target.checked)} data-con-fotos/> {tx('Mostrar las imágenes')}</label>}
-                  {palabrasOrden.length > 0 && <label className="flex items-center gap-1">Palabras usadas al menos
-                    <select value={minPal} onChange={e => setMinPal(Number(e.target.value))} className="border rounded px-1">{[1, 2, 3, 5, 10, 1000].map(x => <option key={x} value={x}>{x === 1000 ? 'ocultar' : x + ' veces'}</option>)}</select></label>}
-                  <button onClick={bajarSVG} className="underline text-purple-700">Descargar gráfico (SVG)</button>
+                  {palabrasOrden.length > 0 && <label className="flex items-center gap-1">{tx('Palabras usadas al menos')}
+                    <select value={minPal} onChange={e => setMinPal(Number(e.target.value))} className="border rounded px-1">{[1, 2, 3, 5, 10, 1000].map(x => <option key={x} value={x}>{x === 1000 ? tx('ocultar') : x + tx(' veces')}</option>)}</select></label>}
+                  <button onClick={bajarSVG} className="underline text-purple-700">{tx('Descargar gráfico (SVG)')}</button>
                 </div>
-                <p className="text-xs text-gray-500 mt-2">Muestras cerca = muchos panelistas las pusieron en el mismo grupo. MDS clásico (como <code>cmdscale</code>) sobre la disimilitud
-                  1 − proporción de panelistas que las agruparon juntas. Las palabras se ubican en el promedio de las muestras donde se usaron.</p>
+                <p className="text-xs text-gray-500 mt-2">{tx('Muestras cerca = muchos panelistas las pusieron en el mismo grupo. MDS clásico (como')} <code>cmdscale</code>{tx(') sobre la disimilitud')}
+                  {tx('1 − proporción de panelistas que las agruparon juntas. Las palabras se ubican en el promedio de las muestras donde se usaron.')}</p>
               </>
-            : <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Se necesitan al menos 3 muestras y respuestas de más de un panelista.</p>}
+            : <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">{tx('Se necesitan al menos 3 muestras y respuestas de más de un panelista.')}</p>}
         </div>
         <div>
-          <h3 className="font-bold text-gray-800 mb-2">Grupos de muestras</h3>
-          <label className="text-sm text-gray-600 flex items-center gap-2 mb-2">Cantidad de grupos
+          <h3 className="font-bold text-gray-800 mb-2">{tx('Grupos de muestras')}</h3>
+          <label className="text-sm text-gray-600 flex items-center gap-2 mb-2">{tx('Cantidad de grupos')}
             <input type="number" min="2" max={Math.max(2, n - 1)} value={kk} onChange={e => setK(Number(e.target.value))} className="border-2 rounded px-2 py-1 w-16"/></label>
           <ol className="space-y-2">{cl.map((g, i) => (
-            <li key={i} className="border rounded-lg p-2 text-sm"><b className="text-violet-700">Grupo {i + 1}:</b> {g.join(', ')}
+            <li key={i} className="border rounded-lg p-2 text-sm"><b className="text-violet-700">{tx('Grupo')} {i + 1}:</b> {g.join(', ')}
               {fotos && <div className="flex flex-wrap gap-1 mt-1">{g.map(v => (fotos[v] || fotos[v.replace(/ \(dup\)$/, '')]) && <img key={v} src={fotos[v] || fotos[v.replace(/ \(dup\)$/, '')]} alt={v} title={v} className="w-10 h-10 object-cover rounded border" />)}</div>}</li>))}</ol>
-          <p className="text-xs text-gray-500 mt-2">Clasificación jerárquica (enlace promedio) sobre las co-ocurrencias: muestras que el panel tendió a juntar.</p>
+          <p className="text-xs text-gray-500 mt-2">{tx('Clasificación jerárquica (enlace promedio) sobre las co-ocurrencias: muestras que el panel tendió a juntar.')}</p>
           {dups.length > 0 && (
-            <div className="mt-4"><h4 className="font-semibold text-gray-800 text-sm mb-1">Duplicados</h4>
-              <ul className="text-sm">{dups.map(d => <li key={d.p}>{d.p}: <b>{d.n ? Math.round(100 * d.juntos / d.n) : 0}%</b> de los panelistas lo puso junto a su duplicado ({d.juntos}/{d.n})</li>)}</ul></div>)}
+            <div className="mt-4"><h4 className="font-semibold text-gray-800 text-sm mb-1">{tx('Duplicados')}</h4>
+              <ul className="text-sm">{dups.map(d => <li key={d.p}>{d.p}: <b>{d.n ? Math.round(100 * d.juntos / d.n) : 0}%</b> {tx('de los panelistas lo puso junto a su duplicado (')}{d.juntos}/{d.n})</li>)}</ul></div>)}
         </div>
       </section>
 
       <section>
-        <h3 className="font-bold text-gray-800 mb-2">Co-ocurrencias: % de panelistas que puso cada par en el mismo grupo</h3>
+        <h3 className="font-bold text-gray-800 mb-2">{tx('Co-ocurrencias: % de panelistas que puso cada par en el mismo grupo')}</h3>
         <div className="overflow-auto border rounded-lg max-h-[560px]">
           <table className="text-xs">
             <thead className="bg-gray-100 sticky top-0"><tr><th className="p-2 sticky left-0 bg-gray-100"></th>{ordenMapa.map(j => <th key={j} className="p-2 whitespace-nowrap">{P[j]}</th>)}</tr></thead>
@@ -5409,31 +5411,31 @@ function AnalisisSorting({ eid, est, priv }) {
               </tr>))}</tbody>
           </table>
         </div>
-        <p className="text-xs text-gray-500 mt-2">Ordenadas según la primera dimensión del mapa. 100 = todos los panelistas las juntaron.</p>
+        <p className="text-xs text-gray-500 mt-2">{tx('Ordenadas según la primera dimensión del mapa. 100 = todos los panelistas las juntaron.')}</p>
       </section>
 
       {palabrasOrden.length > 0 && (
         <section>
-          <h3 className="font-bold text-gray-800 mb-2">Palabras más usadas</h3>
+          <h3 className="font-bold text-gray-800 mb-2">{tx('Palabras más usadas')}</h3>
           <div className="overflow-auto border rounded-lg max-h-[480px]">
             <table className="text-xs">
-              <thead className="bg-gray-100 sticky top-0"><tr><th className="p-2 text-left sticky left-0 bg-gray-100">Palabra</th><th className="p-2">Total</th>{P.map(p => <th key={p} className="p-2 whitespace-nowrap">{p}</th>)}</tr></thead>
+              <thead className="bg-gray-100 sticky top-0"><tr><th className="p-2 text-left sticky left-0 bg-gray-100">{tx('Palabra')}</th><th className="p-2">{tx('Total')}</th>{P.map(p => <th key={p} className="p-2 whitespace-nowrap">{p}</th>)}</tr></thead>
               <tbody>{palabrasOrden.slice(0, 60).map(({ w, tot, por }) => (
                 <tr key={w} className="border-t"><td className="p-2 font-semibold sticky left-0 bg-white">{w}</td><td className="p-2 text-center font-bold">{tot}</td>
                   {P.map(p => <td key={p} className="p-2 text-center" style={{ background: por[p] ? `rgba(219,39,119,${Math.min(1, por[p] / Math.max(1, res.hojas.length * 0.5)) * 0.7})` : undefined }}>{por[p] || ''}</td>)}</tr>))}</tbody>
             </table>
           </div>
-          <p className="text-xs text-gray-500 mt-2">Cuántos panelistas usaron cada palabra para describir el grupo donde puso cada muestra.</p>
+          <p className="text-xs text-gray-500 mt-2">{tx('Cuántos panelistas usaron cada palabra para describir el grupo donde puso cada muestra.')}</p>
         </section>
       )}
 
       <section>
-        <h3 className="font-bold text-gray-800 mb-2">Grupos de cada panelista</h3>
+        <h3 className="font-bold text-gray-800 mb-2">{tx('Grupos de cada panelista')}</h3>
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">{res.hojas.map(h => {
           const gs = {}; Object.entries(h.grupos).forEach(([p, g]) => { (gs[g] = gs[g] || []).push(p); });
           return (
             <div key={h.id} className="border rounded-lg p-3 text-sm">
-              <p className="font-bold text-gray-800 mb-1">{h.Valuador}{est.sesiones.length > 1 ? ` · ${h.Sesion}` : ''} <span className="font-normal text-gray-500">· {Object.keys(gs).length} grupos</span></p>
+              <p className="font-bold text-gray-800 mb-1">{h.Valuador}{est.sesiones.length > 1 ? ` · ${h.Sesion}` : ''} <span className="font-normal text-gray-500">· {Object.keys(gs).length} {tx('grupos')}</span></p>
               {Object.keys(gs).sort((a, b) => a - b).map(g => (
                 <p key={g} className="text-xs mb-0.5"><span className="text-violet-700 font-semibold">{gs[g].sort(ordenNatural).join(', ')}</span>
                   {(h.pal[gs[g][0]] || []).length > 0 && <span className="text-gray-500"> — {h.pal[gs[g][0]].join(', ')}</span>}</p>))}
@@ -5448,7 +5450,7 @@ function ResultadosSorting({ eid, est, priv }) {
   const [msg, setMsg] = useState(null);
   const cargar = async () => { setMsg(null); try { setResp(await datos.respuestasEstudio(eid)); } catch (e) { setMsg({ t: 'error', m: textoError(e) }); } };
   useEffect(() => { cargar(); }, [eid]);
-  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
+  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando…')}</p></div>;
   const d = datosSorting(est, priv, resp);
   const base = est.nombre.replace(/[^\w\-]+/g, '_');
   const ids = d.hojas.map(h => est.sesiones.length > 1 ? h.id : h.Valuador);
@@ -5478,25 +5480,25 @@ res <- fast(f, sep.words = " ")                # FAST: MCA + análisis de las pa
   return (
     <div>
       <Mensaje msg={msg}/>
-      <p className="text-gray-700 mb-4"><b>{d.hojas.length}</b> sesiones de panelista enviadas de <b>{est.panelistas.length * est.sesiones.length}</b>.</p>
+      <p className="text-gray-700 mb-4"><b>{d.hojas.length}</b> {tx('sesiones de panelista enviadas de')} <b>{est.panelistas.length * est.sesiones.length}</b>.</p>
       <div className="flex flex-wrap gap-3 mb-3">
-        {boton('Matriz de grupos (R)', `${base}_sorting_matriz.csv`, matriz, colsM, true)}
-        {hayPal && boton('Matriz con palabras (FAST)', `${base}_sorting_fast.csv`, fast, colsM, false)}
+        {boton(tx('Matriz de grupos (R)'), `${base}_sorting_matriz.csv`, matriz, colsM, true)}
+        {hayPal && boton(tx('Matriz con palabras (FAST)'), `${base}_sorting_fast.csv`, fast, colsM, false)}
         {boton('Co-ocurrencias', `${base}_coocurrencias.csv`, coo, ['Producto', ...d.productos], false)}
-        {boton('Formato largo (R)', `${base}_sorting_largo.csv`, d.largo, colsL, true)}
+        {boton(tx('Formato largo (R)'), `${base}_sorting_largo.csv`, d.largo, colsL, true)}
         <button onClick={() => descargar(`${base}_sorting_largo_excel.csv`, aCSV(d.largo, colsL, ';', true))} disabled={!d.largo.length}
-          className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}>Formato largo (Excel)</button>
-        <button onClick={cargar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>Actualizar</button>
+          className={btn + ' bg-emerald-100 hover:bg-emerald-200 text-emerald-800'}>{tx('Formato largo (Excel)')}</button>
+        <button onClick={cargar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>{tx('Actualizar')}</button>
         <BotonShiny eid={eid} tecnica="sorting" setMsg={setMsg}/>
       </div>
       <p className="text-xs text-gray-500 mb-4">
-        <b>Matriz de grupos:</b> una fila por muestra y una columna por panelista con su grupo (G1, G2…), el formato de <code>FactoMineR::MCA</code> y <code>SensoMineR::fast</code>.
-        {hayPal && <> <b>Matriz con palabras:</b> igual, pero en cada celda las palabras con que el panelista describió el grupo.</>}
-        {' '}<b>Co-ocurrencias:</b> cuántos panelistas pusieron cada par de muestras en el mismo grupo. <b>Formato largo:</b> una fila por panelista × muestra.
+        <b>{tx('Matriz de grupos:')}</b> {tx('una fila por muestra y una columna por panelista con su grupo (G1, G2…), el formato de')} <code>FactoMineR::MCA</code> {tx('y')} <code>SensoMineR::fast</code>.
+        {hayPal && <> <b>{tx('Matriz con palabras:')}</b> {tx('igual, pero en cada celda las palabras con que el panelista describió el grupo.')}</>}
+        {' '}<b>{tx('Co-ocurrencias:')}</b> {tx('cuántos panelistas pusieron cada par de muestras en el mismo grupo.')} <b>{tx('Formato largo:')}</b> {tx('una fila por panelista × muestra.')}
       </p>
       {d.hojas.length > 0 && (
         <>
-          <p className="text-sm font-semibold text-gray-700 mb-1">Código R</p>
+          <p className="text-sm font-semibold text-gray-700 mb-1">{tx('Código R')}</p>
           <pre className="bg-gray-900 text-gray-100 text-xs rounded-lg p-3 overflow-auto mb-4">{codigoR}</pre>
           <div className="overflow-auto max-h-[50vh] border rounded-lg">
             <table className="text-xs">
@@ -5524,10 +5526,10 @@ function SesionesEnOrdenConfig({ eid, est, recargar }) {
   const palabra = est.tecnica === 'concurso' ? 'serie' : tx('sesión');
   return (
     <section data-sesiones-en-orden>
-      <h3 className="font-bold text-gray-800 mb-2">{tx('Orden de las')} {palabra === 'serie' ? 'series' : 'sesiones'}</h3>
+      <h3 className="font-bold text-gray-800 mb-2">{tx('Orden de las')} {palabra === 'serie' ? tx('series') : tx('sesiones')}</h3>
       <label className="flex items-start gap-2 text-sm text-gray-700">
         <input type="checkbox" checked={!!est.sesionesEnOrden} disabled={ocupado} onChange={e => cambiar(e.target.checked)} className="w-4 h-4 mt-0.5" />
-        <span><b>{tx('Hacer las')} {palabra === 'serie' ? 'series' : 'sesiones'} {tx('en orden')}</b>{tx(': un panelista no puede empezar la')} {palabra} {tx('2 sin haber terminado la 1, ni la 3 sin la 2, y así.')}
+        <span><b>{tx('Hacer las')} {palabra === 'serie' ? tx('series') : tx('sesiones')} {tx('en orden')}</b>{tx(': un panelista no puede empezar la')} {palabra} {tx('2 sin haber terminado la 1, ni la 3 sin la 2, y así.')}
           <span className="block text-xs text-gray-500 mt-1">{tx('Se puede activar o desactivar en cualquier momento, sin borrar respuestas. Si alguien ya había empezado una')} {palabra} {tx('más adelante, la puede terminar.')}</span></span>
       </label>
       <Mensaje msg={msg}/>
@@ -6086,7 +6088,7 @@ function FormFormulario({ creado, cancelar, editar = null, base = null, cambiarT
           <button type="button" onClick={() => setPrevia(false)} className={`px-3 py-1 rounded-md font-semibold ${!previa ? 'bg-white shadow text-purple-700' : 'text-gray-600'}`}>{tx('✏️ Preguntas')}</button>
           <button type="button" onClick={() => { setPrevia(true); setBorrador({}); }} className={`px-3 py-1 rounded-md font-semibold ${previa ? 'bg-white shadow text-purple-700' : 'text-gray-600'}`} data-vista-previa-formulario>{tx('👁 Vista previa')}</button>
         </div>
-        <span className="text-sm text-gray-500">{tx(nPreg === 1 ? '1 pregunta' : '{0} preguntas', nPreg)}</span>
+        <span className="text-sm text-gray-500">{tx(nPreg === 1 ? tx('1 pregunta') : '{0} preguntas', nPreg)}</span>
       </div>
       {previa ? (
         <div className="bg-[#f0ebf8] rounded-2xl p-3 sm:p-5">
@@ -6129,7 +6131,7 @@ function FormFormulario({ creado, cancelar, editar = null, base = null, cambiarT
 // ---- respuestas: columnas (una por pregunta; la cuadrícula, una por fila), resumen e individuales
 function columnasFormulario(est) {
   const usados = new Set(['Respuesta', 'Marca temporal', 'Id']);
-  const nom = t => { const b = t || 'Pregunta'; let n = b, k = 2; while (usados.has(n)) n = `${b} (${k++})`; usados.add(n); return n; };
+  const nom = t => { const b = t || tx('Pregunta'); let n = b, k = 2; while (usados.has(n)) n = `${b} (${k++})`; usados.add(n); return n; };
   const out = [];
   ((est.formulario && est.formulario.preguntas) || []).filter(esPregunta).forEach(q => {
     if (q.tipo === 'cuadricula') q.filas.forEach((f, i) => out.push({ col: nom(`${q.titulo} [${f}]`), clave: `${q.id}__${i}`, q }));
@@ -6194,7 +6196,7 @@ function ResumenPregunta({ q, resp }) {
         <thead><tr><th />{q.columnas.map(c => <th key={c} className="px-2 pb-1 font-semibold text-gray-600 text-center">{c}</th>)}</tr></thead>
         <tbody>{q.filas.map((f, i) => <tr key={i}><td className="pr-3 py-1 text-gray-800">{f}</td>
           {celdas[i].map((k, j) => <td key={j} className="text-center px-1"><span className="inline-block w-12 rounded py-1 font-semibold" style={{ background: `rgba(147, 51, 234, ${k ? 0.12 + 0.75 * k / max : 0.04})`, color: k / max > 0.55 ? 'white' : '#374151' }}>{k}</span></td>)}</tr>)}</tbody>
-      </table><p className="text-xs text-gray-400 mt-1">{tx(n === 1 ? '1 respuesta' : '{0} respuestas', n)}</p></div>);
+      </table><p className="text-xs text-gray-400 mt-1">{tx(n === 1 ? tx('1 respuesta') : '{0} respuestas', n)}</p></div>);
   } else {
     const grupos = {}; vals.forEach(v => { const t = String(v).trim(); grupos[t] = (grupos[t] || 0) + 1; });
     const lista = Object.entries(grupos).sort((a, b) => b[1] - a[1]);
@@ -6209,7 +6211,7 @@ function ResumenPregunta({ q, resp }) {
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-5" data-resumen-pregunta={q.titulo}>
       <p className="font-semibold text-gray-900">{q.titulo}</p>
-      {n != null && <p className="text-xs text-gray-500 mb-3">{tx(n === 1 ? '1 respuesta' : '{0} respuestas', n)}</p>}
+      {n != null && <p className="text-xs text-gray-500 mb-3">{tx(n === 1 ? tx('1 respuesta') : '{0} respuestas', n)}</p>}
       {n === 0 ? <p className="text-sm text-gray-400">{tx('Todavía no hay respuestas para esta pregunta.')}</p> : cuerpo}
     </div>);
 }
@@ -6432,14 +6434,14 @@ function AnalisisTemporal({ eid, est, priv }) {
   useEffect(() => datos.observarRespuestas(eid, setResp, e => setMsg({ t: 'error', m: textoError(e) })), [eid]);
   const regs = useMemo(() => (resp ? registrosTemporales(priv, resp) : []), [resp]);
   const vinos = useMemo(() => { const P = priv.parametros || {}; const usados = [...new Set(regs.map(r => r.vino))]; return [...(P.vinos || []).filter(v => usados.includes(v)), ...usados.filter(v => !(P.vinos || []).includes(v))]; }, [regs]);
-  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando respuestas…</p></div>;
+  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando respuestas…')}</p></div>;
   const attrs = est.atributos;
   const color = Object.fromEntries(attrs.map((a, i) => [a, COLORES_CURVAS[i % COLORES_CURVAS.length]]));
   const tMax = Math.max(1, ...(est.temporal && est.temporal.duracion ? [est.temporal.duracion] : []), ...regs.map(r => Number(r.dur) || 0));
   const opc = { estandarizar: estd, puntos: 101, tMax };
   const k = suave ? 7 : 1;
-  const xFmt = v => (estd ? `${Math.round(v * 100)}%` : `${Math.round(v * 10) / 10} s`.replace('.', ','));
-  const xTit = estd ? 'Tiempo estandarizado (del primer toque al final)' : 'Segundos desde “Empezar”';
+  const xFmt = v => (estd ? `${Math.round(v * 100)}%` : `${Math.round(v * 10) / 10} s`.replace('.', decSep()));
+  const xTit = estd ? tx('Tiempo estandarizado (del primer toque al final)') : tx('Segundos desde “Empezar”');
   const visibles = attrs.filter(a => !ocultos.includes(a));
   const A = vA || vinos[0] || '', B = vB || vinos[1] || '';
   const res = resumen(regs, attrs, modo);
@@ -6447,10 +6449,10 @@ function AnalisisTemporal({ eid, est, priv }) {
     <div className="space-y-5" data-analisis-temporal={modo}>
       <Mensaje msg={msg}/>
       <div className="flex flex-wrap items-center gap-3 text-sm">
-        <span className="text-xs text-emerald-600">● en vivo</span>
-        <span className="text-gray-600"><b>{regs.length}</b> evaluaciones de {priv.filas.length}</span>
+        <span className="text-xs text-emerald-600">{tx('● en vivo')}</span>
+        <span className="text-gray-600"><b>{regs.length}</b> {tx('evaluaciones de')} {priv.filas.length}</span>
         <div className="inline-flex rounded-lg bg-gray-100 p-1">
-          {[['curvas', esTds ? 'Curvas TDS' : 'Curvas TCATA'], ['comparar', 'Comparar dos productos'], ['tabla', 'Tabla']].map(([v, t]) =>
+          {[['curvas', esTds ? tx('Curvas TDS') : tx('Curvas TCATA')], ['comparar', tx('Comparar dos productos')], ['tabla', tx('Tabla')]].map(([v, t]) =>
             <button key={v} onClick={() => setVista(v)} className={`px-3 py-1 rounded-md font-semibold ${vista === v ? 'bg-white shadow text-purple-700' : 'text-gray-600'}`}>{t}</button>)}
         </div>
         {vista !== 'tabla' && <>
@@ -6458,12 +6460,12 @@ function AnalisisTemporal({ eid, est, priv }) {
           <label className="flex items-center gap-1"><input type="checkbox" checked={suave} onChange={e => setSuave(e.target.checked)} /> Suavizar</label>
         </>}
       </div>
-      {!regs.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Todavía no hay evaluaciones.</p> : <>
+      {!regs.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">{tx('Todavía no hay evaluaciones.')}</p> : <>
       {vista !== 'tabla' && (
         <div className="flex flex-wrap gap-1.5 text-xs">
           {attrs.map(a => <button key={a} onClick={() => setOcultos(o => (o.includes(a) ? o.filter(x => x !== a) : [...o, a]))}
             className={`px-2 py-1 rounded-full border flex items-center gap-1 ${ocultos.includes(a) ? 'opacity-40 border-gray-200' : 'border-gray-300'}`}><span className="w-2.5 h-2.5 rounded-full" style={{ background: color[a] }} />{a}</button>)}
-          <span className="text-gray-400 self-center ml-1">tocá un atributo para ocultarlo o mostrarlo</span>
+          <span className="text-gray-400 self-center ml-1">{tx('tocá un atributo para ocultarlo o mostrarlo')}</span>
         </div>)}
       {vista === 'curvas' && vinos.map(v => {
         const rv = regs.filter(r => r.vino === v);
@@ -6472,17 +6474,17 @@ function AnalisisTemporal({ eid, est, priv }) {
         const yMax = Math.max(0.4, Math.min(1, Math.ceil(Math.max(...visibles.map(a => Math.max(...c.prop[a])), niv.ps || 0) * 10 + 0.5) / 10));
         return (
           <div key={v} className="border rounded-2xl p-4" data-curvas-vino={v}>
-            <h3 className="font-bold text-gray-800">{v} <span className="text-sm font-normal text-gray-500">· {c.n} evaluaciones</span></h3>
+            <h3 className="font-bold text-gray-800">{v} <span className="text-sm font-normal text-gray-500">· {c.n} {tx('evaluaciones')}</span></h3>
             <GraficoCurvas x={c.x} xFormato={xFmt} xTitulo={xTit} yMax={yMax}
               series={visibles.map(a => ({ nombre: a, color: color[a], valores: suavizar(c.prop[a], k) }))}
-              lineas={esTds && c.n ? [{ y: niv.p0, etiqueta: `azar (1/${attrs.length})`, color: '#9ca3af' }, { y: niv.ps, etiqueta: 'significación (α = 0,05)', color: '#111827' }] : []} />
+              lineas={esTds && c.n ? [{ y: niv.p0, etiqueta: `azar (1/${attrs.length})`, color: '#9ca3af' }, { y: niv.ps, etiqueta: tx('significación (α = 0,05)'), color: '#111827' }] : []} />
           </div>);
       })}
       {vista === 'curvas' && <p className="text-xs text-gray-500">{esTds
-        ? <>Tasa de dominancia: porcentaje de evaluaciones en que cada atributo es el dominante en cada instante. Por encima de la línea negra, la dominancia es mayor que la que se esperaría por azar (Pineau et al., 2009: P₀ = 1/k atributos; Pₛ = P₀ + 1,645·√(P₀(1−P₀)/n)). En TDS se acostumbra estandarizar el tiempo de cada evaluación, del primer toque al final.</>
-        : <>Proporción de citación: porcentaje de evaluaciones en que cada atributo estaba marcado en cada instante (Castura, Antúnez, Giménez y Ares, 2016).</>}</p>}
+        ? <>{tx('Tasa de dominancia: porcentaje de evaluaciones en que cada atributo es el dominante en cada instante. Por encima de la línea negra, la dominancia es mayor que la que se esperaría por azar (Pineau et al., 2009: P₀ = 1/k atributos; Pₛ = P₀ + 1,645·√(P₀(1−P₀)/n)). En TDS se acostumbra estandarizar el tiempo de cada evaluación, del primer toque al final.')}</>
+        : <>{tx('Proporción de citación: porcentaje de evaluaciones en que cada atributo estaba marcado en cada instante (Castura, Antúnez, Giménez y Ares, 2016).')}</>}</p>}
       {vista === 'comparar' && (() => {
-        if (vinos.length < 2) return <p className="text-gray-500">Hacen falta al menos dos productos con evaluaciones.</p>;
+        if (vinos.length < 2) return <p className="text-gray-500">{tx('Hacen falta al menos dos productos con evaluaciones.')}</p>;
         const cA = curvas(regs.filter(r => r.vino === A), attrs, modo, opc), cB = curvas(regs.filter(r => r.vino === B), attrs, modo, opc);
         const cmp = comparar(cA, cB, attrs, modo, alfa);
         const lim = Math.max(0.3, Math.min(1, Math.ceil(Math.max(...visibles.map(a => Math.max(...cmp[a].d.map(Math.abs)))) * 10 + 0.5) / 10));
@@ -6490,18 +6492,18 @@ function AnalisisTemporal({ eid, est, priv }) {
           <div className="border rounded-2xl p-4 space-y-3" data-comparar>
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <select value={A} onChange={e => setVA(e.target.value)} className="border rounded px-2 py-1">{vinos.map(v => <option key={v}>{v}</option>)}</select>
-              <span className="text-gray-500">menos</span>
+              <span className="text-gray-500">{tx('menos')}</span>
               <select value={B} onChange={e => setVB(e.target.value)} className="border rounded px-2 py-1">{vinos.map(v => <option key={v}>{v}</option>)}</select>
               <label className="ml-3">α <select value={alfa} onChange={e => setAlfa(Number(e.target.value))} className="border rounded px-1 py-0.5">{[0.1, 0.05, 0.01].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
-              <span className="text-gray-500">({cA.n} y {cB.n} evaluaciones)</span>
+              <span className="text-gray-500">({cA.n} {tx('y')} {cB.n} {tx('evaluaciones)')}</span>
             </div>
-            {A === B ? <p className="text-gray-500">Elegí dos productos distintos.</p> : <>
+            {A === B ? <p className="text-gray-500">{tx('Elegí dos productos distintos.')}</p> : <>
               <GraficoCurvas x={cA.x} xFormato={xFmt} xTitulo={xTit} yMin={-lim} yMax={lim}
                 series={visibles.map(a => ({ nombre: a, color: color[a], valores: suavizar(cmp[a].d, k), sig: cmp[a].sig }))}
                 lineas={[{ y: 0, etiqueta: '', color: '#6b7280', guiones: '0' }]} />
-              <p className="text-xs text-gray-500">Diferencia de {esTds ? 'dominancia' : 'citación'}: por encima de 0, el atributo aparece más en {A}; por debajo, más en {B}. Los tramos gruesos son los instantes con diferencia significativa
-                ({esTds ? 'prueba z de dos proporciones' : 'prueba exacta de Fisher'}, α = {alfa}, sin corrección por comparaciones múltiples).</p>
-              <p className="text-sm"><b>Con diferencias significativas:</b> {attrs.filter(a => cmp[a].algun).join(', ') || 'ninguno'}</p>
+              <p className="text-xs text-gray-500">{tx('Diferencia de')} {esTds ? tx('dominancia') : tx('citación')}{tx(': por encima de 0, el atributo aparece más en')} {A}{tx('; por debajo, más en')} {B}{tx('. Los tramos gruesos son los instantes con diferencia significativa')}
+                ({esTds ? tx('prueba z de dos proporciones') : tx('prueba exacta de Fisher')}, α = {alfa}{tx(', sin corrección por comparaciones múltiples).')}</p>
+              <p className="text-sm"><b>{tx('Con diferencias significativas:')}</b> {attrs.filter(a => cmp[a].algun).join(', ') || tx('ninguno')}</p>
             </>}
           </div>);
       })()}
@@ -6510,11 +6512,11 @@ function AnalisisTemporal({ eid, est, priv }) {
         return (
           <div className="overflow-x-auto" data-tabla-temporal>
             <table className="text-sm border">
-              <thead className="bg-gray-100"><tr><th className="p-2 text-left">Atributo</th>{vinos.map(v => <th key={v} className="p-2 text-center">{v}<br/><span className="font-normal text-xs text-gray-500">n = {porVino[v].n}</span></th>)}<th className="p-2 text-center">Todos</th></tr></thead>
+              <thead className="bg-gray-100"><tr><th className="p-2 text-left">{tx('Atributo')}</th>{vinos.map(v => <th key={v} className="p-2 text-center">{v}<br/><span className="font-normal text-xs text-gray-500">n = {porVino[v].n}</span></th>)}<th className="p-2 text-center">{tx('Todos')}</th></tr></thead>
               <tbody>{attrs.map(a => <tr key={a} className="border-t"><td className="p-2 font-medium"><span className="inline-block w-2.5 h-2.5 rounded-full mr-1.5" style={{ background: color[a] }} />{a}</td>
                 {[...vinos.map(v => porVino[v]), res].map((R, i) => { const o = R.porAtributo[a]; return <td key={i} className="p-2 text-center tabular-nums">{Math.round(o.fracMedia * 100)} %<span className="text-xs text-gray-400"> · {Math.round(o.pVeces * 100)} %</span></td>; })}</tr>)}</tbody>
             </table>
-            <p className="text-xs text-gray-500 mt-2">Primer número: porcentaje medio del tiempo en que el atributo fue {esTds ? 'dominante (tiempo estandarizado)' : 'marcado'}. Segundo: porcentaje de evaluaciones en que {esTds ? 'fue dominante al menos una vez' : 'se marcó al menos una vez'}.</p>
+            <p className="text-xs text-gray-500 mt-2">{tx('Primer número: porcentaje medio del tiempo en que el atributo fue')} {esTds ? tx('dominante (tiempo estandarizado)') : tx('marcado')}{tx('. Segundo: porcentaje de evaluaciones en que')} {esTds ? tx('fue dominante al menos una vez') : tx('se marcó al menos una vez')}.</p>
           </div>);
       })()}
       </>}
@@ -6540,18 +6542,18 @@ function ResultadosTemporal({ eid, est, priv }) {
   return (
     <div className="space-y-5 max-w-3xl">
       <Mensaje msg={msg}/>
-      {!filas ? <p className="text-gray-500">Cargando…</p> : <>
+      {!filas ? <p className="text-gray-500">{tx('Cargando…')}</p> : <>
         <div className="border rounded-2xl p-4">
-          <h3 className="font-bold text-gray-800">Intervalos: una fila por {est.tecnica === 'tds' ? 'período de dominancia' : 'período marcado'}</h3>
-          <p className="text-sm text-gray-600 mb-3">Para cada evaluación (panelista, producto, repetición): el atributo, cuándo empezó y terminó en segundos y en tiempo estandarizado (0 a 1). {filas.length} filas.</p>
+          <h3 className="font-bold text-gray-800">{tx('Intervalos: una fila por')} {est.tecnica === 'tds' ? tx('período de dominancia') : tx('período marcado')}</h3>
+          <p className="text-sm text-gray-600 mb-3">{tx('Para cada evaluación (panelista, producto, repetición): el atributo, cuándo empezó y terminó en segundos y en tiempo estandarizado (0 a 1).')} {filas.length} {tx('filas.')}</p>
           <DescargarTabla archivo={base + '_intervalos'} filas={filas} cols={COLS_TEMPORAL(est)} />
         </div>
         <div className="border rounded-2xl p-4">
-          <h3 className="font-bold text-gray-800">Curvas</h3>
-          <p className="text-sm text-gray-600 mb-3">La proporción de {est.tecnica === 'tds' ? 'dominancia' : 'citación'} de cada atributo en 101 puntos del tiempo, por producto, estandarizado y en segundos: sirve para hacer los gráficos en Excel o en R.</p>
+          <h3 className="font-bold text-gray-800">{tx('Curvas')}</h3>
+          <p className="text-sm text-gray-600 mb-3">{tx('La proporción de')} {est.tecnica === 'tds' ? tx('dominancia') : tx('citación')} {tx('de cada atributo en 101 puntos del tiempo, por producto, estandarizado y en segundos: sirve para hacer los gráficos en Excel o en R.')}</p>
           {curv && <DescargarTabla archivo={base + '_curvas'} filas={curv} cols={['Producto', 'Tiempo', 'x', 'Atributo', 'Proporcion', 'n']} />}
         </div>
-        <p className="text-sm text-gray-500">Las curvas, las comparaciones y la tabla resumen se ven en <b>Análisis en vivo</b>; no hace falta Shiny. Para análisis más avanzados en R está el paquete <code>tempR</code> (Castura), que trabaja con estos mismos datos.</p>
+        <p className="text-sm text-gray-500">{tx('Las curvas, las comparaciones y la tabla resumen se ven en')} <b>{tx('Análisis en vivo')}</b>{tx('; no hace falta Shiny. Para análisis más avanzados en R está el paquete')} <code>tempR</code> {tx('(Castura), que trabaja con estos mismos datos.')}</p>
       </>}
     </div>);
 }
@@ -6978,7 +6980,7 @@ function FormDiferencia({ tipo, creado, cancelar, editar = null, base = null, ca
       </div>
       {editar && nResp > 0 && (
         <div className="mb-4 rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 space-y-2">
-          <p>{tx('⚠️ Esta prueba ya tiene')} <b>{nResp}</b> {tx('respuesta')}{nResp === 1 ? '' : 's'}. Para guardar cambios hay que borrarlas (descargalas antes en Resultados).</p>
+          <p>{tx('⚠️ Esta prueba ya tiene')} <b>{nResp}</b> {tx('respuesta')}{nResp === 1 ? '' : 's'}{tx('. Para guardar cambios hay que borrarlas (descargalas antes en Resultados).')}</p>
           <label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={aceptaBorrar} onChange={e => setAceptaBorrar(e.target.checked)} className="w-4 h-4" /> {tx('Borrar las respuestas al guardar')}</label>
         </div>)}
       <div className="grid lg:grid-cols-5 gap-6">
@@ -7139,70 +7141,70 @@ function AnalisisDiferencia({ eid, est, priv }) {
   const [alfa, setAlfa] = useState(0.05);
   const [beta, setBeta] = useState(0.05);
   useEffect(() => datos.observarRespuestas(eid, setResp, e => setMsg({ t: 'error', m: textoError(e) })), [eid]);
-  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando respuestas…</p></div>;
+  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando respuestas…')}</p></div>;
   const R = analizarDiferencia(tipo, priv, resp);
   const caja = (tit, val, nota) => <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">{tit}</p><p className="text-2xl font-black">{val}</p>{nota && <p className="text-xs text-gray-400">{nota}</p>}</div>;
   return (
     <div className="space-y-6" data-analisis-diferencia={tipo}>
       <Mensaje msg={msg}/>
       <div className="flex flex-wrap items-center gap-4 text-sm">
-        <span className="text-xs text-emerald-600">● en vivo</span>
-        <label>Nivel de significación α <select value={alfa} onChange={e => setAlfa(Number(e.target.value))} className="border rounded px-1 py-0.5">{[0.1, 0.05, 0.01, 0.001].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
-        {tipo !== 'igualdif' && <label>Para similitud: β <select value={beta} onChange={e => setBeta(Number(e.target.value))} className="border rounded px-1 py-0.5">{[0.2, 0.1, 0.05, 0.01].map(x => <option key={x} value={x}>{x}</option>)}</select></label>}
+        <span className="text-xs text-emerald-600">{tx('● en vivo')}</span>
+        <label>{tx('Nivel de significación α')} <select value={alfa} onChange={e => setAlfa(Number(e.target.value))} className="border rounded px-1 py-0.5">{[0.1, 0.05, 0.01, 0.001].map(x => <option key={x} value={x}>{x}</option>)}</select></label>
+        {tipo !== 'igualdif' && <label>{tx('Para similitud: β')} <select value={beta} onChange={e => setBeta(Number(e.target.value))} className="border rounded px-1 py-0.5">{[0.2, 0.1, 0.05, 0.01].map(x => <option key={x} value={x}>{x}</option>)}</select></label>}
       </div>
       {R.porPar.map(p => {
         const hay = p.p != null && p.p <= alfa;
         let cuerpo;
-        if (!p.n) cuerpo = <p className="text-gray-500">Todavía no hay respuestas.</p>;
+        if (!p.n) cuerpo = <p className="text-gray-500">{tx('Todavía no hay respuestas.')}</p>;
         else if (tipo === 'igualdif') {
           cuerpo = <>
             <div className="grid sm:grid-cols-3 gap-3 mb-4">
-              {caja('Pares distintos dichos “distintos”', `${p.hD} de ${p.nD}`, p.nD ? pct(p.hD / p.nD) : '')}
-              {caja('Pares iguales dichos “distintos”', `${p.fS} de ${p.nS}`, p.nS ? `${pct(p.fS / p.nS)} (falsas alarmas)` : '')}
-              {caja('Valor p (Fisher, unilateral)', fP(p.p), estrellas(p.p))}
+              {caja(tx('Pares distintos dichos “distintos”'), `${p.hD} de ${p.nD}`, p.nD ? pct(p.hD / p.nD) : '')}
+              {caja(tx('Pares iguales dichos “distintos”'), `${p.fS} de ${p.nS}`, p.nS ? `${pct(p.fS / p.nS)} (falsas alarmas)` : '')}
+              {caja(tx('Valor p (Fisher, unilateral)'), fP(p.p), estrellas(p.p))}
             </div>
             <p className={`rounded-xl p-3 text-sm ${hay ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-sky-50 text-sky-900 border border-sky-200'}`} data-conclusion>
-              {p.p == null ? 'Faltan respuestas de pares iguales o distintos para comparar.' : hay
-                ? <><b>Hay diferencia perceptible</b> (α = {alfa}): cuando las muestras eran distintas, se dijo “distintas” bastante más seguido que cuando eran iguales.</>
-                : <><b>No se demostró diferencia</b> (α = {alfa}): se dijo “distintas” con una frecuencia parecida en los pares iguales y en los distintos.</>}
+              {p.p == null ? tx('Faltan respuestas de pares iguales o distintos para comparar.') : hay
+                ? <><b>{tx('Hay diferencia perceptible')}</b> (α = {alfa}{tx('): cuando las muestras eran distintas, se dijo “distintas” bastante más seguido que cuando eran iguales.')}</>
+                : <><b>{tx('No se demostró diferencia')}</b> (α = {alfa}{tx('): se dijo “distintas” con una frecuencia parecida en los pares iguales y en los distintos.')}</>}
             </p>
           </>;
         } else {
           const min = minimoCorrectasP(p.n, alfa, p0), d = discriminadoresP(p.x, p.n, p0, beta);
           cuerpo = <>
             <div className="grid sm:grid-cols-4 gap-3 mb-4">
-              {caja('Aciertos', <>{p.x} <span className="text-base font-normal text-gray-500">de {p.n} ({pct(p.x / p.n)})</span></>, `por azar se espera ${info.azar} (${Math.round(p.n * p0)})`)}
-              {caja(`Mínimo para α = ${alfa}`, min ?? '—', `aciertos con ${p.n} respuestas`)}
-              {caja(`Valor p (binomial, p₀ = ${tipo === 'duotrio' ? '1/2' : '1/3'})`, fP(p.p), estrellas(p.p))}
-              {caja('Discriminadores (pd)', pct(d.pd), `como mucho ${pct(d.limSup)} (confianza ${Math.round((1 - beta) * 100)} %)`)}
+              {caja(tx('Aciertos'), <>{p.x} <span className="text-base font-normal text-gray-500">{tx('de')} {p.n} ({pct(p.x / p.n)})</span></>, tx('por azar se espera {0} ({1})', txSiHay(info.azar), Math.round(p.n * p0)))}
+              {caja(tx('Mínimo para α = {0}', alfa), min ?? '—', tx('aciertos con {0} respuestas', p.n))}
+              {caja(tx('Valor p (binomial, p₀ = {0})', tipo === 'duotrio' ? '1/2' : '1/3'), fP(p.p), estrellas(p.p))}
+              {caja(tx('Discriminadores (pd)'), pct(d.pd), tx('como mucho {0} (confianza {1} %)', pct(d.limSup), Math.round((1 - beta) * 100)))}
             </div>
             <p className={`rounded-xl p-3 text-sm ${hay ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-sky-50 text-sky-900 border border-sky-200'}`} data-conclusion>
-              {hay ? <><b>Hay diferencia perceptible</b> entre las muestras (α = {alfa}): {p.x} aciertos de {p.n} es más de lo esperable por azar (hacían falta {min}).</>
-                : <><b>No se demostró diferencia</b> (α = {alfa}): {p.x} aciertos de {p.n} no alcanzan el mínimo de {min ?? '—'}. Con un {Math.round((1 - beta) * 100)} % de confianza,
-                  como mucho el <b>{pct(d.limSup)}</b> de las personas percibe la diferencia: si esa proporción te parece despreciable, se puede hablar de <b>similitud</b>; si no, harían falta más panelistas.</>}
+              {hay ? <><b>{tx('Hay diferencia perceptible')}</b> {tx('entre las muestras (α =')} {alfa}): {p.x} {tx('aciertos de')} {p.n} {tx('es más de lo esperable por azar (hacían falta')} {min}).</>
+                : <><b>{tx('No se demostró diferencia')}</b> (α = {alfa}): {p.x} {tx('aciertos de')} {p.n} {tx('no alcanzan el mínimo de')} {min ?? '—'}{tx('. Con un')} {Math.round((1 - beta) * 100)} {tx('% de confianza,')}
+                  {tx('como mucho el')} <b>{pct(d.limSup)}</b> {tx('de las personas percibe la diferencia: si esa proporción te parece despreciable, se puede hablar de')} <b>{tx('similitud')}</b>{tx('; si no, harían falta más panelistas.')}</>}
             </p>
           </>;
         }
         return (
           <div key={p.i} className="border rounded-2xl p-5" data-par={p.i}>
             <div className="flex flex-wrap items-baseline justify-between gap-3 mb-3">
-              <h3 className="text-lg font-bold text-gray-800">Par {p.i}: {p.a} <span className="text-gray-400 font-normal">vs</span> {p.b}</h3>
+              <h3 className="text-lg font-bold text-gray-800">{tx('Par')} {p.i}: {p.a} <span className="text-gray-400 font-normal">{tx('vs')}</span> {p.b}</h3>
               <span className="text-sm text-gray-500">{p.n} {info.juegos} {info.resp}</span>
             </div>
             {cuerpo}
             {p.n > 0 && <details className="mt-3 text-sm">
-              <summary className="cursor-pointer text-purple-700">Respuestas por panelista y comentarios</summary>
+              <summary className="cursor-pointer text-purple-700">{tx('Respuestas por panelista y comentarios')}</summary>
               <div className="mt-2 flex flex-wrap gap-1">{[...p.juegos].sort((a, b) => a.Valuador.localeCompare(b.Valuador, 'es', { numeric: true })).map(t => (
                 <span key={t.Valuador + t.t} title={t.comentario || ''} className={`text-xs px-2 py-1 rounded ${t.correcta ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-500'}`}>
                   {t.Valuador}{tipo === 'igualdif' ? ` ${t.iguales ? '(=)' : '(≠)'}` : ''} {t.correcta ? '✓' : '✗'}</span>))}</div>
               {p.juegos.some(t => t.comentario) && <ul className="mt-2 text-gray-700 space-y-0.5">{p.juegos.filter(t => t.comentario).map(t => (
-                <li key={t.Valuador + t.t}><b>{t.Valuador}</b> {t.correcta ? '(acertó)' : '(no acertó)'}: {t.comentario}</li>))}</ul>}
+                <li key={t.Valuador + t.t}><b>{t.Valuador}</b> {t.correcta ? tx('(acertó)') : tx('(no acertó)')}: {t.comentario}</li>))}</ul>}
             </details>}
           </div>);
       })}
       <p className="text-xs text-gray-500">{tipo === 'igualdif'
-        ? 'Igual-diferente: se compara la proporción de respuestas “distintas” en los pares distintos y en los iguales (tabla 2 × 2, prueba exacta de Fisher unilateral). Cada panelista aporta un par de cada tipo.'
-        : `Elección forzada: con muestras iguales, la probabilidad de acertar es ${tipo === 'duotrio' ? '1/2' : '1/3'}. Valor p: probabilidad de obtener esos aciertos o más solo por azar (binomial exacta). pd = (aciertos − p₀)/(1 − p₀): proporción estimada de personas que perciben la diferencia.`}</p>
+        ? tx('Igual-diferente: se compara la proporción de respuestas “distintas” en los pares distintos y en los iguales (tabla 2 × 2, prueba exacta de Fisher unilateral). Cada panelista aporta un par de cada tipo.')
+        : tx('Elección forzada: con muestras iguales, la probabilidad de acertar es {0}. Valor p: probabilidad de obtener esos aciertos o más solo por azar (binomial exacta). pd = (aciertos − p₀)/(1 − p₀): proporción estimada de personas que perciben la diferencia.', tipo === 'duotrio' ? '1/2' : '1/3')}</p>
     </div>
   );
 }
@@ -7220,15 +7222,15 @@ function ResultadosDiferencia({ eid, est, priv }) {
   const [filas, setFilas] = useState(null);
   const [msg, setMsg] = useState(null);
   useEffect(() => { datos.respuestasEstudio(eid).then(r => setFilas(filasDiferencia(est, priv, r))).catch(e => setMsg({ t: 'error', m: textoError(e) })); }, [eid]);
-  if (!filas) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
+  if (!filas) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando…')}</p></div>;
   const tipo = est.tecnica, info = INFO_DIF[tipo];
   return (
     <div className="space-y-4 max-w-4xl">
       <p className="text-gray-700"><b>{filas.length}</b> {info.juegos} {info.resp}.</p>
       <DescargarTabla archivo={`${nombreBase(est)}_${tipo}`} filas={filas} cols={COLS_DIF} />
-      <p className="text-xs text-gray-500">Una fila por {info.juego}. Correcta = 1 si acertó.{tipo === 'igualdif'
-        ? <> ParIgual = 1 si las dos muestras eran la misma muestra. En R: <code>fisher.test(table(d$ParIgual, d$Respuesta))</code> (por par).</>
-        : <> En R: <code>binom.test(sum(d$Correcta), nrow(d), p = {tipo === 'duotrio' ? '1/2' : '1/3'}, alternative = "greater")</code> (por par).</>}</p>
+      <p className="text-xs text-gray-500">{tx('Una fila por')} {info.juego}{tx('. Correcta = 1 si acertó.')}{tipo === 'igualdif'
+        ? <> {tx('ParIgual = 1 si las dos muestras eran la misma muestra. En R:')} <code>fisher.test(table(d$ParIgual, d$Respuesta))</code> {tx('(por par).')}</>
+        : <> {tx('En R:')} <code>binom.test(sum(d$Correcta), nrow(d), p = {tipo === 'duotrio' ? '1/2' : '1/3'}, alternative = "greater")</code> {tx('(por par).')}</>}</p>
       <div className="overflow-x-auto border rounded-xl"><table className="text-sm">
         <thead className="bg-gray-50"><tr>{COLS_DIF.filter(c => !['Estudio', 'Nombre', 'Prueba'].includes(c)).map(c => <th key={c} className="px-2 py-2 text-left">{c}</th>)}</tr></thead>
         <tbody>{filas.slice(0, 200).map((f, i) => <tr key={i} className="border-t">{COLS_DIF.filter(c => !['Estudio', 'Nombre', 'Prueba'].includes(c)).map(c => <td key={c} className="px-2 py-1">{String(f[c] ?? '')}</td>)}</tr>)}</tbody>
@@ -7283,30 +7285,30 @@ function AnalisisJar({ eid, est, priv }) {
   const [vino, setVino] = useState('__todos');
   useEffect(() => datos.observarRespuestas(eid, setResp, e => setMsg({ t: 'error', m: textoError(e) })), [eid]);
   const R = useMemo(() => (resp ? analizarJar(filasResultados(est, priv, resp), est.atributos, escala) : null), [resp]);
-  if (!R) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando respuestas…</p></div>;
-  if (!R.n) return <div><Mensaje msg={msg}/><p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Todavía no hay evaluaciones.</p></div>;
+  if (!R) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando respuestas…')}</p></div>;
+  if (!R.n) return <div><Mensaje msg={msg}/><p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">{tx('Todavía no hay evaluaciones.')}</p></div>;
   const P = vino === '__todos' ? R.todos : R.porVino[vino] || R.todos;
-  const f1 = x => (x == null ? '—' : x.toFixed(2).replace('.', ','));
+  const f1 = x => (x == null ? '—' : x.toFixed(2).replace('.', decSep()));
   const puntos = est.atributos.flatMap(a => ['poco', 'mucho'].map(gr => ({ a, gr, ...P[a][gr] }))).filter(x => x.n > 0 && x.caida != null);
   const maxC = Math.max(1.5, ...puntos.map(x => x.caida)), minC = Math.min(-0.5, ...puntos.map(x => x.caida));
   const W = 640, H = 340, m = { l: 48, r: 16, t: 14, b: 40 };
   const X = v => m.l + v * (W - m.l - m.r), Y = v => m.t + (1 - (v - minC) / (maxC - minC)) * (H - m.t - m.b);
-  const nombreGr = gr => (gr === 'poco' ? 'le falta' : 'le sobra');
+  const nombreGr = gr => (gr === 'poco' ? tx('le falta') : tx('le sobra'));
   return (
     <div className="space-y-6" data-analisis-jar>
       <Mensaje msg={msg}/>
-      <div className="flex items-center gap-3 text-sm"><span className="text-xs text-emerald-600">● en vivo</span><span className="text-gray-600"><b>{R.n}</b> evaluaciones</span></div>
+      <div className="flex items-center gap-3 text-sm"><span className="text-xs text-emerald-600">{tx('● en vivo')}</span><span className="text-gray-600"><b>{R.n}</b> {tx('evaluaciones')}</span></div>
       <section className="border rounded-2xl p-5">
-        <h3 className="font-bold text-gray-800 mb-2">Aceptabilidad (1 a 9)</h3>
-        <table className="text-sm"><thead><tr className="text-gray-500"><th className="text-left pr-6">Producto</th><th className="px-3">n</th><th className="px-3">Media</th><th className="px-3">Desvío</th><th className="px-3">Les gusta (6 a 9)</th><th /></tr></thead>
+        <h3 className="font-bold text-gray-800 mb-2">{tx('Aceptabilidad (1 a 9)')}</h3>
+        <table className="text-sm"><thead><tr className="text-gray-500"><th className="text-left pr-6">{tx('Producto')}</th><th className="px-3">n</th><th className="px-3">{tx('Media')}</th><th className="px-3">{tx('Desvío')}</th><th className="px-3">{tx('Les gusta (6 a 9)')}</th><th /></tr></thead>
           <tbody>{[...R.agrado.vinos].sort((a, b) => (b.media || 0) - (a.media || 0)).map(x => (
             <tr key={x.v} className="border-t"><td className="pr-6 py-1.5 font-medium">{x.v}</td><td className="px-3 text-center">{x.n}</td><td className="px-3 text-center font-bold">{f1(x.media)}</td><td className="px-3 text-center">{f1(x.sd)}</td>
               <td className="px-3 text-center">{x.n ? pct(x.gustan / x.n) : '—'}</td><td className="w-48"><div className="h-3 bg-gray-100 rounded"><div className="h-full bg-purple-500 rounded" style={{ width: `${((x.media || 0) / 9) * 100}%` }} /></div></td></tr>))}</tbody></table>
-        <p className="text-xs text-gray-500 mt-2">ANOVA (producto + consumidor): F = {R.agrado.F == null ? '—' : f1(R.agrado.F)}, p = {fP(R.agrado.p)} {estrellas(R.agrado.p)}</p>
+        <p className="text-xs text-gray-500 mt-2">{tx('ANOVA (producto + consumidor): F =')} {R.agrado.F == null ? '—' : f1(R.agrado.F)}, p = {fP(R.agrado.p)} {estrellas(R.agrado.p)}</p>
       </section>
       <section className="border rounded-2xl p-5">
-        <h3 className="font-bold text-gray-800 mb-1">¿Cómo está cada característica?</h3>
-        <p className="text-xs text-gray-500 mb-3">Porcentaje de consumidores para los que le falta (naranja), está justo (verde) o le sobra (rojo). Como referencia, se busca que “justo” supere el 70 %.</p>
+        <h3 className="font-bold text-gray-800 mb-1">{tx('¿Cómo está cada característica?')}</h3>
+        <p className="text-xs text-gray-500 mb-3">{tx('Porcentaje de consumidores para los que le falta (naranja), está justo (verde) o le sobra (rojo). Como referencia, se busca que “justo” supere el 70 %.')}</p>
         <div className="space-y-4">{est.atributos.map(a => (
           <div key={a}>
             <p className="font-semibold text-gray-800 text-sm mb-1">{a}</p>
@@ -7323,31 +7325,31 @@ function AnalisisJar({ eid, est, priv }) {
       </section>
       <section className="border rounded-2xl p-5" data-penalidades>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <h3 className="font-bold text-gray-800">Penalidades</h3>
-          <select value={vino} onChange={e => setVino(e.target.value)} className="border rounded px-2 py-1 text-sm"><option value="__todos">Todos los productos juntos</option>{R.vinos.map(v => <option key={v}>{v}</option>)}</select>
+          <h3 className="font-bold text-gray-800">{tx('Penalidades')}</h3>
+          <select value={vino} onChange={e => setVino(e.target.value)} className="border rounded px-2 py-1 text-sm"><option value="__todos">{tx('Todos los productos juntos')}</option>{R.vinos.map(v => <option key={v}>{v}</option>)}</select>
         </div>
-        <p className="text-xs text-gray-500 mb-3">Para cada característica, cuánto baja la aceptabilidad de los que dicen que le falta o le sobra, comparados con los que dicen que está justo.
-          Lo que conviene corregir está <b>arriba a la derecha</b>: muchos consumidores (20 % o más) y una caída grande (1 punto o más en la escala de 9).</p>
+        <p className="text-xs text-gray-500 mb-3">{tx('Para cada característica, cuánto baja la aceptabilidad de los que dicen que le falta o le sobra, comparados con los que dicen que está justo.')}
+          {tx('Lo que conviene corregir está')} <b>{tx('arriba a la derecha')}</b>{tx(': muchos consumidores (20 % o más) y una caída grande (1 punto o más en la escala de 9).')}</p>
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-2xl h-auto">
           <rect x={X(0.2)} y={m.t} width={X(1) - X(0.2)} height={Y(1) - m.t} fill="#fee2e2" opacity=".6" />
           {[0, 0.2, 0.4, 0.6, 0.8, 1].map(v => <g key={v}><line x1={X(v)} x2={X(v)} y1={m.t} y2={H - m.b} stroke="#f3f4f6" /><text x={X(v)} y={H - m.b + 15} textAnchor="middle" fontSize="11" fill="#6b7280">{Math.round(v * 100)}%</text></g>)}
           {[...Array(Math.floor(maxC) - Math.ceil(minC) + 1)].map((_, i) => Math.ceil(minC) + i).map(v => <g key={v}><line x1={m.l} x2={W - m.r} y1={Y(v)} y2={Y(v)} stroke={v === 0 ? '#9ca3af' : '#f3f4f6'} /><text x={m.l - 6} y={Y(v) + 4} textAnchor="end" fontSize="11" fill="#6b7280">{v}</text></g>)}
           <line x1={X(0.2)} x2={X(0.2)} y1={m.t} y2={H - m.b} stroke="#ef4444" strokeDasharray="4 3" /><line x1={m.l} x2={W - m.r} y1={Y(1)} y2={Y(1)} stroke="#ef4444" strokeDasharray="4 3" />
-          <text x={(W + m.l) / 2} y={H - 6} textAnchor="middle" fontSize="11" fill="#374151">% de consumidores en el grupo</text>
-          <text x={12} y={(H - m.b + m.t) / 2} textAnchor="middle" fontSize="11" fill="#374151" transform={`rotate(-90 12 ${(H - m.b + m.t) / 2})`}>Caída de aceptabilidad</text>
+          <text x={(W + m.l) / 2} y={H - 6} textAnchor="middle" fontSize="11" fill="#374151">{tx('% de consumidores en el grupo')}</text>
+          <text x={12} y={(H - m.b + m.t) / 2} textAnchor="middle" fontSize="11" fill="#374151" transform={`rotate(-90 12 ${(H - m.b + m.t) / 2})`}>{tx('Caída de aceptabilidad')}</text>
           {puntos.map((x, i) => <g key={i}><circle cx={X(x.pct)} cy={Y(x.caida)} r="5" fill={x.gr === 'poco' ? '#fb923c' : '#ef4444'} stroke="white" />
             <text x={X(x.pct) + 7} y={Y(x.caida) + 4} fontSize="11" fill="#111827">{x.a} ({nombreGr(x.gr)})</text></g>)}
         </svg>
         <div className="overflow-x-auto mt-3"><table className="text-sm">
-          <thead><tr className="text-gray-500 text-xs"><th className="text-left pr-4">Característica</th><th className="px-2">Grupo</th><th className="px-2">% consumidores</th><th className="px-2">Media del grupo</th><th className="px-2">Media “justo”</th><th className="px-2">Caída</th><th className="px-2">Ponderada</th><th className="px-2">p</th><th /></tr></thead>
+          <thead><tr className="text-gray-500 text-xs"><th className="text-left pr-4">{tx('Característica')}</th><th className="px-2">{tx('Grupo')}</th><th className="px-2">{tx('% consumidores')}</th><th className="px-2">{tx('Media del grupo')}</th><th className="px-2">{tx('Media “justo”')}</th><th className="px-2">{tx('Caída')}</th><th className="px-2">{tx('Ponderada')}</th><th className="px-2">p</th><th /></tr></thead>
           <tbody>{[...puntos].sort((a, b) => (b.ponderada || 0) - (a.ponderada || 0)).map((x, i) => {
             const grave = x.pct >= 0.2 && x.caida >= 1;
             return <tr key={i} className={`border-t ${grave ? 'bg-red-50' : ''}`}><td className="pr-4 py-1 font-medium">{x.a}</td><td className="px-2">{nombreGr(x.gr)}</td><td className="px-2 text-center">{pct(x.pct)}</td>
               <td className="px-2 text-center">{f1(x.media)}</td><td className="px-2 text-center">{f1(P[x.a].mediaJusto)}</td><td className="px-2 text-center font-bold">{f1(x.caida)}</td><td className="px-2 text-center">{f1(x.ponderada)}</td>
-              <td className="px-2 text-center">{fP(x.p)}</td><td className="px-2 text-xs text-red-700 font-semibold">{grave ? 'a corregir' : ''}</td></tr>;
+              <td className="px-2 text-center">{fP(x.p)}</td><td className="px-2 text-xs text-red-700 font-semibold">{grave ? tx('a corregir') : ''}</td></tr>;
           })}</tbody></table></div>
-        <p className="text-xs text-gray-500 mt-2">Caída = media de los que dicen “justo” menos media del grupo. Ponderada = caída × proporción del grupo. p: prueba t de Welch entre el grupo y los que dicen “justo”.
-          El análisis de penalidades muestra asociaciones: confirmá los cambios con una prueba nueva (Rothman y Parker, 2009).</p>
+        <p className="text-xs text-gray-500 mt-2">{tx('Caída = media de los que dicen “justo” menos media del grupo. Ponderada = caída × proporción del grupo. p: prueba t de Welch entre el grupo y los que dicen “justo”.')}
+          {tx('El análisis de penalidades muestra asociaciones: confirmá los cambios con una prueba nueva (Rothman y Parker, 2009).')}</p>
       </section>
     </div>);
 }
@@ -7429,7 +7431,7 @@ function Fichero({ rol, abrir }) {
           <tbody>{vistos.map(p => (
             <tr key={p.id} onClick={() => abrir(p.id)} className={`border-t cursor-pointer hover:bg-purple-50 ${p.activo === false ? 'text-gray-400' : ''}`} data-persona={p.nombre}>
               <td className="p-2 font-medium">{p.nombre}</td><td className="p-2">{p.grupo ? txSiHay(p.grupo) : '—'}</td><td className="p-2">{p.email}</td>
-              <td className="p-2 text-center">{Object.keys(p.estudios || {}).length}</td><td className="p-2 text-xs">{p.activo === false ? 'inactivo' : ''}</td></tr>))}</tbody>
+              <td className="p-2 text-center">{Object.keys(p.estudios || {}).length}</td><td className="p-2 text-xs">{p.activo === false ? tx('inactivo') : ''}</td></tr>))}</tbody>
         </table>)}
     </div>);
 }
@@ -7456,9 +7458,9 @@ const textoDesempeno = d => {
   const partes = [];
   if (d.aciertos) partes.push(tx('acertó {0} de {1}', d.aciertos.x, d.aciertos.n));
   if (d.panel) {
-    if (d.panel.acuerdo != null) partes.push(tx('acuerdo r = {0}', d.panel.acuerdo.toFixed(2).replace('.', ',')));
+    if (d.panel.acuerdo != null) partes.push(tx('acuerdo r = {0}', d.panel.acuerdo.toFixed(2).replace('.', decSep())));
     if (d.panel.discrimina != null) partes.push(tx('discrimina en el {0} de los atributos', pct(d.panel.discrimina)));
-    if (d.panel.repetibilidad != null) partes.push(tx('repetibilidad {0} × la mediana', d.panel.repetibilidad.toFixed(2).replace('.', ',')));
+    if (d.panel.repetibilidad != null) partes.push(tx('repetibilidad {0} × la mediana', d.panel.repetibilidad.toFixed(2).replace('.', decSep())));
   }
   return partes.join(' · ');
 };
@@ -7508,7 +7510,7 @@ function PersonaFichero({ id, rol, volver, abrirEstudio }) {
           </div>}
       <div className="grid sm:grid-cols-3 gap-3 mb-5">
         <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">{tx('Estudios')}</p><p className="text-2xl font-black">{(estudios || []).length}</p></div>
-        <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">{tx('Acuerdo medio con el panel (QDA, RATA)')}</p><p className="text-2xl font-black">{acuerdos.length ? (acuerdos.reduce((a, b) => a + b, 0) / acuerdos.length).toFixed(2).replace('.', ',') : '—'}</p><p className="text-xs text-gray-400">{tx('correlación: 1 = igual que el resto')}</p></div>
+        <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">{tx('Acuerdo medio con el panel (QDA, RATA)')}</p><p className="text-2xl font-black">{acuerdos.length ? (acuerdos.reduce((a, b) => a + b, 0) / acuerdos.length).toFixed(2).replace('.', decSep()) : '—'}</p><p className="text-xs text-gray-400">{tx('correlación: 1 = igual que el resto')}</p></div>
         <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">{tx('Aciertos en pruebas de diferencia')}</p><p className="text-2xl font-black">{aciertos.length ? tx('{0} de {1}', aciertos.reduce((a, d) => a + d.aciertos.x, 0), aciertos.reduce((a, d) => a + d.aciertos.n, 0)) : '—'}</p></div>
       </div>
       <h3 className="font-bold text-gray-800 mb-2">{tx('Historial')}</h3>
@@ -7522,7 +7524,7 @@ function PersonaFichero({ id, rol, volver, abrirEstudio }) {
               <td className="p-2 text-center font-mono">{p.estudios[e.id]}</td>
               <td className="p-2 text-center">{d ? (d.error ? '—' : tx('{0} de {1}', d.evaluaciones, d.esperadas)) : '…'}</td>
               <td className="p-2 text-xs text-gray-700">{d ? (d.error ? tx('no se pudo leer') : textoDesempeno(d) || '—') : tx('calculando…')}
-                {d && d.panel && d.panel.alertas.length > 0 && <div className="text-amber-700 font-semibold mt-0.5">⚠ {d.panel.alertas.join(', ')}</div>}</td>
+                {d && d.panel && d.panel.alertas.length > 0 && <div className="text-amber-700 font-semibold mt-0.5">⚠ {d.panel.alertas.map(txSiHay).join(', ')}</div>}</td>
             </tr>); })}</tbody>
         </table>)}
       <p className="text-xs text-gray-500 mt-3">{tx('Acuerdo: correlación entre sus medias por producto y las del resto del panel, promedio de los atributos. Discriminación: en qué parte de los atributos sus puntajes separan los productos (ANOVA con sus repeticiones, p ≤ 0,05).')}
@@ -7585,7 +7587,7 @@ function AnalisisConDesempeno({ eid, est, priv, rol }) {
   const [ver, setVer] = useState('panel');
   return (<div>
     <div className="inline-flex rounded-lg bg-gray-100 p-1 text-sm mb-4">
-      {[['panel', 'Resultados del panel'], ['desempeno', 'Desempeño de los panelistas']].map(([k, t]) => <button key={k} onClick={() => setVer(k)} data-ver={k}
+      {[['panel', tx('Resultados del panel')], ['desempeno', tx('Desempeño de los panelistas')]].map(([k, t]) => <button key={k} onClick={() => setVer(k)} data-ver={k}
         className={`px-3 py-1 rounded-md font-semibold ${ver === k ? 'bg-white shadow text-purple-700' : 'text-gray-600'}`}>{t}</button>)}
     </div>
     {ver === 'panel' ? <Analisis eid={eid} est={est} priv={priv} /> : <DesempenoPanel eid={eid} est={est} priv={priv} rol={rol} />}
@@ -7600,17 +7602,17 @@ function DesempenoPanel({ eid, est, priv, rol }) {
   useEffect(() => { Promise.all([datos.fichero(rol === 'super').catch(() => []), datos.nombresPanelistas(eid).catch(() => ({}))]).then(([l, n]) => {
     const m = { ...n }; l.forEach(p => { if (p.estudios && p.estudios[eid]) m[p.estudios[eid]] = p.nombre; }); setPersonas(m); }); }, [eid]);
   const D = useMemo(() => (resp ? desempenoPanel(filasResultados(est, priv, resp), est.atributos) : null), [resp]);
-  if (!D) return <div><Mensaje msg={msg}/><p className="text-gray-500">Cargando…</p></div>;
-  if (!D.panelistas.length) return <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">Todavía no hay evaluaciones.</p>;
-  const f2 = x => (x == null ? '—' : x.toFixed(2).replace('.', ','));
+  if (!D) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando…')}</p></div>;
+  if (!D.panelistas.length) return <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">{tx('Todavía no hay evaluaciones.')}</p>;
+  const f2 = x => (x == null ? '—' : x.toFixed(2).replace('.', decSep()));
   const colorR = r => (r == null ? '' : r >= 0.7 ? 'bg-emerald-100 text-emerald-900' : r >= 0.5 ? 'bg-amber-50 text-amber-900' : 'bg-red-100 text-red-900');
   const colorP = p => (p == null ? '' : p <= 0.05 ? 'bg-emerald-100 text-emerald-900' : p <= 0.2 ? 'bg-amber-50 text-amber-900' : 'bg-gray-50 text-gray-500');
   return (
     <div className="space-y-5" data-desempeno>
       <Mensaje msg={msg}/>
-      {!D.conReps && <p className="text-sm bg-sky-50 text-sky-900 rounded-lg p-3">Este estudio no tiene repeticiones: se puede medir el <b>acuerdo</b> de cada panelista con el panel, pero no su discriminación ni su repetibilidad (para eso, cada panelista tiene que probar cada producto al menos dos veces).</p>}
+      {!D.conReps && <p className="text-sm bg-sky-50 text-sky-900 rounded-lg p-3">{tx('Este estudio no tiene repeticiones: se puede medir el')} <b>{tx('acuerdo')}</b> {tx('de cada panelista con el panel, pero no su discriminación ni su repetibilidad (para eso, cada panelista tiene que probar cada producto al menos dos veces).')}</p>}
       <table className="text-sm" data-tabla-desempeno>
-        <thead className="bg-gray-50 text-gray-600"><tr><th className="p-2 text-left">Panelista</th><th className="p-2">Evaluaciones</th><th className="p-2">Acuerdo (r)</th>{D.conReps && <><th className="p-2">Discrimina</th><th className="p-2">Repetibilidad</th></>}<th className="p-2 text-left">Atención</th></tr></thead>
+        <thead className="bg-gray-50 text-gray-600"><tr><th className="p-2 text-left">{tx('Panelista')}</th><th className="p-2">{tx('Evaluaciones')}</th><th className="p-2">{tx('Acuerdo (r)')}</th>{D.conReps && <><th className="p-2">{tx('Discrimina')}</th><th className="p-2">{tx('Repetibilidad')}</th></>}<th className="p-2 text-left">{tx('Atención')}</th></tr></thead>
         <tbody>{D.panelistas.map(V => { const R = D.res[V]; return (
           <tr key={V} className="border-t">
             <td className="p-2"><b className="font-mono">{V}</b> {personas[V] && <span className="text-gray-600">· {personas[V]}</span>}</td>
@@ -7618,24 +7620,24 @@ function DesempenoPanel({ eid, est, priv, rol }) {
             <td className={`p-2 text-center font-semibold ${colorR(R.acuerdo)}`}>{f2(R.acuerdo)}</td>
             {D.conReps && <><td className="p-2 text-center">{R.discrimina == null ? '—' : pct(R.discrimina)}</td>
               <td className={`p-2 text-center ${R.repetibilidad > 1.75 ? 'bg-red-100 text-red-900' : ''}`}>{f2(R.repetibilidad)}</td></>}
-            <td className="p-2 text-xs text-amber-800 font-semibold">{R.alertas.join(', ')}</td>
+            <td className="p-2 text-xs text-amber-800 font-semibold">{R.alertas.map(txSiHay).join(', ')}</td>
           </tr>); })}</tbody>
       </table>
       <div>
-        <div className="flex items-center gap-2 mb-2"><h3 className="font-bold text-gray-800">Por atributo</h3>
-          <select value={atr} onChange={e => setAtr(e.target.value)} className="border rounded px-2 py-1 text-sm"><option value="">Acuerdo en todos los atributos</option>{est.atributos.map(a => <option key={a}>{a}</option>)}</select></div>
+        <div className="flex items-center gap-2 mb-2"><h3 className="font-bold text-gray-800">{tx('Por atributo')}</h3>
+          <select value={atr} onChange={e => setAtr(e.target.value)} className="border rounded px-2 py-1 text-sm"><option value="">{tx('Acuerdo en todos los atributos')}</option>{est.atributos.map(a => <option key={a}>{a}</option>)}</select></div>
         {!atr ? (
           <div className="overflow-x-auto"><table className="text-xs">
-            <thead><tr><th className="p-1 text-left">Atributo</th>{D.panelistas.map(V => <th key={V} className="p-1 font-mono">{V}</th>)}</tr></thead>
+            <thead><tr><th className="p-1 text-left">{tx('Atributo')}</th>{D.panelistas.map(V => <th key={V} className="p-1 font-mono">{V}</th>)}</tr></thead>
             <tbody>{est.atributos.map(a => <tr key={a}><td className="p-1 pr-3 whitespace-nowrap">{a}</td>{D.panelistas.map(V => { const r = D.res[V].porAtr[a].r; return <td key={V} className={`p-1 text-center rounded ${colorR(r)}`}>{f2(r)}</td>; })}</tr>)}</tbody>
           </table></div>
         ) : (
-          <table className="text-sm"><thead className="bg-gray-50 text-gray-600"><tr><th className="p-2 text-left">Panelista</th><th className="p-2">Acuerdo (r)</th>{D.conReps && <><th className="p-2">F</th><th className="p-2">p</th><th className="p-2">MSE</th></>}</tr></thead>
+          <table className="text-sm"><thead className="bg-gray-50 text-gray-600"><tr><th className="p-2 text-left">{tx('Panelista')}</th><th className="p-2">{tx('Acuerdo (r)')}</th>{D.conReps && <><th className="p-2">F</th><th className="p-2">p</th><th className="p-2">{tx('MSE')}</th></>}</tr></thead>
             <tbody>{D.panelistas.map(V => { const x = D.res[V].porAtr[atr]; return <tr key={V} className="border-t"><td className="p-2 font-mono">{V}</td><td className={`p-2 text-center ${colorR(x.r)}`}>{f2(x.r)}</td>
               {D.conReps && <><td className="p-2 text-center">{f2(x.F)}</td><td className={`p-2 text-center ${colorP(x.p)}`}>{fP(x.p)}</td><td className="p-2 text-center">{f2(x.mse)}</td></>}</tr>; })}</tbody></table>)}
       </div>
-      <p className="text-xs text-gray-500">Acuerdo: correlación entre las medias por producto del panelista y las del resto del panel (verde ≥ 0,7; rojo &lt; 0,5). Discrimina: porcentaje de atributos en que sus puntajes separan los productos
-        (ANOVA de un factor con sus repeticiones, p ≤ 0,05). Repetibilidad: su cuadrado medio del error dividido por la mediana del panel (1 = como el panel; más de 1,75 = poco repetible). Mismo enfoque que PanelCheck y SensoMineR::panelperf.</p>
+      <p className="text-xs text-gray-500">{tx('Acuerdo: correlación entre las medias por producto del panelista y las del resto del panel (verde ≥ 0,7; rojo < 0,5). Discrimina: porcentaje de atributos en que sus puntajes separan los productos')}
+        {tx('(ANOVA de un factor con sus repeticiones, p ≤ 0,05). Repetibilidad: su cuadrado medio del error dividido por la mediana del panel (1 = como el panel; más de 1,75 = poco repetible). Mismo enfoque que PanelCheck y SensoMineR::panelperf.')}</p>
     </div>);
 }
 
@@ -7643,7 +7645,7 @@ function DesempenoPanel({ eid, est, priv, rol }) {
 // Informe automático de un estudio: un mismo contenido (bloques) se muestra en pantalla (imprimible como PDF) y se exporta a Word.
 //   bloque: { t: 'h2' | 'h3' | 'p' | 'lista' | 'tabla' | 'fig', ... }
 // =====================================================================
-const fx = (x, d = 2) => (x == null || !isFinite(x) ? '—' : x.toFixed(d).replace('.', ','));
+const fx = (x, d = 2) => (x == null || !isFinite(x) ? '—' : x.toFixed(d).replace('.', decSep()));
 const PALETA_INF = ['#7c3aed', '#db2777', '#0891b2', '#ea580c', '#16a34a', '#ca8a04', '#2563eb', '#dc2626', '#0d9488', '#9333ea', '#65a30d', '#475569'];
 
 // figuras en SVG puro (con su leyenda adentro), para poder pasarlas a imagen en el Word
@@ -7666,7 +7668,7 @@ function svgCurvasInf(x, series, { estd, lineas = [], yMax = 1, yMin = 0, fy = n
     <rect width={W} height={H} fill="white" />
     {ticks.map(v => <g key={v}><line x1={m.l} x2={W - m.r} y1={Y(v)} y2={Y(v)} stroke={v === 0 ? '#9ca3af' : '#e5e7eb'} /><text x={m.l - 5} y={Y(v) + 4} textAnchor="end" fontSize="10" fill="#6b7280">{fy ? fy(v) : `${Math.round(v * 100)}%`}</text></g>)}
     {[0, 0.25, 0.5, 0.75, 1].map(f => { const i = Math.round(f * (x.length - 1)); return <text key={f} x={X(i)} y={Hp - m.b + 14} textAnchor="middle" fontSize="10" fill="#6b7280">{estd ? `${Math.round(x[i] * 100)}%` : `${Math.round(x[i])} s`}</text>; })}
-    <text x={(W + m.l) / 2} y={Hp - 6} textAnchor="middle" fontSize="10" fill="#374151">{xTit || (estd ? 'Tiempo estandarizado' : 'Segundos')}</text>
+    <text x={(W + m.l) / 2} y={Hp - 6} textAnchor="middle" fontSize="10" fill="#374151">{xTit || (estd ? tx('Tiempo estandarizado') : tx('Segundos'))}</text>
     {lineas.map((l, k) => <g key={k}><line x1={m.l} x2={W - m.r} y1={Y(l.y)} y2={Y(l.y)} stroke={l.color} strokeDasharray="5 4" /><text x={W - m.r - 3} y={Y(l.y) - 3} textAnchor="end" fontSize="9.5" fill={l.color}>{l.etiqueta}</text></g>)}
     {series.map(s => <path key={s.nombre} d={camino(s.valores)} fill="none" stroke={s.color} strokeWidth="2" />)}
     {series.map((s, i) => <g key={'l' + i} transform={`translate(${m.l + (i % 4) * 155} ${Hp + 8 + Math.floor(i / 4) * 18})`}><rect width="14" height="4" y="5" fill={s.color} /><text x="19" y="11" fontSize="11" fill="#111827">{s.nombre.slice(0, 20)}</text></g>)}
@@ -7678,79 +7680,79 @@ function bloquesInforme(est, priv, resp, nombres = {}) {
   const vinos = P.vinos || [...new Set(priv.filas.map(f => f.NombreProducto))];
   const reales = resp.filter(r => r.CodigoProducto !== 'PERFIL');
   // ---- 1. el estudio
-  B.push({ t: 'h2', x: '1. El estudio' });
+  B.push({ t: 'h2', x: tx('1. El estudio') });
   B.push({ t: 'tabla', cols: ['', ''], sinEncabezado: true, filas: [
-    ['Técnica', tec.nombre], ['Fecha de creación', est.creado ? new Date(est.creado).toLocaleDateString(loc()) : '—'], ['Estado', est.activo ? 'Activo' : 'Cerrado'],
-    ...(est.tecnica === 'formulario' ? [] : [['Muestras', vinos.join(', ') || '—'], ['Panelistas', String(est.panelistas.length)], ['Sesiones', String(est.sesiones.length)],
-      ...(P.reps > 1 ? [['Repeticiones', String(P.reps)]] : [])]),
+    [tx('Técnica'), txSiHay(tec.nombre)], [tx('Fecha de creación'), est.creado ? new Date(est.creado).toLocaleDateString(loc()) : '—'], [tx('Estado'), est.activo ? tx('Activo') : tx('Cerrado')],
+    ...(est.tecnica === 'formulario' ? [] : [[tx('Muestras'), vinos.join(', ') || '—'], [tx('Panelistas'), String(est.panelistas.length)], [tx('Sesiones'), String(est.sesiones.length)],
+      ...(P.reps > 1 ? [[tx('Repeticiones'), String(P.reps)]] : [])]),
     ...(est.atributos && est.atributos.length ? [[`${palabraLista(est.tecnica)[0].toUpperCase()}${palabraLista(est.tecnica).slice(1)}`, est.atributos.join(', ')]] : []),
-    ...(est.temporal ? [['Duración de cada muestra', `${est.temporal.duracion} s (${est.temporal.fin === 'fijo' ? 'fija' : 'la termina el panelista'})`]] : []),
+    ...(est.temporal ? [[tx('Duración de cada muestra'), `${est.temporal.duracion} s (${est.temporal.fin === 'fijo' ? tx('fija') : tx('la termina el panelista')})`]] : []),
   ] });
   if (est.descripcion) B.push({ t: 'p', x: est.descripcion });
   if (!['formulario', 'triangular', 'concurso'].includes(est.tecnica) && !esDiferencia(est.tecnica))
-    B.push({ t: 'p', chico: true, x: 'Las muestras se presentaron con códigos de tres cifras al azar, en un orden de presentación balanceado (diseño de Williams) para controlar los efectos de orden y de arrastre.' });
+    B.push({ t: 'p', chico: true, x: tx('Las muestras se presentaron con códigos de tres cifras al azar, en un orden de presentación balanceado (diseño de Williams) para controlar los efectos de orden y de arrastre.') });
   // ---- 2. participación
-  B.push({ t: 'h2', x: '2. Participación' });
-  if (est.tecnica === 'formulario') B.push({ t: 'p', x: `Se recibieron ${resp.filter(r => r.CodigoProducto === 'FORM').length} respuestas.` });
+  B.push({ t: 'h2', x: tx('2. Participación') });
+  if (est.tecnica === 'formulario') B.push({ t: 'p', x: tx('Se recibieron {0} respuestas.', resp.filter(r => r.CodigoProducto === 'FORM').length) });
   else {
     const porV = {}; reales.forEach(r => { porV[r.Valuador] = (porV[r.Valuador] || 0) + 1; });
     const esperadas = esDiferencia(est.tecnica) ? priv.filas.length / TAM_DIF[est.tecnica] : est.tecnica === 'triangular' ? priv.filas.length / 3 : priv.filas.length;
-    B.push({ t: 'p', x: `Se recibieron ${reales.length} de ${Math.round(esperadas)} evaluaciones previstas (${esperadas ? pct(reales.length / esperadas) : '—'}), de ${Object.keys(porV).length} de ${est.panelistas.length} panelistas.` });
+    B.push({ t: 'p', x: tx('Se recibieron {0} de {1} evaluaciones previstas ({2}), de {3} de {4} panelistas.', reales.length, Math.round(esperadas), esperadas ? pct(reales.length / esperadas) : '—', Object.keys(porV).length, est.panelistas.length) });
   }
   // ---- 3. resultados
-  B.push({ t: 'h2', x: '3. Resultados' });
+  B.push({ t: 'h2', x: tx('3. Resultados') });
   const t = est.tecnica;
   if (t === 'descriptiva' || t === 'rata') {
     const filas = filasResultados(est, priv, resp), R = analizar(filas, est.atributos, { rata: t === 'rata' });
-    B.push({ t: 'p', x: `Medias por muestra (${t === 'rata' ? `escala 0–${est.escala || 3}, 0 = no marcado` : 'escala 0–10'}) y ANOVA de dos factores (muestra + panelista) por atributo.` });
-    B.push({ t: 'tabla', cols: ['Atributo', ...R.vinos, 'F', 'p'], filas: est.atributos.map(a => [a, ...R.vinos.map(v => fx(R.medias[v][a], 1)), fx(R.anova[a].F), `${fP(R.anova[a].p)} ${estrellas(R.anova[a].p)}`]) });
+    B.push({ t: 'p', x: tx('Medias por muestra ({0}) y ANOVA de dos factores (muestra + panelista) por atributo.', t === 'rata' ? tx('escala 0–{0}, 0 = no marcado', est.escala || 3) : tx('escala 0–10')) });
+    B.push({ t: 'tabla', cols: [tx('Atributo'), ...R.vinos, 'F', 'p'], filas: est.atributos.map(a => [a, ...R.vinos.map(v => fx(R.medias[v][a], 1)), fx(R.anova[a].F), `${fP(R.anova[a].p)} ${estrellas(R.anova[a].p)}`]) });
     const sig = est.atributos.filter(a => R.anova[a].p != null && R.anova[a].p <= 0.05);
-    B.push({ t: 'p', x: sig.length ? `Las muestras difieren significativamente (p ≤ 0,05) en: ${sig.join(', ')}.` : 'No se encontraron diferencias significativas entre las muestras (p ≤ 0,05).' });
+    B.push({ t: 'p', x: sig.length ? tx('Las muestras difieren significativamente (p ≤ 0,05) en: {0}.', sig.join(', ')) : tx('No se encontraron diferencias significativas entre las muestras (p ≤ 0,05).') });
     const D = desempenoPanel(filas, est.atributos);
-    B.push({ t: 'h3', x: 'Desempeño de los panelistas' });
-    B.push({ t: 'tabla', cols: ['Panelista', 'Acuerdo (r)', ...(D.conReps ? ['Discrimina', 'Repetibilidad'] : []), 'Atención'],
-      filas: D.panelistas.map(V => { const x = D.res[V]; return [nombres[V] ? `${V} (${nombres[V]})` : V, fx(x.acuerdo), ...(D.conReps ? [x.discrimina == null ? '—' : pct(x.discrimina), fx(x.repetibilidad)] : []), x.alertas.join(', ')]; }) });
-    B.push({ t: 'p', chico: true, x: 'Acuerdo: correlación de las medias del panelista con las del resto del panel. Discrimina: porcentaje de atributos en que separa las muestras (ANOVA con sus repeticiones). Repetibilidad: su error relativo a la mediana del panel (1 = igual).' });
+    B.push({ t: 'h3', x: tx('Desempeño de los panelistas') });
+    B.push({ t: 'tabla', cols: [tx('Panelista'), tx('Acuerdo (r)'), ...(D.conReps ? [tx('Discrimina'), tx('Repetibilidad')] : []), tx('Atención')],
+      filas: D.panelistas.map(V => { const x = D.res[V]; return [nombres[V] ? `${V} (${nombres[V]})` : V, fx(x.acuerdo), ...(D.conReps ? [x.discrimina == null ? '—' : pct(x.discrimina), fx(x.repetibilidad)] : []), x.alertas.map(txSiHay).join(', ')]; }) });
+    B.push({ t: 'p', chico: true, x: tx('Acuerdo: correlación de las medias del panelista con las del resto del panel. Discrimina: porcentaje de atributos en que separa las muestras (ANOVA con sus repeticiones). Repetibilidad: su error relativo a la mediana del panel (1 = igual).') });
   } else if (t === 'cata') {
     const conG = !(est.cata && est.cata.gusto === false), filas = filasResultados(est, priv, resp).filter(f => f.CodigoProducto !== 'IDEAL');
     const R = analizarCata(filas, est.atributos, { gusto: conG });
     if (conG && R.agrado) {
-      B.push({ t: 'h3', x: 'Aceptabilidad (1 a 9)' });
-      B.push({ t: 'fig', titulo: 'Aceptabilidad media por muestra', svg: svgBarrasInf(R.agrado.vinos.map(x => ({ label: x.v, valor: x.media })), 9) });
-      B.push({ t: 'p', chico: true, x: `ANOVA (muestra + consumidor): F = ${fx(R.agrado.F)}, p = ${fP(R.agrado.p)}.` });
+      B.push({ t: 'h3', x: tx('Aceptabilidad (1 a 9)') });
+      B.push({ t: 'fig', titulo: tx('Aceptabilidad media por muestra'), svg: svgBarrasInf(R.agrado.vinos.map(x => ({ label: x.v, valor: x.media })), 9) });
+      B.push({ t: 'p', chico: true, x: tx('ANOVA (muestra + consumidor): F = {0}, {1}.', fx(R.agrado.F), pIgual(R.agrado.p)) });
     }
-    B.push({ t: 'h3', x: 'Frecuencia de citación de los términos' });
-    B.push({ t: 'tabla', cols: ['Término', ...R.vinos, 'p (Q de Cochran)'], filas: est.atributos.map(a => [a, ...R.vinos.map(v => (R.n[v] ? pct(R.tabla[v][a] / R.n[v]) : '—')), fP(R.q && R.q.porTermino && R.q.porTermino[a] ? R.q.porTermino[a].p : null)]) });
+    B.push({ t: 'h3', x: tx('Frecuencia de citación de los términos') });
+    B.push({ t: 'tabla', cols: [tx('Término'), ...R.vinos, tx('p (Q de Cochran)')], filas: est.atributos.map(a => [a, ...R.vinos.map(v => (R.n[v] ? pct(R.tabla[v][a] / R.n[v]) : '—')), fP(R.q && R.q.porTermino && R.q.porTermino[a] ? R.q.porTermino[a].p : null)]) });
   } else if (t === 'jar') {
     const escala = est.escala === 3 ? 3 : 5, R = analizarJar(filasResultados(est, priv, resp), est.atributos, escala);
-    B.push({ t: 'h3', x: 'Aceptabilidad (1 a 9)' });
-    B.push({ t: 'fig', titulo: 'Aceptabilidad media por muestra', svg: svgBarrasInf(R.agrado.vinos.map(x => ({ label: x.v, valor: x.media })), 9) });
-    B.push({ t: 'tabla', cols: ['Muestra', 'n', 'Media', 'Desvío', 'Les gusta (6–9)'], filas: R.agrado.vinos.map(x => [x.v, String(x.n), fx(x.media), fx(x.sd), x.n ? pct(x.gustan / x.n) : '—']) });
-    B.push({ t: 'p', chico: true, x: `ANOVA (muestra + consumidor): F = ${fx(R.agrado.F)}, p = ${fP(R.agrado.p)}.` });
-    B.push({ t: 'h3', x: 'Distribución JAR (le falta / justo / le sobra)' });
-    B.push({ t: 'tabla', cols: ['Característica', ...R.vinos], filas: est.atributos.map(a => [a, ...R.vinos.map(v => { const d = R.porVino[v][a]; return d.n ? `${pct(d.poco.pct)} / ${pct(d.pJusto)} / ${pct(d.mucho.pct)}` : '—'; })]) });
-    B.push({ t: 'h3', x: 'Penalidades (todas las muestras juntas)' });
+    B.push({ t: 'h3', x: tx('Aceptabilidad (1 a 9)') });
+    B.push({ t: 'fig', titulo: tx('Aceptabilidad media por muestra'), svg: svgBarrasInf(R.agrado.vinos.map(x => ({ label: x.v, valor: x.media })), 9) });
+    B.push({ t: 'tabla', cols: [tx('Muestra'), 'n', tx('Media'), tx('Desvío'), tx('Les gusta (6–9)')], filas: R.agrado.vinos.map(x => [x.v, String(x.n), fx(x.media), fx(x.sd), x.n ? pct(x.gustan / x.n) : '—']) });
+    B.push({ t: 'p', chico: true, x: tx('ANOVA (muestra + consumidor): F = {0}, {1}.', fx(R.agrado.F), pIgual(R.agrado.p)) });
+    B.push({ t: 'h3', x: tx('Distribución JAR (le falta / justo / le sobra)') });
+    B.push({ t: 'tabla', cols: [tx('Característica'), ...R.vinos], filas: est.atributos.map(a => [a, ...R.vinos.map(v => { const d = R.porVino[v][a]; return d.n ? `${pct(d.poco.pct)} / ${pct(d.pJusto)} / ${pct(d.mucho.pct)}` : '—'; })]) });
+    B.push({ t: 'h3', x: tx('Penalidades (todas las muestras juntas)') });
     const pen = est.atributos.flatMap(a => ['poco', 'mucho'].map(gr => ({ a, gr, ...R.todos[a][gr] }))).filter(x => x.n && x.caida != null).sort((a, b) => (b.ponderada || 0) - (a.ponderada || 0));
-    B.push({ t: 'tabla', cols: ['Característica', 'Grupo', '% consumidores', 'Caída', 'Ponderada', 'p'], filas: pen.map(x => [x.a, x.gr === 'poco' ? 'le falta' : 'le sobra', pct(x.pct), fx(x.caida), fx(x.ponderada), fP(x.p)]) });
+    B.push({ t: 'tabla', cols: [tx('Característica'), tx('Grupo'), tx('% consumidores'), tx('Caída'), tx('Ponderada'), 'p'], filas: pen.map(x => [x.a, x.gr === 'poco' ? tx('le falta') : tx('le sobra'), pct(x.pct), fx(x.caida), fx(x.ponderada), fP(x.p)]) });
     const graves = pen.filter(x => x.pct >= 0.2 && x.caida >= 1);
-    B.push({ t: 'p', x: graves.length ? `Conviene revisar: ${graves.map(x => `${x.a} (${x.gr === 'poco' ? 'le falta' : 'le sobra'} para el ${pct(x.pct)}, con una caída de ${fx(x.caida)} puntos)`).join('; ')}.` : 'Ninguna característica supera a la vez el 20 % de consumidores y una caída de 1 punto.' });
+    B.push({ t: 'p', x: graves.length ? tx('Conviene revisar: {0}.', graves.map(x => tx('{0} ({1} para el {2}, con una caída de {3} puntos)', x.a, x.gr === 'poco' ? tx('le falta') : tx('le sobra'), pct(x.pct), fx(x.caida))).join('; ')) : tx('Ninguna característica supera a la vez el 20 % de consumidores y una caída de 1 punto.') });
   } else if (t === 'triangular' || esDiferencia(t)) {
     const esTri = t === 'triangular', p0 = esTri ? 1 / 3 : P0_DIF[t];
     const pares = esTri ? analizarTriangular(priv, resp).porPar : analizarDiferencia(t, priv, resp).porPar;
-    if (t === 'igualdif') B.push({ t: 'tabla', cols: ['Par', 'Distintos dichos “distintos”', 'Iguales dichos “distintos”', 'p (Fisher)', 'Conclusión'],
-      filas: pares.map(p => [`${p.a} vs ${p.b}`, `${p.hD} de ${p.nD}`, `${p.fS} de ${p.nS}`, fP(p.p), p.p != null && p.p <= 0.05 ? 'Hay diferencia' : 'No se demostró diferencia']) });
-    else B.push({ t: 'tabla', cols: ['Par', 'Aciertos', 'Mínimo (α = 0,05)', 'p', 'pd (lím. sup. 95 %)', 'Conclusión'],
+    if (t === 'igualdif') B.push({ t: 'tabla', cols: [tx('Par'), tx('Distintos dichos “distintos”'), tx('Iguales dichos “distintos”'), tx('p (Fisher)'), tx('Conclusión')],
+      filas: pares.map(p => [`${p.a} vs ${p.b}`, tx('{0} de {1}', p.hD, p.nD), tx('{0} de {1}', p.fS, p.nS), fP(p.p), p.p != null && p.p <= 0.05 ? tx('Hay diferencia') : tx('No se demostró diferencia')]) });
+    else B.push({ t: 'tabla', cols: [tx('Par'), tx('Aciertos'), tx('Mínimo (α = 0,05)'), 'p', tx('pd (lím. sup. 95 %)'), tx('Conclusión')],
       filas: pares.map(p => { const min = p.n ? minimoCorrectasP(p.n, 0.05, p0) : null, d = discriminadoresP(p.x, p.n, p0, 0.05);
-        return [`${p.a} vs ${p.b}`, `${p.x} de ${p.n}`, min == null ? '—' : String(min), fP(p.p), `${pct(d.pd)} (${pct(d.limSup)})`, p.p != null && p.p <= 0.05 ? 'Hay diferencia' : 'No se demostró diferencia']; }) });
-    B.push({ t: 'p', chico: true, x: t === 'igualdif' ? 'Prueba exacta de Fisher unilateral sobre la tabla tipo de par × respuesta.' : `Binomial exacta con p₀ = ${p0 === 0.5 ? '1/2' : '1/3'}. pd: proporción estimada de personas que perciben la diferencia.` });
+        return [`${p.a} vs ${p.b}`, tx('{0} de {1}', p.x, p.n), min == null ? '—' : String(min), fP(p.p), `${pct(d.pd)} (${pct(d.limSup)})`, p.p != null && p.p <= 0.05 ? tx('Hay diferencia') : tx('No se demostró diferencia')]; }) });
+    B.push({ t: 'p', chico: true, x: t === 'igualdif' ? tx('Prueba exacta de Fisher unilateral sobre la tabla tipo de par × respuesta.') : tx('Binomial exacta con p₀ = {0}. pd: proporción estimada de personas que perciben la diferencia.', p0 === 0.5 ? '1/2' : '1/3') });
   } else if (t === 'ranking') {
     const prods = productosRanking(priv), A = analizarRanking(bloquesRanking(priv, resp), prods);
     const sig = A.p != null && A.p <= 0.05;
     if (A.b >= 2) {
-      B.push({ t: 'p', x: `${sig ? 'Hay diferencias entre las muestras' : 'No se encontraron diferencias entre las muestras'} (test de Friedman: χ² = ${fx(A.chi2)}, ${A.gl} gl, ${pIgual(A.p)}; ${A.b} rankings completos).` });
-      B.push({ t: 'tabla', cols: ['Muestra', 'Suma de rangos', 'Rango medio', ...(sig ? ['Grupo'] : []), ...Array.from({ length: A.k }, (_, i) => `${i + 1}.º`)],
+      B.push({ t: 'p', x: tx('{0} (test de Friedman: χ² = {1}, {2} gl, {3}; {4} rankings completos).', sig ? tx('Hay diferencias entre las muestras') : tx('No se encontraron diferencias entre las muestras'), fx(A.chi2), A.gl, pIgual(A.p), A.b) });
+      B.push({ t: 'tabla', cols: [tx('Muestra'), tx('Suma de rangos'), tx('Rango medio'), ...(sig ? [tx('Grupo')] : []), ...Array.from({ length: A.k }, (_, i) => tx('{0}.º', i + 1))],
         filas: [...prods].sort((a, b) => A.suma[a] - A.suma[b]).map(p => [p, String(A.suma[p]), fmt(A.media[p], 2), ...(sig ? [A.letras[p]] : []), ...A.dist[p].map(String)]) });
-      B.push({ t: 'p', chico: true, x: `${lecturaRanking(est)} Las columnas 1.º, 2.º… dicen cuántas veces quedó cada muestra en cada lugar.${sig ? ` Muestras con distinta letra difieren: comparación de sumas de rangos de la ISO 8587 (diferencia mínima ${fx(A.dms)}, α = 0,05).` : ''}` });
+      B.push({ t: 'p', chico: true, x: `${lecturaRanking(est)} ${tx('Las columnas 1.º, 2.º… dicen cuántas veces quedó cada muestra en cada lugar.')}${sig ? ' ' + tx('Muestras con distinta letra difieren: comparación de sumas de rangos de la ISO 8587 (diferencia mínima {0}, α = 0,05).', fx(A.dms)) : ''}` });
     }
   } else if (t === 'ti') {
     const todos = registrosTI(priv, resp), prods = productosTI(priv, todos), tMax = tMaxTI(est, todos), NP = NOMBRES_PARAM_TI();
@@ -7759,28 +7761,28 @@ function bloquesInforme(est, priv, resp, nombres = {}) {
       const cs = prods.map(v => ({ v, c: curvaMedia(regs.filter(r => r.vino === v), tMax) })).filter(o => o.c.n);
       const yMax = Math.min(1, Math.max(0.4, Math.ceil(Math.max(...cs.map(o => Math.max(...o.c.media))) / ESCALA_TI * 5 + 0.2) / 5));
       if (est.atributos.length > 1) B.push({ t: 'h3', x: a });
-      B.push({ t: 'fig', titulo: `${a}: curva media de intensidad por producto`, svg: svgCurvasInf(cs[0].c.x, cs.map((o, i) => ({ nombre: o.v, color: PALETA_INF[i % PALETA_INF.length], valores: o.c.media.map(m => m / ESCALA_TI) })), { yMax, fy: v => fmtTI(v * ESCALA_TI), xTit: 'Segundos (intensidad de 0 a 10)' }) });
+      B.push({ t: 'fig', titulo: tx('{0}: curva media de intensidad por producto', a), svg: svgCurvasInf(cs[0].c.x, cs.map((o, i) => ({ nombre: o.v, color: PALETA_INF[i % PALETA_INF.length], valores: o.c.media.map(m => m / ESCALA_TI) })), { yMax, fy: v => fmtTI(v * ESCALA_TI), xTit: tx('Segundos (intensidad de 0 a 10)') }) });
       const T = tablaParametrosTI(regs, cs.map(o => o.v));
-      B.push({ t: 'tabla', cols: ['Parámetro', ...cs.map(o => o.v), 'p (ANOVA)'], filas: Object.keys(T).map(k => [NP[k], ...cs.map(o => `${fmtTI(T[k].media[o.v])}${T[k].p != null && T[k].p <= 0.05 && T[k].letras[o.v] ? ' ' + T[k].letras[o.v] : ''}`), fP(T[k].p)]) });
+      B.push({ t: 'tabla', cols: [tx('Parámetro'), ...cs.map(o => o.v), tx('p (ANOVA)')], filas: Object.keys(T).map(k => [NP[k], ...cs.map(o => `${fmtTI(T[k].media[o.v])}${T[k].p != null && T[k].p <= 0.05 && T[k].letras[o.v] ? ' ' + T[k].letras[o.v] : ''}`), fP(T[k].p)]) });
     });
-    B.push({ t: 'p', chico: true, x: 'Medias de los parámetros de las curvas individuales; ANOVA con producto y panelista. Si p ≤ 0,05, los productos con distinta letra difieren (LSD de Fisher, α = 0,05). Plateau: tiempo con al menos el 90 % de la intensidad máxima. Área en intensidad × segundo.' });
+    B.push({ t: 'p', chico: true, x: tx('Medias de los parámetros de las curvas individuales; ANOVA con producto y panelista. Si p ≤ 0,05, los productos con distinta letra difieren (LSD de Fisher, α = 0,05). Plateau: tiempo con al menos el 90 % de la intensidad máxima. Área en intensidad × segundo.') });
   } else if (esTemporal(t)) {
     const regs = registrosTemporales(priv, resp), esT = t === 'tds', tMax = Math.max(1, (est.temporal && est.temporal.duracion) || 0, ...regs.map(r => r.dur));
     const usados = new Set(regs.map(r => r.vino)), vs = [...vinos.filter(v => usados.has(v)), ...[...usados].filter(v => !vinos.includes(v))];
     vs.forEach(v => {
       const c = curvas(regs.filter(r => r.vino === v), est.atributos, t, { estandarizar: esT, puntos: 101, tMax }), niv = nivelesTDS(est.atributos.length, c.n);
       const yMax = Math.max(0.4, Math.min(1, Math.ceil(Math.max(...est.atributos.map(a => Math.max(...c.prop[a])), niv.ps || 0) * 10 + 0.5) / 10));
-      B.push({ t: 'fig', titulo: `${v}: ${esT ? 'tasa de dominancia' : 'proporción de citación'} (${c.n} evaluaciones)`,
+      B.push({ t: 'fig', titulo: tx('{0}: {1} ({2} evaluaciones)', v, esT ? tx('tasa de dominancia') : tx('proporción de citación'), c.n),
         svg: svgCurvasInf(c.x, est.atributos.map((a, i) => ({ nombre: a, color: PALETA_INF[i % PALETA_INF.length], valores: suavizar(c.prop[a], 7) })), { estd: esT, yMax,
-          lineas: esT && c.n ? [{ y: niv.p0, etiqueta: 'azar', color: '#9ca3af' }, { y: niv.ps, etiqueta: 'significación', color: '#111827' }] : [] }) });
+          lineas: esT && c.n ? [{ y: niv.p0, etiqueta: tx('azar'), color: '#9ca3af' }, { y: niv.ps, etiqueta: tx('significación'), color: '#111827' }] : [] }) });
     });
     const porV = Object.fromEntries(vs.map(v => [v, resumen(regs.filter(r => r.vino === v), est.atributos, t)]));
-    B.push({ t: 'tabla', cols: ['Atributo', ...vs], filas: est.atributos.map(a => [a, ...vs.map(v => pct(porV[v].porAtributo[a].fracMedia))]) });
-    B.push({ t: 'p', chico: true, x: `Porcentaje medio del tiempo en que cada atributo fue ${esT ? 'dominante (tiempo estandarizado; Pineau et al., 2009)' : 'marcado (Castura et al., 2016)'}.` });
+    B.push({ t: 'tabla', cols: [tx('Atributo'), ...vs], filas: est.atributos.map(a => [a, ...vs.map(v => pct(porV[v].porAtributo[a].fracMedia))]) });
+    B.push({ t: 'p', chico: true, x: tx('Porcentaje medio del tiempo en que cada atributo fue {0}.', esT ? tx('dominante (tiempo estandarizado; Pineau et al., 2009)') : tx('marcado (Castura et al., 2016)')) });
   } else if (t === 'concurso') {
     const R = resultadosConcurso(est, priv, resp);
-    B.push({ t: 'tabla', cols: ['Muestra', 'Vino', 'Categoría', 'Nota', 'Medalla'], filas: R.muestras.map(m => [m.codigo, m.vino, m.categoria || '', fx(m.nota, 1), m.medalla || m.motivo || '']) });
-    B.push({ t: 'p', chico: true, x: 'Nota: promedio de los jurados después de descartar las notas que se apartan 7 puntos o más; medallas según la norma OIV, con el límite del 30 % de las muestras.' });
+    B.push({ t: 'tabla', cols: [tx('Muestra'), tx('Producto'), tx('Categoría'), tx('Nota'), tx('Medalla')], filas: R.muestras.map(m => [m.codigo, m.vino, m.categoria || '', fx(m.nota, 1), m.medalla || m.motivo || '']) });
+    B.push({ t: 'p', chico: true, x: tx('Nota: promedio de los jurados después de descartar las notas que se apartan 7 puntos o más; medallas según la norma OIV, con el límite del 30 % de las muestras.') });
   } else if (t === 'formulario') {
     const fr = resp.filter(r => r.CodigoProducto === 'FORM');
     ((est.formulario && est.formulario.preguntas) || []).filter(q => ['multiple', 'casillas', 'desplegable'].includes(q.tipo)).forEach(q => {
@@ -7788,18 +7790,18 @@ function bloquesInforme(est, priv, resp, nombres = {}) {
       const cuenta = Object.fromEntries(q.opciones.map(o => [o, 0])); let otras = 0;
       vals.forEach(v => (Array.isArray(v) ? v : [v]).forEach(x => { if (x in cuenta) cuenta[x]++; else otras++; }));
       B.push({ t: 'h3', x: q.titulo });
-      B.push({ t: 'tabla', cols: ['Opción', 'Respuestas', '%'], filas: [...Object.entries(cuenta), ...(otras ? [['Otra', otras]] : [])].map(([o, k]) => [o, String(k), vals.length ? pct(k / vals.length) : '—']) });
+      B.push({ t: 'tabla', cols: [tx('Opción'), tx('Respuestas'), '%'], filas: [...Object.entries(cuenta), ...(otras ? [[tx('Otra'), otras]] : [])].map(([o, k]) => [o, String(k), vals.length ? pct(k / vals.length) : '—']) });
     });
     ((est.formulario && est.formulario.preguntas) || []).filter(q => ['escala', 'numero'].includes(q.tipo)).forEach(q => {
       const vals = fr.map(r => Number((r.valores || {})[q.id])).filter(x => isFinite(x));
-      B.push({ t: 'p', x: `${q.titulo}: media ${fx(vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null)} (${vals.length} respuestas).` });
+      B.push({ t: 'p', x: tx('{0}: media {1} ({2} respuestas).', q.titulo, fx(vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null), vals.length) });
     });
   } else {
-    B.push({ t: 'p', x: `Los resultados de ${tec.nombre} (mapas y grupos) se ven en el Análisis en vivo de LibreSense y en la app de análisis en R; este informe resume el diseño y la participación.` });
+    B.push({ t: 'p', x: tx('Los resultados de {0} (mapas y grupos) se ven en el Análisis en vivo de LibreSense y en la app de análisis en R; este informe resume el diseño y la participación.', txSiHay(tec.nombre)) });
   }
   // ---- 4. método y datos
-  B.push({ t: 'h2', x: '4. Datos' });
-  B.push({ t: 'p', chico: true, x: `Datos recogidos y analizados con LibreSense (https://anibalacatania.github.io/libresense/). Informe generado el ${new Date().toLocaleDateString(loc())}. Los datos completos se descargan desde la pestaña Resultados del estudio.` });
+  B.push({ t: 'h2', x: tx('4. Datos') });
+  B.push({ t: 'p', chico: true, x: tx('Datos recogidos y analizados con LibreSense (https://anibalacatania.github.io/libresense/). Informe generado el {0}. Los datos completos se descargan desde la pestaña Resultados del estudio.', new Date().toLocaleDateString(loc())) });
   return B;
 }
 
@@ -7834,7 +7836,7 @@ async function informeWord(est, bloques, raiz) {
   const { Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType, ImageRun, ShadingType, AlignmentType } = D;
   const hijos = [
     new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun(est.nombre)] }),
-    new Paragraph({ children: [new TextRun({ text: `Informe de LibreSense · ${(TECNICAS[est.tecnica] || TECNICAS.descriptiva).nombre}`, color: '6B7280' })] }),
+    new Paragraph({ children: [new TextRun({ text: `${tx('Informe de LibreSense ·')} ${txSiHay((TECNICAS[est.tecnica] || TECNICAS.descriptiva).nombre)}`, color: '6B7280' })] }),
   ];
   for (const [i, b] of bloques.entries()) {
     if (b.t === 'h2') hijos.push(new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(b.x)] }));
@@ -7876,20 +7878,20 @@ function InformeEstudio({ eid, rol, volver }) {
       setX({ est: { ...est, id: eid }, bloques: bloquesInforme({ ...est, id: eid }, priv, resp, nombres) });
     } catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
   })(); }, [eid]);
-  if (!x) return <div><Mensaje msg={msg}/><p className="text-gray-500">Armando el informe…</p></div>;
-  const word = async () => { setOcupado(true); setMsg(null); try { await informeWord(x.est, x.bloques, raiz.current); } catch (e) { setMsg({ t: 'error', m: 'No se pudo armar el Word: ' + textoError(e) }); } setOcupado(false); };
+  if (!x) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Armando el informe…')}</p></div>;
+  const word = async () => { setOcupado(true); setMsg(null); try { await informeWord(x.est, x.bloques, raiz.current); } catch (e) { setMsg({ t: 'error', m: tx('No se pudo armar el Word: ') + textoError(e) }); } setOcupado(false); };
   return (
     <div data-informe>
       <div className="flex flex-wrap items-center gap-2 mb-4 no-print">
-        <button onClick={volver} className="text-sm text-purple-700 hover:underline mr-2">← Volver al estudio</button>
-        <button onClick={word} disabled={ocupado} className={btn + ' bg-blue-700 hover:bg-blue-800 text-white'} data-informe-word>{ocupado ? 'Armando…' : '⬇ Descargar Word (.docx)'}</button>
-        <button onClick={() => window.print()} className={btn + ' bg-gray-800 hover:bg-gray-900 text-white'} data-informe-pdf>🖨 Imprimir o guardar PDF</button>
-        <span className="text-xs text-gray-500">Para el PDF, elegí “Guardar como PDF” en la ventana de impresión.</span>
+        <button onClick={volver} className="text-sm text-purple-700 hover:underline mr-2">{tx('← Volver al estudio')}</button>
+        <button onClick={word} disabled={ocupado} className={btn + ' bg-blue-700 hover:bg-blue-800 text-white'} data-informe-word>{ocupado ? tx('Armando…') : tx('⬇ Descargar Word (.docx)')}</button>
+        <button onClick={() => window.print()} className={btn + ' bg-gray-800 hover:bg-gray-900 text-white'} data-informe-pdf>{tx('🖨 Imprimir o guardar PDF')}</button>
+        <span className="text-xs text-gray-500">{tx('Para el PDF, elegí “Guardar como PDF” en la ventana de impresión.')}</span>
       </div>
       <Mensaje msg={msg}/>
       <article ref={raiz} className="max-w-3xl mx-auto bg-white">
         <h1 className="text-3xl font-bold text-gray-900">{x.est.nombre}</h1>
-        <p className="text-sm text-gray-500 mb-2">Informe de LibreSense · {(TECNICAS[x.est.tecnica] || TECNICAS.descriptiva).nombre}</p>
+        <p className="text-sm text-gray-500 mb-2">{tx('Informe de LibreSense ·')} {txSiHay((TECNICAS[x.est.tecnica] || TECNICAS.descriptiva).nombre)}</p>
         {x.bloques.map((b, i) => <BloqueInforme key={i} b={b} i={i} />)}
       </article>
     </div>);

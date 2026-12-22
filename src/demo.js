@@ -1,6 +1,7 @@
 // Modo demostración (build --demo): la app usa datos-falso.js, que guarda todo en el navegador (localStorage).
 // La primera vez entra sola como "Invitado" (administrador total) y carga estudios de ejemplo con respuestas simuladas,
 // para que se puedan ver los análisis, los gráficos y el informe sin juntar un panel.
+import { getIdioma } from './i18n.js';
 import { generarDiseno, generarDisenoTriangular } from './diseno.js';
 import { parsearDescriptores } from './tecnicas.js';
 import { GUSTO } from './cata.js';
@@ -35,9 +36,113 @@ async function responder(datos, eid, diseno, valoresDe, hasta = Infinity) {
   }
 }
 
+
+// ---- la demo en inglés: si el idioma es inglés al cargar los ejemplos, los nombres de estudios, productos, atributos,
+// comentarios y palabras se pasan al inglés (los datos y los cálculos son los mismos)
+const EN_DEMO = {
+ "Yogures bebibles de frutilla (ejemplo)": "Strawberry drinking yogurts (example)",
+ "Corcho natural vs. tapón sintético (ejemplo)": "Natural cork vs. synthetic stopper (example)",
+ "Consumidores: jugos de naranja (ejemplo)": "Consumers: orange juices (example)",
+ "Mermeladas: ¿justo como me gusta? (ejemplo)": "Jams: just about right? (example)",
+ "Chocolates: la sensación dominante (ejemplo)": "Chocolates: the dominant sensation (example)",
+ "Cafés: amargor y acidez en el tiempo (ejemplo)": "Coffees: bitterness and sourness over time (example)",
+ "Envases de galletitas: ¿cuáles se parecen? (ejemplo)": "Cookie packaging: which ones look alike? (example)",
+ "Galletitas de avena: ¿cuál preferís? (ejemplo)": "Oat cookies: which do you prefer? (example)",
+ "Estudio de ejemplo con respuestas simuladas: mirá el Análisis en vivo, los Resultados y el 📄 Informe.": "Example study with simulated responses: look at Live analysis, Results and the 📄 Report.",
+ "Estudio de ejemplo con respuestas simuladas: mirá el Análisis en vivo, los Resultados y el 📄 Informe. Hay un panelista (V7) que responde sin criterio: miralo en “Desempeño de los panelistas”.": "Example study with simulated responses: look at Live analysis, Results and the 📄 Report. One panelist (V7) answers at random: see it in “Panelist performance”.",
+ "Ejemplo: ranking hedónico con consumidores (cada uno ordena las cuatro de la que más le gusta a la que menos).": "Example: hedonic ranking with consumers (each one ranks the four from most to least liked).",
+ "Ejemplo: sorting con imágenes. Los consumidores agrupan ocho diseños de envase.": "Example: sorting with images. Consumers group eight packaging designs.",
+ "Ejemplo: responde sin criterio en el QDA de yogures.": "Example: answers at random in the yogurt QDA.",
+ "Entrenado": "Trained",
+ "Yogur entero": "Whole yogurt",
+ "Yogur descremado": "Skim yogurt",
+ "Yogur con 30 % menos azúcar": "Yogurt with 30 % less sugar",
+ "Yogur endulzado con stevia": "Stevia-sweetened yogurt",
+ "Malbec con corcho natural": "Malbec with natural cork",
+ "Malbec con tapón sintético": "Malbec with synthetic stopper",
+ "Jugo exprimido": "Fresh-squeezed juice",
+ "Jugo de caja": "Boxed juice",
+ "Jugo en polvo": "Powdered juice",
+ "Mermelada clásica": "Classic jam",
+ "Mermelada light": "Light jam",
+ "Mermelada casera": "Homemade jam",
+ "Chocolate con leche": "Milk chocolate",
+ "Chocolate 70 % cacao": "70 % cocoa chocolate",
+ "Chocolate 85 % cacao": "85 % cocoa chocolate",
+ "Café de filtro": "Filter coffee",
+ "Espresso": "Espresso",
+ "Café torrado": "Dark-roast coffee",
+ "Rojo liso": "Plain red",
+ "Naranja liso": "Plain orange",
+ "Rojo rayado": "Striped red",
+ "Amarillo rayado": "Striped yellow",
+ "Azul liso": "Plain blue",
+ "Verde liso": "Plain green",
+ "Azul rayado": "Striped blue",
+ "Violeta rayado": "Striped violet",
+ "Avena y miel": "Oat and honey",
+ "Avena clásica": "Classic oat",
+ "Avena con pasas": "Oat and raisin",
+ "Avena sin azúcar": "Sugar-free oat",
+ "Aroma": "Aroma",
+ "Sabor": "Flavour",
+ "Textura": "Texture",
+ "Frutilla": "Strawberry",
+ "Láctico": "Dairy",
+ "Vainilla": "Vanilla",
+ "Dulce": "Sweet",
+ "Ácido": "Sour",
+ "Amargo residual": "Bitter aftertaste",
+ "Espesor": "Thickness",
+ "Cremosidad": "Creaminess",
+ "Natural": "Natural",
+ "Cítrico": "Citrus",
+ "Amargo": "Bitter",
+ "Artificial": "Artificial",
+ "Refrescante": "Refreshing",
+ "Aguado": "Watery",
+ "Con pulpa": "Pulpy",
+ "Aroma intenso": "Intense aroma",
+ "Dulzor": "Sweetness",
+ "Acidez": "Sourness",
+ "Consistencia": "Consistency",
+ "Cacao": "Cocoa",
+ "Cremoso": "Creamy",
+ "Frutado": "Fruity",
+ "Amargor": "Bitterness",
+ "Más fruta en la distinta": "More fruit in the odd one",
+ "La distinta tiene algo de oxidación": "The odd one is a bit oxidised",
+ "Muy parecidas, dudé": "Very similar, I hesitated",
+ "Menos aroma": "Less aroma",
+ "cálido": "warm",
+ "alegre": "cheerful",
+ "frío": "cool",
+ "sobrio": "sober",
+ "recargado": "busy",
+ "llamativo": "eye-catching",
+ "simple": "simple",
+ "limpio": "clean"
+};
+function traducirDato(x) {
+  if (typeof x === 'string') {
+    if (EN_DEMO[x] != null) return EN_DEMO[x];
+    const conEsp = p => { const a = p.match(/^\s*/)[0], b = p.match(/\s*$/)[0]; return a + traducirDato(p.trim()) + b; };
+    if (x.includes('|')) return x.split('|').map(conEsp).join('|');
+    if (x.includes('; ')) return x.split('; ').map(traducirDato).join('; ');
+    let m = x.match(/^(.*) \((r\d+, \d+)\)$/); if (m && EN_DEMO[m[1]]) return `${EN_DEMO[m[1]]} (${m[2]})`;
+    m = x.match(/^(.*) \(dup\)$/); if (m && EN_DEMO[m[1]]) return `${EN_DEMO[m[1]]} (dup)`;
+    if (x.startsWith('# ') && EN_DEMO[x.slice(2)]) return '# ' + EN_DEMO[x.slice(2)];
+    return x;
+  }
+  if (Array.isArray(x)) return x.map(traducirDato);
+  if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [EN_DEMO[k] != null && k !== 'Aceptabilidad' ? EN_DEMO[k] : k, traducirDato(v)]));
+  return x;
+}
+
 export async function sembrarDemo(datos) {
   const st = window.__falso;
-  if (st.demoSembrado === VERSION_DEMO) return;
+  // ya cargados en este idioma: no se tocan (si cambió el idioma, se cargan de nuevo en el idioma nuevo)
+  if (st.demoSembrado === VERSION_DEMO && (st.demoIdioma || 'es') === getIdioma()) return;
   if (st.demoSembrado) st.docs = {};   // ejemplos de una versión anterior de la demo: se cargan de nuevo
   const latencia = st.latencia; st.latencia = 0;
   st.usuario = USUARIO_DEMO; st.proximoUsuario = USUARIO_DEMO;
@@ -207,6 +312,12 @@ export async function sembrarDemo(datos) {
     await datos.asignarPersona(eADC, 'V' + (i + 1), pid, null);
   }
 
+  if (getIdioma() === 'en') for (const k of Object.keys(st.docs)) {
+    if (k.startsWith('admins/') || k.startsWith('meta/')) continue;
+    if (/\/publico\/img_/.test(k)) continue;
+    st.docs[k] = traducirDato(st.docs[k]);
+  }
+  st.demoIdioma = getIdioma();
   st.demoSembrado = VERSION_DEMO; st.latencia = latencia;
   try { localStorage.setItem('__falso', JSON.stringify(st)); } catch {}
 }
