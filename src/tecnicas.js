@@ -18,6 +18,7 @@ export const TECNICAS = {
   tds: { nombre: 'TDS (dominancia temporal de las sensaciones)', corto: 'TDS', color: 'bg-orange-100 text-orange-800' },
   tcata: { nombre: 'TCATA (CATA temporal)', corto: 'TCATA', color: 'bg-cyan-100 text-cyan-800' },
   ti: { nombre: 'Tiempo-intensidad (TI)', corto: 'TI', color: 'bg-red-100 text-red-800' },
+  ranking: { nombre: 'Ranking (ordenamiento)', corto: 'Ranking', color: 'bg-lime-100 text-lime-800' },
   formulario: { nombre: 'Cuestionario', corto: 'Cuestionario', color: 'bg-lime-100 text-lime-800' },
 };
 

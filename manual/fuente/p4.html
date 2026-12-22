@@ -287,7 +287,35 @@ Puede repetir cualquiera antes de enviar.</p>
 <p>En <b>Resultados</b> se descargan los <b>parámetros</b> (una fila por curva, listos para la ANOVA en R o Excel), las <b>curvas medias</b> y los <b>registros completos</b>
 (cada movimiento de la barra con su segundo). El <b>📄 Informe</b> incluye las curvas y la tabla de parámetros de cada atributo.</p>
 
-<h1 id="t-formulario"><span class="num">15</span>Cuestionario</h1>
+<h1 id="t-ranking"><span class="num">15</span>Ranking (ordenamiento)</h1>
+<div class="tecnica-cab"><p>Cada panelista prueba todas las muestras y las <b>ordena</b>: por preferencia (ranking hedónico) o por la intensidad de un atributo.
+Es la prueba de ordenamiento de la ISO 8587 (Lawless y Heymann, 2010).</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Preferencia: consumidores, 60 o más. Intensidad: panel entrenado o semientrenado.</span>
+  <b>Muestras</b><span>Todas juntas, con códigos de 3 cifras y un orden de cata sugerido (Williams). Lo habitual: 3 a 6; máximo 12.</span>
+  <b>Reglas</b><span>Sin empates: cada muestra ocupa un lugar distinto.</span>
+  <b>Datos</b><span>El lugar (rango) de cada muestra para cada panelista y sesión.</span>
+</div>
+<p>Al crear el estudio elegí <b>Ranking (ordenamiento)</b> y, en <b>Qué ordenan</b>, <b>Preferencia</b> (de la que más gusta a la que menos) o <b>Intensidad de un atributo</b>
+(de menos a más), escribiendo el atributo: “dulzor”, “amargor”. Cada repetición es una sesión. Es más simple que una escala para el consumidor, pero solo dice el orden,
+no cuánto más le gusta una que otra: si hace falta la distancia, conviene la escala hedónica (CATA o JAR).</p>
+<div class="dos">
+  <figure class="movil"><img src="img/ranking_panelista.jpg"><figcaption>El panelista toca las muestras en orden y las ajusta con las flechas.</figcaption></figure>
+  <div><h2>Qué hace el panelista</h2>
+  <p>Prueba las muestras en el orden sugerido y las toca en el orden de su ranking: la primera que toca va en el 1.<sup>er</sup> lugar. Después puede subirlas o bajarlas con las flechas
+  o sacarlas con ✕. No puede enviar hasta ubicar todas.</p>
+  <h2>Análisis en vivo</h2>
+  <ul>
+    <li><b>Test de Friedman</b> (como <code>friedman.test</code> de R, con los mismos resultados): ¿hay diferencias entre las muestras?</li>
+    <li><b>Suma y rango medio</b> de cada muestra y, si hay diferencias, <b>letras</b>: las muestras con distinta letra difieren (comparación de sumas de rangos de la ISO 8587, α = 0,05).</li>
+    <li><b>Cuántas veces quedó cada muestra en cada lugar</b>, en barras.</li>
+  </ul></div>
+</div>
+<figure><img src="img/ranking_analisis.jpg"><figcaption>Ranking hedónico de cuatro galletitas con 40 consumidores (el ejemplo de la demo).</figcaption></figure>
+<p>En preferencia, el rango 1 es la que más gusta: un rango medio <b>más bajo</b> es una muestra más preferida. En intensidad, el 1 es la de menos intensidad: un rango medio <b>más alto</b>
+es más intensa. En <b>Resultados</b> se descargan los rangos (una fila por muestra) y la matriz para R (una fila por panelista y sesión), con el código de <code>friedman.test</code>.</p>
+
+<h1 id="t-formulario"><span class="num">16</span>Cuestionario</h1>
 <div class="tecnica-cab"><p>Un cuestionario como los formularios de Google, sin muestras ni códigos: encuestas en una feria o un stand, preguntas a consumidores, inscripciones,
 evaluaciones de un curso. Se responde con un link o un QR y las respuestas se ven en vivo, con gráficos.</p></div>
 <div class="ficha">

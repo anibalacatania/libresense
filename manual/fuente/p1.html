@@ -98,12 +98,13 @@ figcaption { font-size: 8.4pt; color: #6b7280; margin-top: 1.5mm; font-style: it
   <div><b>12. Concurso de vinos</b><a href="#t-concurso">Ficha OIV-UIOE, medallas y límite del 30 %</a></div>
   <div><b>13. Pruebas de diferencia</b><a href="#t-triangular">Triangular, dúo-trío, tétrada e igual-diferente</a></div>
   <div><b>14. TDS, TCATA y TI</b><a href="#t-temporal">Técnicas temporales: dominancia, CATA e intensidad en el tiempo</a></div>
-  <div><b>15. Cuestionario</b><a href="#t-formulario">Como los formularios de Google: preguntas, link y resumen</a></div>
-  <div><b>16. Cómo leer los resultados</b><a href="#c14">Significancia · Mapas · Elipses · Panelistas</a></div>
-  <div><b>17. Resultados, descargas y R</b><a href="#c15">Informe en Word o PDF · CSV para R y Excel · Shiny</a></div>
-  <div><b>18. Configuración, fichero y buenas prácticas</b><a href="#c16">Fichero de panelistas, desempeño, cerrar, borrar datos</a></div>
-  <div><b>19. Preguntas frecuentes</b><a href="#c17">Problemas habituales y cómo resolverlos</a></div>
-  <div><b>20. Glosario y bibliografía</b><a href="#c18">Términos y referencias</a></div>
+  <div><b>15. Ranking</b><a href="#t-ranking">Ordenar por preferencia o por intensidad · Friedman</a></div>
+  <div><b>16. Cuestionario</b><a href="#t-formulario">Como los formularios de Google: preguntas, link y resumen</a></div>
+  <div><b>17. Cómo leer los resultados</b><a href="#c14">Significancia · Mapas · Elipses · Panelistas</a></div>
+  <div><b>18. Resultados, descargas y R</b><a href="#c15">Informe en Word o PDF · CSV para R y Excel · Shiny</a></div>
+  <div><b>19. Configuración, fichero y buenas prácticas</b><a href="#c16">Fichero de panelistas, desempeño, cerrar, borrar datos</a></div>
+  <div><b>20. Preguntas frecuentes</b><a href="#c17">Problemas habituales y cómo resolverlos</a></div>
+  <div><b>21. Glosario y bibliografía</b><a href="#c18">Términos y referencias</a></div>
 </div>
 
 <!-- ===================================================================== 1 -->
@@ -138,7 +139,7 @@ el indicador “Todo guardado en la nube” cambia a “pendiente” y vuelve a 
 <ul>
   <li>Para los panelistas: cualquier navegador moderno (Chrome, Safari, Firefox, Edge) en celular, tablet o computadora. No se instala nada.</li>
   <li>Para administrar: una cuenta de Google autorizada como administrador (ver el capítulo 2).</li>
-  <li>Para el análisis en R: nada en la computadora. Las apps de Shiny están publicadas en shinyapps.io; si se quieren actualizar o publicar de nuevo, hace falta RStudio (capítulo 17).</li>
+  <li>Para el análisis en R: nada en la computadora. Las apps de Shiny están publicadas en shinyapps.io; si se quieren actualizar o publicar de nuevo, hace falta RStudio (capítulo 18).</li>
 </ul>
 
 <!-- ===================================================================== 2 -->
@@ -197,7 +198,7 @@ en solo lectura lo ve donde lo haya dejado el dueño.</p>
 
 <!-- ===================================================================== 3 -->
 <h1 id="c3"><span class="num">3</span>Elegir la técnica</h1>
-<p>LibreSense tiene dieciséis técnicas (quince sensoriales y el cuestionario). Se diferencian en <b>quién evalúa</b> (panel entrenado o consumidores), <b>cómo se presentan las muestras</b> (de a una o todas juntas)
+<p>LibreSense tiene diecisiete técnicas (dieciséis sensoriales y el cuestionario). Se diferencian en <b>quién evalúa</b> (panel entrenado o consumidores), <b>cómo se presentan las muestras</b> (de a una o todas juntas)
 y <b>qué información dan</b> (intensidades de atributos definidos, frecuencias de términos, o un mapa de parecidos).</p>
 <table>
   <tr><th>Técnica</th><th>Panel</th><th>Muestras</th><th>El panelista…</th><th>Resultado principal</th></tr>
@@ -216,6 +217,7 @@ y <b>qué información dan</b> (intensidades de atributos definidos, frecuencias
   <tr><td><b>TDS</b></td><td>Entrenado, 10–20</td><td>De a una, orden de Williams</td><td>Toca la sensación dominante en cada momento, con cronómetro</td><td>Curvas de dominancia, azar y significación</td></tr>
   <tr><td><b>TCATA</b></td><td>Consumidores o panel, 30+</td><td>De a una, orden de Williams</td><td>Marca y desmarca todo lo que percibe en el tiempo</td><td>Curvas de citación, comparación (Fisher)</td></tr>
   <tr><td><b>Tiempo-intensidad (TI)</b></td><td>Entrenado, 8–15</td><td>De a una, orden de Williams</td><td>Sigue con una barra la intensidad de un atributo en el tiempo</td><td>Curvas medias; Imax, Timax, duración y área con ANOVA</td></tr>
+  <tr><td><b>Ranking</b></td><td>Consumidores (preferencia) o panel (intensidad)</td><td>Todas juntas, de 3 a 6</td><td>Ordena las muestras de la que más le gusta a la que menos, o de menos a más intensidad</td><td>Suma de rangos, Friedman, comparaciones (ISO 8587)</td></tr>
   <tr><td><b>Cuestionario</b></td><td>Cualquiera, sin límite</td><td>Sin muestras</td><td>Responde preguntas (opción múltiple, casillas, escalas, texto…)</td><td>Resumen con gráficos y planilla</td></tr>
 </table>
 

@@ -13,6 +13,7 @@ import { FICHAS_OIV, NIVELES_FICHA, fichaDe, MEDALLAS_OIV, PREGUNTAS_PERFIL, PER
 import { resultadosConcurso } from './concurso.js';
 import { intervalos, ventana, curvas, suavizar, nivelesTDS, resumen, comparar } from './temporal.js';
 import { modoAgregar, cicloBalance, filasNuevosPanelistas } from './agregar.js';
+import { analizarRanking, bloquesRanking } from './ranking.js';
 import { ESCALA_TI, parametros, PARAMETROS_TI, curvaMedia, anovaLSD, registrosTI, valorEn } from './ti.js';
 import { TECNICAS, nombreTecnica, palabraLista, etiquetasRata, parsearDescriptores, bloquesDe, rangosDesdePosiciones, HOJAS, claveX, claveY } from './tecnicas.js';
 import { analizar, afm } from './analisis.js';
@@ -511,6 +512,14 @@ function PanelApp() {
   // evaluación
   if (estudio.tecnica === 'napping') {
     return <SesionNapping eid={eid} estudio={estudio} valuador={valuador} rein={(progreso && progreso._reinicio) || 0} quien={quien} sesion={sesion} muestras={filas}
+      pendientes={pendientes} cerrado={cerrado} setCerrado={setCerrado} salir={() => setVista('sesiones')}
+      alTerminar={ordenes => {
+        setHechasLocal(prev => ({ ...prev, [sesion.Sesion]: [...new Set([...(prev[sesion.Sesion] || []), ...ordenes])] }));
+        setVista('finSesion'); window.scrollTo(0, 0);
+      }} />;
+  }
+  if (estudio.tecnica === 'ranking') {
+    return <SesionRanking eid={eid} estudio={estudio} valuador={valuador} rein={(progreso && progreso._reinicio) || 0} quien={quien} sesion={sesion} muestras={filas}
       pendientes={pendientes} cerrado={cerrado} setCerrado={setCerrado} salir={() => setVista('sesiones')}
       alTerminar={ordenes => {
         setHechasLocal(prev => ({ ...prev, [sesion.Sesion]: [...new Set([...(prev[sesion.Sesion] || []), ...ordenes])] }));
@@ -1572,6 +1581,85 @@ function SesionNapping({ eid, estudio, valuador, rein = 0, quien = tx('Panelista
   );
 }
 
+// ---- Ranking (ISO 8587): todas las muestras juntas; el panelista las ordena por preferencia o por intensidad de un atributo
+function consignaRanking(cfg) {
+  return cfg && cfg.tipo === 'intensidad'
+    ? { titulo: tx('Ordená las muestras según su {0}', cfg.atributo || tx('intensidad')), arriba: tx('Menos {0}', cfg.atributo || ''), abajo: tx('Más {0}', cfg.atributo || ''),
+        texto: tx('Probá todas las muestras y ordenalas de la que tiene') }
+    : { titulo: tx('Ordená las muestras según cuánto te gustan'), arriba: tx('La que más me gusta'), abajo: tx('La que menos me gusta'), texto: null };
+}
+function SesionRanking({ eid, estudio, valuador, rein = 0, quien = tx('Panelista {0}', valuador), sesion, muestras, pendientes, cerrado, setCerrado, alTerminar, salir }) {
+  const cfg = estudio.ranking || { tipo: 'preferencia' };
+  const C = consignaRanking(cfg);
+  const clave = `pf_rank_${eid}_${estudio.reinicio || 0}.${rein}_${valuador}_${sesion.Sesion}`;
+  const [orden, setOrden] = useState(() => (LS.get(clave, null) || []).filter(o => muestras.some(m => m.Orden === o)));
+  const [aviso, setAviso] = useState('');
+  useEffect(() => { LS.set(clave, orden); }, [orden]);
+  const porOrden = useMemo(() => Object.fromEntries(muestras.map(m => [m.Orden, m])), [muestras]);
+  const sueltas = muestras.filter(m => !orden.includes(m.Orden));
+  const mover = (i, d) => setOrden(o => { const n = [...o]; const j = i + d; if (j < 0 || j >= n.length) return o; [n[i], n[j]] = [n[j], n[i]]; return n; });
+  const enviar = () => {
+    if (sueltas.length) return setAviso(tx('Falta ubicar: {0}', sueltas.map(m => m.CodigoProducto).join(', ')));
+    const payload = orden.map((o, i) => ({ Orden: o, CodigoProducto: porOrden[o].CodigoProducto, valores: { Rango: i + 1 }, def: null }));
+    datos.guardarFlash(eid, { Sesion: sesion.Sesion, Valuador: valuador, atributos: [], muestras: payload, def: null })
+      .catch(e => { if (e && e.code === 'permission-denied') setCerrado(true); });
+    try { localStorage.removeItem(clave); } catch {}
+    alTerminar(muestras.map(m => m.Orden));
+  };
+  const caja = 'bg-white/10 backdrop-blur-lg rounded-2xl p-5 mb-5 border border-white/20';
+  const ficha = 'bg-gradient-to-br from-yellow-300 to-orange-500 text-gray-900 font-black rounded-xl shadow';
+  const flecha = 'w-10 h-10 rounded-lg bg-white/15 hover:bg-white/25 text-white text-lg disabled:opacity-25';
+  return (
+    <div className="min-h-screen py-6 px-4"><div className="max-w-2xl mx-auto">
+      <div className={caja}>
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <h2 className="text-xl font-bold text-white">{quien} · {tx('Sesión')} {sesion.Sesion.replace(/^S/, '')}</h2>
+            <p className="text-purple-200">{tx('Ranking ·')} {muestras.length} {tx('muestras')}</p>
+            <div className="mt-1"><EstadoNube pendientes={pendientes} oscuro /></div>
+          </div>
+          <button onClick={salir} className="text-sm text-purple-200 hover:text-white underline">{tx('Pausa / salir (queda guardado)')}</button>
+        </div>
+        {cerrado && <p className="text-sm bg-red-50 text-red-700 p-3 rounded-lg mb-3">{tx('Este estudio fue cerrado por el administrador: las respuestas nuevas no se pueden guardar.')}</p>}
+        <p className="text-purple-100 text-sm mb-1">{tx('Probá primero las muestras')} <b>{tx('en este orden')}</b>{tx('; después podés volver a probar las que quieras:')}</p>
+        <div className="flex flex-wrap items-center gap-1">
+          {muestras.map((m, i) => <React.Fragment key={m.Orden}>{i > 0 && <span className="text-purple-300">→</span>}<span className={ficha + ' text-sm px-2 py-1'}>{m.CodigoProducto}</span></React.Fragment>)}
+        </div>
+      </div>
+      <div className={caja} data-ranking>
+        <h3 className="text-2xl font-bold text-white mb-1">{C.titulo}</h3>
+        <p className="text-purple-100 text-sm mb-4">
+          {C.texto ? <>{C.texto} <b>{tx('menos')}</b> {tx('a la que tiene')} <b>{tx('más')}</b> {cfg.atributo}. </> : <>{tx('Ordenalas de la que')} <b>{tx('más te gusta')}</b> {tx('a la que')} <b>{tx('menos te gusta')}</b>. </>}
+          {tx('Tocá las muestras en ese orden; después podés moverlas con las flechas. No puede haber empates.')}</p>
+        {sueltas.length > 0 && (
+          <div className="rounded-2xl border-2 border-dashed border-white/30 p-3 mb-4" data-sin-ordenar>
+            <p className="text-xs text-purple-200 mb-2">{orden.length ? tx('Tocá la que sigue:') : tx('Tocá primero la que va en el 1.er lugar:')}</p>
+            <div className="flex flex-wrap gap-2">{sueltas.map(m => (
+              <button key={m.Orden} onClick={() => { setAviso(''); setOrden(o => [...o, m.Orden]); }} data-rk-muestra={m.CodigoProducto}
+                className={ficha + ' w-16 h-16 text-lg hover:scale-105 transition-transform'}>{m.CodigoProducto}</button>))}</div>
+          </div>)}
+        {orden.length > 0 && <>
+          <p className="text-xs font-semibold text-emerald-200 mb-1">▲ {C.arriba}</p>
+          <ol className="space-y-2" data-orden-ranking>{orden.map((o, i) => (
+            <li key={o} className="flex items-center gap-3 rounded-xl bg-slate-800/70 border border-slate-600/60 p-2" data-rango={i + 1}>
+              <span className="w-10 text-center text-white font-black text-xl">{tx('{0}.º', i + 1)}</span>
+              <span className={ficha + ' px-3 py-2 text-lg'}>{porOrden[o].CodigoProducto}</span>
+              <span className="ml-auto flex gap-1">
+                <button onClick={() => mover(i, -1)} disabled={i === 0} className={flecha} aria-label={tx('Subir')}>↑</button>
+                <button onClick={() => mover(i, 1)} disabled={i === orden.length - 1} className={flecha} aria-label={tx('Bajar')}>↓</button>
+                <button onClick={() => setOrden(x => x.filter(y => y !== o))} className={flecha} aria-label={tx('Sacar')} data-sacar>✕</button>
+              </span>
+            </li>))}</ol>
+          <p className="text-xs font-semibold text-rose-200 mt-1">▼ {C.abajo}</p>
+        </>}
+      </div>
+      {aviso && <p className="mb-3 bg-red-500/90 text-white font-semibold p-3 rounded-xl text-center">{aviso}</p>}
+      <button onClick={enviar} disabled={!orden.length} data-enviar-ranking
+        className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold py-4 rounded-xl shadow-2xl text-lg disabled:opacity-40">{tx('Enviar sesión ✓')}</button>
+    </div></div>
+  );
+}
+
 // =====================================================================
 // Imágenes como estímulos (por ahora en Sorting): se achican en el navegador a JPEG de hasta 1000 px y ~350 kB
 // y se guardan en Firestore (estudios/{id}/publico/img_{x}); no hace falta Firebase Storage (plan Spark).
@@ -2366,6 +2454,7 @@ function formDesde(est, priv) {
     gusto: est.cata ? est.cata.gusto !== false : true, conIdeal: !!(est.cata && est.cata.ideal), fijo: !!est.ordenFijo, prefijo: prefijo || tx('Muestra'),
     durTemp: (est.temporal && est.temporal.duracion) || 60, finTemp: (est.temporal && est.temporal.fin) || (est.tecnica === 'tcata' ? 'fijo' : 'libre'),
     conImagenes: !!(est.sorting && est.sorting.imagenes), imagenes: P.imagenes || null,
+    rkTipo: (est.ranking && est.ranking.tipo) || 'preferencia', rkAtributo: (est.ranking && est.ranking.atributo) || '',
   };
 }
 
@@ -2465,6 +2554,8 @@ const catalogoTecnicas = () => [
     panel: tx('Entrenado o semientrenado, 10 a 20 (también consumidores)'), muestras: tx('De a una, orden de Williams; hasta 10 atributos'), sale: tx('Curvas de dominancia con niveles de azar y significación, comparación entre productos') },
   { k: 'tcata', t: tx('TCATA (CATA temporal)'), d: tx('Mientras prueba la muestra, el panelista marca todo lo que percibe y lo desmarca cuando deja de percibirlo, con un cronómetro.'),
     panel: tx('Consumidores o panel, 30 o más'), muestras: tx('De a una, orden de Williams'), sale: tx('Curvas de citación, comparación entre productos (Fisher), tabla resumen') },
+  { k: 'ranking', t: tx('Ranking (ordenamiento)'), d: tx('Cada panelista ordena todas las muestras: por preferencia (de la que más le gusta a la que menos) o por la intensidad de un atributo. Test de Friedman (ISO 8587).'),
+    panel: tx('Consumidores (preferencia) o panel (intensidad)'), muestras: tx('Todas juntas, de 3 a 6'), sale: tx('Suma y media de rangos, Friedman, qué muestras difieren, distribución de posiciones') },
   { k: 'ti', t: tx('Tiempo-intensidad (TI)'), d: tx('Mientras prueba la muestra, el panelista mueve una barra según la intensidad de un atributo (por ejemplo, el amargor), con un cronómetro. Muestra cómo sube, llega al máximo y se apaga.'),
     panel: tx('Entrenado, 8 a 15'), muestras: tx('De a una, orden de Williams; 1 a 3 atributos'), sale: tx('Curvas medias, intensidad máxima, tiempo al máximo, duración y área con ANOVA') },
   { k: 'formulario', t: tx('Cuestionario (como Google Forms)'), d: tx('Preguntas de opción múltiple, casillas, escalas, cuadrículas, texto, número o fecha, en una o varias páginas. Se responde con un link o un QR.'),
@@ -2487,6 +2578,7 @@ const TRAZOS_TECNICA = {
   jar: <><path d="M3 12h18" opacity=".4"/><path d="M12 7v10" strokeWidth="2.4"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M4 9.5l-1.5 2.5L4 14.5M20 9.5l1.5 2.5-1.5 2.5"/><path d="M7 4.5c1.5-1.2 3.2-1.8 5-1.8s3.5.6 5 1.8" opacity=".6"/></>,
   tds: <><path d="M3 20.5h18M3 20.5V3.5" opacity=".45"/><path d="M5 17c2-1 3-9 5.5-9S13 15 15 15s3-6 5-6.5" strokeWidth="2"/><circle cx="10.5" cy="8" r="1.6" fill="currentColor"/><path d="M10.5 3v2" /></>,
   tcata: <><path d="M3 20.5h18M3 20.5V3.5" opacity=".45"/><rect x="6" y="5.5" width="8" height="3" rx="1" fill="currentColor" fillOpacity=".3"/><rect x="9" y="10.5" width="10" height="3" rx="1" fill="currentColor" fillOpacity=".3"/><rect x="5.5" y="15.5" width="6" height="3" rx="1" fill="currentColor" fillOpacity=".3"/></>,
+  ranking: <><rect x="3.5" y="4" width="4" height="4" rx="1" fill="currentColor" fillOpacity=".25"/><rect x="3.5" y="10" width="4" height="4" rx="1"/><rect x="3.5" y="16" width="4" height="4" rx="1"/><path d="M10 6h10.5M10 12h7.5M10 18h4.5" strokeWidth="2"/></>,
   ti: <><path d="M3 20.5h18M3 20.5V3.5" opacity=".45"/><path d="M4.5 19c2.5 0 3-12.5 6-12.5S14 15 21 18" strokeWidth="2" fill="currentColor" fillOpacity=".2"/><path d="M10.5 6.5V3" strokeDasharray="1.5 1.5" opacity=".6"/></>,
   formulario: <><rect x="4.5" y="3.5" width="15" height="18" rx="2"/><path d="M9 3.5V2.5h6v1"/><circle cx="8.5" cy="9" r="1.2"/><path d="M11.5 9h5"/><rect x="7.3" y="12.8" width="2.4" height="2.4" rx=".4"/><path d="M11.5 14h5M8 18.5h8.5"/></>,
 };
@@ -2834,6 +2926,8 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   const [pideCodigo, setPideCodigo] = useState(false);          // por defecto no se pide código
   // Sorting con imágenes: [{ id, nombre, data, nueva }]; al editar o duplicar se cargan las del estudio de origen
   const [conImagenes, setConImagenes] = useState(F.conImagenes ?? false);
+  const [rkTipo, setRkTipo] = useState(F.rkTipo ?? 'preferencia');
+  const [rkAtributo, setRkAtributo] = useState(F.rkAtributo ?? '');
   const [imgs, setImgs] = useState([]);
   const origenImgs = editar ? editar.eid : base ? base.origen : null;
   const [cargandoImgs, setCargandoImgs] = useState(!!(origenImgs && F.imagenes));
@@ -2862,17 +2956,17 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   useEffect(() => { setPrev(null); }, [claveImgs, usaImagenes]);
   const desc = useMemo(() => parsearDescriptores(atrTxt), [atrTxt]);
   const atributos = desc.claves;
-  const esRata = tecnica === 'rata', esFlash = tecnica === 'flash', esNap = tecnica === 'napping', esCata = tecnica === 'cata', esSort = tecnica === 'sorting';
+  const esRata = tecnica === 'rata', esFlash = tecnica === 'flash', esNap = tecnica === 'napping', esCata = tecnica === 'cata', esSort = tecnica === 'sorting', esRank = tecnica === 'ranking';
   const esTemp = esTemporal(tecnica), finT = finTemp || (tecnica === 'tcata' ? 'fijo' : 'libre');
-  const juntas = esFlash || esNap || esSort;   // todas las muestras en la misma sesión, sin lista fija de atributos
+  const juntas = esFlash || esNap || esSort || esRank;   // todas las muestras en la misma sesión, sin lista fija de atributos
   const focos = [...new Set(lineas(focosTxt).map(f => f.replace(/[_|]/g, ' ').slice(0, 30)))].slice(0, 6);
   const tareas = esNap ? (parcial ? focos : ['Global']) : [];
   // ideas para Perfil Flash: una por línea; se aceptan títulos "# Modalidad" (como la lista común del cap. 7)
   const sugerencias = sugTxt.split(/\r?\n/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 300);
   const nIdeas = sugerencias.filter(x => !x.startsWith('#')).length;
-  const duplicados = [...new Set(lineas(dupTxt))];
+  const duplicados = esRank ? [] : [...new Set(lineas(dupTxt))];
   const dupMalos = duplicados.filter(d => !vinos.includes(d));
-  const porSesionEf = esFlash ? Math.max(1, vinos.length) : esNap || esSort ? Math.max(1, vinos.length + duplicados.length) : Number(porSesion);
+  const porSesionEf = esFlash ? Math.max(1, vinos.length) : esNap || esSort || esRank ? Math.max(1, vinos.length + duplicados.length) : Number(porSesion);
   const dup = vinos.filter((v, i) => vinos.indexOf(v) !== i);
   const conFijo = fijo && (!juntas || esNap);   // orden fijo: "Muestra 1, Muestra 2…" (QDA, RATA, CATA) o letras A, B, C… (Napping)
   const nSesionesPrev = !juntas && vinos.length && Number(porSesion) > 0 ? tamaniosSesiones(vinos.length * Number(reps || 1), Number(porSesion), parejo).length : 0;
@@ -2891,6 +2985,9 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
     if (usaImagenes && cargandoImgs) return setMsg({ t: 'error', m: tx('Esperá a que terminen de cargar las imágenes.') });
     if (usaImagenes && imgs.some(i => !i.nombre.trim())) return setMsg({ t: 'error', m: tx('Hay imágenes sin nombre: el nombre es el del producto en los resultados.') });
     if (usaImagenes && new Set(vinos).size !== vinos.length) return setMsg({ t: 'error', m: tx('Hay imágenes con el mismo nombre: {0}', [...new Set(vinos.filter((v, i) => vinos.indexOf(v) !== i))].join(', ')) });
+    if (esRank && vinos.length < 3) return setMsg({ t: 'error', m: tx('El ranking necesita al menos 3 muestras.') });
+    if (esRank && vinos.length > 12) return setMsg({ t: 'error', m: tx('En un ranking el máximo es de 12 muestras (lo habitual: de 3 a 6): con más, ordenar se vuelve poco confiable.') });
+    if (esRank && rkTipo === 'intensidad' && !rkAtributo.trim()) return setMsg({ t: 'error', m: tx('Escribí el atributo por el que se ordenan las muestras (por ejemplo, dulzor).') });
     if (esSort && vinos.length + duplicados.length < 4) return setMsg({ t: 'error', m: tx('El Sorting necesita al menos 4 muestras (lo habitual: de 6 a 20).') });
     if ((esNap || esSort) && dupMalos.length) return setMsg({ t: 'error', m: tx('Estos duplicados no están en la lista de productos: ') + dupMalos.join(', ') });
     if (esNap && parcial && !focos.length) return setMsg({ t: 'error', m: tx('Escribí al menos un foco para el Napping parcial (ej. Aroma).') });
@@ -2914,8 +3011,8 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
       : esNap && conFijo
       // Napping didáctico: mismo orden para todos y letras A, B, C… (como el Perfil Flash)
       ? generarDisenoNapFijo({ vinos, duplicados, reps: Number(reps), nPanelistas: Number(nPan) })
-      : esNap || esSort
-      // Napping y Sorting: todas las muestras en la sesión, orden de cata balanceado (Williams), códigos de 3 cifras; duplicados como muestras aparte
+      : esNap || esSort || esRank
+      // Napping, Sorting y Ranking: todas las muestras en la sesión, orden de cata balanceado (Williams), códigos de 3 cifras; duplicados como muestras aparte
       ? generarDiseno({ vinos: [...vinos, ...duplicados.map(d => `${d} (dup)`)], porSesion: porSesionEf, reps: Number(reps), nPanelistas: Number(nPan), parejo: false, semilla: Number(semilla) })
       : conFijo
       ? generarDisenoFijo({ vinos, porSesion: porSesionEf, reps: Number(reps), nPanelistas: Number(nPan), parejo, prefijo: pref })
@@ -2936,6 +3033,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
         sugerencias: esFlash || ((esNap || esSort) && palabras !== 'no') ? sugerencias : [],
         napping: esNap ? { hoja, tareas, palabras } : null,
         sorting: esSort ? { palabras, ...(usaImagenes ? { imagenes: true } : {}) } : null,
+        ranking: esRank ? { tipo: rkTipo, ...(rkTipo === 'intensidad' ? { atributo: rkAtributo.trim().slice(0, 40) } : {}) } : null,
         ordenFijo: conFijo,
         codigoAcceso: pideCodigo ? normalizarCodigo(codigoNuevo) : '',
         cata: esCata ? { gusto, ideal: conIdeal } : null,
@@ -3116,7 +3214,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
               </Campo>
             </div>
           )}
-          {juntas && (
+          {juntas && !esRank && (
             <Campo label={tx('Duplicados (opcional) · {0}', duplicados.length)}
               ayuda={tx('Productos que se sirven dos veces en la misma sesión, con otra letra, para mirar la repetibilidad en el mapa. Pocos, y el panelista no debe saberlo. Uno por línea, con el mismo nombre que en la lista de productos.')}>
               <textarea className={inp + ' h-16 text-sm'} value={dupTxt} onChange={e => setDupTxt(e.target.value)} />
@@ -3192,6 +3290,21 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
                   {tx('Con consumidores, una lista puede sesgar las respuestas.')}</>}>
                 <textarea className={inp + ' h-24 text-sm font-mono'} value={sugTxt} onChange={e => setSugTxt(e.target.value)} placeholder={tx('# Aroma\nFrutado\nAmaderado\n# Boca\nÁcido\nSuave')} />
               </Campo>)
+            : esRank
+            ? <div className="space-y-3" data-opciones-ranking>
+                <div className="text-sm bg-amber-50 text-amber-900 rounded-lg p-3 space-y-1">
+                  <p>{tx('Cada panelista recibe')} <b>{tx('todas las muestras juntas')}</b> {tx('(códigos de 3 cifras; orden de cata sugerido, balanceado con Williams) y las')} <b>{tx('ordena')}</b>{tx(', sin empates. Se analiza con el test de Friedman y la comparación de sumas de rangos de la ISO 8587.')}</p>
+                  <p>{tx('Lo habitual: de 3 a 6 muestras. Para preferencia, consumidores (60 o más); para intensidad, panel entrenado o semientrenado.')}</p>
+                </div>
+                <Campo label={tx('Qué ordenan')}>
+                  <select className={inp} value={rkTipo} onChange={e => setRkTipo(e.target.value)} data-rk-tipo>
+                    <option value="preferencia">{tx('Preferencia: de la que más gusta a la que menos (ranking hedónico)')}</option>
+                    <option value="intensidad">{tx('Intensidad de un atributo: de menos a más')}</option>
+                  </select>
+                </Campo>
+                {rkTipo === 'intensidad' && <Campo label={tx('Atributo')} ayuda={tx('Por ejemplo: dulzor, amargor, acidez. El panelista lee “Ordená las muestras según su dulzor”.')}>
+                  <input className={inp} value={rkAtributo} maxLength={40} onChange={e => setRkAtributo(e.target.value)} placeholder={tx('dulzor')} data-rk-atributo /></Campo>}
+              </div>
             : esFlash
             ? <Campo label={tx('Lista de ayuda (opcional) · {0} términos', nIdeas)}
                 ayuda={<>{tx('Los descriptores los crea cada panelista. Si querés, cargá una lista de ayuda (de la bibliografía, una rueda de aromas o una sesión previa):')}
@@ -3265,7 +3378,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
             : <div>
                 <h2 className="text-lg font-bold text-gray-800 mb-1">{tx('Vista previa:')} {prev.sesiones.length} {tx('sesiones')}</h2>
                 <p className="text-sm text-gray-600 mb-3">
-                  <b>{nombreTecnica(tecnica)}</b> · {esSort ? (palabras === 'no' ? tx('sin palabras') : palabras === 'obligatorio' ? tx('palabras obligatorias por grupo') : tx('palabras opcionales por grupo')) : esNap ? `${txSiHay(HOJAS[hoja].nombre)} · ${parcial ? tx('parcial: ') + focos.join(', ') : tx('global')} · ${palabras === 'no' ? tx('sin palabras') : palabras === 'obligatorio' ? tx('palabras obligatorias') : tx('palabras opcionales')}` : esFlash ? tx('descriptores propios de cada panelista') : `${atributos.length} ${palabraLista(tecnica)}${esCata ? (gusto ? tx(' · con agrado') : tx(' · sin agrado')) + (conIdeal ? tx(' · con ideal') : '') : ''}`}{!juntas && desc.hayGrupos ? tx(' en {0} grupos', desc.estructura.filter(i => i.t === 'g1').length || desc.estructura.filter(i => i.t === 'g2').length) : ''} ·{' '}
+                  <b>{nombreTecnica(tecnica)}</b> · {esRank ? (rkTipo === 'intensidad' ? tx('ordenar por {0}', rkAtributo || '…') : tx('ordenar por preferencia')) : esSort ? (palabras === 'no' ? tx('sin palabras') : palabras === 'obligatorio' ? tx('palabras obligatorias por grupo') : tx('palabras opcionales por grupo')) : esNap ? `${txSiHay(HOJAS[hoja].nombre)} · ${parcial ? tx('parcial: ') + focos.join(', ') : tx('global')} · ${palabras === 'no' ? tx('sin palabras') : palabras === 'obligatorio' ? tx('palabras obligatorias') : tx('palabras opcionales')}` : esFlash ? tx('descriptores propios de cada panelista') : `${atributos.length} ${palabraLista(tecnica)}${esCata ? (gusto ? tx(' · con agrado') : tx(' · sin agrado')) + (conIdeal ? tx(' · con ideal') : '') : ''}`}{!juntas && desc.hayGrupos ? tx(' en {0} grupos', desc.estructura.filter(i => i.t === 'g1').length || desc.estructura.filter(i => i.t === 'g2').length) : ''} ·{' '}
                   {tx('{0} muestras ({1}{2} productos × {3} rep.) · {4} panelistas · {5} evaluaciones en total', prev.totalMuestras, vinos.length, juntas && duplicados.length ? (duplicados.length > 1 ? tx(' + {0} duplicados', duplicados.length) : tx(' + 1 duplicado')) : '', reps, nPan, prev.diseno.length)}
                 </p>
                 {!esFlash && !balanceado && (
@@ -3344,10 +3457,10 @@ function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }
       {esForm && tab === 'preguntas' && <FormFormulario key={eid} editar={{ eid, est }} embebido creado={() => recargar()} cancelar={() => {}} />}
       {tab === 'progreso' && <Progreso eid={eid} est={est} priv={priv} editable={!soloLectura} recargar={recargar} />}
       {tab === 'servicio' && (esDiferencia(est.tecnica) ? <ServicioDiferencia est={est} priv={priv} /> : est.tecnica === 'triangular' ? <ServicioTriangular est={est} priv={priv} /> : est.tecnica === 'concurso' ? <ServicioConcurso est={est} priv={priv} /> : <Servicio est={est} priv={priv} />)}
-      {tab === 'analisis' && (est.tecnica === 'jar' ? <AnalisisJar eid={eid} est={est} priv={priv} /> : esDiferencia(est.tecnica) ? <AnalisisDiferencia eid={eid} est={est} priv={priv} /> : est.tecnica === 'ti' ? <AnalisisTI eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <AnalisisTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <AnalisisTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'concurso' ? <AnalisisConcurso eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <AnalisisConDesempeno eid={eid} est={est} priv={priv} rol={rol} />)}
+      {tab === 'analisis' && (est.tecnica === 'ranking' ? <AnalisisRanking eid={eid} est={est} priv={priv} /> : est.tecnica === 'jar' ? <AnalisisJar eid={eid} est={est} priv={priv} /> : esDiferencia(est.tecnica) ? <AnalisisDiferencia eid={eid} est={est} priv={priv} /> : est.tecnica === 'ti' ? <AnalisisTI eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <AnalisisTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <AnalisisTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'concurso' ? <AnalisisConcurso eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <AnalisisConDesempeno eid={eid} est={est} priv={priv} rol={rol} />)}
       {tab === 'resultados' && rol === 'super' && <BarraGithub est={est} recargar={recargar} />}
       {tab === 'resultados' && est.cuestionario && <PerfilConsumidores eid={eid} est={est} />}
-      {tab === 'resultados' && (esDiferencia(est.tecnica) ? <ResultadosDiferencia eid={eid} est={est} priv={priv} /> : est.tecnica === 'ti' ? <ResultadosTI eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <ResultadosTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <ResultadosTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
+      {tab === 'resultados' && (est.tecnica === 'ranking' ? <ResultadosRanking eid={eid} est={est} priv={priv} /> : esDiferencia(est.tecnica) ? <ResultadosDiferencia eid={eid} est={est} priv={priv} /> : est.tecnica === 'ti' ? <ResultadosTI eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <ResultadosTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <ResultadosTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
       {tab === 'config' && !soloLectura && <Configuracion eid={eid} est={est} rol={rol} recargar={recargar} borrado={() => volver(est.carpeta, true)} editar={editar} />}
     </div>
   );
@@ -4424,7 +4537,7 @@ async function armarRespaldo(e) {
   const perf = e.cuestionario ? await datos.perfilesEstudio(e.id).catch(() => []) : [];
   let filas, cols;
   if (e.tecnica === 'formulario') ({ filas, cols } = filasFormulario(e, resp));
-  else if (e.tecnica === 'ti') { filas = filasTI(e, priv, resp, nombres); cols = COLS_TI(e); } else if (esTemporal(e.tecnica)) { filas = filasTemporal(e, priv, resp, nombres); cols = COLS_TEMPORAL(e); } else if (esDiferencia(e.tecnica)) { filas = filasDiferencia(e, priv, resp, nombres); cols = COLS_DIF; }
+  else if (e.tecnica === 'ranking') { filas = filasRanking(e, priv, resp, nombres); cols = COLS_RANKING(e); } else if (e.tecnica === 'ti') { filas = filasTI(e, priv, resp, nombres); cols = COLS_TI(e); } else if (esTemporal(e.tecnica)) { filas = filasTemporal(e, priv, resp, nombres); cols = COLS_TEMPORAL(e); } else if (esDiferencia(e.tecnica)) { filas = filasDiferencia(e, priv, resp, nombres); cols = COLS_DIF; }
   else if (e.tecnica === 'triangular') { filas = filasTriangular(e, priv, resp, nombres); cols = COLS_TRIANGULAR; }
   else if (['descriptiva', 'rata', 'cata', 'concurso'].includes(e.tecnica)) { filas = filasResultados(e, priv, resp, nombres); cols = columnasResultados(e); }
   else {
@@ -4610,7 +4723,7 @@ function DescargarTodo({ lista }) {
         // para Flash, Napping y Sorting, una fila por respuesta con una columna por dato
         let filas, cols;
         if (e.tecnica === 'formulario') ({ filas, cols } = filasFormulario(e, resp));
-        else if (e.tecnica === 'ti') { filas = filasTI(e, priv, resp, nombres); cols = COLS_TI(e); } else if (esTemporal(e.tecnica)) { filas = filasTemporal(e, priv, resp, nombres); cols = COLS_TEMPORAL(e); } else if (esDiferencia(e.tecnica)) { filas = filasDiferencia(e, priv, resp, nombres); cols = COLS_DIF; }
+        else if (e.tecnica === 'ranking') { filas = filasRanking(e, priv, resp, nombres); cols = COLS_RANKING(e); } else if (e.tecnica === 'ti') { filas = filasTI(e, priv, resp, nombres); cols = COLS_TI(e); } else if (esTemporal(e.tecnica)) { filas = filasTemporal(e, priv, resp, nombres); cols = COLS_TEMPORAL(e); } else if (esDiferencia(e.tecnica)) { filas = filasDiferencia(e, priv, resp, nombres); cols = COLS_DIF; }
         else if (e.tecnica === 'triangular') { filas = filasTriangular(e, priv, resp, nombres); cols = COLS_TRIANGULAR; }
         else if (['descriptiva', 'rata', 'cata', 'concurso'].includes(e.tecnica)) { filas = filasResultados(e, priv, resp, nombres); cols = columnasResultados(e); }
         else {
@@ -6444,6 +6557,115 @@ function ResultadosTemporal({ eid, est, priv }) {
 }
 
 // =====================================================================
+// Ranking: análisis en vivo, resultados e informe
+// =====================================================================
+const pIgual = v => { const t = fP(v); return /^[<>≤≥]/.test(t) ? 'p ' + t : 'p = ' + t; };
+const COLORES_INTENSIDAD = ['#dbeafe', '#bfdbfe', '#93c5fd', '#60a5fa', '#3b82f6', '#2563eb', '#1d4ed8', '#1e40af', '#1e3a8a', '#172554', '#0f172a', '#020617'];
+const coloresRanking = (est, k) => (est.ranking && est.ranking.tipo === 'intensidad' ? Array.from({ length: k }, (_, i) => COLORES_INTENSIDAD[Math.round(i * (COLORES_INTENSIDAD.length - 1) / Math.max(1, k - 1))]) : COLORES_RANGO);
+const COLORES_RANGO = ['#15803d', '#65a30d', '#ca8a04', '#ea580c', '#dc2626', '#9f1239', '#7c3aed', '#4338ca', '#0369a1', '#0f766e', '#475569', '#1f2937'];
+const productosRanking = priv => { const P = priv.parametros || {}; return P.vinos && P.vinos.length ? P.vinos : [...new Set(priv.filas.map(f => f.NombreProducto))]; };
+const lecturaRanking = est => (est.ranking && est.ranking.tipo === 'intensidad'
+  ? tx('1 = menos {0}. Un rango medio más alto indica más {0}.', est.ranking.atributo || tx('intensidad'))
+  : tx('1 = la que más gusta. Un rango medio más bajo indica una muestra más preferida.'));
+
+function AnalisisRanking({ eid, est, priv }) {
+  const [resp, setResp] = useState(null);
+  const [msg, setMsg] = useState(null);
+  const [sesion, setSesion] = useState('');
+  useEffect(() => datos.observarRespuestas(eid, setResp, e => setMsg({ t: 'error', m: textoError(e) })), [eid]);
+  if (!resp) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando respuestas…')}</p></div>;
+  const prods = productosRanking(priv);
+  const bloques = bloquesRanking(priv, resp).filter(b => !sesion || b.Sesion === sesion);
+  const A = analizarRanking(bloques, prods);
+  const orden = [...prods].sort((a, b) => (A.suma[a] - A.suma[b]) || ordenNatural(a, b));
+  const sig = A.p != null && A.p <= 0.05;
+  const k = prods.length, COL = coloresRanking(est, k);
+  return (
+    <div className="space-y-6" data-analisis-ranking>
+      <Mensaje msg={msg}/>
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <span className="text-gray-700"><b>{A.b}</b> {A.b === 1 ? tx('ranking completo') : tx('rankings completos')} · <b>{k}</b> {tx('muestras')}</span>
+        <span className="text-xs text-emerald-600">● {tx('en vivo')}</span>
+        {est.sesiones.length > 1 && <select value={sesion} onChange={e => setSesion(e.target.value)} className="border-2 border-gray-200 rounded-lg px-2 py-1">
+          <option value="">{tx('Todas las sesiones')}</option>{est.sesiones.map(s => <option key={s.Sesion} value={s.Sesion}>{tx('Sesión')} {s.Sesion}</option>)}</select>}
+      </div>
+      {A.b < 2 ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">{tx('Hacen falta al menos 2 rankings completos.')}</p> : <>
+        <div className={`rounded-2xl p-4 ${sig ? 'bg-emerald-50 border border-emerald-200' : 'bg-gray-50 border'}`} data-friedman>
+          <p className="text-lg font-bold text-gray-800">{sig ? tx('Hay diferencias entre las muestras') : tx('No se encontraron diferencias entre las muestras')}</p>
+          <p className="text-sm text-gray-700">{tx('Test de Friedman: χ² = {0}, {1} gl, {2}', fx(A.chi2), A.gl, pIgual(A.p))}{sig ? tx('. Las muestras con distinta letra difieren (diferencia mínima entre sumas de rangos: {0}).', fx(A.dms)) : '.'}</p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="text-sm border w-full" data-tabla-ranking>
+            <thead className="bg-gray-100"><tr>
+              <th className="p-2 text-left">{tx('Muestra')}</th><th className="p-2 text-center">{tx('Suma de rangos')}</th><th className="p-2 text-center">{tx('Rango medio')}</th>{sig && <th className="p-2 text-center">{tx('Grupo')}</th>}
+              <th className="p-2 text-left min-w-[260px]">{tx('Cuántas veces quedó en cada lugar')}</th></tr></thead>
+            <tbody>{orden.map(p => (
+              <tr key={p} className="border-t">
+                <td className="p-2 font-semibold">{p}</td>
+                <td className="p-2 text-center tabular-nums">{A.suma[p]}</td>
+                <td className="p-2 text-center tabular-nums">{fmt(A.media[p], 2)}</td>
+                {sig && <td className="p-2 text-center font-bold text-purple-700">{A.letras[p]}</td>}
+                <td className="p-2"><div className="flex h-6 rounded overflow-hidden">{A.dist[p].map((c, i) => c > 0 && (
+                  <div key={i} title={tx('{0}.º lugar: {1} veces', i + 1, c)} className="flex items-center justify-center text-[11px] font-semibold" style={{ width: `${c / A.b * 100}%`, background: COL[i % COL.length], color: est.ranking && est.ranking.tipo === 'intensidad' && i < k / 2 ? '#1e3a8a' : '#fff' }}>{c / A.b >= 0.08 ? c : ''}</div>))}</div></td>
+              </tr>))}</tbody>
+          </table>
+          <div className="flex flex-wrap gap-3 text-xs text-gray-600 mt-2">{Array.from({ length: k }, (_, i) => <span key={i}><span className="inline-block w-3 h-3 rounded-sm align-middle mr-1" style={{ background: COL[i % COL.length] }} />{tx('{0}.º', i + 1)}</span>)}</div>
+          <p className="text-xs text-gray-500 mt-2">{lecturaRanking(est)} {tx('Friedman sobre los rankings completos (un bloque por panelista y sesión); comparaciones de a pares de las sumas de rangos según la ISO 8587 (z, α = 0,05).')}</p>
+        </div>
+        <details className="text-sm">
+          <summary className="cursor-pointer text-purple-700 font-semibold">{tx('Comparaciones de a pares')}</summary>
+          <table className="text-sm border mt-2"><thead className="bg-gray-100"><tr><th className="p-2 text-left">{tx('Par')}</th><th className="p-2">{tx('Diferencia de sumas')}</th><th className="p-2">p</th></tr></thead>
+            <tbody>{A.pares.map(q => <tr key={q.a + q.b} className="border-t"><td className="p-2">{q.a} – {q.b}</td><td className="p-2 text-center tabular-nums">{q.dif}</td>
+              <td className={`p-2 text-center tabular-nums ${q.p <= 0.05 ? 'font-bold text-emerald-700' : 'text-gray-500'}`}>{fP(q.p)}</td></tr>)}</tbody></table>
+        </details>
+      </>}
+    </div>);
+}
+
+function filasRanking(est, priv, resp, nombres = {}) {
+  return bloquesRanking(priv, resp).sort((a, b) => ordenNatural(a.Sesion, b.Sesion) || ordenNatural(a.Valuador, b.Valuador))
+    .flatMap(b => Object.entries(b.rangos).sort((x, y) => x[1] - y[1]).map(([p, r]) => ({ Estudio: est.nombre, Sesion: b.Sesion, Valuador: b.Valuador, Nombre: nombres[b.Valuador] || '', NombreProducto: p, CodigoProducto: b.codigos[p], Rango: r })));
+}
+const COLS_RANKING = est => ['Estudio', 'Sesion', 'Valuador', ...(est.conNombre ? ['Nombre'] : []), 'NombreProducto', 'CodigoProducto', 'Rango'];
+
+function ResultadosRanking({ eid, est, priv }) {
+  const [x, setX] = useState(null);
+  const [msg, setMsg] = useState(null);
+  useEffect(() => { (async () => {
+    try {
+      const [resp, nombres] = await Promise.all([datos.respuestasEstudio(eid), est.conNombre ? datos.nombresPanelistas(eid) : {}]);
+      const prods = productosRanking(priv);
+      const ancho = bloquesRanking(priv, resp).filter(b => prods.every(p => b.rangos[p])).sort((a, b) => ordenNatural(a.Sesion, b.Sesion) || ordenNatural(a.Valuador, b.Valuador))
+        .map(b => ({ Valuador: b.Valuador, Sesion: b.Sesion, ...Object.fromEntries(prods.map(p => [p, b.rangos[p]])) }));
+      setX({ largo: filasRanking(est, priv, resp, nombres), ancho, prods });
+    } catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
+  })(); }, [eid]);
+  const base = nombreArchivo(est.nombre);
+  const codigoR = `# matriz: una fila por panelista y sesión, una columna por muestra (rangos)
+d <- read.csv("${base}_matriz.csv", check.names = FALSE)
+m <- as.matrix(d[, -(1:2)])
+friedman.test(m)
+colSums(m)   # suma de rangos de cada muestra`;
+  return (
+    <div className="space-y-5 max-w-3xl">
+      <Mensaje msg={msg}/>
+      {!x ? <p className="text-gray-500">{tx('Cargando…')}</p> : <>
+        <div className="border rounded-2xl p-4">
+          <h3 className="font-bold text-gray-800">{tx('Rangos: una fila por muestra')}</h3>
+          <p className="text-sm text-gray-600 mb-3">{tx('Panelista, sesión, muestra, código y el lugar en que la puso. {0} filas.', x.largo.length)} {lecturaRanking(est)}</p>
+          <DescargarTabla archivo={base + '_rangos'} filas={x.largo} cols={COLS_RANKING(est)} />
+        </div>
+        <div className="border rounded-2xl p-4">
+          <h3 className="font-bold text-gray-800">{tx('Matriz para R')}</h3>
+          <p className="text-sm text-gray-600 mb-3">{tx('Una fila por panelista y sesión (solo rankings completos) y una columna por muestra: es el formato de friedman.test.')}</p>
+          <DescargarTabla archivo={base + '_matriz'} filas={x.ancho} cols={['Valuador', 'Sesion', ...x.prods]} />
+          <pre className="bg-gray-900 text-gray-100 text-xs rounded-lg p-3 overflow-auto mt-3">{codigoR}</pre>
+        </div>
+      </>}
+    </div>);
+}
+
+// =====================================================================
 // Tiempo-intensidad (TI): una barra de 0 a 10 que el panelista mueve mientras prueba la muestra (ver ti.js)
 // =====================================================================
 const NOMBRES_PARAM_TI = () => ({ Imax: tx('Intensidad máxima'), Timax: tx('Tiempo al máximo (s)'), Tini: tx('Inicio (s)'), Ttot: tx('Tiempo total (s)'), Duracion: tx('Duración (s)'), Area: tx('Área bajo la curva'), Plateau: tx('Plateau (s)'), Td: tx('Td: empieza a bajar (s)') });
@@ -7521,6 +7743,15 @@ function bloquesInforme(est, priv, resp, nombres = {}) {
       filas: pares.map(p => { const min = p.n ? minimoCorrectasP(p.n, 0.05, p0) : null, d = discriminadoresP(p.x, p.n, p0, 0.05);
         return [`${p.a} vs ${p.b}`, `${p.x} de ${p.n}`, min == null ? '—' : String(min), fP(p.p), `${pct(d.pd)} (${pct(d.limSup)})`, p.p != null && p.p <= 0.05 ? 'Hay diferencia' : 'No se demostró diferencia']; }) });
     B.push({ t: 'p', chico: true, x: t === 'igualdif' ? 'Prueba exacta de Fisher unilateral sobre la tabla tipo de par × respuesta.' : `Binomial exacta con p₀ = ${p0 === 0.5 ? '1/2' : '1/3'}. pd: proporción estimada de personas que perciben la diferencia.` });
+  } else if (t === 'ranking') {
+    const prods = productosRanking(priv), A = analizarRanking(bloquesRanking(priv, resp), prods);
+    const sig = A.p != null && A.p <= 0.05;
+    if (A.b >= 2) {
+      B.push({ t: 'p', x: `${sig ? 'Hay diferencias entre las muestras' : 'No se encontraron diferencias entre las muestras'} (test de Friedman: χ² = ${fx(A.chi2)}, ${A.gl} gl, ${pIgual(A.p)}; ${A.b} rankings completos).` });
+      B.push({ t: 'tabla', cols: ['Muestra', 'Suma de rangos', 'Rango medio', ...(sig ? ['Grupo'] : []), ...Array.from({ length: A.k }, (_, i) => `${i + 1}.º`)],
+        filas: [...prods].sort((a, b) => A.suma[a] - A.suma[b]).map(p => [p, String(A.suma[p]), fmt(A.media[p], 2), ...(sig ? [A.letras[p]] : []), ...A.dist[p].map(String)]) });
+      B.push({ t: 'p', chico: true, x: `${lecturaRanking(est)} Las columnas 1.º, 2.º… dicen cuántas veces quedó cada muestra en cada lugar.${sig ? ` Muestras con distinta letra difieren: comparación de sumas de rangos de la ISO 8587 (diferencia mínima ${fx(A.dms)}, α = 0,05).` : ''}` });
+    }
   } else if (t === 'ti') {
     const todos = registrosTI(priv, resp), prods = productosTI(priv, todos), tMax = tMaxTI(est, todos), NP = NOMBRES_PARAM_TI();
     est.atributos.forEach(a => {

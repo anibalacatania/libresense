@@ -26,7 +26,7 @@ function conDiseno(campos, vinos, { porSesion, reps = 1, nPan: nResp, semilla })
 // cada estudio deja unos panelistas libres (sin respuestas) para que el invitado pueda entrar a evaluar
 const LIBRES = 3;
 // subir este número cuando cambian los ejemplos: quien ya tenía la demo abierta recibe los nuevos
-const VERSION_DEMO = 4;
+const VERSION_DEMO = 5;
 async function responder(datos, eid, diseno, valoresDe, hasta = Infinity) {
   for (const f of diseno) {
     if (Number(String(f.Valuador).slice(1)) > hasta) continue;
@@ -183,6 +183,21 @@ export async function sembrarDemo(datos) {
       const muestras = filas.map(d => { const k = claveP(d.NombreProducto);
         return { Orden: d.Orden, CodigoProducto: d.CodigoProducto, valores: { Grupo: grupos.indexOf(k) + 1 }, def: palDe[k] ? { Palabras: palDe[k] } : null }; });
       await datos.guardarFlash(eS, { Sesion: filas[0].Sesion, Valuador: 'V' + p, atributos: [], muestras, def: null });
+    } }
+
+  // ---- 8. Ranking hedónico: cuatro galletitas, 40 consumidores
+  const galles = ['Avena y miel', 'Avena clásica', 'Avena con pasas', 'Avena sin azúcar'];
+  const gusto = { 'Avena y miel': 1.0, 'Avena clásica': 0.65, 'Avena con pasas': 0.3, 'Avena sin azúcar': -0.5 };
+  const cR = conDiseno(base('Galletitas de avena: ¿cuál preferís? (ejemplo)', 'Ejemplo: ranking hedónico con consumidores (cada uno ordena las cuatro de la que más le gusta a la que menos).', 'ranking', { ranking: { tipo: 'preferencia' } }),
+    galles, { porSesion: galles.length, nPan: 40, semilla: 97 });
+  const eR = await datos.crearEstudio(cR);
+  { const r = azar(41), normal = () => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(2 * Math.PI * r());
+    for (let p = 1; p <= 40; p++) {
+      const filas = cR.diseno.filter(d => d.Valuador === 'V' + p);
+      const u = Object.fromEntries(filas.map(d => [d.Orden, gusto[d.NombreProducto] + normal() * 0.9]));
+      const orden = [...filas].sort((x, y) => u[y.Orden] - u[x.Orden]);
+      await datos.guardarFlash(eR, { Sesion: filas[0].Sesion, Valuador: 'V' + p, atributos: [], def: null,
+        muestras: orden.map((d, i) => ({ Orden: d.Orden, CodigoProducto: d.CodigoProducto, valores: { Rango: i + 1 }, def: null })) });
     } }
 
   // ---- fichero de panelistas de ejemplo, vinculado al QDA
