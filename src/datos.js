@@ -7,6 +7,7 @@
 //   estudios/{id}/privado/diseno       filas "Sesion|Valuador|Orden|Codigo|Vino|Rep" + parámetros (solo admin)
 //   estudios/{id}/respuestas/{V_S_O}   Sesion, Valuador, Orden, CodigoProducto, valores{atributo: número}, ts
 //   estudios/{id}/progreso/{V}         { S1: [1,2,3], ... }  órdenes respondidas por sesión
+//   estudios/{id}/publico/img_{x}      { data: 'data:image/jpeg;base64,…' }  imágenes (Sorting con imágenes); publico/diseno.imagenes = { código: x }
 //   admins/{email}                     administradores
 //   meta/setup                         marca que ya hay un primer administrador
 // =====================================================================
@@ -239,6 +240,34 @@ export async function leerEstudio(eid) {
   return d.exists() ? { id: eid, ...limpiarEstudio(d.data()) } : null;
 }
 
+// Sorting con imágenes: parametros.imagenes = { producto: idImagen }. El diseño público guarda { código: idImagen }
+// (los panelistas ven la imagen, nunca el nombre del producto).
+export function mapaImagenes(est) {
+  const im = est.parametros && est.parametros.imagenes; if (!im || !Object.keys(im).length) return null;
+  const m = {}; est.diseno.forEach(d => { const id = im[String(d.NombreProducto).replace(/ \(dup\)$/, '')]; if (id) m[d.CodigoProducto] = id; });
+  return m;
+}
+// guarda imágenes [{ id, data }] (de a varias por escritura: cada una ocupa hasta ~500 kB) y borra las que ya no se usan
+export async function guardarImagenes(eid, nuevas = [], borrar = []) {
+  let b = writeBatch(db), tam = 0, n = 0;
+  for (const im of nuevas) {
+    if (tam + im.data.length > 7e6 && n) { await b.commit(); b = writeBatch(db); tam = 0; n = 0; }
+    b.set(ses(eid, 'publico', 'img_' + im.id), { data: im.data }); tam += im.data.length; n++;
+  }
+  borrar.forEach(id => { b.delete(ses(eid, 'publico', 'img_' + id)); n++; });
+  if (n) await b.commit();
+}
+const cacheImg = {};
+export async function leerImagen(eid, id) {
+  const k = eid + '/' + id;
+  if (!cacheImg[k]) cacheImg[k] = getDoc(ses(eid, 'publico', 'img_' + id)).then(d => (d.exists() ? d.data().data : null)).catch(e => { delete cacheImg[k]; throw e; });
+  return cacheImg[k];
+}
+export async function imagenesPublicas(eid) {
+  const d = await getDoc(ses(eid, 'publico', 'diseno'));
+  return (d.exists() && d.data().imagenes) || {};
+}
+
 function docsDiseno(est) {
   const pub = est.diseno.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}`);
   const priv = est.diseno.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}|${d.NombreProducto}|${d.Rep}`);
@@ -249,7 +278,7 @@ function docsDiseno(est) {
       sesiones: est.sesiones.map(s => ({ Sesion: s.Sesion, NMuestras: s.NMuestras })),
       panelistas: est.panelistas,
     },
-    publico: { filas: pub },
+    publico: { filas: pub, ...(mapaImagenes(est) ? { imagenes: mapaImagenes(est) } : {}) },
     privado: { filas: priv, sesiones: est.sesiones.map(s => ({ Sesion: s.Sesion, Vinos: s.Vinos })), parametros: est.parametros || {} },
   };
 }

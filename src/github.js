@@ -53,7 +53,9 @@ export async function subirAGithub({ token, repo }, archivos, mensaje, actualiza
   // Si alguien guardó otra cosa mientras tanto (422: no es "fast forward"), se vuelve a leer y se reintenta.
   const blobs = {};
   const subirBlob = async (path, contenido) => {
-    if (blobs[path]?.contenido !== contenido) blobs[path] = { contenido, sha: (await gh(token, `${base}/git/blobs`, { method: 'POST', body: { content: contenido, encoding: 'utf-8' } })).sha };
+    // texto o { base64 } (imágenes)
+    const bin = contenido && typeof contenido === 'object', clave = bin ? 'b64:' + contenido.base64 : contenido;
+    if (blobs[path]?.clave !== clave) blobs[path] = { clave, sha: (await gh(token, `${base}/git/blobs`, { method: 'POST', body: bin ? { content: contenido.base64, encoding: 'base64' } : { content: contenido, encoding: 'utf-8' } })).sha };
     return { path, mode: '100644', type: 'blob', sha: blobs[path].sha };
   };
   for (let intento = 1; ; intento++) {

@@ -97,7 +97,7 @@ clasificación (HCPC), repetibilidad (duplicados, índice de Hopfer y Heymann, s
 Según Chollet, Valentin y Abdi (cap. 8 de Varela y Ares, 2014).</p></div>
 <div class="ficha">
   <b>Panel</b><span>Entrenado o consumidores; al menos 15–20 personas para un mapa estable.</span>
-  <b>Muestras</b><span>Todas juntas, con códigos de 3 cifras y un orden de cata sugerido (Williams). Lo habitual: 6–20. Mínimo 4.</span>
+  <b>Muestras</b><span>Todas juntas, con códigos de 3 cifras y un orden de cata sugerido (Williams). Lo habitual: 6–20. Mínimo 4. También pueden ser <b>imágenes</b> (ver más abajo).</span>
   <b>Reglas</b><span>Tantos grupos como quiera y de cualquier tamaño, pero no todas en un grupo ni cada una sola.</span>
   <b>Datos</b><span>El número de grupo de cada muestra para cada panelista y, si se pidieron, las palabras de cada grupo.</span>
 </div>
@@ -109,6 +109,20 @@ Según Chollet, Valentin y Abdi (cap. 8 de Varela y Ares, 2014).</p></div>
 <p>Prueba las muestras (primero en el orden sugerido, después las que quiera) y arrastra cada muestra a un grupo o a “+ Nuevo grupo”. En el celular también puede tocar la muestra y después el grupo.
 Puede rearmar los grupos todas las veces que quiera; lo hecho queda guardado si sale. Si intenta seguir con todas las muestras juntas o cada una sola, la app se lo indica.
 Después describe cada grupo (lo que tienen en común las muestras), revisa y envía.</p>
+<h2>Sorting con imágenes</h2>
+<p>En vez de productos, los panelistas pueden agrupar <b>imágenes</b>: diseños de envase, etiquetas, fotos de platos, publicidades. Al crear el Sorting, arriba de la lista de productos
+elegí <b>🖼 Imágenes</b> y tocá <b>+ Agregar imágenes</b> (o arrastralas). Cada imagen toma como nombre el del archivo; podés cambiarlo, porque es el nombre del producto en los resultados.
+Los panelistas no lo ven: solo ven las imágenes, sin códigos. LibreSense las achica en el navegador (1000 px de lado, en JPEG) y las guarda en la misma base de datos de Firebase,
+así que no hace falta activar nada más; hasta 60 imágenes por estudio.</p>
+<div class="dos">
+  <figure class="movil"><img src="img/sort_imagenes_pan.jpg"><figcaption>El panelista agrupa imágenes; con 🔍 las ve en grande.</figcaption></figure>
+  <div><p>El panelista arrastra las imágenes a los grupos igual que con las muestras, y con el botón 🔍 de cada una la ve en pantalla completa. Si se pidieron palabras,
+  describe lo que tienen en común las imágenes de cada grupo.</p>
+  <p>El análisis es el mismo. En <b>Análisis en vivo</b>, el mapa y la lista de grupos muestran las imágenes (se pueden ocultar con <b>Mostrar las imágenes</b>);
+  las que caen casi en el mismo lugar se ponen una al lado de la otra, unidas a su punto. El respaldo en GitHub guarda también las imágenes, en la carpeta <code>imagenes/</code>.</p>
+  <p>La demo tiene un ejemplo: “Envases de galletitas: ¿cuáles se parecen?”.</p></div>
+</div>
+<figure><img src="img/sort_imagenes_mapa.jpg"><figcaption>Mapa del Sorting con imágenes: los envases se agrupan por color (cálidos y fríos) y por estilo (liso o rayado).</figcaption></figure>
 <h2>Análisis en vivo</h2>
 <ul>
   <li><b>Mapa de las muestras</b>: MDS clásico (como <code>cmdscale</code>) sobre la disimilitud “1 − proporción de panelistas que juntó cada par”. Las palabras se ubican en el promedio de las muestras donde se usaron.</li>

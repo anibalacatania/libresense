@@ -26,7 +26,7 @@ function conDiseno(campos, vinos, { porSesion, reps = 1, nPan: nResp, semilla })
 // cada estudio deja unos panelistas libres (sin respuestas) para que el invitado pueda entrar a evaluar
 const LIBRES = 3;
 // subir este número cuando cambian los ejemplos: quien ya tenía la demo abierta recibe los nuevos
-const VERSION_DEMO = 3;
+const VERSION_DEMO = 4;
 async function responder(datos, eid, diseno, valoresDe, hasta = Infinity) {
   for (const f of diseno) {
     if (Number(String(f.Valuador).slice(1)) > hasta) continue;
@@ -152,6 +152,38 @@ export async function sembrarDemo(datos) {
       });
       return { ti };
     }, 10); }
+
+  // ---- 7. Sorting con imágenes: ocho diseños de envase (dibujos SVG livianos), 20 panelistas
+  const envases = [['Rojo liso', '#dc2626', '#fde68a', 0], ['Naranja liso', '#ea580c', '#fef3c7', 0], ['Rojo rayado', '#b91c1c', '#fbbf24', 1], ['Amarillo rayado', '#eab308', '#b91c1c', 1],
+    ['Azul liso', '#2563eb', '#e0f2fe', 0], ['Verde liso', '#059669', '#d1fae5', 0], ['Azul rayado', '#1d4ed8', '#7dd3fc', 1], ['Violeta rayado', '#7c3aed', '#c4b5fd', 1]];
+  const dibujo = ([, fondo, acento, rayas]) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#f1f5f9"/>`
+    + `<rect x="55" y="20" width="190" height="260" rx="18" fill="${fondo}"/>`
+    + (rayas ? `<defs><clipPath id="c"><rect x="55" y="20" width="190" height="260" rx="18"/></clipPath></defs><g clip-path="url(#c)" opacity=".45">${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M${-10 + i * 45} 280 L${70 + i * 45} 20" stroke="${acento}" stroke-width="14"/>`).join('')}</g>` : '')
+    + `<circle cx="150" cy="135" r="${rayas ? 44 : 58}" fill="${acento}"/><rect x="80" y="215" width="140" height="${rayas ? 34 : 22}" rx="6" fill="${acento}" opacity=".9"/>`
+    + `<text x="150" y="${rayas ? 238 : 231}" font-family="sans-serif" font-size="${rayas ? 20 : 15}" font-weight="700" text-anchor="middle" fill="${fondo}">CROCANTES</text></svg>`);
+  const nombresEnv = envases.map(e => e[0]);
+  const idsEnv = Object.fromEntries(nombresEnv.map((v, i) => [v, 'env' + (i + 1)]));
+  const cS = conDiseno(base('Envases de galletitas: ¿cuáles se parecen? (ejemplo)', 'Ejemplo: sorting con imágenes. Los consumidores agrupan ocho diseños de envase.', 'sorting', { sorting: { palabras: 'opcional', imagenes: true } }),
+    nombresEnv, { porSesion: nombresEnv.length, nPan: 20, semilla: 83 });
+  cS.parametros.imagenes = idsEnv;
+  const eS = await datos.crearEstudio(cS);
+  await datos.guardarImagenes(eS, envases.map(e => ({ id: idsEnv[e[0]], data: dibujo(e) })));
+  { const r = azar(31);
+    const calido = v => /Rojo|Naranja|Amarillo/.test(v), rayado = v => /rayado/.test(v);
+    for (let p = 1; p <= 20; p++) {
+      const filas = cS.diseno.filter(d => d.Valuador === 'V' + p);
+      const u = r(), criterio = u < 0.6 ? 'color' : u < 0.85 ? 'estilo' : 'ambos';
+      const clave = v => criterio === 'color' ? (calido(v) ? 'c' : 'f') : criterio === 'estilo' ? (rayado(v) ? 'r' : 'l') : (calido(v) ? 'c' : 'f') + (rayado(v) ? 'r' : 'l');
+      const pal = { c: ['cálido', 'alegre'], f: ['frío', 'sobrio'], r: ['recargado', 'llamativo'], l: ['simple', 'limpio'] };
+      // cada uno tiene su criterio, y a veces cambia de grupo una imagen (así no quedan pares idénticos)
+      const propia = Object.fromEntries(filas.map(f => [f.NombreProducto, r() < 0.18 ? ['c', 'f', 'r', 'l', 'cr', 'fl'][Math.floor(r() * 6)] : null]));
+      const clave0 = clave; const claveP = v => propia[v] || clave0(v);
+      const grupos = [...new Set(filas.map(d => claveP(d.NombreProducto)))];
+      const palDe = Object.fromEntries(grupos.map(k => [k, r() < 0.8 ? [...k].map(c => pal[c][Math.floor(r() * 2)]).join('; ') : '']));
+      const muestras = filas.map(d => { const k = claveP(d.NombreProducto);
+        return { Orden: d.Orden, CodigoProducto: d.CodigoProducto, valores: { Grupo: grupos.indexOf(k) + 1 }, def: palDe[k] ? { Palabras: palDe[k] } : null }; });
+      await datos.guardarFlash(eS, { Sesion: filas[0].Sesion, Valuador: 'V' + p, atributos: [], muestras, def: null });
+    } }
 
   // ---- fichero de panelistas de ejemplo, vinculado al QDA
   const nombres = ['Lucía Fernández', 'Martín Gómez', 'Sofía Herrera', 'Diego Morales', 'Valentina Ruiz', 'Joaquín Pérez', 'Camila Sosa', 'Tomás Aguirre'];

@@ -1571,11 +1571,134 @@ function SesionNapping({ eid, estudio, valuador, rein = 0, quien = tx('Panelista
   );
 }
 
+// =====================================================================
+// Imágenes como estímulos (por ahora en Sorting): se achican en el navegador a JPEG de hasta 1000 px y ~350 kB
+// y se guardan en Firestore (estudios/{id}/publico/img_{x}); no hace falta Firebase Storage (plan Spark).
+// =====================================================================
+const MAX_IMAGENES = 60;
+const idImagen = () => Math.random().toString(36).slice(2, 10);
+const nombreDeArchivo = n => String(n).replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+async function prepararImagen(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error(tx('No se pudo leer la imagen “{0}”.', file.name))); i.src = url; });
+    let lado = 1000, q = 0.82, data = '';
+    for (let k = 0; k < 10; k++) {
+      const e = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * e)); c.height = Math.max(1, Math.round(img.naturalHeight * e));
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      data = c.toDataURL('image/jpeg', q);
+      if (data.length <= 480000) break;
+      if (q > 0.62) q -= 0.1; else lado = Math.round(lado * 0.8);
+    }
+    return data;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+// lista de imágenes del formulario: miniatura, nombre (= nombre del producto en los resultados) y quitar
+function EditorImagenes({ imgs, setImgs, cargando, setMsg }) {
+  const [subiendo, setSubiendo] = useState(0);
+  const [sobre, setSobre] = useState(false);
+  const entrada = useRef(null);
+  const agregar = async files => {
+    const lista = [...files].filter(f => /^image\//.test(f.type));
+    if (!lista.length) return;
+    const lugar = MAX_IMAGENES - imgs.length;
+    if (lista.length > lugar) setMsg({ t: 'error', m: tx('Máximo {0} imágenes por estudio.', MAX_IMAGENES) });
+    setSubiendo(Math.min(lista.length, lugar));
+    const nuevas = [];
+    for (const f of lista.slice(0, Math.max(0, lugar))) {
+      try { nuevas.push({ id: idImagen(), nombre: nombreDeArchivo(f.name), data: await prepararImagen(f), nueva: true }); }
+      catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
+      setSubiendo(n => n - 1);
+    }
+    setImgs(prev => [...prev, ...nuevas]);
+  };
+  const nombres = imgs.map(i => i.nombre.trim());
+  const repetido = n => n && nombres.filter(x => x === n).length > 1;
+  const kb = Math.round(imgs.reduce((s, i) => s + i.data.length * 0.75, 0) / 1024);
+  return (
+    <div data-editor-imagenes>
+      <div onDragOver={e => { e.preventDefault(); setSobre(true); }} onDragLeave={() => setSobre(false)}
+        onDrop={e => { e.preventDefault(); setSobre(false); agregar(e.dataTransfer.files); }}
+        className={`rounded-xl border-2 border-dashed p-3 ${sobre ? 'border-purple-500 bg-purple-50' : 'border-gray-300'}`}>
+        {cargando ? <p className="text-sm text-gray-500 p-4 text-center">{tx('Cargando imágenes…')}</p> : <>
+          {imgs.length > 0 && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
+              {imgs.map((im, i) => (
+                <div key={im.id} className="rounded-lg border bg-white p-1.5" data-imagen={i + 1}>
+                  <div className="relative">
+                    <img src={im.data} alt="" className="w-full h-24 object-cover rounded" />
+                    <button type="button" onClick={() => setImgs(prev => prev.filter(x => x.id !== im.id))} title={tx('Quitar')}
+                      className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/60 text-white text-xs hover:bg-red-600">✕</button>
+                  </div>
+                  <input value={im.nombre} maxLength={60} onChange={e => { const v = e.target.value; setImgs(prev => prev.map(x => x.id === im.id ? { ...x, nombre: v } : x)); }}
+                    className={`mt-1 w-full text-xs border rounded px-1.5 py-1 ${!im.nombre.trim() || repetido(im.nombre.trim()) ? 'border-red-400 bg-red-50' : ''}`} aria-label={tx('Nombre de la imagen')} />
+                </div>))}
+            </div>)}
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" onClick={() => entrada.current.click()} disabled={subiendo > 0 || imgs.length >= MAX_IMAGENES}
+              className="bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2 rounded-lg">{subiendo > 0 ? tx('Preparando {0}…', subiendo) : tx('+ Agregar imágenes')}</button>
+            <input ref={entrada} type="file" accept="image/*" multiple className="hidden" data-subir-imagenes onChange={e => { agregar(e.target.files); e.target.value = ''; }} />
+            <span className="text-xs text-gray-500">{imgs.length ? tx('{0} imágenes · {1} kB en total', imgs.length, kb.toLocaleString(loc())) : tx('o arrastralas acá (JPG, PNG…)')}</span>
+          </div>
+        </>}
+      </div>
+      <p className="text-xs text-gray-500 mt-1">{tx('El nombre de cada imagen es el nombre del producto en los resultados; los panelistas no lo ven. Se achican a 1000 px para que carguen rápido en el celular.')}</p>
+    </div>);
+}
+
+// imágenes de un estudio para los panelistas: { código de muestra: dataURL }
+function useImagenesSorting(eid, activo, codigos) {
+  const [imgs, setImgs] = useState(activo ? null : {});
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    if (!activo) return;
+    let vivo = true;
+    (async () => {
+      try {
+        const mapa = await datos.imagenesPublicas(eid);
+        const ids = [...new Set(codigos.map(c => mapa[c]).filter(Boolean))];
+        const data = Object.fromEntries(await Promise.all(ids.map(async id => [id, await datos.leerImagen(eid, id)])));
+        if (vivo) setImgs(Object.fromEntries(codigos.map(c => [c, data[mapa[c]] || null])));
+      } catch (e) { if (vivo) setError(e); }
+    })();
+    return () => { vivo = false; };
+  }, [eid, activo]);
+  return { imgs, error };
+}
+
+// imágenes de un estudio para el administrador: { nombre del producto: dataURL } (null si no usa imágenes)
+function useFotosEstudio(eid, est, priv) {
+  const [fotos, setFotos] = useState(null);
+  const ids = (est.sorting && est.sorting.imagenes && priv.parametros && priv.parametros.imagenes) || null;
+  useEffect(() => {
+    if (!ids) return;
+    let vivo = true;
+    Promise.all(Object.entries(ids).map(async ([v, id]) => [v, await datos.leerImagen(eid, id)])).then(l => { if (vivo) setFotos(Object.fromEntries(l.filter(x => x[1]))); }).catch(() => {});
+    return () => { vivo = false; };
+  }, [eid]);
+  return fotos;
+}
+
+// ver una imagen en grande (tocar afuera, ✕ o Esc para cerrar)
+function VisorImagen({ src, cerrar }) {
+  useEffect(() => { const f = e => { if (e.key === 'Escape') cerrar(); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, []);
+  return (
+    <div className="fixed inset-0 z-[70] bg-black/85 flex items-center justify-center p-3" onClick={cerrar} data-visor-imagen>
+      <img src={src} alt="" className="max-w-full max-h-full rounded-lg shadow-2xl" />
+      <button type="button" onClick={cerrar} className="absolute top-3 right-3 w-11 h-11 rounded-full bg-white/90 text-gray-900 text-xl font-bold">✕</button>
+    </div>);
+}
+
 // ---- Sorting (agrupamiento libre; Chollet, Valentin y Abdi): todas las copas juntas; el panelista arma grupos
 // de muestras parecidas (con el criterio que quiera) y, opcionalmente, describe cada grupo con palabras.
 function SesionSorting({ eid, estudio, valuador, rein = 0, quien = tx('Panelista {0}', valuador), sesion, muestras, pendientes, cerrado, setCerrado, alTerminar, salir }) {
   const cfg = estudio.sorting || { palabras: 'opcional' };
   const conPalabras = cfg.palabras !== 'no';
+  const conImg = !!cfg.imagenes;
+  const { imgs: fotos, error: errorFotos } = useImagenesSorting(eid, conImg, muestras.map(m => m.CodigoProducto));
+  const [ver, setVer] = useState(null);
   const clave = `pf_sort_${eid}_${estudio.reinicio || 0}.${rein}_${valuador}_${sesion.Sesion}`;
   const [st, setSt] = useState(() => LS.get(clave, null) || { paso: 'agrupar', grupos: [], sig: 1, pal: {} });
   const [aviso, setAviso] = useState('');
@@ -1619,7 +1742,18 @@ function SesionSorting({ eid, estudio, valuador, rein = 0, quien = tx('Panelista
   };
   const tocarZona = d => { if (sel == null) return; mover(sel, d); setSel(null); };
 
-  const copa = m => (
+  const copa = m => conImg ? (
+    <div key={m.Orden} data-muestra={m.CodigoProducto}
+      onPointerDown={e => abajo(e, m.Orden)} onPointerMove={mueve} onPointerUp={arriba} onPointerCancel={() => { ini.current = null; setDrag(null); }}
+      onClick={e => e.stopPropagation()} style={{ touchAction: 'none' }}
+      className={`relative select-none cursor-grab w-[5.5rem] h-[5.5rem] sm:w-28 sm:h-28 rounded-xl overflow-hidden shadow-lg border-2 bg-white
+        ${drag && drag.orden === m.Orden ? 'opacity-30' : ''} ${sel === m.Orden ? 'ring-4 ring-pink-400 border-white' : 'border-white/40'}`}>
+      {fotos && fotos[m.CodigoProducto] ? <img src={fotos[m.CodigoProducto]} alt="" draggable={false} className="w-full h-full object-cover pointer-events-none" /> : <div className="w-full h-full bg-slate-200 animate-pulse" />}
+      <button type="button" aria-label={tx('Ver en grande')} data-ver-imagen
+        onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()} onClick={e => { e.stopPropagation(); if (fotos && fotos[m.CodigoProducto]) setVer(fotos[m.CodigoProducto]); }}
+        className="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-black/55 text-white text-sm flex items-center justify-center">🔍</button>
+    </div>
+  ) : (
     <div key={m.Orden} data-muestra={m.CodigoProducto}
       onPointerDown={e => abajo(e, m.Orden)} onPointerMove={mueve} onPointerUp={arriba} onPointerCancel={() => { ini.current = null; setDrag(null); }}
       onClick={e => e.stopPropagation()} style={{ touchAction: 'none' }}
@@ -1651,29 +1785,37 @@ function SesionSorting({ eid, estudio, valuador, rein = 0, quien = tx('Panelista
   const caja = 'bg-white/10 backdrop-blur-lg rounded-2xl p-5 mb-5 border border-white/20';
   const btnP = 'w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold py-4 rounded-xl shadow-2xl text-lg disabled:opacity-40';
   const btnS = 'w-full bg-white/10 hover:bg-white/20 border-2 border-white/30 text-white font-semibold py-3 rounded-xl';
-  const etiquetaCopa = o => <span key={o} className="bg-gradient-to-br from-yellow-300 to-orange-500 text-gray-900 font-black text-sm px-2 py-1 rounded-lg">{porOrden[o].CodigoProducto}</span>;
+  const etiquetaCopa = o => conImg
+    ? <button type="button" key={o} onClick={() => fotos && fotos[porOrden[o].CodigoProducto] && setVer(fotos[porOrden[o].CodigoProducto])} className="w-12 h-12 rounded-lg overflow-hidden border border-white/40 bg-white">
+        {fotos && fotos[porOrden[o].CodigoProducto] && <img src={fotos[porOrden[o].CodigoProducto]} alt="" className="w-full h-full object-cover" />}</button>
+    : <span key={o} className="bg-gradient-to-br from-yellow-300 to-orange-500 text-gray-900 font-black text-sm px-2 py-1 rounded-lg">{porOrden[o].CodigoProducto}</span>;
+  const visor = ver && <VisorImagen src={ver} cerrar={() => setVer(null)} />;
   const cabecera = (
     <div className={caja}>
       <div className="flex items-center justify-between mb-3">
         <div>
           <h2 className="text-xl font-bold text-white">{quien} · {tx('Sesión')} {sesion.Sesion.replace(/^S/, '')}</h2>
-          <p className="text-purple-200">{tx('Sorting ·')} {muestras.length} {tx('muestras')}</p>
+          <p className="text-purple-200">{tx('Sorting ·')} {muestras.length} {conImg ? tx('imágenes') : tx('muestras')}</p>
           <div className="mt-1"><EstadoNube pendientes={pendientes} oscuro /></div>
         </div>
         <button onClick={salir} className="text-sm text-purple-200 hover:text-white underline">{tx('Pausa / salir (queda guardado)')}</button>
       </div>
       {cerrado && <p className="text-sm bg-red-50 text-red-700 p-3 rounded-lg mb-3">{tx('Este estudio fue cerrado por el administrador: las respuestas nuevas no se pueden guardar.')}</p>}
+      {conImg
+        ? <p className="text-purple-100 text-sm">{errorFotos ? <span className="text-red-200">{tx('No se pudieron cargar las imágenes: revisá la conexión y volvé a entrar.')}</span>
+            : !fotos ? tx('Cargando imágenes…') : tx('Mirá todas las imágenes con atención; tocá 🔍 para verlas en grande.')}</p>
+        : <>
       <p className="text-purple-100 text-sm mb-1">{tx('Probá primero las muestras')} <b>{tx('en este orden')}</b>{tx('; después podés volver a probar las que quieras:')}</p>
       <div className="flex flex-wrap items-center gap-1">
         {muestras.map((m, i) => <React.Fragment key={m.Orden}>{i > 0 && <span className="text-purple-300">→</span>}{etiquetaCopa(m.Orden)}</React.Fragment>)}
-      </div>
+      </div></>}
     </div>
   );
 
   if (st.paso === 'revisar') {
     return (
       <div className="min-h-screen py-6 px-4"><div className="max-w-4xl mx-auto">
-        {cabecera}
+        {cabecera}{visor}
         <div className={caja}>
           <h3 className="text-xl font-bold text-white mb-3">{tx('Revisá y enviá')}</h3>
           <div className="grid sm:grid-cols-2 gap-3">{st.grupos.map((g, i) => (
@@ -1695,10 +1837,10 @@ function SesionSorting({ eid, estudio, valuador, rein = 0, quien = tx('Panelista
     const faltan = cfg.palabras === 'obligatorio' ? st.grupos.filter(g => !(st.pal[g.id] || []).length) : [];
     return (
       <div className="min-h-screen py-6 px-4"><div className="max-w-4xl mx-auto">
-        {cabecera}
+        {cabecera}{visor}
         <div className={caja}>
           <h3 className="text-xl font-bold text-white mb-1">{tx('Describí cada grupo')}</h3>
-          <p className="text-purple-100 text-sm mb-3">{tx('Escribí algunas palabras que describan lo que tienen en común las muestras de cada grupo.')}
+          <p className="text-purple-100 text-sm mb-3">{conImg ? tx('Escribí algunas palabras que describan lo que tienen en común las imágenes de cada grupo.') : tx('Escribí algunas palabras que describan lo que tienen en común las muestras de cada grupo.')}
             {' '}{cfg.palabras === 'obligatorio' ? tx('Al menos una por grupo.') : tx('Son opcionales.')} {tx('Separalas con coma o apretá Enter.')}</p>
           <div className="grid sm:grid-cols-2 gap-3">
             {st.grupos.map((g, i) => (
@@ -1729,24 +1871,29 @@ function SesionSorting({ eid, estudio, valuador, rein = 0, quien = tx('Panelista
 
   // agrupar
   const listo = () => {
-    if (sueltas.length) return setAviso(tx('Falta poner en un grupo: ') + sueltas.map(m => m.CodigoProducto).join(', '));
+    if (sueltas.length) return setAviso(conImg ? tx('Faltan {0} imágenes por poner en un grupo.', sueltas.length) : tx('Falta poner en un grupo: ') + sueltas.map(m => m.CodigoProducto).join(', '));
     if (st.grupos.length < 2) return setAviso(tx('Hacé al menos 2 grupos: no pueden quedar todas las muestras juntas.'));
     if (st.grupos.length >= muestras.length) return setAviso(tx('No puede quedar cada muestra sola: juntá al menos dos que te parezcan parecidas.'));
     setAviso(''); upd({ paso: conPalabras ? 'palabras' : 'revisar' }); window.scrollTo(0, 0);
   };
   return (
     <div className="min-h-screen py-6 px-4"><div className="max-w-5xl mx-auto">
-      {cabecera}
+      {cabecera}{visor}
       <div className={caja}>
-        <h3 className="text-2xl font-bold text-white mb-1">{tx('Armá grupos de muestras parecidas')}</h3>
-        <p className="text-purple-100 text-sm mb-3">
+        <h3 className="text-2xl font-bold text-white mb-1">{conImg ? tx('Armá grupos de imágenes parecidas') : tx('Armá grupos de muestras parecidas')}</h3>
+        {conImg ? <p className="text-purple-100 text-sm mb-3">
+          {tx('Juntá en un mismo grupo las imágenes que te parecen')} <b>{tx('parecidas')}</b>{tx('. El criterio lo decidís vos y podés hacer')}
+          {' '}<b>{tx('tantos grupos como quieras')}</b>{tx(', con la cantidad de imágenes que quieras (un grupo puede tener una sola).')}
+          {' '}{tx('Solo dos reglas: no todas en un mismo grupo y no cada una sola. Arrastrá las imágenes, o tocá una y después el grupo.')}
+        </p> : <p className="text-purple-100 text-sm mb-3">
           {tx('Juntá en un mismo grupo las muestras que te parecen')} <b>{tx('parecidas')}</b>{tx('. El criterio lo decidís vos y podés hacer')}
           {' '}<b>{tx('tantos grupos como quieras')}</b>{tx(', con la cantidad de muestras que quieras (un grupo puede tener una sola).')}
           {' '}{tx('Solo dos reglas: no todas en un mismo grupo y no cada una sola. Arrastrá las muestras, o tocá una muestra y después el grupo.')}
-        </p>
+        </p>}
         <div data-destino="bandeja" onClick={() => tocarZona('bandeja')}
           className={`rounded-2xl border-2 border-dashed p-3 mb-4 min-h-[5rem] ${drag && drag.sobre === 'bandeja' ? 'border-pink-400 bg-pink-500/10' : 'border-white/30'}`}>
-          <p className="text-xs text-purple-200 mb-2">{sueltas.length ? tx('Muestras sin agrupar — arrastralas a un grupo o a “Nuevo grupo”') : tx('Todas las muestras están en un grupo ✓ (podés seguir moviéndolas)')}</p>
+          <p className="text-xs text-purple-200 mb-2">{conImg ? (sueltas.length ? tx('Imágenes sin agrupar — arrastralas a un grupo o a “Nuevo grupo”') : tx('Todas las imágenes están en un grupo ✓ (podés seguir moviéndolas)'))
+            : sueltas.length ? tx('Muestras sin agrupar — arrastralas a un grupo o a “Nuevo grupo”') : tx('Todas las muestras están en un grupo ✓ (podés seguir moviéndolas)')}</p>
           <div className="flex flex-wrap gap-2">{sueltas.map(copa)}</div>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1758,7 +1905,7 @@ function SesionSorting({ eid, estudio, valuador, rein = 0, quien = tx('Panelista
             </div>))}
           <div data-destino="nuevo" onClick={() => tocarZona('nuevo')}
             className={`rounded-2xl p-3 min-h-[7rem] border-2 border-dashed flex items-center justify-center text-center ${drag && drag.sobre === 'nuevo' ? 'border-pink-400 bg-pink-500/20 text-white' : sel != null ? 'border-pink-300 text-pink-100' : 'border-white/30 text-purple-200'}`}>
-            <span className="font-semibold">{tx('+ Nuevo grupo')}<br/><span className="text-xs font-normal">{sel != null ? tx('tocá acá para empezar un grupo con la muestra elegida') : tx('soltá una muestra acá')}</span></span>
+            <span className="font-semibold">{tx('+ Nuevo grupo')}<br/><span className="text-xs font-normal">{conImg ? (sel != null ? tx('tocá acá para empezar un grupo con la imagen elegida') : tx('soltá una imagen acá')) : sel != null ? tx('tocá acá para empezar un grupo con la muestra elegida') : tx('soltá una muestra acá')}</span></span>
           </div>
         </div>
         {sel != null && <p className="text-xs text-pink-200 mt-2">{tx('Muestra')} {porOrden[sel].CodigoProducto} {tx('elegida: tocá un grupo, “Nuevo grupo”, o la zona de arriba para sacarla.')}</p>}
@@ -2217,6 +2364,7 @@ function formDesde(est, priv) {
     palabras: (est.napping && est.napping.palabras) || (est.sorting && est.sorting.palabras) || 'opcional',
     gusto: est.cata ? est.cata.gusto !== false : true, conIdeal: !!(est.cata && est.cata.ideal), fijo: !!est.ordenFijo, prefijo: prefijo || tx('Muestra'),
     durTemp: (est.temporal && est.temporal.duracion) || 60, finTemp: (est.temporal && est.temporal.fin) || (est.tecnica === 'tcata' ? 'fijo' : 'libre'),
+    conImagenes: !!(est.sorting && est.sorting.imagenes), imagenes: P.imagenes || null,
   };
 }
 
@@ -2237,7 +2385,7 @@ function DuplicarEstudio({ eid, creado, cancelar }) {
   useEffect(() => { Promise.all([datos.leerEstudio(eid), datos.disenoPrivado(eid), datos.listarEstudios().catch(() => [])]).then(([est, priv, todos]) => {
     const usados = new Set(todos.map(e => e.nombre));
     let nombre = tx('{0} (copia)', est.nombre); for (let i = 2; usados.has(nombre); i++) nombre = tx('{0} (copia {1})', est.nombre, i);
-    setX({ est, priv, nombre });
+    setX({ est, priv, nombre, origen: eid });
   }).catch(e => setMsg({ t: 'error', m: textoError(e) })); }, [eid]);
   if (!x) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando…')}</p></div>;
   return <NuevoEstudio base={x} creado={creado} cancelar={cancelar} />;
@@ -2683,6 +2831,18 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   const [durTemp, setDurTemp] = useState(F.durTemp ?? 60);
   const [finTemp, setFinTemp] = useState(F.finTemp ?? null);   // null = lo habitual de la técnica (TDS: lo termina el panelista; TCATA: duración fija)
   const [pideCodigo, setPideCodigo] = useState(false);          // por defecto no se pide código
+  // Sorting con imágenes: [{ id, nombre, data, nueva }]; al editar o duplicar se cargan las del estudio de origen
+  const [conImagenes, setConImagenes] = useState(F.conImagenes ?? false);
+  const [imgs, setImgs] = useState([]);
+  const origenImgs = editar ? editar.eid : base ? base.origen : null;
+  const [cargandoImgs, setCargandoImgs] = useState(!!(origenImgs && F.imagenes));
+  useEffect(() => {
+    if (!origenImgs || !F.imagenes) return;
+    const orden = (F.vinosTxt || '').split('\n');
+    Promise.all(Object.entries(F.imagenes).sort((a, b) => orden.indexOf(a[0]) - orden.indexOf(b[0]))
+      .map(async ([nombre, id]) => ({ id, nombre, data: await datos.leerImagen(origenImgs, id), nueva: !editar })))
+      .then(l => setImgs(l.filter(x => x.data))).catch(e => setMsg({ t: 'error', m: textoError(e) })).finally(() => setCargandoImgs(false));
+  }, []);
   const [codigoNuevo, setCodigoNuevo] = useState(() => generarCodigo());
   const [nResp, setNResp] = useState(editar ? null : 0);
   const [aceptaBorrar, setAceptaBorrar] = useState(false);
@@ -2695,7 +2855,10 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   const [ocupado, setOcupado] = useState(false);
 
   const lineas = t => t.split(/\r?\n|\t|;/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const vinos = lineas(vinosTxt);
+  const usaImagenes = tecnica === 'sorting' && conImagenes;
+  const vinos = usaImagenes ? imgs.map(i => i.nombre.replace(/\s+/g, ' ').trim()).filter(Boolean) : lineas(vinosTxt);
+  const claveImgs = usaImagenes ? imgs.map(i => i.id + ':' + i.nombre).join('|') : '';
+  useEffect(() => { setPrev(null); }, [claveImgs, usaImagenes]);
   const desc = useMemo(() => parsearDescriptores(atrTxt), [atrTxt]);
   const atributos = desc.claves;
   const esRata = tecnica === 'rata', esFlash = tecnica === 'flash', esNap = tecnica === 'napping', esCata = tecnica === 'cata', esSort = tecnica === 'sorting';
@@ -2724,6 +2887,9 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
     if (vinos.some(v => v.includes('|'))) return setMsg({ t: 'error', m: tx('Los nombres de productos no pueden tener el carácter |') });
     if (!juntas && !atributos.length) return setMsg({ t: 'error', m: tx('Agregá al menos un descriptor.') });
     if (esNap && vinos.length + duplicados.length < 4) return setMsg({ t: 'error', m: tx('El Napping necesita al menos 4 muestras para ocupar las dos dimensiones de la hoja.') });
+    if (usaImagenes && cargandoImgs) return setMsg({ t: 'error', m: tx('Esperá a que terminen de cargar las imágenes.') });
+    if (usaImagenes && imgs.some(i => !i.nombre.trim())) return setMsg({ t: 'error', m: tx('Hay imágenes sin nombre: el nombre es el del producto en los resultados.') });
+    if (usaImagenes && new Set(vinos).size !== vinos.length) return setMsg({ t: 'error', m: tx('Hay imágenes con el mismo nombre: {0}', [...new Set(vinos.filter((v, i) => vinos.indexOf(v) !== i))].join(', ')) });
     if (esSort && vinos.length + duplicados.length < 4) return setMsg({ t: 'error', m: tx('El Sorting necesita al menos 4 muestras (lo habitual: de 6 a 20).') });
     if ((esNap || esSort) && dupMalos.length) return setMsg({ t: 'error', m: tx('Estos duplicados no están en la lista de productos: ') + dupMalos.join(', ') });
     if (esNap && parcial && !focos.length) return setMsg({ t: 'error', m: tx('Escribí al menos un foco para el Napping parcial (ej. Aroma).') });
@@ -2768,7 +2934,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
         escala: esRata || tecnica === 'jar' ? Number(escala) : 3, ordenAzar: juntas ? false : ordenAzar,
         sugerencias: esFlash || ((esNap || esSort) && palabras !== 'no') ? sugerencias : [],
         napping: esNap ? { hoja, tareas, palabras } : null,
-        sorting: esSort ? { palabras } : null,
+        sorting: esSort ? { palabras, ...(usaImagenes ? { imagenes: true } : {}) } : null,
         ordenFijo: conFijo,
         codigoAcceso: pideCodigo ? normalizarCodigo(codigoNuevo) : '',
         cata: esCata ? { gusto, ideal: conIdeal } : null,
@@ -2776,10 +2942,20 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
         sesiones: prev.sesiones.map(s => ({ Sesion: s.Sesion, NMuestras: s.NMuestras, Vinos: s.Vinos })),
         panelistas: Array.from({ length: Number(nPan) }, (_, i) => 'V' + (i + 1)),
         diseno: prev.diseno,
-        parametros: { vinos, duplicados: juntas ? duplicados : [], reps: Number(reps), porSesion: porSesionEf, nPanelistas: Number(nPan), parejo, semilla: Number(semilla), ...(conFijo && !esNap ? { prefijo: pref } : {}), ...(conRepetir ? { repetirCodigos: true } : {}) },
+        parametros: { vinos, duplicados: juntas ? duplicados : [], reps: Number(reps), porSesion: porSesionEf, nPanelistas: Number(nPan), parejo, semilla: Number(semilla), ...(conFijo && !esNap ? { prefijo: pref } : {}), ...(conRepetir ? { repetirCodigos: true } : {}), ...(usaImagenes ? { imagenes: Object.fromEntries(imgs.map(i => [i.nombre.replace(/\s+/g, ' ').trim(), i.id])) } : {}) },
       };
-      if (editar) { await datos.editarEstudio(editar.eid, campos); creado(editar.eid); return; }
+      const viejas = Object.values((editar && F.imagenes) || {});
+      if (editar) {
+        await datos.editarEstudio(editar.eid, campos);
+        const quedan = usaImagenes ? imgs.map(i => i.id) : [];
+        await datos.guardarImagenes(editar.eid, usaImagenes ? imgs.filter(i => i.nueva) : [], viejas.filter(id => !quedan.includes(id)));
+        creado(editar.eid); return;
+      }
       const id = await datos.crearEstudio(campos);
+      if (usaImagenes) {
+        try { await datos.guardarImagenes(id, imgs); }
+        catch (e) { throw new Error(tx('El estudio se creó, pero no se pudieron subir las imágenes ({0}). Abrilo con ✎ Editar y volvé a guardarlo.', textoError(e))); }
+      }
       if (!base) LS.set('pf_form', { atrTxt, porSesion, reps, nPan, parejo, tecnica, escala, ordenAzar, sugTxt, hoja, parcial, focosTxt, palabras, gusto, conIdeal, fijo, prefijo });
       creado(id);
     } catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
@@ -2843,9 +3019,17 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
             <textarea className={inp + ' h-20 text-sm'} value={descripcion} maxLength={2000} onChange={e => setDescripcion(e.target.value)}
               placeholder={tx('Ej: Efecto de reducir el azúcar (0, 15 y 30 %) en un yogur bebible. Panel entrenado de la facultad.')} />
           </Campo>
-          <Campo label={tx('Productos ({0})', vinos.length)} ayuda={tx('Uno por línea. Podés pegar una columna desde Excel.')}>
+          {esSort && (
+            <div className="flex rounded-xl bg-gray-100 p-1 text-sm" role="radiogroup" aria-label={tx('Qué agrupan los panelistas')} data-estimulos>
+              {[[false, tx('Muestras (productos)')], [true, tx('🖼 Imágenes')]].map(([v, t]) => (
+                <button key={String(v)} type="button" role="radio" aria-checked={conImagenes === v} onClick={() => setConImagenes(v)} data-con-imagenes={String(v)}
+                  className={`flex-1 py-2 rounded-lg font-semibold ${conImagenes === v ? 'bg-white shadow text-purple-700' : 'text-gray-600'}`}>{t}</button>))}
+            </div>)}
+          {usaImagenes
+            ? <Campo label={tx('Imágenes ({0})', imgs.length)}><EditorImagenes imgs={imgs} setImgs={setImgs} cargando={cargandoImgs} setMsg={setMsg} /></Campo>
+            : <Campo label={tx('Productos ({0})', vinos.length)} ayuda={tx('Uno por línea. Podés pegar una columna desde Excel.')}>
             <textarea className={inp + ' h-40 font-mono text-sm'} value={vinosTxt} onChange={e => setVinosTxt(e.target.value)} placeholder={tx('T1R1\nT1R2\nT2R1\n…')} />
-          </Campo>
+          </Campo>}
           <div className="grid grid-cols-3 gap-3">
             <Campo label={juntas ? tx('Repeticiones (= sesiones)') : tx('Repeticiones')}><input type="number" min="1" className={inp} value={reps} onChange={e => setReps(e.target.value)} /></Campo>
             {juntas
@@ -3867,16 +4051,31 @@ function separarEtiquetas(et) {
   return et;
 }
 
-function MapaCA({ ca, inv1, inv2, svgRef }) {
+function MapaCA({ ca, inv1, inv2, svgRef, fotos = null }) {
+  const fotoDe = v => (fotos ? fotos[v] || fotos[String(v).replace(/ \(dup\)$/, '')] || null : null);
   const W = 640, H = 520, m = 40;
   const s1 = inv1 ? -1 : 1, s2 = inv2 ? -1 : 1;
   const P = arr => arr.map(p => ({ ...p, x: p.x * s1, y: p.y * s2 }));
   const fil = P(ca.filas), cols = P(ca.cols), sup = P(ca.sup);
   const lim = Math.max(1e-9, ...[...fil, ...cols, ...sup].map(p => Math.max(Math.abs(p.x), Math.abs(p.y)))) * 1.15;
   const X = x => W / 2 + (x / lim) * (W / 2 - m), Y = y => H / 2 - (y / lim) * (H / 2 - m);
+  // con imágenes: las que caen casi en el mismo lugar se ponen una al lado de la otra (el punto real queda marcado)
+  const lugar = {};
+  if (fotos) {
+    const conF = fil.filter(p => fotoDe(p.v)), hecho = new Set();
+    conF.forEach(p => {
+      if (hecho.has(p.v)) return;
+      const grupo = conF.filter(q => !hecho.has(q.v) && Math.hypot(X(q.x) - X(p.x), Y(q.y) - Y(p.y)) < 46);
+      const cx = grupo.reduce((a, q) => a + X(q.x), 0) / grupo.length, cy = grupo.reduce((a, q) => a + Y(q.y), 0) / grupo.length;
+      grupo.forEach((q, i) => { hecho.add(q.v); lugar[q.v] = { x: Math.max(m, Math.min(W - m, cx + (i - (grupo.length - 1) / 2) * 52)), y: cy }; });
+    });
+  }
+  const LX = p => (lugar[p.v] ? lugar[p.v].x : X(p.x)), LY = p => (lugar[p.v] ? lugar[p.v].y : Y(p.y));
   const et = separarEtiquetas([
     ...cols.map(c => ({ k: 'c' + c.a, t: c.a, tipo: 'col', px: X(c.x), py: Y(c.y), x: X(c.x), y: Y(c.y), w: String(c.a).length * 6.2 + 4, h: 13 })),
-    ...fil.map(p => ({ k: 'f' + p.v, t: p.v, tipo: 'fila', px: X(p.x), py: Y(p.y), x: X(p.x) + 7 + String(p.v).length * 3.8, y: Y(p.y) - 9, w: String(p.v).length * 7.6 + 4, h: 15 })),
+    ...fil.map(p => (fotoDe(p.v)
+      ? { k: 'f' + p.v, t: p.v, tipo: 'fila', px: LX(p), py: LY(p) + 22, x: LX(p), y: LY(p) + 31, w: String(p.v).length * 6.4 + 4, h: 14, chico: true }
+      : { k: 'f' + p.v, t: p.v, tipo: 'fila', px: X(p.x), py: Y(p.y), x: X(p.x) + 7 + String(p.v).length * 3.8, y: Y(p.y) - 9, w: String(p.v).length * 7.6 + 4, h: 15 })),
     ...sup.map(p => ({ k: 's' + p.v, t: p.v, tipo: 'sup', px: X(p.x), py: Y(p.y), x: X(p.x) + 10 + String(p.v).length * 3.8, y: Y(p.y) - 10, w: String(p.v).length * 7.6 + 4, h: 15 })),
   ]);
   return (
@@ -3885,13 +4084,17 @@ function MapaCA({ ca, inv1, inv2, svgRef }) {
       <line y1={m} y2={H - m} x1={W / 2} x2={W / 2} stroke="#cbd5e1" strokeDasharray="4 4"/>
       <text x={W - 4} y={H / 2 + 16} textAnchor="end" fontSize="12" fill="#64748b">Dim 1 ({fmt(ca.pct[0], 1)}%)</text>
       <text x={W / 2 + 6} y={14} fontSize="12" fill="#64748b">Dim 2 ({fmt(ca.pct[1], 1)}%)</text>
-      {fil.map(p => <circle key={p.v} cx={X(p.x)} cy={Y(p.y)} r="5" fill="#4f46e5"/>)}
+      {fil.map(p => fotoDe(p.v)
+        ? <g key={p.v}>{Math.hypot(LX(p) - X(p.x), LY(p) - Y(p.y)) > 3 && <><line x1={X(p.x)} y1={Y(p.y)} x2={LX(p)} y2={LY(p)} stroke="#a5b4fc" strokeWidth="1"/><circle cx={X(p.x)} cy={Y(p.y)} r="3" fill="#4f46e5"/></>}
+            <rect x={LX(p) - 23} y={LY(p) - 23} width="46" height="46" rx="5" fill="#fff" stroke="#4f46e5" strokeWidth="2"/>
+            <image href={fotoDe(p.v)} x={LX(p) - 21} y={LY(p) - 21} width="42" height="42" preserveAspectRatio="xMidYMid slice"/></g>
+        : <circle key={p.v} cx={X(p.x)} cy={Y(p.y)} r="5" fill="#4f46e5"/>)}
       {sup.map(p => <text key={p.v} x={X(p.x)} y={Y(p.y)} fontSize="20" fill="#d97706" textAnchor="middle" dominantBaseline="middle">★</text>)}
       {et.map(e => (
         <g key={e.k}>
           {Math.hypot(e.x - e.px, e.y - e.py) > (e.tipo === 'col' ? 8 : 22) && <line x1={e.px} y1={e.py} x2={e.x} y2={e.y} stroke="#cbd5e1" strokeWidth="0.8"/>}
           <text x={e.x} y={e.y} textAnchor="middle" dominantBaseline="middle"
-            fontSize={e.tipo === 'col' ? 11 : 13} fontWeight={e.tipo === 'col' ? 'normal' : 'bold'}
+            fontSize={e.tipo === 'col' ? 11 : e.chico ? 11 : 13} fontWeight={e.tipo === 'col' ? 'normal' : 'bold'}
             fill={e.tipo === 'col' ? '#be185d' : e.tipo === 'sup' ? '#b45309' : '#1e1b4b'}>{e.t}</text>
         </g>))}
     </svg>
@@ -4204,7 +4407,8 @@ async function armarRespaldo(e) {
     bloque('- `respuestas.csv`: las respuestas (el mismo archivo de la pestaña Resultados; separador coma, para R).',
       '- `diseno.csv`: el orden de servicio (sesión, panelista, orden, código y producto).',
       perf.length && '- `cuestionario.csv`: respuestas al cuestionario del consumidor.',
-      '- `respaldo.json`: copia completa del estudio (para restaurar o para otro análisis).'),
+      '- `respaldo.json`: copia completa del estudio (para restaurar o para otro análisis).',
+      e.sorting && e.sorting.imagenes && '- `imagenes/`: las imágenes que agruparon los panelistas, con el nombre de cada producto.'),
     '_Generado por LibreSense · desarrollada por Aníbal Catania._',
   ].filter(Boolean).join('\n\n') + '\n';
   const carpeta = `estudios/${slugCarpeta(e)}`;
@@ -4217,6 +4421,12 @@ async function armarRespaldo(e) {
   if (perf.length) archivos[`${carpeta}/cuestionario.csv`] = aCSV(perf.map(p => ({ Valuador: p.Valuador, Nombre: nombres[p.Valuador] || '', ...Object.fromEntries(e.cuestionario.preguntas.map(q => [q.texto, p.valores[q.id] || ''])) })),
     ['Valuador', 'Nombre', ...e.cuestionario.preguntas.map(q => q.texto)], ',', false);
   const resumen = { id: e.id, nombre: e.nombre, carpeta, tecnica: nombreTecnica(e.tecnica), descripcion: e.descripcion || '', creado: e.creado || '', dueno: e.dueno || '', respuestas: resp.length, respaldo: hoy.toISOString() };
+  // Sorting con imágenes: se guardan como archivos (GitHub los recibe en base64)
+  const ids = e.sorting && e.sorting.imagenes && priv.parametros && priv.parametros.imagenes;
+  if (ids) for (const [v, id] of Object.entries(ids)) {
+    const data = await datos.leerImagen(e.id, id).catch(() => null); const m = data && data.match(/^data:image\/(\w+)[^,]*;base64,(.*)$/);
+    if (m) archivos[`${carpeta}/imagenes/${v.replace(/[\\/:*?"<>|#%]+/g, '_').slice(0, 60)}.${m[1] === 'jpeg' ? 'jpg' : m[1]}`] = { base64: m[2] };
+  }
   return { carpeta, archivos, resumen };
 }
 const readmeGeneral = indice => ['# Respaldos de LibreSense', '', 'Una carpeta por estudio, con su README, las respuestas, el diseño y una copia completa. Este archivo se actualiza solo en cada respaldo.', '',
@@ -4947,6 +5157,8 @@ function AnalisisSorting({ eid, est, priv }) {
   const [inv1, setInv1] = useState(false), [inv2, setInv2] = useState(false);
   const svgRef = React.useRef(null);
   useEffect(() => datos.observarRespuestas(eid, setResp, e => setMsg({ t: 'error', m: textoError(e) })), [eid]);
+  const fotos = useFotosEstudio(eid, est, priv);
+  const [conFotos, setConFotos] = useState(true);
   const res = useMemo(() => {
     if (!resp) return null;
     const d = datosSorting(est, priv, resp, sesion);
@@ -4989,10 +5201,11 @@ function AnalisisSorting({ eid, est, priv }) {
           <h3 className="font-bold text-gray-800 mb-2">Mapa de las muestras</h3>
           {res.mapa
             ? <>
-                <MapaCA ca={{ filas: res.mapa.filas, cols: palMapa, sup: [], pct: res.mapa.pct }} inv1={inv1} inv2={inv2} svgRef={svgRef}/>
+                <MapaCA ca={{ filas: res.mapa.filas, cols: palMapa, sup: [], pct: res.mapa.pct }} inv1={inv1} inv2={inv2} svgRef={svgRef} fotos={conFotos ? fotos : null}/>
                 <div className="flex flex-wrap gap-4 items-center text-xs text-gray-600 mt-2">
                   <label className="flex items-center gap-1"><input type="checkbox" checked={inv1} onChange={e => setInv1(e.target.checked)}/> Invertir Dim 1</label>
                   <label className="flex items-center gap-1"><input type="checkbox" checked={inv2} onChange={e => setInv2(e.target.checked)}/> Invertir Dim 2</label>
+                  {fotos && <label className="flex items-center gap-1"><input type="checkbox" checked={conFotos} onChange={e => setConFotos(e.target.checked)} data-con-fotos/> {tx('Mostrar las imágenes')}</label>}
                   {palabrasOrden.length > 0 && <label className="flex items-center gap-1">Palabras usadas al menos
                     <select value={minPal} onChange={e => setMinPal(Number(e.target.value))} className="border rounded px-1">{[1, 2, 3, 5, 10, 1000].map(x => <option key={x} value={x}>{x === 1000 ? 'ocultar' : x + ' veces'}</option>)}</select></label>}
                   <button onClick={bajarSVG} className="underline text-purple-700">Descargar gráfico (SVG)</button>
@@ -5007,7 +5220,8 @@ function AnalisisSorting({ eid, est, priv }) {
           <label className="text-sm text-gray-600 flex items-center gap-2 mb-2">Cantidad de grupos
             <input type="number" min="2" max={Math.max(2, n - 1)} value={kk} onChange={e => setK(Number(e.target.value))} className="border-2 rounded px-2 py-1 w-16"/></label>
           <ol className="space-y-2">{cl.map((g, i) => (
-            <li key={i} className="border rounded-lg p-2 text-sm"><b className="text-violet-700">Grupo {i + 1}:</b> {g.join(', ')}</li>))}</ol>
+            <li key={i} className="border rounded-lg p-2 text-sm"><b className="text-violet-700">Grupo {i + 1}:</b> {g.join(', ')}
+              {fotos && <div className="flex flex-wrap gap-1 mt-1">{g.map(v => (fotos[v] || fotos[v.replace(/ \(dup\)$/, '')]) && <img key={v} src={fotos[v] || fotos[v.replace(/ \(dup\)$/, '')]} alt={v} title={v} className="w-10 h-10 object-cover rounded border" />)}</div>}</li>))}</ol>
           <p className="text-xs text-gray-500 mt-2">Clasificación jerárquica (enlace promedio) sobre las co-ocurrencias: muestras que el panel tendió a juntar.</p>
           {dups.length > 0 && (
             <div className="mt-4"><h4 className="font-semibold text-gray-800 text-sm mb-1">Duplicados</h4>

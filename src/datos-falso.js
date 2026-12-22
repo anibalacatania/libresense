@@ -135,6 +135,18 @@ export async function listarEstudios() {
 }
 export async function leerEstudio(eid) { const d = g('estudios/' + eid); return d ? limpiar(eid, d) : null; }
 let n = 0;
+function mapaImg(est) {
+  const im = est.parametros && est.parametros.imagenes; if (!im || !Object.keys(im).length) return null;
+  const m = {}; est.diseno.forEach(d => { const id = im[String(d.NombreProducto).replace(/ \(dup\)$/, '')]; if (id) m[d.CodigoProducto] = id; });
+  return m;
+}
+export async function guardarImagenes(eid, nuevas = [], borrar = []) {
+  if (!puede(eid)) denegar(); await dormir(st.latencia);
+  nuevas.forEach(im => s(`estudios/${eid}/publico/img_${im.id}`, { data: im.data }));
+  borrar.forEach(id => del(`estudios/${eid}/publico/img_${id}`));
+}
+export async function leerImagen(eid, id) { await dormir(st.latencia); const d = g(`estudios/${eid}/publico/img_${id}`); return d ? d.data : null; }
+export async function imagenesPublicas(eid) { await dormir(st.latencia); return (g(`estudios/${eid}/publico/diseno`) || {}).imagenes || {}; }
 export async function crearEstudio(est) {
   if (!esAdmin()) denegar();
   const id = 'est' + (++n) + '_' + Date.now().toString(36);
@@ -142,7 +154,7 @@ export async function crearEstudio(est) {
     sesiones: est.sesiones.map(x => ({ Sesion: x.Sesion, NMuestras: x.NMuestras })), panelistas: est.panelistas, creado: new Date().toISOString(), dueno: st.usuario.email,
     ...(normalizarCodigo(est.codigoAcceso) ? { accesoHash: hashAcceso(id, est.codigoAcceso) } : {}) });
   if (normalizarCodigo(est.codigoAcceso)) s(`estudios/${id}/privado/acceso`, { codigo: normalizarCodigo(est.codigoAcceso) });
-  s(`estudios/${id}/publico/diseno`, { filas: est.diseno.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}`) });
+  s(`estudios/${id}/publico/diseno`, { filas: est.diseno.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}`), ...(mapaImg(est) ? { imagenes: mapaImg(est) } : {}) });
   s(`estudios/${id}/privado/diseno`, { filas: est.diseno.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}|${d.NombreProducto}|${d.Rep}`),
     sesiones: est.sesiones.map(x => ({ Sesion: x.Sesion, Vinos: x.Vinos })), parametros: est.parametros || {} });
   return id;
@@ -167,7 +179,7 @@ export async function editarEstudio(eid, est) {
   Object.keys(st.docs).filter(k => k.startsWith(`estudios/${eid}/progreso/`)).forEach(del);
   s(`estudios/${eid}`, { ...g(`estudios/${eid}`), nombre: est.nombre, descripcion: est.descripcion || '', tecnica: est.tecnica || 'descriptiva', atributos: est.atributos, estructura: est.estructura || null, escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugerencias: est.sugerencias || [], napping: est.napping || null, cata: est.cata || null, sorting: est.sorting || null, concurso: est.concurso || null, triangular: est.triangular || null, formulario: est.formulario || null, temporal: est.temporal || null, diferencia: est.diferencia || null, cuestionario: est.cuestionario || null, conNombre: !!est.conNombre, sesionesEnOrden: !!est.sesionesEnOrden, ordenFijo: !!est.ordenFijo,
     sesiones: est.sesiones.map(x => ({ Sesion: x.Sesion, NMuestras: x.NMuestras })), panelistas: est.panelistas, reinicio: Date.now() });
-  s(`estudios/${eid}/publico/diseno`, { filas: est.diseno.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}`) });
+  s(`estudios/${eid}/publico/diseno`, { filas: est.diseno.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}`), ...(mapaImg(est) ? { imagenes: mapaImg(est) } : {}) });
   s(`estudios/${eid}/privado/diseno`, { filas: est.diseno.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}|${d.NombreProducto}|${d.Rep}`),
     sesiones: est.sesiones.map(x => ({ Sesion: x.Sesion, Vinos: x.Vinos })), parametros: est.parametros || {} });
 }
