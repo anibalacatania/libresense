@@ -82,6 +82,21 @@ same JavaScript modules the app uses and with R (`car::Anova`, `FactoMineR::PCA`
 `binom.test`, `fisher.test`, `prop.test`, `t.test`…). **829 of 829 values match** (differences ≤ 10⁻¹²). Rerun with
 `node validacion/calcular.mjs && Rscript validacion/comparar.R`.
 
+## Automated tests
+
+[`pruebas/`](pruebas/) has 29 end-to-end tests that drive the app in a headless browser (Playwright + Chromium) the way a
+person would: they create studies of every technique, answer as panelists on a phone-sized screen, and check the live analysis,
+results, report, GitHub backup (with a mocked API) and the English interface. Key results are asserted (for example the binomial
+p-values of the triangle test and Friedman's χ² for ranking), and any JavaScript error on the page fails the test.
+
+```bash
+npm install && npx playwright install chromium
+npm test                      # builds the test and demo versions and runs all tests (~12 min)
+```
+
+Tests and the validation of the calculations run on GitHub Actions on every change to the code
+([`.github/workflows/pruebas.yml`](.github/workflows/pruebas.yml)).
+
 ## R / Shiny companion apps
 
 One Shiny app per technique, in `shiny/`, deployed on shinyapps.io. The web app opens them with a short-lived token, so they read the study's data directly from Firestore with the administrator's permissions.
@@ -119,10 +134,10 @@ They include mixed-model ANOVA with Tukey tests, Cochran/McNemar tests, PCA/MFA/
 The source is in `src/`; `index.html` and `js/` are generated.
 
 ```bash
-npm i -D esbuild firebase react@18 react-dom@18 tailwindcss@3 qrcode@1 fflate@0.8
-node src/build.mjs            # production build
-node src/build.mjs --prueba   # build with an in-memory fake backend, for testing (do not publish)
-node src/build.mjs --demo     # demo mode in demo/: fake backend in the browser + example studies (src/demo.js)
+npm install                   # build and test dependencies (package.json)
+npm run build                 # production build (node src/build.mjs)
+npm run build:prueba          # build with an in-memory fake backend, for testing (do not publish)
+npm run build:demo            # demo mode in demo/: fake backend in the browser + example studies (src/demo.js)
 ```
 
 `config.json` holds the Firebase web configuration and the Shiny app URLs (the Firebase web config is public by design; security is in the rules). The security rules are in `firestore.rules` and are published from the Firebase console (Firestore → Rules).

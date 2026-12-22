@@ -1,0 +1,25 @@
+{
+  "name": "libresense",
+  "private": true,
+  "type": "module",
+  "description": "Aplicación web para tomar y analizar datos de evaluación sensorial",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "build:prueba": "node src/build.mjs --prueba",
+    "build:demo": "node src/build.mjs --demo",
+    "test": "node pruebas/correr.mjs",
+    "validar": "node validacion/calcular.mjs"
+  },
+  "devDependencies": {
+    "docx": "9.16.2",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
+    "firebase": "13.4.0",
+    "playwright": "1.63.0",
+    "qrcode": "1.5.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "tailwindcss": "3.4.19"
+  }
+}

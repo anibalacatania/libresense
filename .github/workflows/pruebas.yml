@@ -1,0 +1,38 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'pruebas/**', 'validacion/**', 'package.json', 'package-lock.json', '.github/workflows/pruebas.yml']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      # Los cálculos estadísticos siguen dando lo mismo que se validó contra R (validacion/RESULTADOS.md)
+      - name: Validación de los cálculos
+        run: |
+          npm run validar
+          git diff --exit-code validacion/libresense.json
+
+      - name: Pruebas de punta a punta
+        run: npm test
+
+      - name: Guardar capturas y registros
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: salida-pruebas
+          path: pruebas/salida/
+          retention-days: 14

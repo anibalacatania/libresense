@@ -24,9 +24,8 @@ o con la vista previa oficial: <https://github.com/openjournals/inara>.
    contribución académica del autor; conviene que el texto muestre bien lo que aportó el autor (metodología sensorial,
    requisitos, criterios estadísticos, uso con paneles reales, validación).
 5. **Financiamiento y agradecimientos** (proyecto INTA u otros).
-6. **Pruebas automáticas en el repositorio**: JOSS pide que los revisores puedan verificar que el software funciona.
-   Hoy están la validación contra R (`validacion/`) y la demo; falta sumar al repositorio las pruebas de punta a punta
-   (Playwright) con instrucciones para correrlas, y una guía de instalación paso a paso para otra institución.
+6. **Pruebas automáticas**: ya están en `pruebas/` (29 pruebas de punta a punta, `npm test`) y corren en GitHub
+   Actions junto con la validación. Falta una guía de instalación paso a paso para otra institución.
 7. **Revisar las referencias**: verificar los datos de cada una (y agregar el DOI de Meyners et al. 2016 y del libro de
    Varela y Ares, que quedaron sin DOI por no poder confirmarlos).
 
