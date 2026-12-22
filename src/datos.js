@@ -442,6 +442,20 @@ export async function contarRespuestas(eid) {
 // con una marca "_reinicio": el dispositivo del panelista la ve en vivo, olvida lo que tenía y vuelve al inicio.
 // Conserva el nombre (modo didáctico) y, si se borra una sola sesión, el progreso de las demás.
 // Las reglas solo dejan escribir el progreso con el estudio abierto: si está cerrado, falla antes de borrar nada.
+// suma panelistas a un estudio en marcha: agrega sus filas al diseño (público y privado) sin tocar las demás ni las respuestas
+export async function agregarPanelistas(eid, nuevos, filas) {
+  await runTransaction(db, async t => {
+    const [e, pub, priv] = await Promise.all([t.get(ses(eid)), t.get(ses(eid, 'publico', 'diseno')), t.get(ses(eid, 'privado', 'diseno'))]);
+    const ya = new Set(e.data().panelistas || []);
+    if (nuevos.some(v => ya.has(v))) throw new Error('Alguien agregó panelistas al mismo tiempo: volvé a intentarlo.');
+    const P = priv.data().parametros || {};
+    t.update(ses(eid), { panelistas: [...(e.data().panelistas || []), ...nuevos] });
+    t.update(ses(eid, 'publico', 'diseno'), { filas: [...pub.data().filas, ...filas.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}`)] });
+    t.update(ses(eid, 'privado', 'diseno'), { filas: [...priv.data().filas, ...filas.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}|${d.NombreProducto}|${d.Rep}`)],
+      parametros: { ...P, nPanelistas: (e.data().panelistas || []).length + nuevos.length } });
+  });
+}
+
 export async function borrarPanelista(eid, v, sesion = null) {
   const pref = ses(eid, 'progreso', v);
   const previo = (await getDoc(pref)).data() || {};

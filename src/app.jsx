@@ -12,6 +12,7 @@ import { hojasSorting, coocurrencias, mdsSorting, palabrasSorting, palabrasEnMap
 import { FICHAS_OIV, NIVELES_FICHA, fichaDe, MEDALLAS_OIV, PREGUNTAS_PERFIL, PERFIL_POR_DEFECTO, parsearPreguntasPropias, TIPOS_PREGUNTA, nuevaPregunta, cambiarTipo, duplicarPregunta, esPregunta, tipoPregunta, paginasFormulario, OTRA, respondida } from './tecnicas.js';
 import { resultadosConcurso } from './concurso.js';
 import { intervalos, ventana, curvas, suavizar, nivelesTDS, resumen, comparar } from './temporal.js';
+import { modoAgregar, cicloBalance, filasNuevosPanelistas } from './agregar.js';
 import { ESCALA_TI, parametros, PARAMETROS_TI, curvaMedia, anovaLSD, registrosTI, valorEn } from './ti.js';
 import { TECNICAS, nombreTecnica, palabraLista, etiquetasRata, parsearDescriptores, bloquesDe, rangosDesdePosiciones, HOJAS, claveX, claveY } from './tecnicas.js';
 import { analizar, afm } from './analisis.js';
@@ -3341,13 +3342,63 @@ function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }
       {esForm && tab === 'respuestas' && rol === 'super' && <BarraGithub est={est} recargar={recargar} />}
       {esForm && tab === 'respuestas' && <RespuestasFormulario eid={eid} est={est} editable={!soloLectura} recargar={recargar} />}
       {esForm && tab === 'preguntas' && <FormFormulario key={eid} editar={{ eid, est }} embebido creado={() => recargar()} cancelar={() => {}} />}
-      {tab === 'progreso' && <Progreso eid={eid} est={est} editable={!soloLectura} />}
+      {tab === 'progreso' && <Progreso eid={eid} est={est} priv={priv} editable={!soloLectura} recargar={recargar} />}
       {tab === 'servicio' && (esDiferencia(est.tecnica) ? <ServicioDiferencia est={est} priv={priv} /> : est.tecnica === 'triangular' ? <ServicioTriangular est={est} priv={priv} /> : est.tecnica === 'concurso' ? <ServicioConcurso est={est} priv={priv} /> : <Servicio est={est} priv={priv} />)}
       {tab === 'analisis' && (est.tecnica === 'jar' ? <AnalisisJar eid={eid} est={est} priv={priv} /> : esDiferencia(est.tecnica) ? <AnalisisDiferencia eid={eid} est={est} priv={priv} /> : est.tecnica === 'ti' ? <AnalisisTI eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <AnalisisTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <AnalisisTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'concurso' ? <AnalisisConcurso eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <AnalisisConDesempeno eid={eid} est={est} priv={priv} rol={rol} />)}
       {tab === 'resultados' && rol === 'super' && <BarraGithub est={est} recargar={recargar} />}
       {tab === 'resultados' && est.cuestionario && <PerfilConsumidores eid={eid} est={est} />}
       {tab === 'resultados' && (esDiferencia(est.tecnica) ? <ResultadosDiferencia eid={eid} est={est} priv={priv} /> : est.tecnica === 'ti' ? <ResultadosTI eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <ResultadosTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <ResultadosTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
       {tab === 'config' && !soloLectura && <Configuracion eid={eid} est={est} rol={rol} recargar={recargar} borrado={() => volver(est.carpeta, true)} editar={editar} />}
+    </div>
+  );
+}
+
+// sumar panelistas con el estudio en marcha: cada uno con su orden de muestras, sin tocar respuestas
+function AgregarPanelistasDialogo({ eid, est, priv, cerrar, listo }) {
+  const [k, setK] = useState(1);
+  const [ocupado, setOcupado] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const [hechos, setHechos] = useState(null);
+  const n = est.panelistas.length, ciclo = cicloBalance(est, priv), total = n + Number(k || 0);
+  const desde = Math.max(0, ...est.panelistas.map(v => Number(String(v).replace(/^\D+/, '')) || 0));
+  const nombres = Array.from({ length: Math.max(0, Math.min(50, Number(k) || 0)) }, (_, i) => 'V' + (desde + i + 1));
+  const ok = async () => {
+    const kk = Number(k);
+    if (!(kk >= 1 && kk <= 50)) return setMsg({ t: 'error', m: tx('Entre 1 y 50 panelistas por vez.') });
+    setOcupado(true); setMsg(null);
+    try {
+      const { nuevos, filas } = filasNuevosPanelistas(est, priv, kk);
+      await datos.agregarPanelistas(eid, nuevos, filas);
+      setHechos(nuevos); await listo();
+    } catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
+    finally { setOcupado(false); }
+  };
+  const explica = { williams: tx('Cada uno recibe el orden de presentación que le toca por su número en el diseño de Williams, como si el estudio se hubiera creado con más panelistas.'),
+    copia: tx('Todos prueban las muestras en el mismo orden: los nuevos reciben ese mismo orden.'),
+    triangular: tx('Para cada par, cada uno recibe el orden de presentación menos usado hasta ahora, con códigos nuevos.'),
+    diferencia: tx('Para cada par, cada uno recibe el orden de presentación menos usado hasta ahora, con códigos nuevos.') }[modoAgregar(est)];
+  return (
+    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={cerrar}>
+      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md" onClick={e => e.stopPropagation()} role="dialog" aria-label={tx('Agregar panelistas')} data-dialogo-agregar>
+        <h3 className="text-lg font-bold text-gray-800 mb-1">➕ {tx('Agregar panelistas')}</h3>
+        {hechos ? <>
+          <p className="text-sm text-gray-700 mt-2">{tx('Listo: se agregaron {0}. Entran con el mismo link o QR de siempre y eligen su número.', hechos.join(', '))}</p>
+          <p className="text-sm text-gray-600 mt-2">{tx('Para anotar quién es cada uno, usá “¿Quién es quién?” en Configuración. Su orden de servicio ya está en la Planilla de servicio.')}</p>
+        </> : <>
+          <p className="text-sm text-gray-600 mb-3">{tx('Las respuestas que ya hay no se tocan y los demás panelistas siguen igual.')} {explica}</p>
+          <label className="flex items-center gap-2 text-sm font-semibold text-gray-700">{tx('¿Cuántos?')}
+            <input type="number" min="1" max="50" value={k} onChange={e => setK(e.target.value)} className="border-2 rounded-lg px-2 py-1 w-20" data-cuantos /></label>
+          {nombres.length > 0 && <p className="text-sm text-gray-600 mt-2">{tx('Se crean: {0}', nombres.length > 6 ? `${nombres[0]} … ${nombres[nombres.length - 1]}` : nombres.join(', '))}</p>}
+          {ciclo > 1 && <p className={`text-xs mt-2 ${total % ciclo ? 'text-amber-800' : 'text-emerald-700'}`}>
+            {total % ciclo ? tx('Con {0} panelistas el diseño no queda perfectamente balanceado (los órdenes se completan de a {1}; lo ideal: {2}).', total, ciclo, Math.ceil(total / ciclo) * ciclo)
+              : tx('Con {0} panelistas el diseño queda balanceado.', total)}</p>}
+        </>}
+        <Mensaje msg={msg}/>
+        <div className="flex justify-end gap-2 mt-4">
+          <button onClick={cerrar} className={btn + ' bg-gray-100 hover:bg-gray-200'}>{hechos ? tx('Cerrar') : tx('Cancelar')}</button>
+          {!hechos && <button onClick={ok} disabled={ocupado} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'} data-confirmar-agregar>{ocupado ? tx('Agregando…') : tx('Agregar')}</button>}
+        </div>
+      </div>
     </div>
   );
 }
@@ -3396,8 +3447,9 @@ function BorrarPanelistaDialogo({ eid, est, v, prog, cerrar }) {
   );
 }
 
-function Progreso({ eid, est, editable = false }) {
+function Progreso({ eid, est, priv = null, editable = false, recargar = null }) {
   const [elegido, setElegido] = useState(null);
+  const [agregando, setAgregando] = useState(false);
   const [prog, setProg] = useState(null);
   useEffect(() => datos.observarProgresoEstudio(eid, setProg), [eid]);
   if (!prog) return <p className="text-gray-500">{tx('Cargando…')}</p>;
@@ -3418,6 +3470,8 @@ function Progreso({ eid, est, editable = false }) {
           <span><span className="inline-block w-3 h-3 rounded-sm bg-amber-300 align-middle mr-1" />{tx('en curso')}</span>
           <span><span className="inline-block w-3 h-3 rounded-sm bg-gray-200 align-middle mr-1" />{tx('sin empezar')}</span>
         </span>
+        {editable && priv && recargar && modoAgregar(est) && est.tecnica !== 'concurso' && (
+          <button onClick={() => setAgregando(true)} data-agregar-panelistas className="ml-auto text-sm font-semibold text-purple-700 border-2 border-purple-200 hover:bg-purple-50 rounded-lg px-3 py-1">➕ {tx('Agregar panelistas')}</button>)}
       </div>
       <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${ancho}px, 1fr))` }} data-progreso>
         {pans.map(v => {
@@ -3439,8 +3493,9 @@ function Progreso({ eid, est, editable = false }) {
         })}
       </div>
       <p className="text-xs text-gray-400 mt-2">{sesiones.length > 1 && <>{tx('Cada casilla es una sesión, en orden (')}{sesiones.map(s => s.Sesion).join(', ')}). Pasá el mouse por encima para ver el detalle. </>}
-        {editable && <>{tx('Para que un panelista empiece de nuevo, tocá su tarjeta.')}</>}</p>
+        {editable && <>{tx('Para que un panelista empiece de nuevo, o para que otra persona use ese número (por ejemplo, si alguien abandonó), tocá su tarjeta.')}</>}</p>
       {elegido && <BorrarPanelistaDialogo eid={eid} est={est} v={elegido} prog={prog[elegido]} cerrar={() => setElegido(null)} />}
+      {agregando && <AgregarPanelistasDialogo eid={eid} est={est} priv={priv} cerrar={() => setAgregando(false)} listo={recargar} />}
     </div>
   );
 }

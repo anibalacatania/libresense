@@ -174,6 +174,15 @@ export async function estimarAlmacenamiento() {
   const ks = Object.keys(st.docs);
   return { bytes: ks.reduce((a, k) => a + tamDocumento(k, st.docs[k]), 0), docs: ks.length, parcial: false, cuando: new Date().toISOString() };
 }
+export async function agregarPanelistas(eid, nuevos, filas) {
+  if (!puede(eid)) denegar(); await dormir(st.latencia);
+  const e = g(`estudios/${eid}`), pub = g(`estudios/${eid}/publico/diseno`), priv = g(`estudios/${eid}/privado/diseno`);
+  if (nuevos.some(v => (e.panelistas || []).includes(v))) throw new Error('Alguien agregó panelistas al mismo tiempo: volvé a intentarlo.');
+  s(`estudios/${eid}`, { ...e, panelistas: [...(e.panelistas || []), ...nuevos] });
+  s(`estudios/${eid}/publico/diseno`, { ...pub, filas: [...pub.filas, ...filas.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}`)] });
+  s(`estudios/${eid}/privado/diseno`, { ...priv, filas: [...priv.filas, ...filas.map(d => `${d.Sesion}|${d.Valuador}|${d.Orden}|${d.CodigoProducto}|${d.NombreProducto}|${d.Rep}`)],
+    parametros: { ...(priv.parametros || {}), nPanelistas: (e.panelistas || []).length + nuevos.length } });
+}
 export async function editarEstudio(eid, est) {
   if (!puede(eid)) denegar();
   Object.keys(st.docs).filter(k => k.startsWith(`estudios/${eid}/progreso/`)).forEach(del);
