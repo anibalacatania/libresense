@@ -21,7 +21,7 @@ const { RAIZ } = require('./comun');
     const txt = (await p.textContent('main, #root')).replace(/\s+/g, ' ');
     const i = txt.indexOf('Análisis en vivo');
     console.log(`== ${nom}:`, txt.slice(i + 40, i + 260));
-    await p.screenshot({ path: `demo_${nom.split(' ')[0]}.png`, fullPage: false });
+    await p.screenshot({ path: `demo_${nom.split(' ')[0].replace(/[^A-Za-z0-9]/g, '')}.png`, fullPage: false });
   }
   // desempeño QDA con nombres del fichero
   await p.goto('http://site/libresense/demo/#admin'); await p.click('[data-estudio="Yogures bebibles de frutilla (ejemplo)"]', { position: { x: 30, y: 20 } });
