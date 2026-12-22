@@ -1,0 +1,830 @@
+"seccion","que","libresense","R","diferencia","ok"
+"QDA (balanceado)","ANOVA F · A1",0.3308505408,0.3308505408,2.39e-15,TRUE
+"QDA (balanceado)","ANOVA p · A1",0.8030515802,0.8030515802,5.11e-13,TRUE
+"QDA (balanceado)","ANOVA F · A2",2.586488878,2.586488878,4e-15,TRUE
+"QDA (balanceado)","ANOVA p · A2",0.06268998656,0.06268998656,1.85e-13,TRUE
+"QDA (balanceado)","ANOVA F · A3",81.91510806,81.91510806,8.53e-14,TRUE
+"QDA (balanceado)","ANOVA p · A3",6.718367964e-20,6.718367964e-20,1.7e-31,TRUE
+"QDA (balanceado)","ANOVA F · A4",59.34177475,59.34177475,2.84e-14,TRUE
+"QDA (balanceado)","ANOVA p · A4",5.918646836e-17,5.918646836e-17,1.52e-28,TRUE
+"QDA (balanceado)","ANOVA F · A5",25.41658181,25.41658181,2.49e-14,TRUE
+"QDA (balanceado)","ANOVA p · A5",2.519797717e-10,2.519797717e-10,6.52e-22,TRUE
+"QDA (balanceado)","ANOVA F · A6",7.77222413,7.77222413,1.24e-14,TRUE
+"QDA (balanceado)","ANOVA p · A6",0.0002155431079,0.0002155431079,5.78e-16,TRUE
+"QDA (balanceado)","media · P1 · A1",5.43125,5.43125,8.88e-16,TRUE
+"QDA (balanceado)","media · P1 · A2",5.89375,5.89375,0,TRUE
+"QDA (balanceado)","media · P1 · A3",7.60625,7.60625,8.88e-16,TRUE
+"QDA (balanceado)","media · P1 · A4",7.80625,7.80625,8.88e-16,TRUE
+"QDA (balanceado)","media · P1 · A5",6.85625,6.85625,0,TRUE
+"QDA (balanceado)","media · P1 · A6",6.84375,6.84375,8.88e-16,TRUE
+"QDA (balanceado)","media · P2 · A1",4.95625,4.95625,0,TRUE
+"QDA (balanceado)","media · P2 · A2",5.14375,5.14375,0,TRUE
+"QDA (balanceado)","media · P2 · A3",2.24375,2.24375,8.88e-16,TRUE
+"QDA (balanceado)","media · P2 · A4",2.7375,2.7375,4.44e-16,TRUE
+"QDA (balanceado)","media · P2 · A5",5.39375,5.39375,8.88e-16,TRUE
+"QDA (balanceado)","media · P2 · A6",5.04375,5.04375,0,TRUE
+"QDA (balanceado)","media · P3 · A1",5.35625,5.35625,8.88e-16,TRUE
+"QDA (balanceado)","media · P3 · A2",6.325,6.325,8.88e-16,TRUE
+"QDA (balanceado)","media · P3 · A3",3.73125,3.73125,0,TRUE
+"QDA (balanceado)","media · P3 · A4",3.475,3.475,0,TRUE
+"QDA (balanceado)","media · P3 · A5",6.75625,6.75625,8.88e-16,TRUE
+"QDA (balanceado)","media · P3 · A6",5.5625,5.5625,8.88e-16,TRUE
+"QDA (balanceado)","media · P4 · A1",5.2625,5.2625,8.88e-16,TRUE
+"QDA (balanceado)","media · P4 · A2",5.85,5.85,8.88e-16,TRUE
+"QDA (balanceado)","media · P4 · A3",2.48125,2.48125,4.44e-16,TRUE
+"QDA (balanceado)","media · P4 · A4",5.68125,5.68125,8.88e-16,TRUE
+"QDA (balanceado)","media · P4 · A5",3.51875,3.51875,4.44e-16,TRUE
+"QDA (balanceado)","media · P4 · A6",5.1,5.1,0,TRUE
+"QDA (balanceado)","PCA % inercia dim 1",66.92679785,66.92679785,2.84e-14,TRUE
+"QDA (balanceado)","PCA % inercia dim 2",17.28716318,17.28716318,1.78e-14,TRUE
+"QDA (balanceado)","PCA coord. dim 1 · P1",2.945429983,2.945429983,5.96e-12,TRUE
+"QDA (balanceado)","PCA coord. dim 2 · P1",0.8040338293,0.8040338293,1.03e-14,TRUE
+"QDA (balanceado)","PCA coord. dim 1 · P2",2.48629805,2.48629805,5.96e-12,TRUE
+"QDA (balanceado)","PCA coord. dim 2 · P2",1.206387375,1.206387375,4.66e-15,TRUE
+"QDA (balanceado)","PCA coord. dim 1 · P3",0.5119846512,0.5119846512,5.96e-12,TRUE
+"QDA (balanceado)","PCA coord. dim 2 · P3",0.8907956598,0.8907956598,3.11e-14,TRUE
+"QDA (balanceado)","PCA coord. dim 1 · P4",0.9711165843,0.9711165843,5.96e-12,TRUE
+"QDA (balanceado)","PCA coord. dim 2 · P4",1.119625544,1.119625544,2.93e-14,TRUE
+"QDA (balanceado)","PCA correlación dim 1 · A1",0.9021139159,0.9021139159,1.67e-15,TRUE
+"QDA (balanceado)","PCA correlación dim 2 · A1",0.4310756926,0.4310756926,1.67e-15,TRUE
+"QDA (balanceado)","PCA correlación dim 1 · A2",0.6268214826,0.6268214826,5.55e-16,TRUE
+"QDA (balanceado)","PCA correlación dim 2 · A2",0.7186514475,0.7186514475,6.66e-15,TRUE
+"QDA (balanceado)","PCA correlación dim 1 · A3",0.9479102306,0.9479102306,5.55e-16,TRUE
+"QDA (balanceado)","PCA correlación dim 2 · A3",0.310817394,0.310817394,1.39e-15,TRUE
+"QDA (balanceado)","PCA correlación dim 1 · A4",0.782379679,0.782379679,2.22e-16,TRUE
+"QDA (balanceado)","PCA correlación dim 2 · A4",0.01515942044,0.01515942044,1.3e-14,TRUE
+"QDA (balanceado)","PCA correlación dim 1 · A5",0.6310209852,0.6310209852,1.11e-15,TRUE
+"QDA (balanceado)","PCA correlación dim 2 · A5",0.3749637567,0.3749637567,1.5e-14,TRUE
+"QDA (balanceado)","PCA correlación dim 1 · A6",0.948711722,0.948711722,5.55e-16,TRUE
+"QDA (balanceado)","PCA correlación dim 2 · A6",0.3122635998,0.3122635998,9.99e-16,TRUE
+"QDA (con datos faltantes)","ANOVA F · A1",0.4842799376,0.4842799376,3.33e-16,TRUE
+"QDA (con datos faltantes)","ANOVA p · A1",0.6947490463,0.6947490463,7.66e-13,TRUE
+"QDA (con datos faltantes)","ANOVA F · A2",2.509620426,2.509620426,1.42e-14,TRUE
+"QDA (con datos faltantes)","ANOVA p · A2",0.06958748501,0.06958748501,2.03e-13,TRUE
+"QDA (con datos faltantes)","ANOVA F · A3",73.5495912,73.5495912,4.26e-14,TRUE
+"QDA (con datos faltantes)","ANOVA p · A3",3.691212513e-18,3.691212513e-18,9.23e-30,TRUE
+"QDA (con datos faltantes)","ANOVA F · A4",51.89160596,51.89160596,5.68e-14,TRUE
+"QDA (con datos faltantes)","ANOVA p · A4",3.058833072e-15,3.058833072e-15,7.75e-27,TRUE
+"QDA (con datos faltantes)","ANOVA F · A5",22.22454807,22.22454807,7.11e-14,TRUE
+"QDA (con datos faltantes)","ANOVA p · A5",3.167001744e-09,3.167001744e-09,7.82e-21,TRUE
+"QDA (con datos faltantes)","ANOVA F · A6",6.940699107,6.940699107,1.42e-14,TRUE
+"QDA (con datos faltantes)","ANOVA p · A6",0.0005516598327,0.0005516598327,1.4e-15,TRUE
+"QDA (con datos faltantes)","media · P1 · A1",5.593333333,5.593333333,0,TRUE
+"QDA (con datos faltantes)","media · P1 · A2",6.046666667,6.046666667,0,TRUE
+"QDA (con datos faltantes)","media · P1 · A3",7.553333333,7.553333333,8.88e-16,TRUE
+"QDA (con datos faltantes)","media · P1 · A4",7.76,7.76,0,TRUE
+"QDA (con datos faltantes)","media · P1 · A5",6.86,6.86,0,TRUE
+"QDA (con datos faltantes)","media · P1 · A6",6.773333333,6.773333333,8.88e-16,TRUE
+"QDA (con datos faltantes)","media · P2 · A1",4.986666667,4.986666667,0,TRUE
+"QDA (con datos faltantes)","media · P2 · A2",5.113333333,5.113333333,0,TRUE
+"QDA (con datos faltantes)","media · P2 · A3",2.393333333,2.393333333,4.44e-16,TRUE
+"QDA (con datos faltantes)","media · P2 · A4",2.686666667,2.686666667,0,TRUE
+"QDA (con datos faltantes)","media · P2 · A5",5.36,5.36,0,TRUE
+"QDA (con datos faltantes)","media · P2 · A6",5.1,5.1,0,TRUE
+"QDA (con datos faltantes)","media · P3 · A1",5.373333333,5.373333333,8.88e-16,TRUE
+"QDA (con datos faltantes)","media · P3 · A2",6.266666667,6.266666667,8.88e-16,TRUE
+"QDA (con datos faltantes)","media · P3 · A3",3.76,3.76,4.44e-16,TRUE
+"QDA (con datos faltantes)","media · P3 · A4",3.473333333,3.473333333,4.44e-16,TRUE
+"QDA (con datos faltantes)","media · P3 · A5",6.686666667,6.686666667,8.88e-16,TRUE
+"QDA (con datos faltantes)","media · P3 · A6",5.466666667,5.466666667,8.88e-16,TRUE
+"QDA (con datos faltantes)","media · P4 · A1",5.386666667,5.386666667,0,TRUE
+"QDA (con datos faltantes)","media · P4 · A2",5.826666667,5.826666667,0,TRUE
+"QDA (con datos faltantes)","media · P4 · A3",2.533333333,2.533333333,0,TRUE
+"QDA (con datos faltantes)","media · P4 · A4",5.633333333,5.633333333,1.78e-15,TRUE
+"QDA (con datos faltantes)","media · P4 · A5",3.54,3.54,0,TRUE
+"QDA (con datos faltantes)","media · P4 · A6",5.013333333,5.013333333,8.88e-16,TRUE
+"QDA (con datos faltantes)","PCA % inercia dim 1",69.9606653,69.9606653,4.26e-14,TRUE
+"QDA (con datos faltantes)","PCA % inercia dim 2",17.8006835,17.8006835,3.55e-15,TRUE
+"QDA (con datos faltantes)","PCA coord. dim 1 · P1",3.129427994,3.129427994,1.64e-14,TRUE
+"QDA (con datos faltantes)","PCA coord. dim 2 · P1",0.224253037,0.224253037,2.22e-15,TRUE
+"QDA (con datos faltantes)","PCA coord. dim 1 · P2",2.468686454,2.468686454,1.95e-14,TRUE
+"QDA (con datos faltantes)","PCA coord. dim 2 · P2",0.9793187914,0.9793187914,3.11e-15,TRUE
+"QDA (con datos faltantes)","PCA coord. dim 1 · P3",0.2546666664,0.2546666664,1.58e-14,TRUE
+"QDA (con datos faltantes)","PCA coord. dim 2 · P3",0.5248277612,0.5248277612,2.33e-15,TRUE
+"QDA (con datos faltantes)","PCA coord. dim 1 · P4",0.9154082056,0.9154082056,1.9e-14,TRUE
+"QDA (con datos faltantes)","PCA coord. dim 2 · P4",1.72839959,1.72839959,1.11e-15,TRUE
+"QDA (con datos faltantes)","PCA correlación dim 1 · A1",0.9077916621,0.9077916621,6.66e-16,TRUE
+"QDA (con datos faltantes)","PCA correlación dim 2 · A1",0.3888638254,0.3888638254,2.78e-16,TRUE
+"QDA (con datos faltantes)","PCA correlación dim 1 · A2",0.721766269,0.721766269,0,TRUE
+"QDA (con datos faltantes)","PCA correlación dim 2 · A2",0.2336771913,0.2336771913,1.19e-15,TRUE
+"QDA (con datos faltantes)","PCA correlación dim 1 · A3",0.9575425906,0.9575425906,3.33e-16,TRUE
+"QDA (con datos faltantes)","PCA correlación dim 2 · A3",0.189327562,0.189327562,1.11e-16,TRUE
+"QDA (con datos faltantes)","PCA correlación dim 1 · A4",0.8253490063,0.8253490063,2.22e-16,TRUE
+"QDA (con datos faltantes)","PCA correlación dim 2 · A4",0.433218544,0.433218544,5.55e-16,TRUE
+"QDA (con datos faltantes)","PCA correlación dim 1 · A5",0.6147991566,0.6147991566,3.33e-16,TRUE
+"QDA (con datos faltantes)","PCA correlación dim 2 · A5",0.7603220361,0.7603220361,3.33e-16,TRUE
+"QDA (con datos faltantes)","PCA correlación dim 1 · A6",0.9362376145,0.9362376145,2.22e-16,TRUE
+"QDA (con datos faltantes)","PCA correlación dim 2 · A6",0.246187072,0.246187072,6.94e-16,TRUE
+"RATA","ANOVA F · A1",9.055555556,9.055555556,8.88e-15,TRUE
+"RATA","ANOVA p · A1",4.098143859e-05,4.098143859e-05,1.05e-16,TRUE
+"RATA","ANOVA F · A2",3.517618041,3.517618041,1.33e-15,TRUE
+"RATA","ANOVA p · A2",0.01968894973,0.01968894973,5.24e-14,TRUE
+"RATA","ANOVA F · A3",3.228915663,3.228915663,1.78e-15,TRUE
+"RATA","ANOVA p · A3",0.02781584132,0.02781584132,8.08e-14,TRUE
+"RATA","ANOVA F · A4",0.08302354399,0.08302354399,2.78e-17,TRUE
+"RATA","ANOVA p · A4",0.9690607958,0.9690607958,7.98e-14,TRUE
+"RATA","ANOVA F · A5",2.654691029,2.654691029,1.33e-15,TRUE
+"RATA","ANOVA p · A5",0.05552619447,0.05552619447,1.8e-13,TRUE
+"RATA","ANOVA F · A6",4.769951862,4.769951862,1.07e-14,TRUE
+"RATA","ANOVA p · A6",0.004499955973,0.004499955973,1.24e-14,TRUE
+"RATA","media · P1 · A1",1,1,0,TRUE
+"RATA","media · P1 · A2",1.1,1.1,0,TRUE
+"RATA","media · P1 · A3",0.55,0.55,0,TRUE
+"RATA","media · P1 · A4",0.85,0.85,0,TRUE
+"RATA","media · P1 · A5",1.55,1.55,0,TRUE
+"RATA","media · P1 · A6",1.3,1.3,0,TRUE
+"RATA","media · P2 · A1",1.1,1.1,0,TRUE
+"RATA","media · P2 · A2",1.65,1.65,0,TRUE
+"RATA","media · P2 · A3",1.25,1.25,0,TRUE
+"RATA","media · P2 · A4",0.9,0.9,0,TRUE
+"RATA","media · P2 · A5",1.95,1.95,0,TRUE
+"RATA","media · P2 · A6",0.85,0.85,0,TRUE
+"RATA","media · P3 · A1",1.95,1.95,0,TRUE
+"RATA","media · P3 · A2",1.6,1.6,0,TRUE
+"RATA","media · P3 · A3",0.85,0.85,0,TRUE
+"RATA","media · P3 · A4",0.8,0.8,0,TRUE
+"RATA","media · P3 · A5",2.15,2.15,0,TRUE
+"RATA","media · P3 · A6",1.15,1.15,0,TRUE
+"RATA","media · P4 · A1",1.95,1.95,0,TRUE
+"RATA","media · P4 · A2",0.95,0.95,0,TRUE
+"RATA","media · P4 · A3",1.15,1.15,0,TRUE
+"RATA","media · P4 · A4",0.85,0.85,0,TRUE
+"RATA","media · P4 · A5",1.4,1.4,0,TRUE
+"RATA","media · P4 · A6",1.85,1.85,0,TRUE
+"RATA","PCA % inercia dim 1",47.81974932,47.81974932,1.42e-14,TRUE
+"RATA","PCA % inercia dim 2",30.30217497,30.30217497,1.78e-14,TRUE
+"RATA","PCA coord. dim 1 · P1",0.7331918796,0.7331918796,1.33e-15,TRUE
+"RATA","PCA coord. dim 2 · P1",0.7924840779,0.7924840779,2.44e-15,TRUE
+"RATA","PCA coord. dim 1 · P2",2.166250074,2.166250074,1.33e-15,TRUE
+"RATA","PCA coord. dim 2 · P2",1.310563071,1.310563071,3.11e-15,TRUE
+"RATA","PCA coord. dim 1 · P3",0.8989742649,0.8989742649,8.88e-16,TRUE
+"RATA","PCA coord. dim 2 · P3",2.216751398,2.216751398,2.66e-15,TRUE
+"RATA","PCA coord. dim 1 · P4",2.332032459,2.332032459,1.33e-15,TRUE
+"RATA","PCA coord. dim 2 · P4",0.1137042493,0.1137042493,3.14e-15,TRUE
+"RATA","PCA correlación dim 1 · A1",0.374312272,0.374312272,9.44e-16,TRUE
+"RATA","PCA correlación dim 2 · A1",0.7668058529,0.7668058529,1.11e-15,TRUE
+"RATA","PCA correlación dim 1 · A2",0.9628083641,0.9628083641,2.22e-16,TRUE
+"RATA","PCA correlación dim 2 · A2",0.2458348526,0.2458348526,8.33e-17,TRUE
+"RATA","PCA correlación dim 1 · A3",0.2084828322,0.2084828322,3.05e-16,TRUE
+"RATA","PCA correlación dim 2 · A3",0.2170443855,0.2170443855,1.64e-15,TRUE
+"RATA","PCA correlación dim 1 · A4",0.2645129132,0.2645129132,1.67e-16,TRUE
+"RATA","PCA correlación dim 2 · A4",0.9248827092,0.9248827092,2.22e-16,TRUE
+"RATA","PCA correlación dim 1 · A5",0.8615076582,0.8615076582,3.33e-16,TRUE
+"RATA","PCA correlación dim 2 · A5",0.5072421719,0.5072421719,0,TRUE
+"RATA","PCA correlación dim 1 · A6",0.9728554459,0.9728554459,4.44e-16,TRUE
+"RATA","PCA correlación dim 2 · A6",0.09946655418,0.09946655418,5.55e-16,TRUE
+"Desempeño","acuerdo r · V1 · A1",-0.9007066337,-0.9007066337,3.33e-16,TRUE
+"Desempeño","discriminación p · V1 · A1",0.4989540043,0.4989540043,2.22e-15,TRUE
+"Desempeño","MSE · V1 · A1",3.0775,3.0775,0,TRUE
+"Desempeño","acuerdo r · V1 · A2",0.6514057773,0.6514057773,9.99e-16,TRUE
+"Desempeño","discriminación p · V1 · A2",0.2975404095,0.2975404095,8.35e-14,TRUE
+"Desempeño","MSE · V1 · A2",1.36625,1.36625,2.44e-15,TRUE
+"Desempeño","acuerdo r · V1 · A3",0.928990453,0.928990453,1.11e-16,TRUE
+"Desempeño","discriminación p · V1 · A3",0.01517551863,0.01517551863,3.43e-16,TRUE
+"Desempeño","MSE · V1 · A3",1.2675,1.2675,2.22e-16,TRUE
+"Desempeño","acuerdo r · V1 · A4",0.9698560188,0.9698560188,1.11e-16,TRUE
+"Desempeño","discriminación p · V1 · A4",0.06548380694,0.06548380694,2.46e-15,TRUE
+"Desempeño","MSE · V1 · A4",0.8975,0.8975,1.11e-16,TRUE
+"Desempeño","acuerdo r · V1 · A5",0.8955381302,0.8955381302,1.11e-16,TRUE
+"Desempeño","discriminación p · V1 · A5",0.6803638125,0.6803638125,1.89e-15,TRUE
+"Desempeño","MSE · V1 · A5",3.325,3.325,4.44e-16,TRUE
+"Desempeño","acuerdo r · V1 · A6",0.2992353415,0.2992353415,7.22e-16,TRUE
+"Desempeño","discriminación p · V1 · A6",0.5610355146,0.5610355146,1.67e-15,TRUE
+"Desempeño","MSE · V1 · A6",2.0125,2.0125,0,TRUE
+"Desempeño","acuerdo r · V2 · A1",-0.8045775558,-0.8045775558,6.66e-16,TRUE
+"Desempeño","discriminación p · V2 · A1",0.523508172,0.523508172,1.89e-15,TRUE
+"Desempeño","MSE · V2 · A1",2.04375,2.04375,8.88e-16,TRUE
+"Desempeño","acuerdo r · V2 · A2",0.9637064228,0.9637064228,0,TRUE
+"Desempeño","discriminación p · V2 · A2",0.4569847367,0.4569847367,3e-15,TRUE
+"Desempeño","MSE · V2 · A2",1.6525,1.6525,8.88e-16,TRUE
+"Desempeño","acuerdo r · V2 · A3",0.9209018496,0.9209018496,0,TRUE
+"Desempeño","discriminación p · V2 · A3",0.01498646089,0.01498646089,3.59e-16,TRUE
+"Desempeño","MSE · V2 · A3",1.3825,1.3825,3.55e-15,TRUE
+"Desempeño","acuerdo r · V2 · A4",0.992502672,0.992502672,1.11e-16,TRUE
+"Desempeño","discriminación p · V2 · A4",0.005300986065,0.005300986065,3.56e-17,TRUE
+"Desempeño","MSE · V2 · A4",0.47875,0.47875,1.05e-15,TRUE
+"Desempeño","acuerdo r · V2 · A5",0.6235391964,0.6235391964,2.22e-16,TRUE
+"Desempeño","discriminación p · V2 · A5",0.04330803093,0.04330803093,4.65e-16,TRUE
+"Desempeño","MSE · V2 · A5",1.0325,1.0325,2.89e-15,TRUE
+"Desempeño","acuerdo r · V2 · A6",0.4835405613,0.4835405613,3.33e-16,TRUE
+"Desempeño","discriminación p · V2 · A6",0.2251674033,0.2251674033,3.89e-15,TRUE
+"Desempeño","MSE · V2 · A6",0.58375,0.58375,4.44e-16,TRUE
+"Desempeño","acuerdo r · V3 · A1",-0.8765538653,-0.8765538653,4e-15,TRUE
+"Desempeño","discriminación p · V3 · A1",0.3928870862,0.3928870862,7.89e-14,TRUE
+"Desempeño","MSE · V3 · A1",2.34375,2.34375,4.44e-16,TRUE
+"Desempeño","acuerdo r · V3 · A2",0.7373992164,0.7373992164,4.44e-16,TRUE
+"Desempeño","discriminación p · V3 · A2",0.9872439243,0.9872439243,1.11e-16,TRUE
+"Desempeño","MSE · V3 · A2",3.99125,3.99125,4e-15,TRUE
+"Desempeño","acuerdo r · V3 · A3",0.9778584564,0.9778584564,3.33e-16,TRUE
+"Desempeño","discriminación p · V3 · A3",0.1397839086,0.1397839086,3.75e-15,TRUE
+"Desempeño","MSE · V3 · A3",3.53875,3.53875,3.11e-15,TRUE
+"Desempeño","acuerdo r · V3 · A4",0.9984646287,0.9984646287,1.11e-16,TRUE
+"Desempeño","discriminación p · V3 · A4",0.01786321246,0.01786321246,4.16e-17,TRUE
+"Desempeño","MSE · V3 · A4",0.9875,0.9875,1.11e-16,TRUE
+"Desempeño","acuerdo r · V3 · A5",0.986563067,0.986563067,1.11e-16,TRUE
+"Desempeño","discriminación p · V3 · A5",0.01230597092,0.01230597092,1.53e-16,TRUE
+"Desempeño","MSE · V3 · A5",0.80375,0.80375,1.22e-15,TRUE
+"Desempeño","acuerdo r · V3 · A6",0.9377890451,0.9377890451,2.22e-16,TRUE
+"Desempeño","discriminación p · V3 · A6",0.003043025526,0.003043025526,1.04e-17,TRUE
+"Desempeño","MSE · V3 · A6",0.2125,0.2125,1.11e-16,TRUE
+"Desempeño","acuerdo r · V4 · A1",-0.6167336609,-0.6167336609,6.66e-16,TRUE
+"Desempeño","discriminación p · V4 · A1",0.3395762619,0.3395762619,1.18e-14,TRUE
+"Desempeño","MSE · V4 · A1",1.47875,1.47875,2.22e-15,TRUE
+"Desempeño","acuerdo r · V4 · A2",0.6193929393,0.6193929393,1.78e-15,TRUE
+"Desempeño","discriminación p · V4 · A2",0.2374935004,0.2374935004,6.77e-15,TRUE
+"Desempeño","MSE · V4 · A2",0.99125,0.99125,1.67e-15,TRUE
+"Desempeño","acuerdo r · V4 · A3",0.8936933262,0.8936933262,2.22e-16,TRUE
+"Desempeño","discriminación p · V4 · A3",0.01073761051,0.01073761051,6.42e-17,TRUE
+"Desempeño","MSE · V4 · A3",0.73875,0.73875,5.55e-16,TRUE
+"Desempeño","acuerdo r · V4 · A4",0.982978978,0.982978978,1.11e-16,TRUE
+"Desempeño","discriminación p · V4 · A4",0.1964310491,0.1964310491,1.61e-15,TRUE
+"Desempeño","MSE · V4 · A4",3.8525,3.8525,8.88e-16,TRUE
+"Desempeño","acuerdo r · V4 · A5",0.8196323571,0.8196323571,2.22e-16,TRUE
+"Desempeño","discriminación p · V4 · A5",0.107574945,0.107574945,7.91e-16,TRUE
+"Desempeño","MSE · V4 · A5",1.17625,1.17625,2.22e-16,TRUE
+"Desempeño","acuerdo r · V4 · A6",0.9210636205,0.9210636205,0,TRUE
+"Desempeño","discriminación p · V4 · A6",0.05060519016,0.05060519016,4.09e-16,TRUE
+"Desempeño","MSE · V4 · A6",0.08375,0.08375,1.39e-17,TRUE
+"Desempeño","acuerdo r · V5 · A1",-0.7952176563,-0.7952176563,8.88e-16,TRUE
+"Desempeño","discriminación p · V5 · A1",0.987012022,0.987012022,1.11e-16,TRUE
+"Desempeño","MSE · V5 · A1",2.90375,2.90375,0,TRUE
+"Desempeño","acuerdo r · V5 · A2",-0.04606418664,-0.04606418664,5.13e-16,TRUE
+"Desempeño","discriminación p · V5 · A2",0.004061085428,0.004061085428,3.04e-17,TRUE
+"Desempeño","MSE · V5 · A2",0.12125,0.12125,1.39e-16,TRUE
+"Desempeño","acuerdo r · V5 · A3",0.9838314636,0.9838314636,0,TRUE
+"Desempeño","discriminación p · V5 · A3",0.015115674,0.015115674,3.9e-16,TRUE
+"Desempeño","MSE · V5 · A3",0.94125,0.94125,3e-15,TRUE
+"Desempeño","acuerdo r · V5 · A4",0.8595885875,0.8595885875,4.44e-16,TRUE
+"Desempeño","discriminación p · V5 · A4",0.04835662703,0.04835662703,7.7e-16,TRUE
+"Desempeño","MSE · V5 · A4",0.95125,0.95125,4.11e-15,TRUE
+"Desempeño","acuerdo r · V5 · A5",0.9398283632,0.9398283632,1.11e-16,TRUE
+"Desempeño","discriminación p · V5 · A5",0.1947496955,0.1947496955,1.86e-15,TRUE
+"Desempeño","MSE · V5 · A5",1.96625,1.96625,1.55e-15,TRUE
+"Desempeño","acuerdo r · V5 · A6",0.08731885004,0.08731885004,8.47e-16,TRUE
+"Desempeño","discriminación p · V5 · A6",0.5183555842,0.5183555842,2.78e-15,TRUE
+"Desempeño","MSE · V5 · A6",2.23375,2.23375,2.66e-15,TRUE
+"Desempeño","acuerdo r · V6 · A1",0.4456224224,0.4456224224,9.49e-15,TRUE
+"Desempeño","discriminación p · V6 · A1",0.7982002729,0.7982002729,6.66e-16,TRUE
+"Desempeño","MSE · V6 · A1",2.87625,2.87625,4.44e-16,TRUE
+"Desempeño","acuerdo r · V6 · A2",0.5726921101,0.5726921101,1.11e-15,TRUE
+"Desempeño","discriminación p · V6 · A2",0.6298719464,0.6298719464,2.33e-15,TRUE
+"Desempeño","MSE · V6 · A2",1.25375,1.25375,1.11e-15,TRUE
+"Desempeño","acuerdo r · V6 · A3",0.9629135798,0.9629135798,1.11e-16,TRUE
+"Desempeño","discriminación p · V6 · A3",0.003450691492,0.003450691492,1.21e-17,TRUE
+"Desempeño","MSE · V6 · A3",0.41625,0.41625,5.55e-17,TRUE
+"Desempeño","acuerdo r · V6 · A4",0.9316454689,0.9316454689,0,TRUE
+"Desempeño","discriminación p · V6 · A4",0.006303382777,0.006303382777,5.2e-18,TRUE
+"Desempeño","MSE · V6 · A4",0.8725,0.8725,1.44e-15,TRUE
+"Desempeño","acuerdo r · V6 · A5",0.9937317266,0.9937317266,2.22e-16,TRUE
+"Desempeño","discriminación p · V6 · A5",0.1539614554,0.1539614554,8.44e-15,TRUE
+"Desempeño","MSE · V6 · A5",2.17875,2.17875,8.88e-16,TRUE
+"Desempeño","acuerdo r · V6 · A6",0.9063473596,0.9063473596,0,TRUE
+"Desempeño","discriminación p · V6 · A6",0.45309205,0.45309205,2.83e-15,TRUE
+"Desempeño","MSE · V6 · A6",2.2475,2.2475,1.33e-15,TRUE
+"Desempeño","acuerdo r · V7 · A1",-0.7573871096,-0.7573871096,1.78e-15,TRUE
+"Desempeño","discriminación p · V7 · A1",0.9844510688,0.9844510688,1.11e-16,TRUE
+"Desempeño","MSE · V7 · A1",13.96625,13.96625,0,TRUE
+"Desempeño","acuerdo r · V7 · A2",-0.625588653,-0.625588653,3.33e-16,TRUE
+"Desempeño","discriminación p · V7 · A2",0.9084526309,0.9084526309,6.66e-16,TRUE
+"Desempeño","MSE · V7 · A2",14.18625,14.18625,5.33e-15,TRUE
+"Desempeño","acuerdo r · V7 · A3",0.02694339815,0.02694339815,4.86e-17,TRUE
+"Desempeño","discriminación p · V7 · A3",0.02069110959,0.02069110959,1.98e-16,TRUE
+"Desempeño","MSE · V7 · A3",1.09875,1.09875,4.66e-15,TRUE
+"Desempeño","acuerdo r · V7 · A4",-0.8353615135,-0.8353615135,2.22e-16,TRUE
+"Desempeño","discriminación p · V7 · A4",0.06430248975,0.06430248975,2.26e-15,TRUE
+"Desempeño","MSE · V7 · A4",2.45125,2.45125,4.44e-16,TRUE
+"Desempeño","acuerdo r · V7 · A5",0.6939491969,0.6939491969,0,TRUE
+"Desempeño","discriminación p · V7 · A5",0.1401670271,0.1401670271,4.02e-15,TRUE
+"Desempeño","MSE · V7 · A5",1.55875,1.55875,4.44e-16,TRUE
+"Desempeño","acuerdo r · V7 · A6",0.5312708744,0.5312708744,4.44e-16,TRUE
+"Desempeño","discriminación p · V7 · A6",0.1375918972,0.1375918972,3.61e-15,TRUE
+"Desempeño","MSE · V7 · A6",3.98125,3.98125,4.44e-16,TRUE
+"Desempeño","acuerdo r · V8 · A1",-0.8814085105,-0.8814085105,3.33e-16,TRUE
+"Desempeño","discriminación p · V8 · A1",0.4252712295,0.4252712295,1.13e-14,TRUE
+"Desempeño","MSE · V8 · A1",1.7525,1.7525,1.55e-15,TRUE
+"Desempeño","acuerdo r · V8 · A2",-0.01005199186,-0.01005199186,1.27e-15,TRUE
+"Desempeño","discriminación p · V8 · A2",0.09871355433,0.09871355433,5.69e-16,TRUE
+"Desempeño","MSE · V8 · A2",0.7875,0.7875,0,TRUE
+"Desempeño","acuerdo r · V8 · A3",0.9735385685,0.9735385685,1.11e-16,TRUE
+"Desempeño","discriminación p · V8 · A3",0.000979766856,0.000979766856,1.11e-17,TRUE
+"Desempeño","MSE · V8 · A3",0.14875,0.14875,7.22e-16,TRUE
+"Desempeño","acuerdo r · V8 · A4",0.9985613819,0.9985613819,0,TRUE
+"Desempeño","discriminación p · V8 · A4",0.02040789986,0.02040789986,3.12e-17,TRUE
+"Desempeño","MSE · V8 · A4",0.72125,0.72125,7.77e-16,TRUE
+"Desempeño","acuerdo r · V8 · A5",0.979260111,0.979260111,4.44e-16,TRUE
+"Desempeño","discriminación p · V8 · A5",0.03012854839,0.03012854839,1.08e-16,TRUE
+"Desempeño","MSE · V8 · A5",0.90375,0.90375,8.88e-16,TRUE
+"Desempeño","acuerdo r · V8 · A6",0.6575570761,0.6575570761,5.55e-16,TRUE
+"Desempeño","discriminación p · V8 · A6",0.373448333,0.373448333,3.87e-14,TRUE
+"Desempeño","MSE · V8 · A6",1.6675,1.6675,1.55e-15,TRUE
+"CATA","Q de Cochran · T1",29.44827586,29.44827586,0,TRUE
+"CATA","Q de Cochran p · T1",4.03077119e-07,4.03077119e-07,2.65e-22,TRUE
+"CATA","Q de Cochran · T2",5.375,5.375,0,TRUE
+"CATA","Q de Cochran p · T2",0.06805085403,0.06805085403,0,TRUE
+"CATA","Q de Cochran · T3",1.357142857,1.357142857,0,TRUE
+"CATA","Q de Cochran p · T3",0.5073412481,0.5073412481,1.11e-16,TRUE
+"CATA","Q de Cochran · T4",27.25,27.25,0,TRUE
+"CATA","Q de Cochran p · T4",1.209867147e-06,1.209867147e-06,6.35e-22,TRUE
+"CATA","Q de Cochran · T5",13.86206897,13.86206897,0,TRUE
+"CATA","Q de Cochran p · T5",0.0009769896665,0.0009769896665,0,TRUE
+"CATA","Q de Cochran · T6",29.44827586,29.44827586,0,TRUE
+"CATA","Q de Cochran p · T6",4.03077119e-07,4.03077119e-07,2.65e-22,TRUE
+"CATA","Q de Cochran · T7",4,4,0,TRUE
+"CATA","Q de Cochran p · T7",0.1353352832,0.1353352832,0,TRUE
+"CATA","Q de Cochran · T8",5.851851852,5.851851852,0,TRUE
+"CATA","Q de Cochran p · T8",0.05361502538,0.05361502538,0,TRUE
+"CATA","Q de Cochran · T9",8.454545455,8.454545455,0,TRUE
+"CATA","Q de Cochran p · T9",0.01459213306,0.01459213306,1.73e-18,TRUE
+"CATA","Q de Cochran · T10",2.846153846,2.846153846,0,TRUE
+"CATA","Q de Cochran p · T10",0.2409714245,0.2409714245,1.94e-16,TRUE
+"CATA","AC % inercia dim 1",73.74665762,73.74665762,0,TRUE
+"CATA","AC % inercia dim 2",26.25334238,26.25334238,1.07e-14,TRUE
+"CATA","AC chi² de independencia",59.46260456,59.46260456,2.13e-14,TRUE
+"CATA","AC p",2.498265123e-06,2.498265123e-06,6.01e-19,TRUE
+"CATA","AC coord. fila dim 1 · J1",0.3403505102,0.3403505102,6.81e-14,TRUE
+"CATA","AC coord. fila dim 2 · J1",0.04213637226,0.04213637226,9.02e-17,TRUE
+"CATA","AC coord. fila dim 1 · J2",0.1340842009,0.1340842009,6.83e-14,TRUE
+"CATA","AC coord. fila dim 2 · J2",0.2329494449,0.2329494449,2.22e-16,TRUE
+"CATA","AC coord. fila dim 1 · J3",0.2734925344,0.2734925344,6.8e-14,TRUE
+"CATA","AC coord. fila dim 2 · J3",0.1679175127,0.1679175127,2.78e-17,TRUE
+"CATA","AC coord. término dim 1 · T1",0.4418098523,0.4418098523,3.33e-16,TRUE
+"CATA","AC coord. término dim 2 · T1",0.03102531568,0.03102531568,9.37e-17,TRUE
+"CATA","AC coord. término dim 1 · T2",0.01159773353,0.01159773353,1.04e-17,TRUE
+"CATA","AC coord. término dim 2 · T2",0.1113598157,0.1113598157,1.53e-16,TRUE
+"CATA","AC coord. término dim 1 · T3",0.1929943246,0.1929943246,0,TRUE
+"CATA","AC coord. término dim 2 · T3",0.131735346,0.131735346,1.11e-16,TRUE
+"CATA","AC coord. término dim 1 · T4",0.2123426061,0.2123426061,1.11e-16,TRUE
+"CATA","AC coord. término dim 2 · T4",0.3007674093,0.3007674093,2.78e-16,TRUE
+"CATA","AC coord. término dim 1 · T5",0.230353567,0.230353567,8.33e-17,TRUE
+"CATA","AC coord. término dim 2 · T5",0.2402419455,0.2402419455,1.39e-16,TRUE
+"CATA","AC coord. término dim 1 · T6",0.6809001249,0.6809001249,4.44e-16,TRUE
+"CATA","AC coord. término dim 2 · T6",0.02286396297,0.02286396297,2.15e-16,TRUE
+"CATA","AC coord. término dim 1 · T7",0.1075697915,0.1075697915,4.16e-17,TRUE
+"CATA","AC coord. término dim 2 · T7",0.05352743607,0.05352743607,8.33e-17,TRUE
+"CATA","AC coord. término dim 1 · T8",0.2249188838,0.2249188838,1.94e-16,TRUE
+"CATA","AC coord. término dim 2 · T8",0.2716193153,0.2716193153,5.55e-17,TRUE
+"CATA","AC coord. término dim 1 · T9",0.09139061792,0.09139061792,1.53e-16,TRUE
+"CATA","AC coord. término dim 2 · T9",0.09980483931,0.09980483931,4.16e-17,TRUE
+"CATA","AC coord. término dim 1 · T10",0.120708184,0.120708184,4.16e-17,TRUE
+"CATA","AC coord. término dim 2 · T10",0.1374020647,0.1374020647,0,TRUE
+"CATA","aceptabilidad: ANOVA F",2.745870628,2.745870628,4.75e-14,TRUE
+"CATA","aceptabilidad: ANOVA p",0.07040318089,0.07040318089,1.08e-13,TRUE
+"CATA","aceptabilidad media · J1",5.65,5.65,0,TRUE
+"CATA","aceptabilidad desvío · J1",1.406030966,1.406030966,2.22e-16,TRUE
+"CATA","aceptabilidad media · J2",5.575,5.575,0,TRUE
+"CATA","aceptabilidad desvío · J2",1.662366247,1.662366247,2.22e-16,TRUE
+"CATA","aceptabilidad media · J3",6.3,6.3,0,TRUE
+"CATA","aceptabilidad desvío · J3",1.285022199,1.285022199,4.44e-16,TRUE
+"CATA","impacto en el agrado · T1",0.6486569929,0.6486569929,0,TRUE
+"CATA","impacto p (t de Welch) · T1",0.02699594017,0.02699594017,1.75e-14,TRUE
+"CATA","impacto en el agrado · T2",-0.9489018377,-0.9489018377,0,TRUE
+"CATA","impacto p (t de Welch) · T2",0.005735638274,0.005735638274,1.32e-15,TRUE
+"CATA","impacto en el agrado · T3",-0.288277512,-0.288277512,0,TRUE
+"CATA","impacto p (t de Welch) · T3",0.3155396109,0.3155396109,4.91e-13,TRUE
+"CATA","impacto en el agrado · T4",0.7146853147,0.7146853147,0,TRUE
+"CATA","impacto p (t de Welch) · T4",0.009436669033,0.009436669033,3.23e-15,TRUE
+"CATA","impacto en el agrado · T5",-1.092592593,-1.092592593,0,TRUE
+"CATA","impacto p (t de Welch) · T5",3.316481965e-05,3.316481965e-05,9.91e-18,TRUE
+"CATA","impacto en el agrado · T6",0.03353956366,0.03353956366,0,TRUE
+"CATA","impacto p (t de Welch) · T6",0.9043038508,0.9043038508,6.99e-14,TRUE
+"CATA","impacto en el agrado · T7",0.7545248869,0.7545248869,0,TRUE
+"CATA","impacto p (t de Welch) · T7",0.005056798413,0.005056798413,3.69e-16,TRUE
+"CATA","impacto en el agrado · T8",-0.8651904917,-0.8651904917,0,TRUE
+"CATA","impacto p (t de Welch) · T8",0.004355664524,0.004355664524,7.71e-16,TRUE
+"CATA","impacto en el agrado · T9",0.3229166667,0.3229166667,0,TRUE
+"CATA","impacto p (t de Welch) · T9",0.328853658,0.328853658,4.35e-13,TRUE
+"CATA","impacto en el agrado · T10",0.8093709884,0.8093709884,0,TRUE
+"CATA","impacto p (t de Welch) · T10",0.005543326405,0.005543326405,6.54e-16,TRUE
+"JAR","aceptabilidad: ANOVA F",6.377138414,6.377138414,6.39e-14,TRUE
+"JAR","aceptabilidad: ANOVA p",0.002344985439,0.002344985439,2.76e-15,TRUE
+"JAR","caída · Dulzor · poco",1.360089543,1.360089543,0,TRUE
+"JAR","caída p (t de Welch) · Dulzor · poco",4.43225193e-08,4.43225193e-08,2.39e-20,TRUE
+"JAR","caída · Dulzor · mucho",1.178135405,1.178135405,0,TRUE
+"JAR","caída p (t de Welch) · Dulzor · mucho",5.164029347e-08,5.164029347e-08,2.81e-20,TRUE
+"JAR","caída · Acidez · poco",0.5526897568,0.5526897568,0,TRUE
+"JAR","caída p (t de Welch) · Acidez · poco",0.01263132486,0.01263132486,1.33e-14,TRUE
+"JAR","caída · Acidez · mucho",0.8352842809,0.8352842809,0,TRUE
+"JAR","caída p (t de Welch) · Acidez · mucho",0.0004883606779,0.0004883606779,1.62e-16,TRUE
+"JAR","caída · Consistencia · poco",1.051467051,1.051467051,0,TRUE
+"JAR","caída p (t de Welch) · Consistencia · poco",1.375630752e-06,1.375630752e-06,6.58e-19,TRUE
+"JAR","caída · Consistencia · mucho",0.5881261596,0.5881261596,0,TRUE
+"JAR","caída p (t de Welch) · Consistencia · mucho",0.01262978596,0.01262978596,5.9e-17,TRUE
+"Pruebas de diferencia","binomial p · triangular · 4 de 12",0.6069253219,0.6069253219,2e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 12",8,8,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 6 de 12",0.1777224565,0.1777224565,2.5e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 12",8,8,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 7 de 12",0.06644763953,0.06644763953,1.53e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 12",8,8,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 6 de 18",0.587757394,0.587757394,3.33e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 18",10,10,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 9 de 18",0.107602386,0.107602386,5e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 18",10,10,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 11 de 18",0.01443362228,0.01443362228,2.78e-17,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 18",10,10,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 8 de 24",0.5761953516,0.5761953516,4e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 24",13,13,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 12 de 24",0.06765877903,0.06765877903,1.39e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 24",13,13,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 15 de 24",0.003229781065,0.003229781065,5.64e-18,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 24",13,13,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 10 de 30",0.5682556444,0.5682556444,4.44e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 30",15,15,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 15 de 30",0.04348227573,0.04348227573,4.86e-17,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 30",15,15,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 19 de 30",0.0007371372957,0.0007371372957,3.14e-18,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 30",15,15,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 12 de 36",0.5623720367,0.5623720367,7.88e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 36",18,18,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 18 de 36",0.02834921019,0.02834921019,3.19e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 36",18,18,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 22 de 36",0.0005849861605,0.0005849861605,3.9e-18,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 36",18,18,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 16 de 48",0.5540843255,0.5540843255,1.07e-14,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 48",22,22,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 24 de 48",0.01239422196,0.01239422196,1.46e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 48",22,22,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 30 de 48",3.342225697e-05,3.342225697e-05,3.32e-19,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 48",22,22,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 20 de 60",0.5484112242,0.5484112242,3.11e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 60",27,27,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 30 de 60",0.005553023297,0.005553023297,5.29e-17,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 60",27,27,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 37 de 60",6.559269635e-06,6.559269635e-06,5.17e-20,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 60",27,27,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 33 de 100",0.5655793556,0.5655793556,4.83e-14,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 100",42,42,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 50 de 100",0.0004193410827,0.0004193410827,2.67e-17,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 100",42,42,0,TRUE
+"Pruebas de diferencia","binomial p · triangular · 62 de 100",4.29863476e-09,4.29863476e-09,3.66e-22,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · triangular · n = 100",42,42,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 6 de 12",0.6127929688,0.6127929687,1.44e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 12",10,10,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 6 de 12",0.6127929688,0.6127929687,1.44e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 12",10,10,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 7 de 12",0.3872070313,0.3872070313,6.66e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 12",10,10,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 9 de 18",0.5927352905,0.5927352905,1.55e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 18",13,13,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 9 de 18",0.5927352905,0.5927352905,1.55e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 18",13,13,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 11 de 18",0.2403411865,0.2403411865,5.83e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 18",13,13,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 12 de 24",0.5805901289,0.5805901289,2.44e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 24",17,17,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 12 de 24",0.5805901289,0.5805901289,2.44e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 24",17,17,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 15 de 24",0.1537281275,0.1537281275,5e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 24",17,17,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 15 de 30",0.572232224,0.572232224,3.22e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 30",20,20,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 15 de 30",0.572232224,0.572232224,3.22e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 30",20,20,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 19 de 30",0.100244211,0.100244211,6.8e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 30",20,20,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 18 de 36",0.5660302998,0.5660302998,6.55e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 36",24,24,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 18 de 36",0.5660302998,0.5660302998,6.55e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 36",24,24,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 22 de 36",0.121492477,0.121492477,1.03e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 36",24,24,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 24 de 48",0.5572832514,0.5572832514,8.44e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 48",31,31,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 24 de 48",0.5572832514,0.5572832514,8.44e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 48",31,31,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 30 de 48",0.05570144553,0.05570144553,5.07e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 48",31,31,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 30 de 60",0.5512890865,0.5512890865,5.44e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 60",37,37,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 30 de 60",0.5512890865,0.5512890865,5.44e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 60",37,37,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 37 de 60",0.04623049054,0.04623049054,5.9e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 60",37,37,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 50 de 100",0.5397946187,0.5397946187,3.66e-14,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 100",59,59,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 50 de 100",0.5397946187,0.5397946187,3.66e-14,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 100",59,59,0,TRUE
+"Pruebas de diferencia","binomial p · duotrio · 62 de 100",0.01048936784,0.01048936784,1.02e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · duotrio · n = 100",59,59,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 4 de 12",0.6069253219,0.6069253219,2e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 12",8,8,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 6 de 12",0.1777224565,0.1777224565,2.5e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 12",8,8,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 7 de 12",0.06644763953,0.06644763953,1.53e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 12",8,8,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 6 de 18",0.587757394,0.587757394,3.33e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 18",10,10,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 9 de 18",0.107602386,0.107602386,5e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 18",10,10,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 11 de 18",0.01443362228,0.01443362228,2.78e-17,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 18",10,10,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 8 de 24",0.5761953516,0.5761953516,4e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 24",13,13,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 12 de 24",0.06765877903,0.06765877903,1.39e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 24",13,13,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 15 de 24",0.003229781065,0.003229781065,5.64e-18,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 24",13,13,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 10 de 30",0.5682556444,0.5682556444,4.44e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 30",15,15,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 15 de 30",0.04348227573,0.04348227573,4.86e-17,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 30",15,15,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 19 de 30",0.0007371372957,0.0007371372957,3.14e-18,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 30",15,15,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 12 de 36",0.5623720367,0.5623720367,7.88e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 36",18,18,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 18 de 36",0.02834921019,0.02834921019,3.19e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 36",18,18,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 22 de 36",0.0005849861605,0.0005849861605,3.9e-18,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 36",18,18,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 16 de 48",0.5540843255,0.5540843255,1.07e-14,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 48",22,22,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 24 de 48",0.01239422196,0.01239422196,1.46e-16,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 48",22,22,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 30 de 48",3.342225697e-05,3.342225697e-05,3.32e-19,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 48",22,22,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 20 de 60",0.5484112242,0.5484112242,3.11e-15,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 60",27,27,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 30 de 60",0.005553023297,0.005553023297,5.29e-17,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 60",27,27,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 37 de 60",6.559269635e-06,6.559269635e-06,5.17e-20,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 60",27,27,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 33 de 100",0.5655793556,0.5655793556,4.83e-14,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 100",42,42,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 50 de 100",0.0004193410827,0.0004193410827,2.67e-17,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 100",42,42,0,TRUE
+"Pruebas de diferencia","binomial p · tetrada · 62 de 100",4.29863476e-09,4.29863476e-09,3.66e-22,TRUE
+"Pruebas de diferencia","mínimo de aciertos (α = 0,05) · tetrada · n = 100",42,42,0,TRUE
+"Pruebas de diferencia","Fisher unilateral · [18 6; 9 15]",0.009465139134,0.009465139134,1.08e-16,TRUE
+"TCATA (Fisher bilateral)","Fisher bilateral · [18 6; 9 15]",0.01893027827,0.01893027827,2.39e-16,TRUE
+"Pruebas de diferencia","Fisher unilateral · [12 12; 10 14]",0.3862409106,0.3862409106,4.72e-15,TRUE
+"TCATA (Fisher bilateral)","Fisher bilateral · [12 12; 10 14]",0.7724818212,0.7724818212,1.04e-14,TRUE
+"Pruebas de diferencia","Fisher unilateral · [20 4; 5 19]",1.530216415e-05,1.530216415e-05,3.05e-19,TRUE
+"TCATA (Fisher bilateral)","Fisher bilateral · [20 4; 5 19]",3.06043283e-05,3.06043283e-05,6.78e-19,TRUE
+"Pruebas de diferencia","Fisher unilateral · [7 3; 2 8]",0.03488925935,0.03488925935,2.15e-16,TRUE
+"TCATA (Fisher bilateral)","Fisher bilateral · [7 3; 2 8]",0.06977851869,0.06977851869,4.86e-16,TRUE
+"Pruebas de diferencia","Fisher unilateral · [30 10; 22 18]",0.05001333022,0.05001333022,8.33e-16,TRUE
+"TCATA (Fisher bilateral)","Fisher bilateral · [30 10; 22 18]",0.1000266604,0.1000266604,1.47e-15,TRUE
+"Pruebas de diferencia","Fisher unilateral · [3 9; 1 11]",0.2950310559,0.2950310559,2.78e-16,TRUE
+"TCATA (Fisher bilateral)","Fisher bilateral · [3 9; 1 11]",0.5900621118,0.5900621118,6.66e-16,TRUE
+"TDS (prueba z)","z de dos proporciones · 12/30 vs 5/30",0.0449134132,0.0449134132,2.48e-15,TRUE
+"TDS (prueba z)","z de dos proporciones · 20/40 vs 18/40",0.6543165528,0.6543165528,1.51e-14,TRUE
+"TDS (prueba z)","z de dos proporciones · 9/15 vs 2/15",0.007999917105,0.007999917105,4.08e-16,TRUE
+"TDS (prueba z)","z de dos proporciones · 40/100 vs 25/100",0.02354005826,0.02354005826,1.29e-15,TRUE
+"TDS (prueba z)","z de dos proporciones · 3/12 vs 9/12",0.01430587844,0.01430587844,6.99e-16,TRUE
+"Sorting","MDS % dim 1",66.44427317,66.44427317,1.42e-14,TRUE
+"Sorting","MDS % dim 2",24.90320984,24.90320984,2.84e-14,TRUE
+"Sorting","MDS coord. dim 1 · S1",0.3920098617,0.3920098617,1.4e-14,TRUE
+"Sorting","MDS coord. dim 2 · S1",0.2356121324,0.2356121324,2.21e-14,TRUE
+"Sorting","MDS coord. dim 1 · S2",0.4517426604,0.4517426604,1.28e-14,TRUE
+"Sorting","MDS coord. dim 2 · S2",0.2240444515,0.2240444515,1.71e-14,TRUE
+"Sorting","MDS coord. dim 1 · S3",0.4034693067,0.4034693067,9.6e-15,TRUE
+"Sorting","MDS coord. dim 2 · S3",0.2728124642,0.2728124642,2.18e-14,TRUE
+"Sorting","MDS coord. dim 1 · S4",0.370502774,0.370502774,9.38e-15,TRUE
+"Sorting","MDS coord. dim 2 · S4",0.267114238,0.267114238,1.97e-14,TRUE
+"Sorting","MDS coord. dim 1 · S5",0.4205238638,0.4205238638,1.24e-14,TRUE
+"Sorting","MDS coord. dim 2 · S5",0.2301224016,0.2301224016,1.37e-14,TRUE
+"Sorting","MDS coord. dim 1 · S6",0.4351458303,0.4351458303,1.31e-14,TRUE
+"Sorting","MDS coord. dim 2 · S6",0.2561702354,0.2561702354,1.11e-16,TRUE
+"Sorting","MDS coord. dim 1 · S7",0.4084589898,0.4084589898,1.21e-14,TRUE
+"Sorting","MDS coord. dim 2 · S7",0.2524635801,0.2524635801,1.1e-14,TRUE
+"Sorting","MDS coord. dim 1 · S8",0.3535959189,0.3535959189,8.05e-15,TRUE
+"Sorting","MDS coord. dim 2 · S8",0.2436816534,0.2436816534,4.25e-15,TRUE
+"Napping (AFM)","% inercia dim 1",49.15291144,49.15291144,4.97e-14,TRUE
+"Napping (AFM)","% inercia dim 2",30.37715538,30.37715538,3.91e-14,TRUE
+"Napping (AFM)","coord. dim 1 · N1",2.86150402,2.86150402,4.44e-15,TRUE
+"Napping (AFM)","coord. dim 2 · N1",0.5753358136,0.5753358136,3.33e-16,TRUE
+"Napping (AFM)","coord. dim 1 · N2",0.1625688285,0.1625688285,5.55e-16,TRUE
+"Napping (AFM)","coord. dim 2 · N2",0.1889535436,0.1889535436,1.42e-15,TRUE
+"Napping (AFM)","coord. dim 1 · N3",0.3414987449,0.3414987449,1.78e-15,TRUE
+"Napping (AFM)","coord. dim 2 · N3",4.558772694,4.558772694,4.44e-15,TRUE
+"Napping (AFM)","coord. dim 1 · N4",3.957844874,3.957844874,4.44e-15,TRUE
+"Napping (AFM)","coord. dim 2 · N4",2.474106564,2.474106564,2.66e-15,TRUE
+"Napping (AFM)","coord. dim 1 · N5",3.252346411,3.252346411,2.66e-15,TRUE
+"Napping (AFM)","coord. dim 2 · N5",2.000133712,2.000133712,2.22e-15,TRUE
+"Napping (AFM)","coord. dim 1 · N6",2.364715975,2.364715975,2.22e-15,TRUE
+"Napping (AFM)","coord. dim 2 · N6",1.702198573,1.702198573,4.44e-16,TRUE
+"Napping (AFM)","coord. dim 1 · N7",1.884813628,1.884813628,6.66e-16,TRUE
+"Napping (AFM)","coord. dim 2 · N7",0.7165972998,0.7165972998,4.44e-16,TRUE
+"Napping (AFM)","coord. dim 1 · N8",3.542837256,3.542837256,1.78e-15,TRUE
+"Napping (AFM)","coord. dim 2 · N8",0.3058443351,0.3058443351,2.44e-15,TRUE
+"Napping (AFM)","RV con el consenso · V1",0.6667914973,0.6667914973,1.11e-16,TRUE
+"Napping (AFM)","RV con el consenso · V2",0.7831239003,0.7831239003,4.44e-16,TRUE
+"Napping (AFM)","RV con el consenso · V3",0.8130290556,0.8130290556,1.11e-16,TRUE
+"Napping (AFM)","RV con el consenso · V4",0.6657481014,0.6657481014,2.22e-16,TRUE
+"Napping (AFM)","RV con el consenso · V5",0.8918424662,0.8918424662,5.55e-16,TRUE
+"Napping (AFM)","RV con el consenso · V6",0.820823296,0.820823296,3.33e-16,TRUE
+"Napping (AFM)","RV con el consenso · V7",0.6249351994,0.6249351994,2.22e-16,TRUE
+"Napping (AFM)","RV con el consenso · V8",0.758780673,0.758780673,4.44e-16,TRUE
+"Napping (AFM)","RV con el consenso · V9",0.6495477751,0.6495477751,1.11e-16,TRUE
+"Napping (AFM)","RV con el consenso · V10",0.8921136155,0.8921136155,1.11e-16,TRUE
+"Perfil Flash (AFM)","% inercia dim 1",57.43392041,57.43392041,4.26e-14,TRUE
+"Perfil Flash (AFM)","% inercia dim 2",20.98401604,20.98401604,3.55e-14,TRUE
+"Perfil Flash (AFM)","coord. dim 1 · N1",4.257597969,4.257597969,9.77e-15,TRUE
+"Perfil Flash (AFM)","coord. dim 2 · N1",0.09112597801,0.09112597801,1.39e-17,TRUE
+"Perfil Flash (AFM)","coord. dim 1 · N2",2.823345476,2.823345476,4.44e-15,TRUE
+"Perfil Flash (AFM)","coord. dim 2 · N2",2.835107273,2.835107273,2.22e-15,TRUE
+"Perfil Flash (AFM)","coord. dim 1 · N3",2.485496953,2.485496953,5.33e-15,TRUE
+"Perfil Flash (AFM)","coord. dim 2 · N3",1.728230641,1.728230641,3.33e-15,TRUE
+"Perfil Flash (AFM)","coord. dim 1 · N4",5.336478062,5.336478062,1.6e-14,TRUE
+"Perfil Flash (AFM)","coord. dim 2 · N4",0.121136819,0.121136819,8.47e-16,TRUE
+"Perfil Flash (AFM)","coord. dim 1 · N5",1.778348667,1.778348667,4e-15,TRUE
+"Perfil Flash (AFM)","coord. dim 2 · N5",0.7575369445,0.7575369445,3.33e-16,TRUE
+"Perfil Flash (AFM)","coord. dim 1 · N6",2.144585142,2.144585142,1.78e-15,TRUE
+"Perfil Flash (AFM)","coord. dim 2 · N6",1.654126238,1.654126238,2.89e-15,TRUE
+"Perfil Flash (AFM)","coord. dim 1 · N7",1.481192956,1.481192956,3.11e-15,TRUE
+"Perfil Flash (AFM)","coord. dim 2 · N7",3.221345855,3.221345855,2.22e-15,TRUE
+"Perfil Flash (AFM)","coord. dim 1 · N8",1.118893163,1.118893163,2e-15,TRUE
+"Perfil Flash (AFM)","coord. dim 2 · N8",1.24789077,1.24789077,1.78e-15,TRUE
+"Perfil Flash (AFM)","RV con el consenso · V1",0.8569480766,0.8569480766,0,TRUE
+"Perfil Flash (AFM)","RV con el consenso · V2",0.8590151987,0.8590151987,0,TRUE
+"Perfil Flash (AFM)","RV con el consenso · V3",0.7736016124,0.7736016124,3.33e-16,TRUE
+"Perfil Flash (AFM)","RV con el consenso · V4",0.9081101707,0.9081101707,3.33e-16,TRUE
+"Perfil Flash (AFM)","RV con el consenso · V5",0.8896423914,0.8896423914,3.33e-16,TRUE
+"Perfil Flash (AFM)","RV con el consenso · V6",0.9441170736,0.9441170736,0,TRUE
+"Perfil Flash (AFM)","RV con el consenso · V7",0.9036610869,0.9036610869,3.33e-16,TRUE
+"Perfil Flash (AFM)","RV con el consenso · V8",0.9365633686,0.9365633686,3.33e-16,TRUE
+"Perfil Flash (AFM)","RV con el consenso · V9",0.9328595025,0.9328595025,2.22e-16,TRUE
+"Perfil Flash (AFM)","RV con el consenso · V10",0.8306852923,0.8306852923,1.11e-16,TRUE
+"Tiempo-intensidad","Imax · V1 · K1",5.6,5.6,0,TRUE
+"Tiempo-intensidad","Timax · V1 · K1",6.1,6.1,0,TRUE
+"Tiempo-intensidad","Tini · V1 · K1",2.6,2.6,0,TRUE
+"Tiempo-intensidad","Ttot · V1 · K1",28.1,28.1,0,TRUE
+"Tiempo-intensidad","Area · V1 · K1",63.1,63.1,7.11e-15,TRUE
+"Tiempo-intensidad","Imax · V1 · K2",6.9,6.9,0,TRUE
+"Tiempo-intensidad","Timax · V1 · K2",7,7,0,TRUE
+"Tiempo-intensidad","Tini · V1 · K2",2,2,0,TRUE
+"Tiempo-intensidad","Ttot · V1 · K2",35,35,0,TRUE
+"Tiempo-intensidad","Area · V1 · K2",99.65,99.65,0,TRUE
+"Tiempo-intensidad","Imax · V1 · K3",9.9,9.9,0,TRUE
+"Tiempo-intensidad","Timax · V1 · K3",8.3,8.3,0,TRUE
+"Tiempo-intensidad","Tini · V1 · K3",2.3,2.3,0,TRUE
+"Tiempo-intensidad","Ttot · V1 · K3",47.8,47.8,0,TRUE
+"Tiempo-intensidad","Area · V1 · K3",196.3,196.3,2.84e-14,TRUE
+"Tiempo-intensidad","Imax · V10 · K1",5.1,5.1,0,TRUE
+"Tiempo-intensidad","Timax · V10 · K1",7.3,7.3,0,TRUE
+"Tiempo-intensidad","Tini · V10 · K1",1.3,1.3,0,TRUE
+"Tiempo-intensidad","Ttot · V10 · K1",24.8,24.8,0,TRUE
+"Tiempo-intensidad","Area · V10 · K1",55.75,55.75,7.11e-15,TRUE
+"Tiempo-intensidad","Imax · V10 · K2",6.6,6.6,0,TRUE
+"Tiempo-intensidad","Timax · V10 · K2",4.8,4.8,0,TRUE
+"Tiempo-intensidad","Tini · V10 · K2",1.8,1.8,0,TRUE
+"Tiempo-intensidad","Ttot · V10 · K2",31.3,31.3,0,TRUE
+"Tiempo-intensidad","Area · V10 · K2",88.45,88.45,4.26e-14,TRUE
+"Tiempo-intensidad","Imax · V10 · K3",10,10,0,TRUE
+"Tiempo-intensidad","Timax · V10 · K3",9.4,9.4,0,TRUE
+"Tiempo-intensidad","Tini · V10 · K3",1.9,1.9,0,TRUE
+"Tiempo-intensidad","Ttot · V10 · K3",56.4,56.4,0,TRUE
+"Tiempo-intensidad","Area · V10 · K3",225.95,225.95,1.42e-13,TRUE
+"Tiempo-intensidad","Imax · V2 · K1",4.6,4.6,0,TRUE
+"Tiempo-intensidad","Timax · V2 · K1",7.2,7.2,0,TRUE
+"Tiempo-intensidad","Tini · V2 · K1",1.2,1.2,0,TRUE
+"Tiempo-intensidad","Ttot · V2 · K1",31.2,31.2,0,TRUE
+"Tiempo-intensidad","Area · V2 · K1",60.7,60.7,2.13e-14,TRUE
+"Tiempo-intensidad","Imax · V2 · K2",7.6,7.6,0,TRUE
+"Tiempo-intensidad","Timax · V2 · K2",4.6,4.6,0,TRUE
+"Tiempo-intensidad","Tini · V2 · K2",2.1,2.1,0,TRUE
+"Tiempo-intensidad","Ttot · V2 · K2",42.1,42.1,0,TRUE
+"Tiempo-intensidad","Area · V2 · K2",125.5,125.5,1.42e-14,TRUE
+"Tiempo-intensidad","Imax · V2 · K3",8,8,0,TRUE
+"Tiempo-intensidad","Timax · V2 · K3",6.8,6.8,0,TRUE
+"Tiempo-intensidad","Tini · V2 · K3",2.8,2.8,0,TRUE
+"Tiempo-intensidad","Ttot · V2 · K3",44.3,44.3,0,TRUE
+"Tiempo-intensidad","Area · V2 · K3",142.9,142.9,2.84e-14,TRUE
+"Tiempo-intensidad","Imax · V3 · K1",5.6,5.6,0,TRUE
+"Tiempo-intensidad","Timax · V3 · K1",6.5,6.5,0,TRUE
+"Tiempo-intensidad","Tini · V3 · K1",1.5,1.5,0,TRUE
+"Tiempo-intensidad","Ttot · V3 · K1",30,30,0,TRUE
+"Tiempo-intensidad","Area · V3 · K1",69.85,69.85,2.84e-14,TRUE
+"Tiempo-intensidad","Imax · V3 · K2",8.5,8.5,0,TRUE
+"Tiempo-intensidad","Timax · V3 · K2",7,7,0,TRUE
+"Tiempo-intensidad","Tini · V3 · K2",2,2,0,TRUE
+"Tiempo-intensidad","Ttot · V3 · K2",37,37,0,TRUE
+"Tiempo-intensidad","Area · V3 · K2",131.8,131.8,2.84e-14,TRUE
+"Tiempo-intensidad","Imax · V3 · K3",8.7,8.7,0,TRUE
+"Tiempo-intensidad","Timax · V3 · K3",9,9,0,TRUE
+"Tiempo-intensidad","Tini · V3 · K3",1.5,1.5,0,TRUE
+"Tiempo-intensidad","Ttot · V3 · K3",57.5,57.5,0,TRUE
+"Tiempo-intensidad","Area · V3 · K3",207.95,207.95,5.68e-14,TRUE
+"Tiempo-intensidad","Imax · V4 · K1",5.9,5.9,0,TRUE
+"Tiempo-intensidad","Timax · V4 · K1",6.3,6.3,0,TRUE
+"Tiempo-intensidad","Tini · V4 · K1",1.3,1.3,0,TRUE
+"Tiempo-intensidad","Ttot · V4 · K1",21.8,21.8,0,TRUE
+"Tiempo-intensidad","Area · V4 · K1",57.85,57.85,0,TRUE
+"Tiempo-intensidad","Imax · V4 · K2",7.8,7.8,0,TRUE
+"Tiempo-intensidad","Timax · V4 · K2",5.2,5.2,0,TRUE
+"Tiempo-intensidad","Tini · V4 · K2",2.7,2.7,0,TRUE
+"Tiempo-intensidad","Ttot · V4 · K2",34.7,34.7,0,TRUE
+"Tiempo-intensidad","Area · V4 · K2",109.1,109.1,0,TRUE
+"Tiempo-intensidad","Imax · V4 · K3",9.5,9.5,0,TRUE
+"Tiempo-intensidad","Timax · V4 · K3",9.1,9.1,0,TRUE
+"Tiempo-intensidad","Tini · V4 · K3",2.6,2.6,0,TRUE
+"Tiempo-intensidad","Ttot · V4 · K3",51.1,51.1,0,TRUE
+"Tiempo-intensidad","Area · V4 · K3",197.1,197.1,2.84e-14,TRUE
+"Tiempo-intensidad","Imax · V5 · K1",5.4,5.4,0,TRUE
+"Tiempo-intensidad","Timax · V5 · K1",6.7,6.7,0,TRUE
+"Tiempo-intensidad","Tini · V5 · K1",2.7,2.7,0,TRUE
+"Tiempo-intensidad","Ttot · V5 · K1",22.7,22.7,0,TRUE
+"Tiempo-intensidad","Area · V5 · K1",53.85,53.85,0,TRUE
+"Tiempo-intensidad","Imax · V5 · K2",6.8,6.8,0,TRUE
+"Tiempo-intensidad","Timax · V5 · K2",6.2,6.2,0,TRUE
+"Tiempo-intensidad","Tini · V5 · K2",2.2,2.2,0,TRUE
+"Tiempo-intensidad","Ttot · V5 · K2",39.7,39.7,0,TRUE
+"Tiempo-intensidad","Area · V5 · K2",108.75,108.75,1.42e-14,TRUE
+"Tiempo-intensidad","Imax · V5 · K3",7.5,7.5,0,TRUE
+"Tiempo-intensidad","Timax · V5 · K3",8.6,8.6,0,TRUE
+"Tiempo-intensidad","Tini · V5 · K3",1.6,1.6,0,TRUE
+"Tiempo-intensidad","Ttot · V5 · K3",48.6,48.6,0,TRUE
+"Tiempo-intensidad","Area · V5 · K3",158.45,158.45,8.53e-14,TRUE
+"Tiempo-intensidad","Imax · V6 · K1",4.5,4.5,0,TRUE
+"Tiempo-intensidad","Timax · V6 · K1",6,6,0,TRUE
+"Tiempo-intensidad","Tini · V6 · K1",1.5,1.5,0,TRUE
+"Tiempo-intensidad","Ttot · V6 · K1",25.5,25.5,0,TRUE
+"Tiempo-intensidad","Area · V6 · K1",50.25,50.25,1.42e-14,TRUE
+"Tiempo-intensidad","Imax · V6 · K2",6.6,6.6,0,TRUE
+"Tiempo-intensidad","Timax · V6 · K2",6,6,0,TRUE
+"Tiempo-intensidad","Tini · V6 · K2",1.5,1.5,0,TRUE
+"Tiempo-intensidad","Ttot · V6 · K2",31,31,0,TRUE
+"Tiempo-intensidad","Area · V6 · K2",85.75,85.75,2.84e-14,TRUE
+"Tiempo-intensidad","Imax · V6 · K3",9.8,9.8,0,TRUE
+"Tiempo-intensidad","Timax · V6 · K3",7.1,7.1,0,TRUE
+"Tiempo-intensidad","Tini · V6 · K3",2.1,2.1,0,TRUE
+"Tiempo-intensidad","Ttot · V6 · K3",55.1,55.1,0,TRUE
+"Tiempo-intensidad","Area · V6 · K3",217.75,217.75,5.68e-14,TRUE
+"Tiempo-intensidad","Imax · V7 · K1",5.6,5.6,0,TRUE
+"Tiempo-intensidad","Timax · V7 · K1",6.7,6.7,0,TRUE
+"Tiempo-intensidad","Tini · V7 · K1",2.2,2.2,0,TRUE
+"Tiempo-intensidad","Ttot · V7 · K1",29.2,29.2,0,TRUE
+"Tiempo-intensidad","Area · V7 · K1",67.6,67.6,1.42e-14,TRUE
+"Tiempo-intensidad","Imax · V7 · K2",8.2,8.2,0,TRUE
+"Tiempo-intensidad","Timax · V7 · K2",4.6,4.6,0,TRUE
+"Tiempo-intensidad","Tini · V7 · K2",2.6,2.6,0,TRUE
+"Tiempo-intensidad","Ttot · V7 · K2",34.6,34.6,0,TRUE
+"Tiempo-intensidad","Area · V7 · K2",120.5,120.5,5.68e-14,TRUE
+"Tiempo-intensidad","Imax · V7 · K3",9.9,9.9,0,TRUE
+"Tiempo-intensidad","Timax · V7 · K3",6.5,6.5,0,TRUE
+"Tiempo-intensidad","Tini · V7 · K3",1.5,1.5,0,TRUE
+"Tiempo-intensidad","Ttot · V7 · K3",45.5,45.5,0,TRUE
+"Tiempo-intensidad","Area · V7 · K3",184.85,184.85,5.68e-14,TRUE
+"Tiempo-intensidad","Imax · V8 · K1",5.2,5.2,0,TRUE
+"Tiempo-intensidad","Timax · V8 · K1",5.6,5.6,0,TRUE
+"Tiempo-intensidad","Tini · V8 · K1",1.6,1.6,0,TRUE
+"Tiempo-intensidad","Ttot · V8 · K1",22.6,22.6,0,TRUE
+"Tiempo-intensidad","Area · V8 · K1",53.7,53.7,1.42e-14,TRUE
+"Tiempo-intensidad","Imax · V8 · K2",8.4,8.4,0,TRUE
+"Tiempo-intensidad","Timax · V8 · K2",5.9,5.9,0,TRUE
+"Tiempo-intensidad","Tini · V8 · K2",1.9,1.9,0,TRUE
+"Tiempo-intensidad","Ttot · V8 · K2",33.4,33.4,0,TRUE
+"Tiempo-intensidad","Area · V8 · K2",117.3,117.3,4.26e-14,TRUE
+"Tiempo-intensidad","Imax · V8 · K3",8.5,8.5,0,TRUE
+"Tiempo-intensidad","Timax · V8 · K3",7.2,7.2,0,TRUE
+"Tiempo-intensidad","Tini · V8 · K3",1.7,1.7,0,TRUE
+"Tiempo-intensidad","Ttot · V8 · K3",56.2,56.2,0,TRUE
+"Tiempo-intensidad","Area · V8 · K3",201.3,201.3,2.84e-14,TRUE
+"Tiempo-intensidad","Imax · V9 · K1",5.8,5.8,0,TRUE
+"Tiempo-intensidad","Timax · V9 · K1",5.8,5.8,0,TRUE
+"Tiempo-intensidad","Tini · V9 · K1",2.3,2.3,0,TRUE
+"Tiempo-intensidad","Ttot · V9 · K1",27.8,27.8,0,TRUE
+"Tiempo-intensidad","Area · V9 · K1",65.75,65.75,0,TRUE
+"Tiempo-intensidad","Imax · V9 · K2",6.7,6.7,0,TRUE
+"Tiempo-intensidad","Timax · V9 · K2",4.6,4.6,0,TRUE
+"Tiempo-intensidad","Tini · V9 · K2",2.6,2.6,0,TRUE
+"Tiempo-intensidad","Ttot · V9 · K2",34.1,34.1,0,TRUE
+"Tiempo-intensidad","Area · V9 · K2",92.2,92.2,2.84e-14,TRUE
+"Tiempo-intensidad","Imax · V9 · K3",8.3,8.3,0,TRUE
+"Tiempo-intensidad","Timax · V9 · K3",6.5,6.5,0,TRUE
+"Tiempo-intensidad","Tini · V9 · K3",2,2,0,TRUE
+"Tiempo-intensidad","Ttot · V9 · K3",59,59,0,TRUE
+"Tiempo-intensidad","Area · V9 · K3",198.85,198.85,5.68e-14,TRUE
+"Tiempo-intensidad","ANOVA F · Imax",62.42672824,62.42672824,6.39e-14,TRUE
+"Tiempo-intensidad","ANOVA p · Imax",8.006372075e-09,8.006372075e-09,2e-21,TRUE
+"Tiempo-intensidad","ANOVA F · Timax",18.94769908,18.94769908,2.13e-14,TRUE
+"Tiempo-intensidad","ANOVA p · Timax",3.724500687e-05,3.724500687e-05,9.71e-18,TRUE
+"Tiempo-intensidad","ANOVA F · Ttot",81.25519789,81.25519789,9.95e-14,TRUE
+"Tiempo-intensidad","ANOVA p · Ttot",9.748382919e-10,9.748382919e-10,2.35e-22,TRUE
+"Tiempo-intensidad","ANOVA F · Area",121.9851081,121.9851081,5.68e-13,TRUE
+"Tiempo-intensidad","ANOVA p · Area",3.41338502e-11,3.41338502e-11,9.92e-24,TRUE
+"Ranking","Friedman χ²",30,30,0,TRUE
+"Ranking","Friedman p",1.380057031e-06,1.380057031e-06,7.41e-21,TRUE
+"Ranking","suma de rangos · R1",78,78,0,TRUE
+"Ranking","suma de rangos · R2",82,82,0,TRUE
+"Ranking","suma de rangos · R3",106,106,0,TRUE
+"Ranking","suma de rangos · R4",134,134,0,TRUE
+"Distribuciones","P(F > 0.5), gl 1 y 10",0.4956475044,0.4956475044,2.12e-14,TRUE
+"Distribuciones","P(F > 2.5), gl 3 y 20",0.08884375194,0.08884375194,7.03e-14,TRUE
+"Distribuciones","P(F > 4.1), gl 2 y 57",0.02169586193,0.02169586193,3.68e-14,TRUE
+"Distribuciones","P(F > 10), gl 5 y 100",8.829291988e-08,8.829291988e-08,2.95e-19,TRUE
+"Distribuciones","P(F > 1.2), gl 7 y 7",0.4080361268,0.4080361268,9.27e-15,TRUE
+"Distribuciones","P(F > 25), gl 1 y 300",9.76915473e-07,9.76915473e-07,2.57e-19,TRUE
+"Distribuciones","P(F > 0.01), gl 4 y 40",0.9997930536,0.9997930536,5.55e-16,TRUE
+"Distribuciones","P(χ² > 0.3), 1 gl",0.5838824208,0.5838824208,1.78e-14,TRUE
+"Distribuciones","P(χ² > 3.84), 1 gl",0.05004352125,0.05004352125,2.94e-15,TRUE
+"Distribuciones","P(χ² > 7), 2 gl",0.03019738342,0.03019738342,0,TRUE
+"Distribuciones","P(χ² > 12.5), 5 gl",0.02854312333,0.02854312333,3.47e-18,TRUE
+"Distribuciones","P(χ² > 30), 18 gl",0.03744649348,0.03744649348,8.82e-15,TRUE
+"Distribuciones","P(χ² > 112), 18 gl",1.33352737e-15,1.33352737e-15,3.06e-28,TRUE
+"Distribuciones","P(χ² > 2), 9 gl",0.9914676066,0.9914676066,0,TRUE
+"Distribuciones","t de Welch p · caso 1",0.4036712889,0.4036712889,1.38e-14,TRUE
+"Distribuciones","t de Welch p · caso 2",0.01374370045,0.01374370045,3.86e-15,TRUE
+"Distribuciones","t de Welch p · caso 3",0.4557287899,0.4557287899,1.49e-14,TRUE
+"Distribuciones","t de Welch p · caso 4",0.1289614499,0.1289614499,3.51e-13,TRUE
+"Distribuciones","t de Welch p · caso 5",0.3813236012,0.3813236012,3.3e-13,TRUE
+"Distribuciones","t de Welch p · caso 6",0.1781867495,0.1781867495,3.39e-13,TRUE

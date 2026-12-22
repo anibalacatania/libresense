@@ -75,6 +75,13 @@ Each study has a **📄 Informe** button that builds a report (design, participa
 - **Firebase usage bars** (full administrator): estimated storage against the free 1 GB, and estimated writes today against the free daily quota.
 - Browser **back/forward buttons** work inside the administration (every screen has its own URL).
 
+## Validation against R
+
+All in-browser analyses are checked against R in [`validacion/`](validacion/): example data for every technique is analysed with the
+same JavaScript modules the app uses and with R (`car::Anova`, `FactoMineR::PCA`/`CA`/`MFA`, `cmdscale`, `friedman.test`,
+`binom.test`, `fisher.test`, `prop.test`, `t.test`…). **829 of 829 values match** (differences ≤ 10⁻¹²). Rerun with
+`node validacion/calcular.mjs && Rscript validacion/comparar.R`.
+
 ## R / Shiny companion apps
 
 One Shiny app per technique, in `shiny/`, deployed on shinyapps.io. The web app opens them with a short-lived token, so they read the study's data directly from Firestore with the administrator's permissions.

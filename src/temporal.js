@@ -3,6 +3,7 @@
 //   dur = segundos desde "Empezar" hasta el final; t[i] = segundo del i-ésimo toque; a[i] = atributo tocado;
 //   on[i] (solo TCATA) = true si lo marcó, false si lo desmarcó. En TDS cada toque cambia la sensación dominante.
 // Todo el análisis se hace acá, sin R.
+import { pChi2 } from './cata.js';
 
 // intervalos [{ a, ini, fin }] de un registro
 export function intervalos(reg, modo) {
@@ -106,12 +107,7 @@ export function z2prop(x1, n1, x2, n2) {
   const p = (x1 + x2) / (n1 + n2), se = Math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2));
   if (!se) return 1;
   const z = Math.abs(x1 / n1 - x2 / n2) / se;
-  return 2 * (1 - normal(z));
-}
-function normal(z) { // Φ(z), Abramowitz-Stegun 26.2.17
-  const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2);
-  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
-  return z > 0 ? 1 - p : p;
+  return pChi2(z * z, 1);   // = 2·(1 − Φ(|z|)), exacto (como prop.test(..., correct = FALSE) de R)
 }
 // curvas de diferencia A − B con la significación en cada instante (TDS: prueba z; TCATA: Fisher, como Castura et al. 2016)
 export function comparar(cA, cB, atributos, modo, alfa = 0.05) {

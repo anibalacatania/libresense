@@ -53,6 +53,44 @@ export function jacobi(A0) {
   return { valores: orden.map(i => A[i][i]), vectores: orden.map(i => V.map(r => r[i])) };
 }
 
+// ANOVA de dos factores aditivo (producto + panelista), exacto también con datos faltantes:
+// compara por mínimos cuadrados el modelo con producto y panelista contra el que tiene solo panelista
+// (= suma de cuadrados tipo II del producto, como car::Anova(lm(y ~ producto + panelista), type = 2) en R).
+// obs: [{ p: producto, v: panelista, y: número }]. Devuelve { F, p, gl1, gl2, mse }.
+function rssMinimos(X, y) {
+  // X: filas de diseño (0/1). Resuelve (XᵀX) b = Xᵀy por eliminación con pivoteo; columnas redundantes se descartan.
+  const n = X.length, k = X[0].length;
+  const A = Array.from({ length: k }, (_, i) => Array.from({ length: k + 1 }, (_, j) => {
+    let s = 0; for (let r = 0; r < n; r++) s += X[r][i] * (j < k ? X[r][j] : y[r]); return s; }));
+  const usadas = []; let fila = 0;
+  const piv = Array(k).fill(-1);
+  for (let c = 0; c < k && fila < k; c++) {
+    let m = fila; for (let r = fila + 1; r < k; r++) if (Math.abs(A[r][c]) > Math.abs(A[m][c])) m = r;
+    const escala = Math.max(1, ...A.map(r => Math.abs(r[c])));
+    if (Math.abs(A[m][c]) < 1e-9 * escala) continue;
+    [A[fila], A[m]] = [A[m], A[fila]];
+    for (let r = 0; r < k; r++) if (r !== fila) { const f = A[r][c] / A[fila][c]; if (f) for (let j = c; j <= k; j++) A[r][j] -= f * A[fila][j]; }
+    piv[fila] = c; usadas.push(c); fila++;
+  }
+  const b = Array(k).fill(0);
+  for (let r = 0; r < fila; r++) b[piv[r]] = A[r][k] / A[r][piv[r]];
+  let rss = 0; for (let r = 0; r < n; r++) { let yh = 0; for (let j = 0; j < k; j++) yh += X[r][j] * b[j]; rss += (y[r] - yh) ** 2; }
+  return { rss, rango: usadas.length };
+}
+export function anova2(obs) {
+  const ok = obs.filter(o => o.y != null && isFinite(o.y));
+  const P = [...new Set(ok.map(o => o.p))], V = [...new Set(ok.map(o => o.v))];
+  if (P.length < 2 || ok.length <= P.length + V.length - 1) return { F: null, p: null, gl1: P.length - 1, gl2: 0, mse: null };
+  const y = ok.map(o => Number(o.y));
+  const fila = (o, conP) => [1, ...(conP ? P.slice(1).map(q => (o.p === q ? 1 : 0)) : []), ...V.slice(1).map(w => (o.v === w ? 1 : 0))];
+  const full = rssMinimos(ok.map(o => fila(o, true)), y), red = rssMinimos(ok.map(o => fila(o, false)), y);
+  const gl1 = full.rango - red.rango, gl2 = ok.length - full.rango;
+  if (!(gl1 > 0 && gl2 > 0)) return { F: null, p: null, gl1, gl2, mse: null };
+  const ssP = Math.max(0, red.rss - full.rss), mse = full.rss / gl2;
+  const F = mse > 1e-12 ? (ssP / gl1) / mse : (ssP > 1e-12 ? Infinity : 0);
+  return { F, p: mse > 1e-12 ? pF(F, gl1, gl2) : (ssP > 1e-12 ? 0 : 1), gl1, gl2, mse };
+}
+
 // ---------------------------------------------------------------- análisis
 // filas: [{ NombreProducto, Valuador, <atributo>: número, ... }]
 export function analizar(filas, atributos, { rata = false } = {}) {
@@ -68,24 +106,9 @@ export function analizar(filas, atributos, { rata = false } = {}) {
   vinos.forEach(v => { medias[v] = {}; frec[v] = {}; atributos.forEach(a => {
     medias[v][a] = n[v] ? suma[v][a] / n[v] : 0; frec[v][a] = n[v] ? cit[v][a] / n[v] : 0; }); });
 
-  // ANOVA orientativa por atributo: vino, quitando el efecto panelista (centrado por panelista)
-  const pans = [...new Set(filas.map(f => f.Valuador))];
+  // ANOVA por atributo: producto + panelista (exacto también si faltan evaluaciones)
   const anova = {};
-  const N = filas.filter(f => f.NombreProducto in n).length;
-  for (const a of atributos) {
-    const mp = {}, cp = {};
-    filas.forEach(f => { if (!(f.NombreProducto in n)) return; mp[f.Valuador] = (mp[f.Valuador] || 0) + (Number(f[a]) || 0); cp[f.Valuador] = (cp[f.Valuador] || 0) + 1; });
-    const ys = {}; let tot = 0, cnt = 0;
-    filas.forEach(f => { if (!(f.NombreProducto in n)) return;
-      const y = (Number(f[a]) || 0) - mp[f.Valuador] / cp[f.Valuador];
-      (ys[f.NombreProducto] = ys[f.NombreProducto] || []).push(y); tot += y; cnt++; });
-    const gm = cnt ? tot / cnt : 0; let ssB = 0, ssW = 0;
-    Object.values(ys).forEach(arr => { const m = arr.reduce((s, x) => s + x, 0) / arr.length;
-      ssB += arr.length * (m - gm) ** 2; arr.forEach(x => { ssW += (x - m) ** 2; }); });
-    const k = Object.keys(ys).length, d1 = k - 1, d2 = N - k - (pans.length - 1);
-    const F = d1 > 0 && d2 > 0 ? (ssW > 0 ? (ssB / d1) / (ssW / d2) : (ssB > 0 ? Infinity : 0)) : 0;
-    anova[a] = { F, p: d1 > 0 && d2 > 0 ? (ssW > 0 ? pF(F, d1, d2) : (ssB > 0 ? 0 : 1)) : null };
-  }
+  for (const a of atributos) { const r = anova2(filas.filter(f => f.NombreProducto in n).map(f => ({ p: f.NombreProducto, v: f.Valuador, y: Number(f[a]) || 0 }))); anova[a] = { F: r.F, p: r.p }; }
 
   return { vinos, n, medias, frec, anova, pca: pca(vinos, atributos, medias) };
 }

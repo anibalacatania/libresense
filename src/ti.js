@@ -3,7 +3,7 @@
 // momento (la barra queda donde la dejó hasta que la vuelve a mover: la curva es escalonada). El primer punto es (0, 0).
 // Parámetros (Varela y Ares, 2014, cap. 13; Lawless y Heymann, 2010): Imax, Timax, Tini, Ttot, Duración, Área, Plateau y Td.
 // Todo el análisis se hace acá, sin R.
-import { pF } from './analisis.js';
+import { pF, anova2 } from './analisis.js';
 
 export const ESCALA_TI = 10;
 
@@ -59,10 +59,11 @@ export function anovaLSD(filas, alfa = 0.05) {
   const todos = Object.values(ys).flat(), gm = todos.length ? todos.reduce((a, b) => a + b, 0) / todos.length : 0;
   let ssB = 0, ssW = 0;
   Object.values(ys).forEach(arr => { const m = arr.reduce((a, b) => a + b, 0) / arr.length; ssB += arr.length * (m - gm) ** 2; arr.forEach(v => { ssW += (v - m) ** 2; }); });
-  const d1 = k - 1, d2 = N - k - (pans.length - 1);
-  if (!(d1 > 0 && d2 > 0)) return { media, n, F: null, p: null, letras: Object.fromEntries(prods.map(p => [p, ''])), mse: null, gl: d2 };
-  const mse = ssW / d2, F = mse > 0 ? (ssB / d1) / mse : (ssB > 0 ? Infinity : 0);
-  const p = mse > 0 ? pF(F, d1, d2) : (ssB > 0 ? 0 : 1);
+  // F y p exactos (mínimos cuadrados, tipo II), también si faltan curvas
+  const av = anova2(ok.map(f => ({ p: f.producto, v: f.panelista, y: f.valor })));
+  const d2 = av.gl2;
+  if (av.F == null) return { media, n, F: null, p: null, letras: Object.fromEntries(prods.map(p => [p, ''])), mse: null, gl: d2 };
+  const mse = av.mse, F = av.F, p = av.p;
   // medias ajustadas por panelista (las que compara la ANOVA) para las letras
   const adj = Object.fromEntries(prods.map(q => [q, ys[q].reduce((a, b) => a + b, 0) / ys[q].length]));
   const distintos = (a, b) => { if (!(p <= alfa) || !(mse > 0)) return false; const tt = (adj[a] - adj[b]) ** 2 / (mse * (1 / n[a] + 1 / n[b])); return pF(tt, 1, d2) <= alfa; };

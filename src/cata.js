@@ -1,7 +1,7 @@
 // CATA (Check-All-That-Apply) con aceptabilidad y penalidades.
 // Referencias: Meyners & Castura (cap. 11 de Varela & Ares, "Novel Techniques in Sensory Characterization
 // and Consumer Profiling"); Meyners, Castura & Carr (2013); Ares et al. (2014) penalidades con producto ideal.
-import { lgamma, jacobi, pF } from './analisis.js';
+import { anova2, lgamma, jacobi, pF } from './analisis.js';
 
 export const GUSTO = 'Aceptabilidad';
 export const HEDONICA = [
@@ -114,16 +114,12 @@ export function analizarCata(filas, terminos, { gusto = true, ideales = null } =
   if (gusto) {
     const ok = filas.filter(f => Number(f[GUSTO]) >= 1);
     const por = {}; vinos.forEach(v => { por[v] = ok.filter(f => f.NombreProducto === v).map(f => Number(f[GUSTO])); });
-    const mc = {}, cc = {}; ok.forEach(f => { mc[f.Valuador] = (mc[f.Valuador] || 0) + Number(f[GUSTO]); cc[f.Valuador] = (cc[f.Valuador] || 0) + 1; });
-    const ys = {}; ok.forEach(f => { (ys[f.NombreProducto] = ys[f.NombreProducto] || []).push(Number(f[GUSTO]) - mc[f.Valuador] / cc[f.Valuador]); });
-    const todos = Object.values(ys).flat(), gm = media(todos) || 0;
-    let ssB = 0, ssW = 0; Object.values(ys).forEach(a => { const m = media(a); ssB += a.length * (m - gm) ** 2; a.forEach(x => { ssW += (x - m) ** 2; }); });
-    const k = Object.keys(ys).length, d1 = k - 1, d2 = ok.length - k - (Object.keys(mc).length - 1);
-    const F = d1 > 0 && d2 > 0 && ssW > 0 ? (ssB / d1) / (ssW / d2) : null;
+    const av = anova2(ok.map(f => ({ p: f.NombreProducto, v: f.Valuador, y: Number(f[GUSTO]) })));
+    const F = av.F, d1 = av.gl1, d2 = av.gl2;
     agrado = {
       vinos: vinos.map(v => ({ v, n: por[v].length, media: media(por[v]), sd: varianza(por[v]) == null ? null : Math.sqrt(varianza(por[v])),
         gustan: por[v].filter(x => x >= 6).length, disgustan: por[v].filter(x => x <= 4).length })),
-      F, p: F == null ? null : pF(F, d1, d2), d1, d2,
+      F, p: av.p, d1, d2,
     };
 
     // impacto de cada término en el agrado (con vs. sin el término), todas las evaluaciones juntas
