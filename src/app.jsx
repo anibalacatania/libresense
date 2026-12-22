@@ -4370,7 +4370,7 @@ function AnalisisCata({ eid, est, priv }) {
             </table>
           </div>
           <p className="text-xs text-gray-500 mt-2">{tx('Diferencia entre productos (ANOVA producto + consumidor): F =')} {res.agrado.F == null ? '—' : fmt(res.agrado.F)} · p = {fmtP(res.agrado.p)} <b>{estrellas(res.agrado.p)}</b>.
-            {tx('Orientativo; para comparaciones de a pares usá el CSV en R.')}</p>
+            {' '}{tx('Orientativo; para comparaciones de a pares usá el CSV en R.')}</p>
         </section>
       )}
 
