@@ -1,5 +1,7 @@
 # LibreSense
 
+[![Pruebas](https://github.com/anibalacatania/libresense/actions/workflows/pruebas.yml/badge.svg)](https://github.com/anibalacatania/libresense/actions/workflows/pruebas.yml)
+
 **Website:** [anibalacatania.github.io/libresense/web](https://anibalacatania.github.io/libresense/web/) (English: [/web/en](https://anibalacatania.github.io/libresense/web/en/)) · **App:** [anibalacatania.github.io/libresense](https://anibalacatania.github.io/libresense/)
 
 **Free web app for sensory analysis of food and beverages, with several studies running at once.**
