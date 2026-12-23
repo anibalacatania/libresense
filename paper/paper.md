@@ -76,9 +76,9 @@ design, data collection and analysis, but are proprietary and paid. A first vers
 Rather than extending an existing R package, LibreSense was built as a separate application because its main contribution is
 the data-collection side (blind codes, balanced serving orders, panelist screens for each method, offline tolerance, live
 progress), which does not fit the scope of an analysis package. For analysis, LibreSense deliberately reproduces the methods of
-FactoMineR and SensoMineR and exports data in their formats, so that users can move to R at any time. Companion Shiny
-applications, also part of the repository, extend the in-browser analysis with confidence ellipses, DISTATIS and other methods
-that rely on those packages.
+FactoMineR and SensoMineR and exports data in their formats, so that users can move to R at any time. A companion Shiny
+application, also part of the repository and opened from the web app with the study's data, extends the in-browser
+analysis with confidence ellipses, DISTATIS and other methods that rely on those packages.
 
 # Software design
 

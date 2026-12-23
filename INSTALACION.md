@@ -147,20 +147,20 @@ Si eso anda, la instalación está completa. El manual de uso está en [`manual/
 ## 8. (Opcional) Las apps de R (Shiny)
 
 Para algunas técnicas (perfil flash, napping, CATA, sorting y RATA), la app ofrece un botón de **análisis completo
-en R**. Ese botón abre una app Shiny publicada en shinyapps.io. Esas apps solo aceptan conexiones de los sitios que
-tienen anotados. Hay dos caminos:
+en R**. Ese botón abre una app de Shiny publicada en shinyapps.io, que solo acepta conexiones de los sitios que tiene
+anotados. Hay dos caminos:
 
 - **Usar las apps del autor:** escribile a anibalacatania@gmail.com con la dirección de tu sitio
   (`https://TU-USUARIO.github.io`) para que la agregue. No hay que cambiar nada en `config.json`.
-- **Publicar tus propias copias:** necesitás R, RStudio y una cuenta gratuita de
-  [shinyapps.io](https://www.shinyapps.io/). La cuenta gratuita admite 5 apps, justo las que hay.
-  1. En cada carpeta de `shiny/` (`perfilflash`, `napping`, `cata`, `sorting`, `rata`), creá un archivo
-     **`origenes.txt`** con la dirección de tu sitio en un renglón: `https://TU-USUARIO.github.io` (sin
-     `/libresense`).
-  2. Publicá cada una desde RStudio, como indica el `LEEME.md` de cada carpeta, pero con tu cuenta:
-     `rsconnect::deployApp("ruta/a/shiny/cata", appName = "cata", account = "TU-CUENTA")`.
-  3. Cambiá las cinco direcciones `shiny...` de `config.json` por las tuyas, por ejemplo
-     `https://TU-CUENTA.shinyapps.io/cata/`.
+- **Publicar tu propia copia:** necesitás R, RStudio y una cuenta gratuita de
+  [shinyapps.io](https://www.shinyapps.io/). Las cinco técnicas están en una sola app (`shiny/app.R`).
+  1. En la carpeta `shiny/`, creá un archivo **`origenes.txt`** con la dirección de tu sitio en un renglón:
+     `https://TU-USUARIO.github.io` (sin `/libresense`).
+  2. Publicala desde RStudio como indica [`shiny/LEEME.md`](shiny/LEEME.md), pero con tu cuenta:
+     `rsconnect::deployApp("ruta/a/shiny", appPrimaryDoc = "app.R", appName = "libresense", account = "TU-CUENTA")`.
+  3. En `config.json`, cambiá las cinco direcciones `shiny...` por las de tu app. Por ejemplo,
+     `"shinyCata": "https://TU-CUENTA.shinyapps.io/libresense/?t=cata"`. Los demás valores de `t` son `perfilflash`,
+     `napping`, `sorting` y `rata`.
 
 Las apps de R reciben, solo mientras están abiertas, un permiso temporal de la sesión del administrador. Con ese
 permiso leen el estudio directamente de tu proyecto de Firebase. Los datos no se guardan en shinyapps.io.
@@ -200,7 +200,7 @@ decir, y hay que volver a publicar las reglas como en el paso 3.
 | Error de permisos (*Missing or insufficient permissions*) | Las reglas no están publicadas o se pegaron incompletas (paso 3). |
 | Después de entrar dice que no tenés permiso de administrador | Ya hay un primer administrador. Pedile que te agregue en **Administradores**. Si fue un error y no se sabe quién es: en Firestore, borrá el documento `meta/setup` y la colección `admins`, y repetí el paso 6. |
 | La dirección de GitHub Pages da 404 | Esperá unos minutos después del paso 5 y revisá que la carpeta elegida sea `/ (root)` de la rama `main`. |
-| El botón de análisis en R abre la app pero no carga el estudio | Paso 8: tu sitio no está en la lista de la app Shiny. |
+| El botón de análisis en R abre la app pero no carga el estudio | Paso 8: tu sitio no está en la lista de la app de Shiny. |
 
 ## Otras formas de publicar
 

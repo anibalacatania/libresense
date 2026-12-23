@@ -95,11 +95,12 @@ correr_ca <- function(A, solo_sig = FALSE, coch = NULL, ideal = TRUE, agrado = T
   ts <- A$usados; todos <- FALSE
   if (solo_sig && !is.null(coch)) {
     sig <- ts[vapply(ts, function(t) isTRUE(coch$res[[t]]$p < 0.05), TRUE)]
-    # con pocos consumidores puede que ningún término discrimine todavía: se usan todos y se avisa
-    if (length(sig) >= 2) ts <- sig else todos <- TRUE
+    # con pocos consumidores puede que discriminen menos de 3 términos (con 2 el mapa tendría una sola dimensión):
+    # se usan todos y se avisa
+    if (length(sig) >= 3) ts <- sig else todos <- TRUE
   }
   if (length(A$productos) < 3) stop("El mapa necesita al menos 3 productos con respuestas.")
-  if (length(ts) < 2) stop("El mapa necesita al menos 2 términos marcados en algún producto.")
+  if (length(ts) < 3) stop("El mapa necesita al menos 3 términos marcados en algún producto.")
   X <- as.data.frame(F[, ts, drop = FALSE], check.names = FALSE)
   sup_row <- NULL; sup_q <- NULL
   if (ideal && !is.null(A$ideal)) { X <- rbind(X, Ideal = colSums(A$ideal[, ts, drop = FALSE])); sup_row <- nrow(X) }

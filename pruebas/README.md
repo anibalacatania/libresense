@@ -34,6 +34,20 @@ Además, `npm run validar` recalcula los análisis de `validacion/` (ver `valida
 
 En GitHub las dos cosas corren solas en cada cambio del código (Actions → Pruebas).
 
+## La app de R (Shiny)
+
+`node pruebas/shiny/probar.js` prueba la app de R integrada (`shiny/app.R`) con las cinco técnicas. Necesita R con los
+paquetes de las apps (ver `shiny/LEEME.md`) y no usa Firebase:
+
+- levanta un Firestore simulado con un estudio de cada técnica y respuestas generadas;
+- abre la app como lo hace LibreSense y le pasa la sesión;
+- recorre todas las pestañas buscando errores de R;
+- genera el informe en Word y en HTML.
+
+Con `APP=shiny/cata node pruebas/shiny/probar.js cata` prueba una app suelta. Con `SOLO_SIMULADO=1` deja corriendo
+solo el Firestore simulado, para probar a mano desde R. En GitHub corre sola cuando cambia algo de `shiny/`
+(Actions → Pruebas de la app de R).
+
 ## Qué prueba cada una
 
 | Prueba | Qué recorre |

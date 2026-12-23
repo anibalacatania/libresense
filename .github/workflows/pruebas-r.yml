@@ -1,0 +1,55 @@
+name: Pruebas de la app de R
+
+on:
+  push:
+    branches: [main]
+    paths: ['shiny/**', 'pruebas/shiny/**', '.github/workflows/pruebas-r.yml']
+  pull_request:
+    paths: ['shiny/**', 'pruebas/shiny/**']
+  workflow_dispatch:
+
+jobs:
+  shiny:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::shiny
+            any::bslib
+            any::ggplot2
+            any::FactoMineR
+            any::SensoMineR
+            any::DT
+            any::httr2
+            any::jsonlite
+            any::writexl
+            any::ggrepel
+            any::rmarkdown
+            any::htmltools
+            any::wordcloud
+            any::gtools
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      # Las cinco técnicas en la app integrada, contra un Firestore simulado, con informes en Word y HTML
+      - name: App integrada (shiny/app.R)
+        run: node pruebas/shiny/probar.js
+
+      - name: Guardar capturas, informes y registro de R
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: salida-pruebas-r
+          path: pruebas/salida/
+          retention-days: 14

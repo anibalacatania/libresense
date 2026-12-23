@@ -7,6 +7,8 @@
 # Métodos según Dehlholm (2015), "Projective Mapping and Napping", cap. 9 de Varela y Ares (eds.),
 # Novel Techniques in Sensory Characterization and Consumer Profiling; FactoMineR y SensoMineR.
 # =====================================================================================
+# Carpeta de esta app: funciona igual sola o cargada por la app integrada (shiny/app.R)
+DIR_APP <- normalizePath(".")
 library(shiny)
 library(bslib)
 library(ggplot2)
@@ -22,12 +24,13 @@ library(ggrepel)
 library(rmarkdown)
 library(htmltools)
 
-for (f in list.files("R", pattern = "\\.R$", full.names = TRUE)) source(f, encoding = "UTF-8")
+for (f in list.files("R", pattern = "\\.R$", full.names = TRUE)) source(f, local = TRUE, encoding = "UTF-8")
 
 origenes_extra <- strsplit(Sys.getenv("PF_ORIGENES_EXTRA", ""), ",")[[1]]
 # Otros sitios donde está publicada LibreSense (además de anibalacatania.github.io): variable PF_ORIGENES_EXTRA
 # (separados por comas) o el archivo origenes.txt al lado de app.R, uno por renglón, p. ej. https://milab.github.io
-if (file.exists("origenes.txt")) origenes_extra <- c(origenes_extra, trimws(readLines("origenes.txt", warn = FALSE)))
+f_origenes <- get0("PF_ORIGENES_TXT", ifnotfound = "origenes.txt")
+if (file.exists(f_origenes)) origenes_extra <- c(origenes_extra, trimws(readLines(f_origenes, warn = FALSE)))
 origenes_extra <- unique(sub("/+$", "", origenes_extra[nzchar(origenes_extra) & !startsWith(origenes_extra, "#")]))
 tema_app <- bs_theme(version = 5, primary = "#059669", secondary = "#db2777", base_font = font_collection("Inter", "system-ui", "sans-serif"))
 ayuda <- function(...) tags$p(class = "text-muted small mb-2", ...)
@@ -39,7 +42,7 @@ ui <- page_navbar(
   title = tags$b("Napping"), window_title = "Napping · análisis completo", id = "nav", theme = tema_app, fillable = FALSE,
   header = tagList(
     tags$script(HTML(sprintf("window.PF_ORIGENES_EXTRA = %s;", jsonlite::toJSON(origenes_extra)))),
-    tags$script(src = "conexion.js"),
+    tags$script(src = paste0(get0("PF_WWW", ifnotfound = ""), "conexion.js")),
     tags$style(HTML(".shiny-output-error-validation{color:#6b7280;font-size:1rem;padding:1rem}"))),
   sidebar = sidebar(width = 290,
     uiOutput("estado"),
@@ -282,7 +285,7 @@ server <- function(input, output, session) {
   output$d_informe <- downloadHandler(
     filename = function() paste0(nombre_archivo(), "_informe_napping.", if (input$formato == "word") "docx" else "html"),
     content = function(file) withProgress(message = "Armando el informe…", {
-      dir <- tempfile(); dir.create(dir); file.copy("informe.Rmd", dir); file.copy("R", dir, recursive = TRUE)
+      dir <- tempfile(); dir.create(dir); file.copy(file.path(DIR_APP, "informe.Rmd"), dir); file.copy(file.path(DIR_APP, "R"), dir, recursive = TRUE)
       out <- rmarkdown::render(file.path(dir, "informe.Rmd"),
         output_format = if (input$formato == "word") rmarkdown::word_document() else rmarkdown::html_document(self_contained = TRUE, toc = TRUE),
         params = list(largo = datos()$largo, pal_tabla = datos()$pal_tabla, nombre = datos()$nombre, sesiones = input$sesiones, tarea = input$tarea %||% "",

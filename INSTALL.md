@@ -150,22 +150,22 @@ If that works, the installation is complete. The user manual is in [`manual/`](m
 ## 8. (Optional) The R (Shiny) apps
 
 For some techniques (flash profile, napping, CATA, sorting and RATA), the app offers a **full analysis in R**
-button. That button opens a Shiny app hosted on shinyapps.io. These apps only accept connections from the sites
-on their list. There are two ways to use them:
+button. That button opens a Shiny app hosted on shinyapps.io, which only accepts connections from the sites on its
+list. There are two ways to use it:
 
 - **Use the author's apps:** email anibalacatania@gmail.com with your site's address
   (`https://YOUR-USER.github.io`) so it can be added. Nothing changes in `config.json`.
-- **Publish your own copies:** you need R, RStudio and a free [shinyapps.io](https://www.shinyapps.io/) account.
-  The free account allows 5 apps, exactly the number needed.
-  1. In each folder under `shiny/` (`perfilflash`, `napping`, `cata`, `sorting`, `rata`), create a file
-     **`origenes.txt`** with your site's address on one line: `https://YOUR-USER.github.io` (without
-     `/libresense`).
-  2. Deploy each app from RStudio as described in the folder's `LEEME.md`, with your account:
-     `rsconnect::deployApp("path/to/shiny/cata", appName = "cata", account = "YOUR-ACCOUNT")`.
-  3. Replace the five `shiny...` addresses in `config.json` with yours, for example
-     `https://YOUR-ACCOUNT.shinyapps.io/cata/`.
+- **Publish your own copy:** you need R, RStudio and a free [shinyapps.io](https://www.shinyapps.io/) account. The
+  five techniques are in a single app (`shiny/app.R`).
+  1. In the `shiny/` folder, create a file **`origenes.txt`** with your site's address on one line:
+     `https://YOUR-USER.github.io` (without `/libresense`).
+  2. Deploy it from RStudio as described in [`shiny/LEEME.md`](shiny/LEEME.md), with your account:
+     `rsconnect::deployApp("path/to/shiny", appPrimaryDoc = "app.R", appName = "libresense", account = "YOUR-ACCOUNT")`.
+  3. In `config.json`, replace the five `shiny...` addresses with those of your app. For example,
+     `"shinyCata": "https://YOUR-ACCOUNT.shinyapps.io/libresense/?t=cata"`. The other values of `t` are
+     `perfilflash`, `napping`, `sorting` and `rata`.
 
-While a Shiny app is open, it receives a temporary permission from the administrator's session. It uses that
+While the Shiny app is open, it receives a temporary permission from the administrator's session. It uses that
 permission to read the study directly from your Firebase project. No data are stored on shinyapps.io.
 
 ## 9. Recommendations for an institution
