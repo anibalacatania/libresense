@@ -84,6 +84,10 @@ same JavaScript modules the app uses and with R (`car::Anova`, `FactoMineR::PCA`
 `binom.test`, `fisher.test`, `prop.test`, `t.test`…). **829 of 829 values match** (differences ≤ 10⁻¹²). Rerun with
 `node validacion/calcular.mjs && Rscript validacion/comparar.R`.
 
+## Installing your own copy
+
+Any laboratory or university can run its own LibreSense, with its data in its own Firebase project, using only the free plans of GitHub and Firebase and without installing anything: fork the repository, create a Firebase project, publish `firestore.rules`, edit `config.json` and turn on GitHub Pages. Step-by-step guide: **[INSTALL.md](INSTALL.md)** (castellano: [INSTALACION.md](INSTALACION.md)).
+
 ## Automated tests
 
 [`pruebas/`](pruebas/) has 29 end-to-end tests that drive the app in a headless browser (Playwright + Chromium) the way a
@@ -111,7 +115,7 @@ One Shiny app per technique, in `shiny/`, deployed on shinyapps.io. The web app 
 | Sorting | `shiny/sorting` | https://acatania.shinyapps.io/sorting/ |
 | RATA | `shiny/rata` | https://acatania.shinyapps.io/rata/ |
 
-They include mixed-model ANOVA with Tukey tests, Cochran/McNemar tests, PCA/MFA/CA/MCA/DISTATIS maps with confidence ellipses, preference mapping, consumer segmentation, panel performance, and Word/HTML/Excel reports. Each folder has a `LEEME.md` (Spanish) with deployment notes.
+They include mixed-model ANOVA with Tukey tests, Cochran/McNemar tests, PCA/MFA/CA/MCA/DISTATIS maps with confidence ellipses, preference mapping, consumer segmentation, panel performance, and Word/HTML/Excel reports. Each folder has a `LEEME.md` (Spanish) with deployment notes. They accept connections only from the sites they list: besides `anibalacatania.github.io`, an `origenes.txt` file next to `app.R` (one site per line) or the `PF_ORIGENES_EXTRA` variable adds others (see [INSTALL.md](INSTALL.md#8-optional-the-r-shiny-apps)).
 
 ## Architecture
 

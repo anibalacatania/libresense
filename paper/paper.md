@@ -85,7 +85,7 @@ that rely on those packages.
 LibreSense is a single-page application written in JavaScript (React), compiled to static files and hosted on GitHub Pages.
 Data are stored in Google Cloud Firestore through Firebase, whose free tier is enough for a typical laboratory; there is no
 server to install or maintain. Each institution can run its own copy with its own Firebase project, so data never leave its
-account. Firestore security rules separate public study designs (codes only) from private data (product names, responses),
+account; installing one takes about an hour in the browser, following the step-by-step guide in the repository. Firestore security rules separate public study designs (codes only) from private data (product names, responses),
 restrict each administrator to their own studies, and validate every response written by a panelist. The panelist screens
 work with an unstable connection: answers are cached on the device and synchronised when the connection returns.
 

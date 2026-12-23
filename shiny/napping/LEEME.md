@@ -19,3 +19,7 @@ download.file("https://github.com/anibalacatania/libresense/archive/refs/heads/m
 unzip(z, exdir = d)
 rsconnect::deployApp(file.path(d, "libresense-main/shiny/napping"), appName = "napping", account = "acatania", launch.browser = TRUE)
 ```
+
+## Usarla desde otra instalación de LibreSense
+Solo acepta conexiones de `https://anibalacatania.github.io` y de los sitios anotados en un archivo `origenes.txt` al lado de
+`app.R` (uno por renglón, por ejemplo `https://milab.github.io`). Ver el paso 8 de [INSTALACION.md](../../INSTALACION.md).

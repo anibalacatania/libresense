@@ -25,7 +25,7 @@ o con la vista previa oficial: <https://github.com/openjournals/inara>.
    requisitos, criterios estadísticos, uso con paneles reales, validación).
 5. **Financiamiento y agradecimientos** (proyecto INTA u otros).
 6. **Pruebas automáticas**: ya están en `pruebas/` (29 pruebas de punta a punta, `npm test`) y corren en GitHub
-   Actions junto con la validación. Falta una guía de instalación paso a paso para otra institución.
+   Actions junto con la validación. La guía de instalación para otra institución está en `INSTALL.md` (`INSTALACION.md` en castellano).
 7. **Revisar las referencias**: verificar los datos de cada una (y agregar el DOI de Meyners et al. 2016 y del libro de
    Varela y Ares, que quedaron sin DOI por no poder confirmarlos).
 

@@ -25,7 +25,10 @@ library(htmltools)
 for (f in list.files("R", pattern = "\\.R$", full.names = TRUE)) source(f, encoding = "UTF-8")
 
 origenes_extra <- strsplit(Sys.getenv("PF_ORIGENES_EXTRA", ""), ",")[[1]]
-origenes_extra <- origenes_extra[nzchar(origenes_extra)]
+# Otros sitios donde está publicada LibreSense (además de anibalacatania.github.io): variable PF_ORIGENES_EXTRA
+# (separados por comas) o el archivo origenes.txt al lado de app.R, uno por renglón, p. ej. https://milab.github.io
+if (file.exists("origenes.txt")) origenes_extra <- c(origenes_extra, trimws(readLines("origenes.txt", warn = FALSE)))
+origenes_extra <- unique(sub("/+$", "", origenes_extra[nzchar(origenes_extra) & !startsWith(origenes_extra, "#")]))
 tema_app <- bs_theme(version = 5, primary = "#059669", secondary = "#db2777", base_font = font_collection("Inter", "system-ui", "sans-serif"))
 ayuda <- function(...) tags$p(class = "text-muted small mb-2", ...)
 tarjeta <- function(titulo, ..., descargar = NULL) card(full_screen = TRUE,

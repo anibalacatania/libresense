@@ -40,3 +40,7 @@ Para actualizarla, se vuelve a correr `deployApp` con los archivos nuevos.
 ```r
 shiny::runApp("ruta/a/perfilflash")   # y subir un CSV descargado de la app
 ```
+
+## Usarla desde otra instalación de LibreSense
+Solo acepta conexiones de `https://anibalacatania.github.io` y de los sitios anotados en un archivo `origenes.txt` al lado de
+`app.R` (uno por renglón, por ejemplo `https://milab.github.io`). Ver el paso 8 de [INSTALACION.md](../../INSTALACION.md).
