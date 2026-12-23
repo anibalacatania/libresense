@@ -21,7 +21,7 @@ import { hashAcceso, normalizarCodigo } from './acceso.js';
 import { tamDocumento, inicioCupo, escriturasPorRespuesta } from './tamanio.js';
 // El inicio de sesión (firebase/auth) solo lo usa el administrador: se carga aparte, a pedido,
 // así la app de los panelistas es más liviana.
-let db, auth, app, A, urlShiny = null, urlShinyNapping = null, urlShinyCata = null, urlShinySorting = null, urlShinyRata = null;
+let db, auth, app, A, urlShiny = null, urlShinyNapping = null, urlShinyCata = null, urlShinySorting = null, urlShinyRata = null, urlShinyTemporal = null;
 async function cargarAuth() {
   if (!A) {
     A = await import('firebase/auth');
@@ -39,6 +39,7 @@ export async function iniciar() {
   urlShinyCata = cfg.shinyCata || null;
   urlShinySorting = cfg.shinySorting || null;
   urlShinyRata = cfg.shinyRata || null;
+  urlShinyTemporal = cfg.shinyTemporal || null;
   // Administración: sin caché en disco (siempre datos frescos y no comparte cola de escritura con
   // pestañas de panelista abiertas en la misma computadora).
   // Panelistas: guarda en el dispositivo; sin internet sigue funcionando y sube todo al volver.
@@ -160,7 +161,7 @@ export function guardarFlash(eid, { Sesion, Valuador, muestras, atributos, def }
 }
 
 // ------------------------------------------------------------- análisis en Shiny (R)
-export const configShiny = (tecnica) => (tecnica === 'napping' ? urlShinyNapping : tecnica === 'cata' ? urlShinyCata : tecnica === 'sorting' ? urlShinySorting : tecnica === 'rata' ? urlShinyRata : urlShiny);
+export const configShiny = (tecnica) => (tecnica === 'napping' ? urlShinyNapping : tecnica === 'cata' ? urlShinyCata : tecnica === 'sorting' ? urlShinySorting : tecnica === 'rata' ? urlShinyRata : tecnica === 'tds' || tecnica === 'tcata' ? urlShinyTemporal : urlShiny);
 export const proyectoId = () => app.options.projectId;
 // token de la sesión del administrador (Firebase ID token, dura 1 hora)
 export async function tokenAdmin(forzar) {

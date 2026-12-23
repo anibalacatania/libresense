@@ -102,7 +102,7 @@ estudios guardados. Se usa desde el menú <b>⋮ → Guardar en GitHub</b> de la
 el mismo de la pestaña Resultados), <b>todas_las_respuestas.csv</b> con todo junto en formato largo (una fila por dato) y <b>respaldo_completo.json</b>, una copia completa para guardar.
 Sirve como respaldo periódico. Lee todas las respuestas, así que con muchos estudios gasta lecturas del cupo diario de Firebase: conviene no hacerlo en medio de un panel grande.</p>
 <h2>Análisis completo en R (Shiny)</h2>
-<p>RATA, Perfil Flash, Napping, CATA y Sorting tienen un análisis completo en R, reunido en una sola app publicada en shinyapps.io:
+<p>RATA, Perfil Flash, Napping, CATA, Sorting, TDS y TCATA tienen un análisis completo en R, reunido en una sola app publicada en shinyapps.io:
 <a href="https://acatania.shinyapps.io/libresense/">acatania.shinyapps.io/libresense</a>. Se abre con el botón <b>Análisis completo en R (Shiny) ↗</b> en Análisis en vivo o en Resultados,
 que lleva directo a la técnica del estudio. La técnica se elige con el final de la dirección:</p>
 <table>
@@ -112,6 +112,7 @@ que lleva directo a la técnica del estudio. La técnica se elige con el final d
   <tr><td>Napping</td><td><a href="https://acatania.shinyapps.io/libresense/?t=napping">…/libresense/?t=napping</a></td></tr>
   <tr><td>CATA con aceptabilidad</td><td><a href="https://acatania.shinyapps.io/libresense/?t=cata">…/libresense/?t=cata</a></td></tr>
   <tr><td>Sorting</td><td><a href="https://acatania.shinyapps.io/libresense/?t=sorting">…/libresense/?t=sorting</a></td></tr>
+  <tr><td>TDS y TCATA</td><td><a href="https://acatania.shinyapps.io/libresense/?t=temporal">…/libresense/?t=temporal</a></td></tr>
 </table>
 <p>Abierta sin el final (<a href="https://acatania.shinyapps.io/libresense/">acatania.shinyapps.io/libresense</a>), muestra una portada para elegir la técnica y trabajar subiendo el CSV.</p>
 <ul>
@@ -126,7 +127,7 @@ Si aparece “Disconnected from the server”, recargá la página o volvé a to
 <h2>Publicar o actualizar la app de R</h2>
 <p>Cuando hay una versión nueva de la app de R (o para publicarla por primera vez), se hace desde RStudio, con la cuenta de shinyapps.io ya configurada
 (<code>rsconnect::setAccountInfo</code>, una sola vez; el token y el secreto se copian desde shinyapps.io → Account → Tokens y no se comparten con nadie).
-Se publica la carpeta <code>shiny</code> completa, que tiene las cinco técnicas:</p>
+Se publica la carpeta <code>shiny</code> completa, que tiene todas las técnicas:</p>
 <pre>d &lt;- path.expand("~/libresense_app"); z &lt;- tempfile(fileext = ".zip")
 download.file("https://github.com/anibalacatania/libresense/archive/refs/heads/main.zip", z, mode = "wb")
 unzip(z, exdir = d, overwrite = TRUE)

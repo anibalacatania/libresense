@@ -230,7 +230,7 @@ y el análisis en vivo usa la misma lógica: aciertos, mínimo para el α elegid
 <h1 id="t-temporal"><span class="num">14</span>TDS, TCATA y tiempo-intensidad (técnicas temporales)</h1>
 <div class="tecnica-cab"><p>Las demás técnicas describen la muestra como un todo. Las temporales registran <b>cómo cambia la sensación mientras está en la boca</b>: qué aparece primero,
 qué domina después y qué queda en el final. Sirven, por ejemplo, para comparar la evolución de la acidez, el amargor y la astringencia, o el efecto de la madera.
-Todo el análisis se hace en LibreSense, sin apps de Shiny.</p></div>
+El análisis en vivo se hace en LibreSense; TDS y TCATA tienen además un análisis completo en R (Shiny).</p></div>
 <div class="ficha">
   <b>TDS</b><span>Dominancia temporal de las sensaciones (Pineau et al., 2009). En cada momento el panelista toca <b>una sola</b> sensación: la dominante, la que más le llama la atención. Panel entrenado o semientrenado, 10 a 20 personas, hasta 10 atributos.</span>
   <b>TCATA</b><span>CATA temporal (Castura et al., 2016). El panelista marca <b>todas</b> las sensaciones que percibe y las desmarca cuando dejan de estar. Consumidores o panel, 30 o más.</span>
@@ -261,7 +261,19 @@ No se puede enviar sin haberla registrado.</p>
 por producto y atributo, el porcentaje medio del tiempo en que fue dominante (o estuvo marcado) y en qué porcentaje de evaluaciones apareció.</p>
 <figure><img src="img/tds_comparar.jpg"><figcaption>Comparación de dos productos: arriba de 0, más en el primero; los tramos gruesos son significativos.</figcaption></figure>
 <p>En <b>Resultados</b> se descargan los <b>intervalos</b> (una fila por período: panelista, producto, repetición, atributo, inicio y fin en segundos y estandarizados) y las <b>curvas</b>
-en 101 puntos, para Excel o R. Para análisis más avanzados en R existe el paquete <code>tempR</code>.</p>
+en 101 puntos, para Excel o R.</p>
+<h2>Análisis completo en R (TDS y TCATA)</h2>
+<p>El botón <b>Análisis completo en R (Shiny)</b>, en Análisis en vivo y en Resultados, abre la app de R (<a href="https://acatania.shinyapps.io/libresense/?t=temporal">acatania.shinyapps.io/libresense</a>)
+con los datos del estudio. Usa el paquete <code>tempR</code> (Castura) y agrega a lo que se ve en LibreSense:</p>
+<ul>
+  <li><b>Bandas de confianza</b> de las curvas, remuestreando las evaluaciones (bootstrap).</li>
+  <li><b>Band plot</b> de TDS (Galmarini et al., 2017): una banda por producto con la sensación significativamente dominante en cada instante. Resume de un vistazo la secuencia de sensaciones.</li>
+  <li>En TCATA, cada producto contra el <b>promedio de los demás</b> (o de todos, como Castura et al., 2016): la curva se engrosa donde difiere, y un gráfico muestra cuándo cada atributo se cita más o menos.</li>
+  <li><b>Comparaciones de todos los pares</b>: el % del tiempo con diferencia significativa en cada atributo, y las curvas de diferencia de cada par.</li>
+  <li><b>Parámetros</b> por atributo (en qué % de evaluaciones aparece, qué % del tiempo dura y cuándo aparece) con ANOVA y letras de Tukey; <b>trayectorias</b> de los productos (ACP de las curvas); <b>panelistas</b>.</li>
+  <li>Excel con todas las tablas, informe en Word o HTML y el código R equivalente con <code>tempR</code>.</li>
+</ul>
+<p>Las curvas son las mismas que calcula LibreSense. También se puede usar sin abrirla desde la app, subiendo el CSV de <b>intervalos</b>.</p>
 
 <h2>Tiempo-intensidad (TI)</h2>
 <p>Es la técnica temporal clásica: en vez de elegir entre varias sensaciones, el panelista sigue <b>la intensidad de un solo atributo</b> (el amargor, el dulzor, la astringencia)

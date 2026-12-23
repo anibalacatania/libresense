@@ -1,8 +1,8 @@
 # =====================================================================================
 # LibreSense · análisis completo en R (una sola app para todas las técnicas)
 #
-# Reúne en una sola app de Shiny las apps de cada técnica (carpetas perfilflash, napping, cata, sorting y rata).
-# La técnica se elige con la dirección: ?t=cata, ?t=rata, etc. La administración de LibreSense la abre así
+# Reúne en una sola app de Shiny las apps de cada técnica (carpetas perfilflash, napping, cata, sorting, rata y temporal).
+# La técnica se elige con la dirección: ?t=cata, ?t=rata, ?t=temporal (TDS y TCATA), etc. La administración de LibreSense la abre así
 # (direcciones en config.json) y le pasa la sesión del administrador igual que a las apps sueltas.
 # Sin ?t= muestra una portada para elegir la técnica y trabajar subiendo el CSV de la app.
 #
@@ -21,14 +21,16 @@ TECNICAS <- c(
   napping = "Napping (mapeo proyectivo)",
   cata = "CATA con aceptabilidad",
   sorting = "Sorting (agrupamiento libre)",
-  rata = "RATA"
+  rata = "RATA",
+  temporal = "TDS y TCATA"
 )
 DESCRIPCION <- c(
   perfilflash = "Análisis factorial múltiple, consenso entre panelistas, elipses de confianza y nube de palabras.",
   napping = "Análisis factorial múltiple de los mapas, palabras de cada grupo, elipses y DISTATIS.",
   cata = "Q de Cochran, McNemar, análisis de correspondencias, penalidades y segmentación de consumidores.",
   sorting = "Matriz de co-ocurrencia, escalamiento multidimensional, conglomerados y palabras.",
-  rata = "ANOVA de modelo mixto con Tukey, ACP con elipses, desempeño del panel y mapa de preferencias."
+  rata = "ANOVA de modelo mixto con Tukey, ACP con elipses, desempeño del panel y mapa de preferencias.",
+  temporal = "Curvas con bandas de confianza, band plot, comparaciones entre productos, parámetros y trayectorias (paquete tempR)."
 )
 
 BASE <- normalizePath(".")

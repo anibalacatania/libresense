@@ -1992,4 +1992,6 @@ export default {
   "1 − proporción de panelistas que las agruparon juntas. Las palabras se ubican en el promedio de las muestras donde se usaron.": "1 − proportion of panelists who grouped them together. Words are placed at the average of the samples where they were used.",
   "y": "and",
   'gl': 'df',
+  'Suavizar': 'Smooth',
+  'El análisis completo en R (paquete tempR: bandas de confianza, band plot, comparaciones entre productos, parámetros con ANOVA, trayectorias e informe) se abre con el botón de abajo; también acepta el CSV de intervalos.': 'The full analysis in R (tempR package: confidence bands, band plot, comparisons between products, parameters with ANOVA, trajectories and report) opens with the button below; it also accepts the intervals CSV.',
 };

@@ -36,7 +36,7 @@ En GitHub las dos cosas corren solas en cada cambio del código (Actions → Pru
 
 ## La app de R (Shiny)
 
-`node pruebas/shiny/probar.js` prueba la app de R integrada (`shiny/app.R`) con las cinco técnicas. Necesita R con los
+`node pruebas/shiny/probar.js` prueba la app de R integrada (`shiny/app.R`) con todas sus técnicas, incluidas TDS y TCATA. Necesita R con los
 paquetes de las apps (ver `shiny/LEEME.md`) y no usa Firebase:
 
 - levanta un Firestore simulado con un estudio de cada técnica y respuestas generadas;

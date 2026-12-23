@@ -3,7 +3,7 @@ name: Pruebas de la app de R
 on:
   push:
     branches: [main]
-    paths: ['shiny/**', 'pruebas/shiny/**', '.github/workflows/pruebas-r.yml']
+    paths: ['shiny/**', 'pruebas/shiny/**', 'pruebas/temporal.js', 'src/temporal.js', '.github/workflows/pruebas-r.yml']
   pull_request:
     paths: ['shiny/**', 'pruebas/shiny/**']
   workflow_dispatch:
@@ -35,6 +35,7 @@ jobs:
             any::htmltools
             any::wordcloud
             any::gtools
+            any::tempR
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -45,6 +46,12 @@ jobs:
       # Las cinco técnicas en la app integrada, contra un Firestore simulado, con informes en Word y HTML
       - name: App integrada (shiny/app.R)
         run: node pruebas/shiny/probar.js
+
+      # TDS: el CSV de intervalos de LibreSense se lee bien y da las mismas curvas que la app web
+      - name: CSV de LibreSense en la app de TDS y TCATA
+        run: |
+          node pruebas/correr.mjs temporal
+          Rscript pruebas/shiny/csv.R
 
       - name: Guardar capturas, informes y registro de R
         if: always()

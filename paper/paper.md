@@ -78,7 +78,8 @@ the data-collection side (blind codes, balanced serving orders, panelist screens
 progress), which does not fit the scope of an analysis package. For analysis, LibreSense deliberately reproduces the methods of
 FactoMineR and SensoMineR and exports data in their formats, so that users can move to R at any time. A companion Shiny
 application, also part of the repository and opened from the web app with the study's data, extends the in-browser
-analysis with confidence ellipses, DISTATIS and other methods that rely on those packages.
+analysis with confidence ellipses, DISTATIS, and TDS band plots, TCATA comparisons and bootstrap bands from the tempR
+package [@castura2022tempr], among other methods that rely on those packages.
 
 # Software design
 

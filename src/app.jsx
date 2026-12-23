@@ -6456,9 +6456,10 @@ function AnalisisTemporal({ eid, est, priv }) {
             <button key={v} onClick={() => setVista(v)} className={`px-3 py-1 rounded-md font-semibold ${vista === v ? 'bg-white shadow text-purple-700' : 'text-gray-600'}`}>{t}</button>)}
         </div>
         {vista !== 'tabla' && <>
-          <label className="flex items-center gap-1"><input type="checkbox" checked={estd} onChange={e => setEstd(e.target.checked)} /> Tiempo estandarizado</label>
-          <label className="flex items-center gap-1"><input type="checkbox" checked={suave} onChange={e => setSuave(e.target.checked)} /> Suavizar</label>
+          <label className="flex items-center gap-1"><input type="checkbox" checked={estd} onChange={e => setEstd(e.target.checked)} /> {tx('Tiempo estandarizado')}</label>
+          <label className="flex items-center gap-1"><input type="checkbox" checked={suave} onChange={e => setSuave(e.target.checked)} /> {tx('Suavizar')}</label>
         </>}
+        <span className="ml-auto"><BotonShiny eid={eid} tecnica={modo} setMsg={setMsg}/></span>
       </div>
       {!regs.length ? <p className="text-gray-500 border-2 border-dashed rounded-xl p-8 text-center">{tx('Todavía no hay evaluaciones.')}</p> : <>
       {vista !== 'tabla' && (
@@ -6553,7 +6554,8 @@ function ResultadosTemporal({ eid, est, priv }) {
           <p className="text-sm text-gray-600 mb-3">{tx('La proporción de')} {est.tecnica === 'tds' ? tx('dominancia') : tx('citación')} {tx('de cada atributo en 101 puntos del tiempo, por producto, estandarizado y en segundos: sirve para hacer los gráficos en Excel o en R.')}</p>
           {curv && <DescargarTabla archivo={base + '_curvas'} filas={curv} cols={['Producto', 'Tiempo', 'x', 'Atributo', 'Proporcion', 'n']} />}
         </div>
-        <p className="text-sm text-gray-500">{tx('Las curvas, las comparaciones y la tabla resumen se ven en')} <b>{tx('Análisis en vivo')}</b>{tx('; no hace falta Shiny. Para análisis más avanzados en R está el paquete')} <code>tempR</code> {tx('(Castura), que trabaja con estos mismos datos.')}</p>
+        <p className="text-sm text-gray-500">{tx('Las curvas, las comparaciones y la tabla resumen se ven en')} <b>{tx('Análisis en vivo')}</b>. {tx('El análisis completo en R (paquete tempR: bandas de confianza, band plot, comparaciones entre productos, parámetros con ANOVA, trayectorias e informe) se abre con el botón de abajo; también acepta el CSV de intervalos.')}</p>
+        <BotonShiny eid={eid} tecnica={est.tecnica} setMsg={setMsg}/>
       </>}
     </div>);
 }

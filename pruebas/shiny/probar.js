@@ -74,14 +74,30 @@ estudio('flash1', { nombre: 'Vinos Perfil flash (prueba)', tecnica: 'flash' },
   diseno(k => 'ABCDE'[k]), (V, k) => ({ valores: Object.fromEntries(vocab[V].map(a => [a, rangos[V + a][k]])),
     def: Object.fromEntries(vocab[V].map(a => [a, 'definición de ' + a.toLowerCase()])) }));
 
+// TDS y TCATA: cada evaluación es { dur, t: [toques], a: [atributos], on: [marca/desmarca] } (src/temporal.js)
+const atrT = ['Frutado', 'Dulce', 'Ácido', 'Madera', 'Astringente', 'Persistente'];
+const secuencia = [[0, 1, 4, 5], [1, 0, 2, 5], [3, 4, 2, 4], [0, 2, 2, 1], [1, 2, 3, 5]];   // por producto: atributos en orden
+const tds = (V, k) => { const dur = +(40 + rnd() * 20).toFixed(2); let t = 1 + rnd() * 3; const ts = [], as = [];
+  secuencia[k].forEach(i => { if (t < dur) { ts.push(+t.toFixed(2)); as.push(atrT[rnd() < 0.15 ? Math.floor(rnd() * 6) : i]); t += 6 + rnd() * 8; } });
+  return { valores: { dur, t: ts, a: as } }; };
+const tcata = (V, k) => { const dur = 60; const ev = [];
+  secuencia[k].forEach((i, j) => { const ini = 1 + j * 9 + rnd() * 4, fin = Math.min(dur, ini + 8 + rnd() * 15);
+    ev.push([ini, atrT[i], true]); if (fin < dur) ev.push([fin, atrT[i], false]); });
+  if (rnd() < 0.5) ev.push([10 + rnd() * 20, atrT[Math.floor(rnd() * 6)], true]);
+  ev.sort((x, y) => x[0] - y[0]);
+  return { valores: { dur, t: ev.map(e => +e[0].toFixed(2)), a: ev.map(e => e[1]), on: ev.map(e => e[2]) } }; };
+estudio('tds1', { nombre: 'Vinos TDS (prueba)', tecnica: 'tds', atributos: atrT }, diseno(codigo), (V, k) => tds(V, k));
+estudio('tcata1', { nombre: 'Vinos TCATA (prueba)', tecnica: 'tcata', atributos: atrT }, diseno(codigo), (V, k) => tcata(V, k));
+docs['estudios/tds1'].temporal = { duracion: 60, fin: 'libre' }; docs['estudios/tcata1'].temporal = { duracion: 60, fin: 'fijo' };
+
 // Casos límite: estudios recién empezados, con un solo panelista (la app tiene que avisar, no mostrar errores de R)
 const uno = docs => Object.fromEntries(Object.entries(docs).filter(([k]) => !/\/respuestas\/V[2-8]_/.test(k)));
-for (const [de, a] of [['rata1', 'rata1p'], ['cata1', 'cata1p'], ['sor1', 'sor1p'], ['nap1', 'nap1p'], ['flash1', 'flash1p']])
+for (const [de, a] of [['rata1', 'rata1p'], ['cata1', 'cata1p'], ['sor1', 'sor1p'], ['nap1', 'nap1p'], ['flash1', 'flash1p'], ['tds1', 'tds1p'], ['tcata1', 'tcata1p']])
   Object.entries(uno(docs)).filter(([k]) => k === `estudios/${de}` || k.startsWith(`estudios/${de}/`)).forEach(([k, v]) => {
     docs[k.replace(`estudios/${de}`, `estudios/${a}`)] = k === `estudios/${de}` ? { ...v, nombre: v.nombre.replace('(prueba)', '(un panelista)') } : v; });
 
-const CASOS = { perfilflash: 'flash1', napping: 'nap1', cata: 'cata1', sorting: 'sor1', rata: 'rata1' };
-const UN_PANELISTA = { perfilflash: 'flash1p', napping: 'nap1p', cata: 'cata1p', sorting: 'sor1p', rata: 'rata1p' };
+const CASOS = { perfilflash: ['flash1'], napping: ['nap1'], cata: ['cata1'], sorting: ['sor1'], rata: ['rata1'], temporal: ['tds1', 'tcata1'] };
+const UN_PANELISTA = { perfilflash: ['flash1p'], napping: ['nap1p'], cata: ['cata1p'], sorting: ['sor1p'], rata: ['rata1p'], temporal: ['tds1p', 'tcata1p'] };
 
 // ---------- Firestore simulado (formato de la API REST) + página "LibreSense" ----------
 const tipado = v => v === null || v === undefined ? { nullValue: null }
@@ -123,7 +139,7 @@ const servidor = http.createServer((req, res) => {
   const tecnicas = pedidas.length ? pedidas : Object.keys(CASOS);
   const APP = process.env.APP || 'shiny';   // shiny = app integrada; shiny/cata = app suelta
   await new Promise(r => servidor.listen(P_MOCK, r));
-  if (process.env.SOLO_SIMULADO) { console.log(`Firestore simulado en http://localhost:${P_MOCK}/v1 (proyecto ${PROYECTO}, token ${TOKEN}); estudios: ${Object.values(CASOS).join(', ')}`); return; }
+  if (process.env.SOLO_SIMULADO) { console.log(`Firestore simulado en http://localhost:${P_MOCK}/v1 (proyecto ${PROYECTO}, token ${TOKEN}); estudios: ${Object.values(CASOS).flat().join(', ')}`); return; }
   const r = spawn('Rscript', ['-e', `shiny::runApp(${JSON.stringify(path.join(RAIZ, APP))}, port = ${P_SHINY}, launch.browser = FALSE)`],
     { env: { ...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8', PF_FIRESTORE_BASE: `http://localhost:${P_MOCK}/v1`, PF_ORIGENES_EXTRA: `http://localhost:${P_MOCK}` } });
   let logR = ''; r.stdout.on('data', d => logR += d); r.stderr.on('data', d => logR += d);
@@ -137,12 +153,12 @@ const servidor = http.createServer((req, res) => {
   // portada de la app integrada
   if (APP === 'shiny' && !pedidas.length) {
     const p = await ctx.newPage(); await p.goto(`http://localhost:${P_SHINY}/`);
-    const n = await p.locator('a.btn:has-text("Abrir")').count(); console.log(`portada: ${n} técnicas`); if (n !== 5) fallas.push('portada');
+    const n = await p.locator('a.btn:has-text("Abrir")').count(); console.log(`portada: ${n} técnicas`); if (n !== Object.keys(CASOS).length) fallas.push('portada');
     await p.close();
   }
-  const casos = [...tecnicas.map(t => [t, CASOS[t], true]), ...tecnicas.map(t => [t, UN_PANELISTA[t], false])];
+  const casos = [...tecnicas.flatMap(t => CASOS[t].map(e => [t, e, true])), ...tecnicas.flatMap(t => UN_PANELISTA[t].map(e => [t, e, false]))];
   for (const [t, eid, conInforme] of casos) {
-    const nombre = docs[`estudios/${eid}`].nombre, etiqueta = conInforme ? t : t + ' (1 pan.)';
+    const nombre = docs[`estudios/${eid}`].nombre, etiqueta = (CASOS[t].length > 1 ? docs[`estudios/${eid}`].tecnica : t) + (conInforme ? '' : ' (1 pan.)');
     const url = APP === 'shiny' ? `http://localhost:${P_SHINY}/?t=${t}` : `http://localhost:${P_SHINY}/`;
     const err = []; const abridor = await ctx.newPage();
     const [app] = await Promise.all([ctx.waitForEvent('page'), abridor.goto(`http://localhost:${P_MOCK}/abridor.html?url=${encodeURIComponent(url)}&eid=${eid}`)]);

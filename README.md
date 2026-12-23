@@ -105,15 +105,16 @@ Tests and the validation of the calculations run on GitHub Actions on every chan
 
 ## R / Shiny companion app
 
-A single Shiny app ([`shiny/app.R`](shiny/app.R)) holds the full R analysis of five techniques. The technique is chosen with
-the address (`?t=perfilflash`, `napping`, `cata`, `sorting`, `rata`). The web app opens it with a short-lived token, so it
+A single Shiny app ([`shiny/app.R`](shiny/app.R)) holds the full R analysis of seven techniques. The technique is chosen with
+the address (`?t=perfilflash`, `napping`, `cata`, `sorting`, `rata`, and `temporal` for TDS and TCATA with the tempR package). The web app opens it with a short-lived token, so it
 reads the study's data directly from Firestore with the administrator's permissions. Each technique lives in its own
-folder (`shiny/perfilflash`, `shiny/napping`, `shiny/cata`, `shiny/sorting`, `shiny/rata`), is loaded on first use into its
+folder (`shiny/perfilflash`, `shiny/napping`, `shiny/cata`, `shiny/sorting`, `shiny/rata`, `shiny/temporal`), is loaded on first use into its
 own R environment, and still runs as a standalone app. Deployment and migration notes: [`shiny/LEEME.md`](shiny/LEEME.md)
-(Spanish). An end-to-end test (`node pruebas/shiny/probar.js`) drives all five techniques against a mocked Firestore and
-renders their reports.
+(Spanish). An end-to-end test (`node pruebas/shiny/probar.js`) drives every technique against a mocked Firestore and
+renders their reports; for TDS and TCATA, `pruebas/shiny/csv.R` checks that the R curves equal the web app's and the
+TCATA tests equal `tempR::citation.counts`.
 
-The analyses include mixed-model ANOVA with Tukey tests, Cochran/McNemar tests, PCA/MFA/CA/MCA/DISTATIS maps with confidence ellipses, preference mapping, consumer segmentation, panel performance, and Word/HTML/Excel reports. Each technique folder has a `LEEME.md` (Spanish) describing its methods. The app accepts connections only from the sites it lists: besides `anibalacatania.github.io`, an `origenes.txt` file in `shiny/` (one site per line) or the `PF_ORIGENES_EXTRA` variable adds others (see [INSTALL.md](INSTALL.md#8-optional-the-r-shiny-apps)).
+The analyses include mixed-model ANOVA with Tukey tests, Cochran/McNemar tests, PCA/MFA/CA/MCA/DISTATIS maps with confidence ellipses, TDS band plots and TCATA curves with bootstrap bands, pairwise product comparisons and trajectories (tempR), preference mapping, consumer segmentation, panel performance, and Word/HTML/Excel reports. Each technique folder has a `LEEME.md` (Spanish) describing its methods. The app accepts connections only from the sites it lists: besides `anibalacatania.github.io`, an `origenes.txt` file in `shiny/` (one site per line) or the `PF_ORIGENES_EXTRA` variable adds others (see [INSTALL.md](INSTALL.md#8-optional-the-r-shiny-apps)).
 
 ## Architecture
 

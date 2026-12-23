@@ -1,0 +1,98 @@
+---
+title: "`r if (identical(params$modo, 'tds')) 'TDS' else 'TCATA'`: `r params$nombre`"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+params:
+  D: NULL
+  modo: "tds"
+  atributos: NULL
+  duracion: NA
+  nombre: "Estudio"
+  sesiones: NULL
+  estd: TRUE
+  suave: TRUE
+  alfa: 0.05
+  ref: "otros"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width = 10, fig.height = 7, dpi = 150)
+suppressMessages({ library(ggplot2); library(tempR) })
+for (f in list.files("R", pattern = "\\.R$", full.names = TRUE)) source(f, local = TRUE, encoding = "UTF-8")
+A <- armar(params$D, params$modo, params$atributos, params$sesiones, params$estd, 101, params$duracion)
+P <- proporciones(A, params$suave)
+tds <- A$modo == "tds"
+niv <- if (tds) niveles_tds(A, params$alfa) else NULL
+if (tds) attr(niv, "alfa") <- format(params$alfa, decimal.mark = ",")
+vs <- if (!tds && length(A$productos) > 1) tcata_vs_ref(A, params$ref, params$alfa) else NULL
+tabla_md <- function(x) knitr::kable(x, row.names = FALSE)
+alto <- function(k, por = 3.2, base = 1.5) base + por * ceiling(k / 2)
+```
+
+## Datos
+
+- Método: **`r if (tds) "TDS (Temporal Dominance of Sensations)" else "TCATA (Temporal Check-All-That-Apply)"`**
+- Panelistas: **`r length(A$panelistas)`** · Evaluaciones: **`r nrow(A$ev)`** · Productos: **`r length(A$productos)`** · Atributos: **`r length(A$atributos)`**
+- Tiempo: `r if (A$estd) "estandarizado, de 0 (primer toque) a 1 (final de cada evaluación)" else sprintf("en segundos, de 0 a %.0f s", A$fin)`; `r if (params$suave) "curvas suavizadas (spline; las pruebas usan los datos sin suavizar)" else "curvas sin suavizar"`. Nivel de significación: `r format(params$alfa, decimal.mark = ",")`.
+`r if (tds) sprintf("- Nivel de azar: 1/%d = %.2f. Límite de significación: entre %.2f y %.2f según el producto (Pineau et al., 2009).", length(A$atributos), niv$azar, min(niv$signif), max(niv$signif)) else sprintf("- Cada producto se compara con %s (Fisher exacto en cada instante; Castura et al., 2016).", if (params$ref == 'otros') 'el promedio de los demás productos' else 'el promedio de todos los productos')`
+
+```{r}
+tabla_md(data.frame(Producto = A$productos, Evaluaciones = as.integer(A$n),
+  `Duración media (s)` = vapply(A$productos, function(p) round(mean(A$ev$Dur[A$ev$Producto == p]), 1), 0), check.names = FALSE))
+```
+
+## Curvas
+
+```{r, fig.height = alto(length(A$productos))}
+g_curvas(A, curvas_largo(A, P), niv, vs, suave = params$suave)
+```
+
+```{r, results = "asis", fig.height = if (tds) 1.8 + 0.7 * length(A$productos) else alto(length(A$productos), 0.6 + 0.25 * length(A$atributos))}
+if (tds) {
+  cat("## Secuencia de sensaciones dominantes\n\n")
+  cat("En cada instante, el atributo cuya dominancia supera el límite de significación (band plot; Galmarini et al., 2017).\n\n")
+  print(g_bandas(A, bandas_tds(A, P, niv)))
+} else if (!is.null(vs)) {
+  cat("## Cuándo cada producto se diferencia\n\n")
+  cat("Verde: el atributo se cita significativamente más que en la referencia; rojo: menos.\n\n")
+  print(g_bandas(A, vs = vs))
+}
+```
+
+```{r, results = "asis", eval = length(A$productos) > 1}
+cat("## Comparaciones entre productos\n\n")
+cat("Porcentaje del tiempo con diferencia significativa en cada atributo (↑: más en el primer producto; ↓: más en el segundo). ",
+    if (tds) "Prueba de dos proporciones (Pineau et al., 2009, ec. 2), bilateral." else "Fisher exacto en cada instante.", "\n\n")
+print(tabla_md(resumen_pares(A, params$alfa)))
+```
+
+```{r, results = "asis", eval = length(A$productos) > 1, fig.height = alto(length(A$atributos), 2.4)}
+pr <- utils::combn(A$productos, 2, simplify = FALSE)
+if (length(pr) <= 6) for (q in pr) { cat("\n\n### ", q[1], " y ", q[2], "\n\n", sep = ""); print(g_par(A, comparar_par(A, q[1], q[2], params$alfa), q[1], q[2])); cat("\n\n") }
+if (length(pr) > 6) cat("Con más de 4 productos el detalle de cada par se ve en la app (pestaña Comparaciones) o en el Excel.\n\n")
+```
+
+## Parámetros por atributo
+
+Para cada atributo: en qué % de las evaluaciones aparece, qué % del tiempo dura (con ANOVA producto + panelista y letras de Tukey: letras distintas difieren, p < 0,05) y cuándo aparece por primera vez.
+
+```{r, fig.height = 1.5 + 0.45 * length(A$atributos) * max(1, length(A$productos) / 3)}
+PM <- parametros(A)
+g_parametros(A, PM)
+```
+
+```{r}
+tabla_md(tabla_parametros(A, PM))
+```
+
+```{r, results = "asis", fig.width = 9, fig.height = 8}
+tr <- tryCatch(trayectorias(A, P, 5), error = function(e) NULL)
+if (!is.null(tr)) { cat("## Trayectorias\n\nAnálisis de componentes principales de las curvas: cada línea muestra cómo evoluciona un producto en el tiempo.\n\n"); print(g_trayectorias(A, tr)) }
+```
+
+## Panelistas
+
+```{r}
+tabla_md(panelistas(A))
+```
+
+*Análisis con el paquete tempR (Castura). Pineau et al. (2009), Food Quality and Preference 20, 450–455; Castura, Antúnez, Giménez y Ares (2016), Food Quality and Preference 47, 79–90; Galmarini, Visalli y Schlich (2017), Food Quality and Preference 56, 247–255. Generado con LibreSense.*

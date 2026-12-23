@@ -107,7 +107,8 @@ proyecto no molestan, así que dejalas.
   "shinyNapping": "https://acatania.shinyapps.io/libresense/?t=napping",
   "shinyCata": "https://acatania.shinyapps.io/libresense/?t=cata",
   "shinySorting": "https://acatania.shinyapps.io/libresense/?t=sorting",
-  "shinyRata": "https://acatania.shinyapps.io/libresense/?t=rata"
+  "shinyRata": "https://acatania.shinyapps.io/libresense/?t=rata",
+  "shinyTemporal": "https://acatania.shinyapps.io/libresense/?t=temporal"
 }
 ```
 
@@ -146,21 +147,21 @@ Si eso anda, la instalación está completa. El manual de uso está en [`manual/
 
 ## 8. (Opcional) Las apps de R (Shiny)
 
-Para algunas técnicas (perfil flash, napping, CATA, sorting y RATA), la app ofrece un botón de **análisis completo
+Para algunas técnicas (perfil flash, napping, CATA, sorting, RATA, TDS y TCATA), la app ofrece un botón de **análisis completo
 en R**. Ese botón abre una app de Shiny publicada en shinyapps.io, que solo acepta conexiones de los sitios que tiene
 anotados. Hay dos caminos:
 
 - **Usar las apps del autor:** escribile a anibalacatania@gmail.com con la dirección de tu sitio
   (`https://TU-USUARIO.github.io`) para que la agregue. No hay que cambiar nada en `config.json`.
 - **Publicar tu propia copia:** necesitás R, RStudio y una cuenta gratuita de
-  [shinyapps.io](https://www.shinyapps.io/). Las cinco técnicas están en una sola app (`shiny/app.R`).
+  [shinyapps.io](https://www.shinyapps.io/). Todas las técnicas con análisis en R están en una sola app (`shiny/app.R`).
   1. En la carpeta `shiny/`, creá un archivo **`origenes.txt`** con la dirección de tu sitio en un renglón:
      `https://TU-USUARIO.github.io` (sin `/libresense`).
   2. Publicala desde RStudio como indica [`shiny/LEEME.md`](shiny/LEEME.md), pero con tu cuenta:
      `rsconnect::deployApp("ruta/a/shiny", appPrimaryDoc = "app.R", appName = "libresense", account = "TU-CUENTA")`.
-  3. En `config.json`, cambiá las cinco direcciones `shiny...` por las de tu app. Por ejemplo,
+  3. En `config.json`, cambiá las direcciones `shiny...` por las de tu app. Por ejemplo,
      `"shinyCata": "https://TU-CUENTA.shinyapps.io/libresense/?t=cata"`. Los demás valores de `t` son `perfilflash`,
-     `napping`, `sorting` y `rata`.
+     `napping`, `sorting`, `rata` y `temporal` (TDS y TCATA, clave `shinyTemporal`).
 
 Las apps de R reciben, solo mientras están abiertas, un permiso temporal de la sesión del administrador. Con ese
 permiso leen el estudio directamente de tu proyecto de Firebase. Los datos no se guardan en shinyapps.io.
