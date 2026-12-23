@@ -74,7 +74,14 @@ estudio('flash1', { nombre: 'Vinos Perfil flash (prueba)', tecnica: 'flash' },
   diseno(k => 'ABCDE'[k]), (V, k) => ({ valores: Object.fromEntries(vocab[V].map(a => [a, rangos[V + a][k]])),
     def: Object.fromEntries(vocab[V].map(a => [a, 'definición de ' + a.toLowerCase()])) }));
 
+// Casos límite: estudios recién empezados, con un solo panelista (la app tiene que avisar, no mostrar errores de R)
+const uno = docs => Object.fromEntries(Object.entries(docs).filter(([k]) => !/\/respuestas\/V[2-8]_/.test(k)));
+for (const [de, a] of [['rata1', 'rata1p'], ['cata1', 'cata1p'], ['sor1', 'sor1p'], ['nap1', 'nap1p'], ['flash1', 'flash1p']])
+  Object.entries(uno(docs)).filter(([k]) => k === `estudios/${de}` || k.startsWith(`estudios/${de}/`)).forEach(([k, v]) => {
+    docs[k.replace(`estudios/${de}`, `estudios/${a}`)] = k === `estudios/${de}` ? { ...v, nombre: v.nombre.replace('(prueba)', '(un panelista)') } : v; });
+
 const CASOS = { perfilflash: 'flash1', napping: 'nap1', cata: 'cata1', sorting: 'sor1', rata: 'rata1' };
+const UN_PANELISTA = { perfilflash: 'flash1p', napping: 'nap1p', cata: 'cata1p', sorting: 'sor1p', rata: 'rata1p' };
 
 // ---------- Firestore simulado (formato de la API REST) + página "LibreSense" ----------
 const tipado = v => v === null || v === undefined ? { nullValue: null }
@@ -133,8 +140,9 @@ const servidor = http.createServer((req, res) => {
     const n = await p.locator('a.btn:has-text("Abrir")').count(); console.log(`portada: ${n} técnicas`); if (n !== 5) fallas.push('portada');
     await p.close();
   }
-  for (const t of tecnicas) {
-    const eid = CASOS[t], nombre = docs[`estudios/${eid}`].nombre;
+  const casos = [...tecnicas.map(t => [t, CASOS[t], true]), ...tecnicas.map(t => [t, UN_PANELISTA[t], false])];
+  for (const [t, eid, conInforme] of casos) {
+    const nombre = docs[`estudios/${eid}`].nombre, etiqueta = conInforme ? t : t + ' (1 pan.)';
     const url = APP === 'shiny' ? `http://localhost:${P_SHINY}/?t=${t}` : `http://localhost:${P_SHINY}/`;
     const err = []; const abridor = await ctx.newPage();
     const [app] = await Promise.all([ctx.waitForEvent('page'), abridor.goto(`http://localhost:${P_MOCK}/abridor.html?url=${encodeURIComponent(url)}&eid=${eid}`)]);
@@ -148,10 +156,11 @@ const servidor = http.createServer((req, res) => {
         await app.waitForFunction(() => !document.querySelector('html.shiny-busy'), null, { timeout: 120000 }).catch(() => {});
         const e = await app.$$eval('.shiny-output-error:not(.shiny-output-error-validation)', xs => xs.map(x => x.textContent.trim()).filter(Boolean));
         e.forEach(x => err.push(`[${pestanas[i].trim()}] ${x.slice(0, 160)}`));
-        await app.screenshot({ path: path.join(SALIDA, `shiny_${t}_${i}.png`), fullPage: true });
+        await app.screenshot({ path: path.join(SALIDA, `shiny_${eid}_${i}.png`), fullPage: true });
       }
       // informe, en Word y en HTML (pestaña de descargas)
       const informe = [];
+      if (conInforme) {
       for (let i = 0; i < pestanas.length && !(await app.locator('#d_informe').isVisible()); i++) { await app.locator('.navbar .nav-link').nth(i).click(); await app.waitForTimeout(600); }
       for (const [fmt, ext] of [['word', 'docx'], ['html', 'html']]) {
         await app.check(`input[name=formato][value=${fmt}]`);
@@ -159,9 +168,10 @@ const servidor = http.createServer((req, res) => {
         const f = path.join(SALIDA, `shiny_${t}_informe.${ext}`); await dl.saveAs(f); const kb = fs.statSync(f).size / 1024;
         informe.push(`${ext} ${kb.toFixed(0)} KB`); if (kb < 15) err.push(`informe ${ext} demasiado chico (¿falló el render?)`);
       }
-      console.log(`${err.length ? '✘' : '✔'} ${t.padEnd(12)} ${pestanas.length} pestañas · informe ${informe.join(', ')}`);
-    } catch (e) { err.push(e.message.split('\n')[0]); console.log(`✘ ${t}`); }
-    err.forEach(x => console.log('    ' + x)); if (err.length) fallas.push(t);
+      }
+      console.log(`${err.length ? '✘' : '✔'} ${etiqueta.padEnd(20)} ${pestanas.length} pestañas${conInforme ? ' · informe ' + informe.join(', ') : ''}`);
+    } catch (e) { err.push(e.message.split('\n')[0]); console.log(`✘ ${etiqueta}`); }
+    err.forEach(x => console.log('    ' + x)); if (err.length) fallas.push(etiqueta);
     await app.close(); await abridor.close();
   }
   const leidos = new Set(pedidos.map(x => x.split('/')[1]));

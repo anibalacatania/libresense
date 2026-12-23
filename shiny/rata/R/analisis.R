@@ -45,7 +45,8 @@ letras <- function(sig, medias) {
 # Sin repeticiones: y ~ Panelista + Producto, F contra el residuo.
 anova_atributo <- function(A, a) {
   d <- A$d; y <- d[[a]]
-  if (stats::var(y) == 0) return(list(F = NA, p = NA, p_pan = NA, p_int = NA, cme = NA, gl = NA))
+  # sin variación, o con un solo panelista (estudio recién empezado): no hay ANOVA posible, quedan las medias
+  if (stats::var(y) == 0 || length(unique(d$Panelista)) < 2) return(list(F = NA, p = NA, p_pan = NA, p_int = NA, cme = NA, gl = NA))
   if (A$conrep) {
     t <- summary(stats::aov(y ~ Panelista + Producto + Producto:Panelista, data = d))[[1]]
     rn <- trimws(rownames(t)); f <- function(x) which(rn == x)
