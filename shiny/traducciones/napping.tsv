@@ -1,0 +1,81 @@
+# napping (castellano<TAB>inglés)
+Napping · análisis completo	Napping · full analysis
+Napping	Napping
+Hojas individuales	Individual sheets
+Posición de las muestras	Position of the samples
+Análisis factorial múltiple (MFA) con las coordenadas X, Y de cada panelista como un grupo, sin estandarizar	Multiple factor analysis (MFA) with each panelist's X, Y coordinates as one group, unstandardised
+), tal como propone el capítulo. Muestras cerca = el panel las percibió parecidas.	), as proposed in the chapter. Samples close together = the panel perceived them as similar.
+El Napping es rápido pero poco preciso: conviene interpretar las dos primeras dimensiones y los grupos de muestras.	Napping is fast but not very precise: it is best to interpret the first two dimensions and the groups of samples.
+Coordenadas de las muestras	Coordinates of the samples
+Simulaciones	Simulations
+Dos muestras cuyas elipses no se superponen fueron diferenciadas por el panel. Según el capítulo, en Napping las elipses suelen ser grandes.	Two samples whose ellipses do not overlap were differentiated by the panel. According to the chapter, ellipses are usually large in Napping.
+Muestras y palabras	Samples and words
+Mostrar palabras usadas al menos	Show words used at least
+Cada palabra se ubica en el promedio de las muestras donde se usó (más grande = más usada). No modifica el mapa: en el MFA las palabras son un grupo suplementario.	Each word is placed at the average of the samples where it was used (larger = more used). It does not change the map: in the MFA the words are a supplementary group.
+FactoMineR::descfreq: palabras usadas significativamente más (v.test > 0) o menos (v.test < 0) en esa muestra que en el resto (p < 0,05).	FactoMineR::descfreq: words used significantly more (v.test > 0) or less (v.test < 0) in that sample than in the rest (p < 0.05).
+Coeficiente RV entre la hoja de cada panelista y el consenso (1 = misma configuración).	RV coefficient between each panelist's sheet and the consensus (1 = same configuration).
+Uso de la hoja	Use of the sheet
+Área que ocupan las muestras, en % de la hoja. Valores muy bajos = proyecciones “amontonadas” (Dehlholm): el panelista no usó el espacio.	Area occupied by the samples, as % of the sheet. Very low values = “crowded” projections (Dehlholm): the panelist did not use the space.
+Hoja de cada panelista	Sheet of each panelist
+Tal como ubicó cada uno las muestras. Sirve para ver estrategias distintas: en línea, en L, dispersas, amontonadas, en grupos (Dehlholm, fig. 9.1). Círculo vacío = duplicado.	As each one placed the samples. Useful to see different strategies: in a line, L-shaped, scattered, crowded, in groups (Dehlholm, fig. 9.1). Empty circle = duplicate.
+Superpuestas al consenso	Superimposed on the consensus
+Cada hoja rotada y escalada (Procrustes) sobre el consenso, como pmfa de SensoMineR. Líneas cortas = el panelista coincide con el panel.	Each sheet rotated and scaled (Procrustes) onto the consensus, like pmfa from SensoMineR. Short lines = the panelist agrees with the panel.
+Dendrograma de las muestras	Dendrogram of the samples
+Clasificación jerárquica (Ward) sobre las coordenadas del MFA (HCPC).	Hierarchical clustering (Ward) on the MFA coordinates (HCPC).
+Índice de desempeño por panelista	Performance index by panelist
+Excel con coordenadas, consenso, RV, uso de la hoja, palabras, descfreq, duplicados y formato largo.	Excel with coordinates, consensus, RV, use of the sheet, words, descfreq, duplicates and long format.
+Informe con los gráficos y tablas de lo elegido en el panel izquierdo.	Report with the charts and tables of what is chosen in the left panel.
+Hoja usada	Sheet used
+Rectangular 60 × 40	Rectangular 60 × 40
+Cuadrada 60 × 60	Square 60 × 60
+Redonda 40 cm	Round 40 cm
+Rectangular 60 × 40 cm	Rectangular 60 × 40 cm
+Cuadrada 60 × 60 cm	Square 60 × 60 cm
+Redonda, 40 cm de diámetro	Round, 40 cm in diameter
+En la app: Resultados → “Matriz para MFA” o “Formato largo”.	In the app: Results → “Matrix for MFA” or “Long format”.
+Abrí este análisis desde la app (estudio de Napping → “Análisis completo en R”) o subí un archivo abajo.	Open this analysis from the app (Napping study → “Full analysis in R”) or upload a file below.
+Hojas analizadas	Sheets analysed
+RV con el consenso	RV with the consensus
+Uso de la hoja (%)	Use of the sheet (%)
+Todas las hojas entran al análisis.	All sheets are included in the analysis.
+Coordenadas en cm desde la esquina inferior izquierda de la hoja. Con varias sesiones o focos juntos, cada hoja es un grupo del MFA.	Coordinates in cm from the bottom-left corner of the sheet. With several sessions or foci together, each sheet is one MFA group.
+Consenso (MFA)	Consensus (MFA)
+Consenso (MFA, coordenadas sin estandarizar)	Consensus (MFA, unstandardised coordinates)
+Elegí el método y tocá “Calcular elipses”.	Choose the method and click “Compute ellipses”.
+No hay palabras (o hay menos de dos distintas).	There are no words (or fewer than two distinct ones).
+Palabras usadas al menos %d veces, ubicadas en el promedio de las muestras donde se usaron (no influyen en el mapa)	Words used at least %d times, placed at the average of the samples where they were used (they do not affect the map)
+No hay palabras.	There are no words.
+Acuerdo de cada hoja con el consenso	Agreement of each sheet with the consensus
+% del área de la hoja	% of the sheet area
+Cada panelista (rosa) superpuesto al consenso (azul)	Each panelist (pink) superimposed on the consensus (blue)
+Clasificación jerárquica de las muestras	Hierarchical clustering of the samples
+El capítulo recomienda incluir una o más muestras repetidas a ciegas: se cargan al crear el estudio (“Duplicados”).	The chapter recommends including one or more blind repeated samples: they are added when creating the study (“Duplicates”).
+Necesita duplicados.	Needs duplicates.
+Hay una sola sesión. El capítulo señala que las repeticiones individuales rara vez coinciden, aunque el promedio del panel sí; para una evaluación espontánea se recomienda una sola.	There is only one session. The chapter notes that individual replicates rarely match, although the panel average does; for a spontaneous evaluation a single session is recommended.
+Bootstrap de los puntos parciales del MFA (Dehlholm et al., 2012)	Bootstrap of the MFA partial points (Dehlholm et al., 2012)
+Bootstrap de puntos parciales (Dehlholm et al., 2012; apéndice del cap. 9)	Bootstrap of partial points (Dehlholm et al., 2012; appendix of ch. 9)
+Paneles virtuales (Cadoret y Husson, 2013; boot de SensoMineR)	Virtual panels (Cadoret and Husson, 2013; boot from SensoMineR)
+Este estudio no es de Napping.	This study is not a Napping study.
+Napping parcial	Partial napping
+Todos los focos juntos	All foci together
+Hojas con muestras muy amontonadas (<10% de la hoja):	Sheets with very crowded samples (<10% of the sheet):
+Simulando…	Simulating…
+El percentil indica qué porcentaje de las distancias entre muestras distintas es menor o igual a la del duplicado: más bajo = el panel lo ubicó cerca de su original.	The percentile shows what percentage of the distances between different samples is smaller or equal to the duplicate's: lower = the panel placed it close to its original.
+Índice de desempeño (más bajo = mejor)	Performance index (lower = better)
+Hopfer y Heymann (2013): distancia entre el duplicado y su muestra dividida por la distancia entre las dos muestras más alejadas de ese panelista.	Hopfer and Heymann (2013): distance between the duplicate and its sample divided by the distance between that panelist's two most distant samples.
+RV entre los mapas de consenso de cada sesión:	RV between the consensus maps of each session:
+Tarea	Task
+Global	Global
+No encontré columnas <panelista>_X y <panelista>_Y.	No <panelist>_X and <panelist>_Y columns were found.
+No hay datos para lo elegido.	There are no data for the selection.
+(faltan muestras)	(samples missing)
+(todas en el mismo lugar)	(all in the same place)
+Se necesitan al menos 3 muestras.	At least 3 samples are needed.
+Distancia en el consenso	Distance in the consensus
+Percentil entre muestras distintas	Percentile among different samples
+Consenso_MFA	MFA_consensus
+Inercia	Inertia
+Uso_hoja	Sheet_use
+Porcentaje	Percentage
+Descfreq	Descfreq
+Matriz para MFA	Matrix for MFA

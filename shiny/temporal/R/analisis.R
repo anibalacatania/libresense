@@ -211,7 +211,7 @@ panelistas <- function(A) {
       acuerdo <- mean(cs, na.rm = TRUE)
     }
     data.frame(Panelista = v, Evaluaciones = length(f),
-               `Atributos usados` = paste0(usa, " de ", length(A$atributos)),
+               `Atributos usados` = tr("{0} de {1}", usa, length(A$atributos)),
                `Períodos por evaluación` = round(nrow(ivv) / length(f), 1),
                `Duración media (s)` = round(mean(A$ev$Dur[f]), 1),
                `Acuerdo con el panel (r)` = round(acuerdo, 2), check.names = FALSE)

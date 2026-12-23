@@ -165,8 +165,8 @@ penal_ideal <- function(A, producto = "", umbral = 20) {
     cs <- if (length(g00) && length(g01)) mean(g00) - mean(g01) else NA
     pf <- welch(g11, g10); ps <- welch(g00, g01)
     pctf <- 100 * length(g10) / nrow(ev); pcts <- 100 * length(g01) / nrow(ev)
-    concl <- c(if (isTRUE(pctf >= umbral & pf < 0.05 & cf > 0)) "Debe estar (su falta penaliza)",
-               if (isTRUE(pcts >= umbral & ps < 0.05 & cs > 0)) "No debe estar (penaliza)")
+    concl <- c(if (isTRUE(pctf >= umbral & pf < 0.05 & cf > 0)) tr("Debe estar (su falta penaliza)"),
+               if (isTRUE(pcts >= umbral & ps < 0.05 & cs > 0)) tr("No debe estar (penaliza)"))
     data.frame(Termino = t, `En el ideal %` = round(100 * mean(A$ideal[[t]] > 0), 1),
                `Falta %` = round(pctf, 1), `Caída si falta` = round(cf, 2), `p falta` = signif(pf, 3),
                `Sobra %` = round(pcts, 1), `Caída si sobra` = round(cs, 2), `p sobra` = signif(ps, 3),
@@ -197,7 +197,7 @@ segmentos <- function(A, k = 3) {
   hc <- stats::hclust(stats::dist(C), method = "ward.D2")
   cl <- stats::cutree(hc, k)
   medias <- t(sapply(sort(unique(cl)), function(g) colMeans(M[cl == g, , drop = FALSE])))
-  rownames(medias) <- paste0("Segmento ", sort(unique(cl)), " (n=", as.numeric(table(cl)), ")")
+  rownames(medias) <- paste0(tr("Segmento {0}", sort(unique(cl))), " (n=", as.numeric(table(cl)), ")")
   list(M = M, hc = hc, cl = cl, medias = medias)
 }
 # mapa de preferencias interno: PCA productos × consumidores (agrado estandarizado por consumidor)

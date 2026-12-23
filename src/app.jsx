@@ -4874,7 +4874,8 @@ let temporizadorShiny = null;
 function abrirShiny(eid, tecnica, setMsg) {
   const url = datos.configShiny(tecnica); if (!url) return;
   const origen = new URL(url).origin;
-  const w = window.open(url + (url.includes('?') ? '&' : '?') + 'e=' + encodeURIComponent(eid), 'pf_shiny_' + eid);
+  // la app de R se abre en el idioma de LibreSense
+  const w = window.open(url + (url.includes('?') ? '&' : '?') + 'e=' + encodeURIComponent(eid) + (getIdioma() === 'en' ? '&lang=en' : ''), 'pf_shiny_' + eid);
   if (!w) { setMsg && setMsg({ t: 'error', m: tx('El navegador bloqueó la ventana nueva: permití ventanas emergentes para este sitio.') }); return; }
   const enviar = async (destino, forzar) => {
     const token = await datos.tokenAdmin(forzar);

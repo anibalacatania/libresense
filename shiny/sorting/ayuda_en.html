@@ -1,0 +1,38 @@
+<div style="max-width: 860px">
+<h4>Free sorting</h4>
+<p>Each panelist receives all the samples together and splits them into groups of samples they find similar, using whatever
+criterion they like. They cannot put all of them in a single group or leave each one alone. Afterwards they can describe each group with words
+(descriptive sorting). The data are, for each panelist, a partition of the samples (Chollet, Valentin and Abdi, 2014).</p>
+
+<h5>Method recommendations</h5>
+<ul>
+<li>It works with trained panelists or with consumers; it is fast and does not need attributes to be defined.</li>
+<li>Number of samples: usually 6–20 (with more, sensory fatigue weighs in).</li>
+<li>At least 15–20 panelists for a stable map.</li>
+<li>Panelists often use different criteria (colour, aroma, taste, quality): the map shows what they agree on.</li>
+</ul>
+
+<h5>Analysis</h5>
+<ul>
+<li><b>Multiple correspondence analysis (MCA)</b>: each panelist is a categorical variable whose categories are their groups (Cadoret, Lê and Pagès, 2009).</li>
+<li><b>DISTATIS</b>: one distance matrix per panelist; the compromise map weights each panelist by how much they agree with the rest (Abdi et al., 2007). It also gives the similarity (RV) between panelists.</li>
+<li><b>MDS</b> of the co-occurrence matrix (how many panelists put each pair of samples together).</li>
+<li><b>Confidence ellipses</b> by bootstrapping panelists: virtual panels projected onto the original map with Procrustes (Cadoret and Husson, 2013).</li>
+<li><b>Clustering</b> of the samples (Ward) and <b>words</b>: frequencies, <code>descfreq</code> by sample and words by group.</li>
+<li><b>Panelists</b>: number of groups, agreement with the clustering (adjusted Rand index) and weight in DISTATIS.</li>
+</ul>
+
+<h5>Cautions</h5>
+<ul>
+<li>Distances on the map tell how often the samples were grouped together, not how much they differ in an attribute: the words are for that.</li>
+<li>Panelists who make few groups (2) contribute little information; so do many one-sample groups.</li>
+</ul>
+
+<h5>References</h5>
+<ul>
+<li>Chollet, S., Valentin, D. and Abdi, H. (2014). Free sorting task. In Varela, P. and Ares, G. (eds.), <i>Novel Techniques in Sensory Characterization and Consumer Profiling</i>. CRC Press.</li>
+<li>Cadoret, M., Lê, S. and Pagès, J. (2009). A factorial approach for sorting task data (FAST). <i>Food Quality and Preference</i>, 20, 410–417.</li>
+<li>Abdi, H., Valentin, D., Chollet, S. and Chrea, C. (2007). Analyzing assessors and products in sorting tasks: DISTATIS, theory and applications. <i>Food Quality and Preference</i>, 18, 627–640.</li>
+<li>Cadoret, M. and Husson, F. (2013). Construction and evaluation of confidence ellipses applied at sensory data. <i>Food Quality and Preference</i>, 28, 106–115.</li>
+</ul>
+</div>

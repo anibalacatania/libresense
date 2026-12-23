@@ -1,0 +1,62 @@
+<div style="max-width: 860px">
+<h4>TDS and TCATA: temporal methods</h4>
+<p>In both methods, each panelist tastes a sample and, as the perception evolves, taps on the screen the attributes they
+perceive. The app records when each one is tapped.</p>
+<ul>
+<li><b>TDS</b> (Temporal Dominance of Sensations): at each moment <b>a single</b> sensation is chosen, the <i>dominant</i> one
+(the one that catches the most attention, not necessarily the most intense). Each tap replaces the previous one.</li>
+<li><b>TCATA</b> (Temporal Check-All-That-Apply): <b>all</b> the attributes that describe the sample at that moment are checked and
+unchecked; several can be checked at the same time.</li>
+</ul>
+
+<h5>Method recommendations</h5>
+<ul>
+<li>Few attributes (about 6 to 10), clear and understood by all panelists.</li>
+<li>At least 20–30 evaluations per product (panelists × replicates): with fewer, the curves are unstable and the
+significance limit is high.</li>
+<li>In TDS it is worth training the concept of dominance and standardising time, because each panelist starts and ends at
+different moments (Pineau et al., 2009).</li>
+</ul>
+
+<h5>Analysis</h5>
+<ul>
+<li><b>Curves</b>: proportion of evaluations in which each attribute is dominant (TDS) or checked (TCATA) at each of
+101 instants. They can be smoothed (spline, <code>tempR::get.smooth</code>) and <b>confidence bands</b> added by
+resampling the evaluations (<code>tempR::bootstrap.band</code>).</li>
+<li><b>Time</b>: in seconds or standardised, from 0 (first tap) to 1 (end of the evaluation), as in LibreSense.</li>
+<li><b>TDS</b>: chance level, 1 / number of attributes (<code>get.chance</code>), and significance limit from the normal
+approximation to the binomial (<code>get.significance</code>; Pineau et al., 2009). A sensation above the limit
+is significantly dominant.</li>
+<li><b>Band plot</b> (Galmarini et al., 2017): summarises the TDS curves in one band per product with the
+significantly dominant sensation at each instant.</li>
+<li><b>TCATA</b>: each product against the reference, Fisher's exact test for each attribute and instant (<code>get.mat.diff.sign</code>,
+<code>get.decluttered</code>; Castura et al., 2016). The reference can be the average of the other products or of all of them,
+as in the original paper.</li>
+<li><b>Comparisons between products</b>: difference between the curves in each attribute. In TDS it is significant if it exceeds the
+least significant difference (two-proportion test, Pineau et al., 2009, eq. 2, two-sided; <code>get.significance.diff</code>).
+In TCATA, Fisher's exact test is used.</li>
+<li><b>Parameters</b>: for each attribute, in what % of evaluations it appears, what % of the time it lasts and when it first
+appears. The % of time is compared with an ANOVA (product + panelist) and Tukey letters.</li>
+<li><b>Trajectories</b>: principal component analysis of the curves (product × instant in rows, attributes in columns),
+like <code>tempR::plot_pca.trajectories</code>.</li>
+<li><b>Panelists</b>: attributes each one uses, periods per evaluation and agreement of their curves with the rest of the panel.</li>
+</ul>
+
+<h5>Cautions</h5>
+<ul>
+<li>Tests are made instant by instant, so there are many comparisons. A brief stretch that barely crosses the limit
+weighs less than a long, clear one.</li>
+<li>The tests treat evaluations as independent even though the same panelist evaluates all products. This is usual in these
+methods, but worth keeping in mind with few panelists (Meyners and Castura, 2018).</li>
+<li>Smoothing is only for display: tests are done on the unsmoothed data.</li>
+</ul>
+
+<h5>References</h5>
+<ul>
+<li>Castura, J. C. tempR: Temporal Sensory Data Analysis. R package. <a href="https://CRAN.R-project.org/package=tempR" target="_blank">CRAN</a>.</li>
+<li>Castura, J. C., Antúnez, L., Giménez, A. and Ares, G. (2016). Temporal Check-All-That-Apply (TCATA): A novel dynamic method for characterizing products. <i>Food Quality and Preference</i>, 47, 79–90.</li>
+<li>Galmarini, M. V., Visalli, M. and Schlich, P. (2017). Advances in representation and analysis of mono and multi-intake Temporal Dominance of Sensations data. <i>Food Quality and Preference</i>, 56, 247–255.</li>
+<li>Meyners, M. and Castura, J. C. (2018). The analysis of temporal check-all-that-apply (TCATA) data. <i>Food Quality and Preference</i>, 67, 67–76.</li>
+<li>Pineau, N., Schlich, P., Cordelle, S., Mathonnière, C., Issanchou, S., Imbert, A., Rogeaux, M., Etiévant, P. and Köster, E. (2009). Temporal Dominance of Sensations: Construction of the TDS curves and comparison with time–intensity. <i>Food Quality and Preference</i>, 20, 450–455.</li>
+</ul>
+</div>

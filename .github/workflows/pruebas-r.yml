@@ -43,9 +43,15 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
 
-      # Las cinco técnicas en la app integrada, contra un Firestore simulado, con informes en Word y HTML
+      # Las seis técnicas en la app integrada, contra un Firestore simulado, con informes en Word y HTML
       - name: App integrada (shiny/app.R)
         run: node pruebas/shiny/probar.js
+
+      # Lo mismo en inglés (?lang=en): falla si queda texto en castellano en alguna pestaña o en el informe
+      - name: App integrada en inglés
+        run: node pruebas/shiny/probar.js
+        env:
+          IDIOMA: en
 
       # TDS: el CSV de intervalos de LibreSense se lee bien y da las mismas curvas que la app web
       - name: CSV de LibreSense en la app de TDS y TCATA

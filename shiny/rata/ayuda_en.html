@@ -1,0 +1,36 @@
+<div style="max-width: 860px">
+<h4>RATA (Rate-All-That-Apply)</h4>
+<p>Each panelist checks the descriptors they perceive in the sample and rates their intensity (low, medium, high, or a 5-point scale).
+Descriptors that are not checked count as 0. It is a variant of CATA with intensity: it discriminates better than CATA and is faster to train than the classic profile.
+This app also works for Quantitative Descriptive Analysis (0–10 scale).</p>
+
+<h5>Analysis</h5>
+<ul>
+<li><b>Mean intensity</b> of each descriptor including the 0 for “not checked”, as recommended by Meyners, Jaeger and Ares (2016).
+The % of panelists who checked it and the mean intensity only when checked can also be shown.</li>
+<li><b>ANOVA</b> by descriptor. With replicates: product + panelist + product × panelist, with panelist as a random effect
+(the product F is tested against the interaction). Without replicates: product + panelist. <b>Tukey</b> for pairwise comparisons.</li>
+<li><b>Citation</b>: Cochran's Q and McNemar on presence/absence (the CATA analysis of the same data).</li>
+<li><b>PCA</b> of the means (standardised), with <b>confidence ellipses</b> by resampling panelists (like <code>SensoMineR::panellipse</code>)
+and clustering of the products.</li>
+<li><b>Profiles</b> (spider plot) of the chosen products.</li>
+<li><b>Panel performance</b>: agreement of each panelist with the panel (correlation of their means with the panel's), discrimination
+(ANOVA of each panelist) and repeatability (deviation between replicates). The last two need replicates.</li>
+</ul>
+
+<h5>How to read the performance</h5>
+<ul>
+<li>A panelist with agreement close to 0 or negative in many descriptors ranks the products differently from the rest: they may not have understood
+some descriptor, use another reference or have a perception problem. It is worth checking before drawing conclusions, or repeating the training.</li>
+<li>A significant product × panelist interaction means the panel does not agree on that descriptor: look at the product × panelist line chart.</li>
+</ul>
+
+<h5>References</h5>
+<ul>
+<li>Ares, G., Bruzzone, F., Vidal, L., Cadena, R. S., Giménez, A., Pineau, B., Hunter, D. C., Paisley, A. G. and Jaeger, S. R. (2014). Evaluation of a rating-based variant of check-all-that-apply questions: Rate-all-that-apply (RATA). <i>Food Quality and Preference</i>, 36, 87–95.</li>
+<li>Meyners, M., Jaeger, S. R. and Ares, G. (2016). On the analysis of Rate-All-That-Apply (RATA) data. <i>Food Quality and Preference</i>, 49, 1–10.</li>
+<li>Meyners, M., Castura, J. C. and Carr, B. T. (2013). Existing and new approaches for the analysis of CATA data. <i>Food Quality and Preference</i>, 30, 309–319.</li>
+<li>Lê, S. and Husson, F. (2008). SensoMineR: a package for sensory data analysis. <i>Journal of Sensory Studies</i>, 23, 14–25.</li>
+<li>Næs, T., Brockhoff, P. B. and Tomic, O. (2010). <i>Statistics for Sensory and Consumer Science</i>. Wiley.</li>
+</ul>
+</div>

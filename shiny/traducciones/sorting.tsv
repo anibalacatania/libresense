@@ -1,0 +1,64 @@
+# sorting (castellano<TAB>inglés)
+Sorting · análisis completo	Free sorting · full analysis
+Sorting	Free sorting
+Co-ocurrencias	Co-occurrences
+Mapa de las muestras	Map of the samples
+Mostrar las palabras	Show the words
+Colorear por grupo (clasificación)	Colour by group (clustering)
+Bootstrap de panelistas (Cadoret y Husson, 2013): se arman paneles virtuales sorteando panelistas, se rehace el mapa y se lleva al original. Dos muestras con elipses que no se superponen fueron diferenciadas por el panel.	Bootstrapping panelists (Cadoret and Husson, 2013): virtual panels are built by drawing panelists, the map is redone and brought onto the original. Two samples whose ellipses do not overlap were differentiated by the panel.
+Matriz de co-ocurrencias	Co-occurrence matrix
+Clasificación jerárquica (Ward) sobre las primeras dimensiones del mapa. La cantidad de grupos se elige a la izquierda.	Hierarchical clustering (Ward) on the first dimensions of the map. The number of groups is chosen on the left.
+FactoMineR::descfreq: palabras usadas significativamente más (v.test > 0) o menos (v.test < 0) para esa muestra que para el resto (p < 0,05).	FactoMineR::descfreq: words used significantly more (v.test > 0) or less (v.test < 0) for that sample than for the rest (p < 0.05).
+Palabras por grupo de muestras	Words by group of samples
+Palabras más usadas para las muestras de cada grupo de la clasificación.	Most used words for the samples of each group of the clustering.
+Tabla de frecuencias (palabras × muestras)	Frequency table (words × samples)
+Peso de cada panelista en el compromiso (DISTATIS)	Weight of each panelist in the compromise (DISTATIS)
+Los panelistas que coinciden más con el resto pesan más en el mapa DISTATIS.	Panelists who agree more with the rest weigh more in the DISTATIS map.
+Mapa de los panelistas	Map of the panelists
+Excel con coordenadas, co-ocurrencias, grupos, panelistas, palabras y los datos.	Excel with coordinates, co-occurrences, groups, panelists, words and the data.
+Matriz de grupos (CSV, para R)	Group matrix (CSV, for R)
+DISTATIS	DISTATIS
+MDS	MDS
+Método del mapa	Map method
+Grupos de muestras (clasificación)	Groups of samples (clustering)
+Formato largo o matriz (CSV)	Long format or matrix (CSV)
+En la app: Resultados → “Formato largo” o “Matriz de grupos”.	In the app: Results → “Long format” or “Group matrix”.
+Abrí este análisis desde la app (estudio de Sorting → “Análisis completo en R”) o subí un archivo abajo.	Open this analysis from the app (Sorting study → “Full analysis in R”) or upload a file below.
+entre %d y %d	between %d and %d
+Grupos por panelista	Groups per panelist
+Acuerdo con la clasificación (Rand ajustado)	Agreement with the clustering (adjusted Rand)
+Peso DISTATIS	DISTATIS weight
+Pocos panelistas: Chollet y colaboradores recomiendan al menos 15–20 para un mapa estable.	Few panelists: Chollet and colleagues recommend at least 15–20 for a stable map.
+Cada panelista es una partición de las muestras; el mapa resume en qué coinciden.	Each panelist is a partition of the samples; the map summarises what they agree on.
+¿Cuántos grupos hizo cada panelista?	How many groups did each panelist make?
+Análisis de correspondencias múltiples	Multiple correspondence analysis
+Muestras cerca = muchos panelistas las pusieron en el mismo grupo	Samples close together = many panelists put them in the same group
+\nElipses de confianza al 95% (bootstrap de panelistas)	\n95% confidence ellipses (bootstrapping panelists)
+% de panelistas que pusieron cada par en el mismo grupo	% of panelists who put each pair in the same group
+% juntos	% together
+Los panelistas no escribieron palabras.	The panelists did not write any words.
+Peso (α)	Weight (α)
+Peso en el compromiso DISTATIS	Weight in the DISTATIS compromise
+Panelistas (DISTATIS)	Panelists (DISTATIS)
+Panelistas cerca = agruparon de forma parecida	Panelists close together = they sorted in a similar way
+Parecido entre panelistas (RV, DISTATIS)	Similarity between panelists (RV, DISTATIS)
+Se cargan al crear el estudio: una muestra servida dos veces, con otro código, sin que el panelista lo sepa.	They are added when creating the study: a sample served twice, under another code, without the panelist knowing.
+Se necesitan al menos 2 panelistas que hayan agrupado todas las muestras.	At least 2 panelists who sorted all samples are needed.
+Correspondencias múltiples (MCA)	Multiple correspondence analysis (MCA)
+MDS de co-ocurrencias	MDS of co-occurrences
+DISTATIS (matriz RV)	DISTATIS (RV matrix)
+MCA (razones de correlación)	MCA (correlation ratios)
+Este estudio no es de Sorting.	This study is not a Sorting study.
+No entran (no agruparon todas las muestras):	Not included (did not sort all samples):
+Panelistas con solo 2 grupos:	Panelists with only 2 groups:
+(suelen separar por un único criterio, por ejemplo color o gusto).	(they usually split by a single criterion, e.g. colour or taste).
+Panelistas (MCA)	Panelists (MCA)
+Razón de correlación de cada panelista con cada dimensión	Correlation ratio of each panelist with each dimension
+Un panelista consistente pone el duplicado en el mismo grupo que su original.	A consistent panelist puts the duplicate in the same group as its original.
+RV entre las matrices de co-ocurrencia de cada sesión (1 = mismo mapa):	RV between the co-occurrence matrices of each session (1 = same map):
+No hay respuestas en las sesiones elegidas.	There are no answers in the chosen sessions.
+Panelistas que lo juntaron con su duplicado	Panelists who grouped it with its duplicate
+Clasificacion	Clustering
+Coocurrencias	Co-occurrences
+Matriz_grupos	Group_matrix
+Clasificación de las muestras	Clustering of the samples

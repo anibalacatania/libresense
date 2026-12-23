@@ -34,9 +34,9 @@ ayuda <- function(...) tags$p(class = "text-muted small mb-2", ...)
 tarjeta <- function(titulo, ..., descargar = NULL) card(full_screen = TRUE,
   card_header(class = "d-flex justify-content-between align-items-center", titulo, descargar), card_body(...))
 bajar <- function(id) downloadButton(id, "PNG", class = "btn-sm btn-outline-secondary")
-tabla <- function(x, n = 25, ...) datatable(x, rownames = FALSE, options = list(pageLength = n, dom = if (nrow(x) > n) "tp" else "t", scrollX = TRUE), ...)
+tabla <- function(x, n = 25, ...) datatable(tr_tabla(x), rownames = FALSE, options = list(pageLength = n, dom = if (nrow(x) > n) "tp" else "t", scrollX = TRUE), ...)
 
-ui <- page_navbar(
+ui_de <- function() page_navbar(
   title = tags$b("CATA"), window_title = "CATA · análisis completo", id = "nav", theme = tema_app, fillable = FALSE,
   header = tagList(
     tags$script(HTML(sprintf("window.PF_ORIGENES_EXTRA = %s;", jsonlite::toJSON(origenes_extra)))),
@@ -114,16 +114,37 @@ ui <- page_navbar(
         downloadButton("d_informe", "Generar informe", class = "btn-primary"))),
     tarjeta("Código R equivalente", verbatimTextOutput("codigo_r"))),
 
-  nav_panel("Ayuda", icon = icon("circle-question"), card(card_body(includeHTML("ayuda.html"))))
+  nav_panel("Ayuda", icon = icon("circle-question"), card(card_body(includeHTML(ayuda_html())))),
+  nav_spacer(), nav_item(selector_idioma())
 )
 
+# una interfaz por idioma (?lang=es|en), armada la primera vez que se pide y traducida entera con el diccionario
+ayuda_html <- function() { f <- file.path(DIR_APP, if (idioma() == "en") "ayuda_en.html" else "ayuda.html"); if (file.exists(f)) f else file.path(DIR_APP, "ayuda.html") }
+.ui_cache <- list()
+ui <- function(req) {
+  l <- idioma_de_url(req$QUERY_STRING)
+  if (is.null(.ui_cache[[l]])) .ui_cache[[l]] <<- con_idioma(l, traducir_tags(ui_de()))
+  .ui_cache[[l]]
+}
+
+# salidas en el idioma de la sesión: interfaces, gráficos, tablas y mensajes de validación
+renderUI <- function(expr, env = parent.frame(), quoted = FALSE, ...) { force(env); if (!quoted) expr <- substitute(expr)
+  shiny::renderUI(traducir_tags(eval(expr, env)), ...) }
+renderPlot <- function(expr, ..., env = parent.frame(), quoted = FALSE) { force(env); if (!quoted) expr <- substitute(expr)
+  shiny::renderPlot({ x <- eval(expr, env); if (inherits(x, "ggplot")) trg(x) else x }, ...) }
+renderTable <- function(expr, ..., env = parent.frame(), quoted = FALSE) { force(env); if (!quoted) expr <- substitute(expr)
+  shiny::renderTable(tr_tabla(eval(expr, env)), ...) }
+need <- function(expr, message = paste(label, "must be provided"), label) shiny::need(expr, if (is.character(message)) tr(message) else message)
+datatable <- function(data, ...) DT::datatable(tr_tabla(data), ...)
+
 server <- function(input, output, session) {
+  session$userData$idioma <- idioma_de_url(isolate(session$clientData$url_search))
   datos <- reactiveVal(NULL); fb <- reactiveVal(NULL); mensaje <- reactiveVal(NULL)
 
   cargar_firebase <- function(x) {
     mensaje("Leyendo los datos del estudio…")
     r <- tryCatch(fs_leer_estudio(x$proyecto, x$eid, x$token), error = function(e) e)
-    if (inherits(r, "error")) { mensaje(paste("No se pudieron leer los datos:", conditionMessage(r))); return() }
+    if (inherits(r, "error")) { mensaje(paste(tr("No se pudieron leer los datos:"), tr(conditionMessage(r)))); return() }
     if (!identical(r$estudio$tecnica, "cata")) { mensaje("Este estudio no es de CATA."); return() }
     datos(list(ancho = r$ancho, terminos = r$terminos, gusto = r$gusto, nombre = r$estudio$nombre %||% "Estudio", fuente = "Firebase (en vivo)"))
     mensaje(NULL)
@@ -132,7 +153,7 @@ server <- function(input, output, session) {
   observeEvent(input$actualizar, { req(fb()); cargar_firebase(fb()) })
   observeEvent(input$archivo, {
     r <- tryCatch(leer_archivo(input$archivo$datapath), error = function(e) e)
-    if (inherits(r, "error")) { mensaje(paste("No se pudo leer el archivo:", conditionMessage(r))); return() }
+    if (inherits(r, "error")) { mensaje(paste(tr("No se pudo leer el archivo:"), tr(conditionMessage(r)))); return() }
     fb(NULL); datos(c(r, list(nombre = tools::file_path_sans_ext(input$archivo$name), fuente = "Archivo"))); mensaje(NULL)
   })
 
@@ -155,14 +176,14 @@ server <- function(input, output, session) {
   co <- reactive(cochran(A(), input$ajuste))
   ag <- reactive({ validate(need(A()$gusto, "Este estudio no tiene la pregunta de aceptabilidad.")); agrado(A()) })
   dims <- reactive(as.integer(strsplit(input$dims, ",")[[1]]))
-  observe({ updateSelectInput(session, "prod_imp", choices = c("Todos juntos" = "", stats::setNames(A()$productos, A()$productos))) })
+  observe({ updateSelectInput(session, "prod_imp", choices = c(stats::setNames("", tr("Todos juntos")), stats::setNames(A()$productos, A()$productos))) })
 
   # ---------------- Datos
   output$cajas <- renderUI({ a <- A()
     layout_columns(fill = FALSE,
-      value_box("Consumidores", length(a$consumidores), p(paste(nrow(a$ev), "evaluaciones")), showcase = icon("users"), theme = "primary"),
+      value_box("Consumidores", length(a$consumidores), p(tr("{0} evaluaciones", nrow(a$ev))), showcase = icon("users"), theme = "primary"),
       value_box("Productos", length(a$productos), showcase = icon("wine-glass"), theme = "secondary"),
-      value_box("Términos", length(a$terminos), p(paste(length(a$usados), "marcados alguna vez")), showcase = icon("list-check"), theme = "info"),
+      value_box("Términos", length(a$terminos), p(tr("{0} marcados alguna vez", length(a$usados))), showcase = icon("list-check"), theme = "info"),
       value_box("Ideal", if (is.null(a$ideal)) "No" else nrow(a$ideal), p(if (is.null(a$ideal)) "sin pregunta de ideal" else "consumidores"), showcase = icon("star"), theme = "light")) })
   output$tabla_cons <- renderDT({ a <- A(); ev <- a$ev
     x <- do.call(rbind, lapply(a$consumidores, function(v) { e <- ev[ev$Valuador == v, ]
@@ -173,7 +194,7 @@ server <- function(input, output, session) {
     tpm <- rowSums(ev[, a$terminos, drop = FALSE]); n <- table(ev$Producto)
     planos <- if (a$gusto) { s <- tapply(ev$Aceptabilidad, ev$Valuador, function(x) length(unique(x[!is.na(x)]))); names(s)[s == 1 & table(ev$Valuador)[names(s)] > 1] } else character()
     tagList(
-      div(class = "small mb-2", sprintf("Términos marcados por evaluación: %.1f en promedio (mín. %d, máx. %d).", mean(tpm), min(tpm), max(tpm))),
+      div(class = "small mb-2", sprintf(tr("Términos marcados por evaluación: %.1f en promedio (mín. %d, máx. %d)."), mean(tpm), min(tpm), max(tpm))),
       if (any(tpm == 0)) div(class = "alert alert-warning small", sum(tpm == 0), " evaluaciones sin ningún término marcado."),
       if (min(n) < 50) div(class = "alert alert-warning small", "Hay productos con menos de 50 evaluaciones: Ares y Jaeger (2015) recomiendan al menos 50–100 consumidores para resultados estables."),
       if (length(planos)) div(class = "alert alert-warning small", "Consumidores que dieron el mismo puntaje a todo: ", paste(planos, collapse = ", ")),
@@ -182,7 +203,7 @@ server <- function(input, output, session) {
 
   # ---------------- Aceptabilidad
   g_ag <- reactive(g_agrado(ag())); output$p_agrado <- renderPlot(g_ag(), res = 100)
-  output$t_anova <- renderPrint(ag()$anova)
+  output$t_anova <- renderPrint({ x <- ag()$anova; rownames(x) <- tr_si_hay(trimws(rownames(x))); x })
   output$t_agrado <- renderDT(tabla(ag()$tabla[order(-ag()$tabla$Media), ]))
   g_di <- reactive(g_distribucion(ag())); output$p_dist <- renderPlot(g_di(), res = 100)
 
@@ -202,7 +223,7 @@ server <- function(input, output, session) {
   output$t_inercia <- renderTable({ e <- ca()$eig; stats::setNames(data.frame(seq_len(nrow(e)), round(e[, 2], 1)), c("Dimensión", "%"))[seq_len(min(5, nrow(e))), ] })
   output$u_chi <- renderUI({ m <- ca(); x <- frecuencias(A())[, rownames(m$col$coord), drop = FALSE]
     ch <- suppressWarnings(stats::chisq.test(as.matrix(x)))
-    ayuda(sprintf("Prueba χ² de independencia: χ² = %.1f, gl = %d, p = %s.", ch$statistic, ch$parameter, format.pval(ch$p.value, digits = 3))) })
+    ayuda(sprintf(tr("Prueba χ² de independencia: χ² = %.1f, gl = %d, p = %s."), ch$statistic, ch$parameter, format.pval(ch$p.value, digits = 3))) })
 
   # ---------------- Penalidades
   im <- reactive({ validate(need(A()$gusto, "Este estudio no tiene la pregunta de aceptabilidad.")); impacto(A(), input$prod_imp %||% "") })
@@ -239,12 +260,12 @@ server <- function(input, output, session) {
   seg_imp <- reactive({ s <- sg(); a <- A()
     do.call(cbind, c(list(Termino = a$terminos), lapply(sort(unique(s$cl)), function(g) {
       b <- a; b$ev <- a$ev[a$ev$Valuador %in% names(s$cl)[s$cl == g], ]; x <- impacto(b)
-      stats::setNames(data.frame(sprintf("%+.2f%s", x$Diferencia, ifelse(!is.na(x$p) & x$p < 0.05, " *", ""))), paste("Segmento", g)) }))) })
+      stats::setNames(data.frame(sprintf("%+.2f%s", x$Diferencia, ifelse(!is.na(x$p) & x$p < 0.05, " *", ""))), tr("Segmento {0}", g)) }))) })
   output$t_seg_imp <- renderDT(tabla(seg_imp(), 50))
 
   # ---------------- Descargas
   png_de <- function(g, w = 10, h = 8) downloadHandler(filename = function() paste0("cata_", format(Sys.time(), "%Y%m%d_%H%M"), ".png"),
-    content = function(file) ggsave(file, g(), width = w, height = h, dpi = 200, bg = "white"))
+    content = function(file) ggsave(file, trg(g()), width = w, height = h, dpi = 200, bg = "white"))
   output$d_agrado <- png_de(g_ag, 9, 6); output$d_dist <- png_de(g_di, 11, 6); output$d_frec <- png_de(g_fr, 10, 9); output$d_ca <- png_de(g_c)
   output$d_impacto <- png_de(g_im); output$d_penal <- png_de(g_pe); output$d_brecha <- png_de(g_br, 10, 8); output$d_pref <- png_de(g_pr); output$d_seg <- png_de(g_sg, 10, 6)
 
@@ -268,14 +289,14 @@ server <- function(input, output, session) {
     m <- tryCatch(correr_ca(a, input$solo_sig_ca, co(), input$ca_ideal, FALSE), error = function(e) NULL)
     if (!is.null(m)) { hojas$CA_productos <- data.frame(Producto = rownames(m$row$coord), round(m$row$coord, 4), check.names = FALSE)
       hojas$CA_terminos <- data.frame(Termino = rownames(m$col$coord), round(m$col$coord, 4), check.names = FALSE) }
-    writexl::write_xlsx(hojas, file) })
+    write_xlsx_tr(hojas, file) })
   output$d_informe <- downloadHandler(
     filename = function() paste0(nombre_archivo(), "_informe_cata.", if (input$formato == "word") "docx" else "html"),
-    content = function(file) withProgress(message = "Armando el informe…", {
+    content = function(file) withProgress(message = tr("Armando el informe…"), {
       dir <- tempfile(); dir.create(dir); file.copy(file.path(DIR_APP, "informe.Rmd"), dir); file.copy(file.path(DIR_APP, "R"), dir, recursive = TRUE)
       out <- rmarkdown::render(file.path(dir, "informe.Rmd"),
         output_format = if (input$formato == "word") rmarkdown::word_document() else rmarkdown::html_document(self_contained = TRUE, toc = TRUE),
-        params = list(ancho = datos()$ancho, terminos = datos()$terminos, gusto = datos()$gusto, nombre = datos()$nombre, sesiones = input$sesiones,
+        params = list(idioma = idioma(), ancho = datos()$ancho, terminos = datos()$terminos, gusto = datos()$gusto, nombre = datos()$nombre, sesiones = input$sesiones,
                       ajuste = input$ajuste, umbral = input$umbral, solo_sig = input$solo_sig_ca, k = input$k),
         envir = new.env(parent = globalenv()), quiet = TRUE)
       file.copy(out, file) }))

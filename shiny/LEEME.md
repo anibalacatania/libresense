@@ -23,6 +23,24 @@ unos 250 MB, casi lo mismo que una sola, porque los paquetes se comparten.
 Cada carpeta sigue funcionando también como app suelta, por ejemplo con `shiny::runApp("shiny/cata")`, y tiene su
 propio `LEEME.md` con los métodos.
 
+## Español e inglés
+
+La app está en los dos idiomas. Toma el idioma de `?lang=en` (o `?lang=es`) en la dirección, y en cada técnica
+hay un selector ES/EN arriba a la derecha. LibreSense agrega `&lang=en` sola cuando la administración está en
+inglés. El informe en Word o HTML, las planillas de Excel y los gráficos descargados salen en el idioma elegido.
+
+**Cómo agregar o corregir una traducción.** Los textos se escriben en castellano en el código, envueltos en
+`tr("…")`. Las traducciones están en `traducciones/`: `comun.tsv` (las compartidas) y un archivo por técnica, con
+el texto en castellano, un tabulador y el texto en inglés. Después de editarlos:
+
+```sh
+python3 shiny/traducciones/generar.py
+```
+
+Eso regenera el `R/en.R` de cada técnica (no editarlo a mano). La ayuda en inglés de cada técnica está en
+`ayuda_en.html`. La prueba `IDIOMA=en node pruebas/shiny/probar.js` falla si queda texto en castellano en alguna
+pestaña o en el informe; con la variable `PF_FALTAN=archivo.txt`, R anota ahí los textos sin traducción.
+
 ## Publicar en shinyapps.io (desde RStudio)
 
 ```r

@@ -24,8 +24,8 @@ g_curvas <- function(A, C, niv = NULL, vs = NULL, productos = A$productos, atrib
     lim <- data.frame(Producto = factor(productos, levels = productos), s = niv$signif[productos])
     g <- g + geom_hline(yintercept = niv$azar, linetype = 3, colour = "grey45") +
       geom_hline(data = lim, aes(yintercept = s), linetype = 2, colour = "grey25")
-    sub <- sprintf("Punteada: azar (1/%d = %.2f). Rayada: significación (binomial, α = %s, según la cantidad de evaluaciones de cada producto).",
-                   length(A$atributos), niv$azar, attr(niv, "alfa") %||% "0,05")
+    sub <- sprintf(tr("Punteada: azar (1/%d = %.2f). Rayada: significación (binomial, α = %s, según la cantidad de evaluaciones de cada producto)."),
+                   length(A$atributos), niv$azar, attr(niv, "alfa") %||% num_txt(0.05))
   }
   g <- g + geom_line(linewidth = 0.8)
   if (A$modo == "tcata" && !is.null(vs)) {
@@ -46,7 +46,7 @@ g_curvas <- function(A, C, niv = NULL, vs = NULL, productos = A$productos, atrib
   g + facet_wrap(~ Producto, ncol = ncol) + scale_colour_manual(values = colores(A$atributos), drop = FALSE) +
     scale_fill_manual(values = colores(A$atributos), drop = FALSE) +
     scale_y_continuous(limits = c(0, NA), labels = function(v) paste0(round(100 * v), "%")) +
-    labs(x = eje_x(A), y = titulo(A), colour = NULL, title = paste(titulo(A), "por producto"), subtitle = sub) +
+    labs(x = eje_x(A), y = titulo(A), colour = NULL, title = tr("{0} por producto", tr(titulo(A))), subtitle = sub) +
     tema() + guides(colour = guide_legend(nrow = 2))
 }
 
@@ -94,19 +94,19 @@ g_par <- function(A, Cp, p1, p2) {
     geom_line(data = Cp[Cp$Significativa, ], aes(group = interaction(Atributo, tramo)), linewidth = 2.4, alpha = 0.6) +
     facet_wrap(~ Atributo, ncol = 2) + scale_colour_manual(values = colores(A$atributos), guide = "none") +
     scale_y_continuous(labels = function(v) paste0(round(100 * v), "%")) +
-    labs(x = eje_x(A), y = paste("Diferencia de", tolower(titulo(A))),
+    labs(x = eje_x(A), y = tr("Diferencia de {0}", tolower(tr(titulo(A)))),
          title = sprintf("%s − %s", p1, p2),
-         subtitle = paste0("Arriba de 0: más en ", p1, "; abajo: más en ", p2, ". Trazo grueso: diferencia significativa",
-                           if (A$modo == "tds") " (supera la diferencia mínima, en gris; Pineau et al., 2009)." else " (Fisher exacto).")) + tema()
+         subtitle = paste0(tr("Arriba de 0: más en {0}; abajo: más en {1}. Trazo grueso: diferencia significativa", p1, p2),
+                           tr(if (A$modo == "tds") " (supera la diferencia mínima, en gris; Pineau et al., 2009)." else " (Fisher exacto)."))) + tema()
 }
 
 # Trayectorias en el plano del ACP
-g_trayectorias <- function(A, tr) {
-  ind <- tr$ind; var <- tr$var
+g_trayectorias <- function(A, tj) {
+  ind <- tj$ind; var <- tj$var
   esc <- 0.8 * max(abs(c(ind$D1, ind$D2))) / max(sqrt(var$D1^2 + var$D2^2))
   var$D1 <- var$D1 * esc; var$D2 <- var$D2 * esc
   ext <- do.call(rbind, lapply(split(ind, ind$Producto), function(d) d[c(1, nrow(d)), ]))
-  ext$et <- ifelse(duplicated(ext$Producto), paste0(ext$Producto, " (final)"), "inicio")
+  ext$et <- ifelse(duplicated(ext$Producto), paste0(ext$Producto, tr(" (final)")), "inicio")
   cols <- stats::setNames(rep(PALETA, length.out = length(A$productos)), A$productos)
   ggplot() +
     geom_hline(yintercept = 0, linetype = 2, colour = "grey75") + geom_vline(xintercept = 0, linetype = 2, colour = "grey75") +
@@ -116,7 +116,7 @@ g_trayectorias <- function(A, tr) {
     geom_point(data = ext[ext$et == "inicio", ], aes(D1, D2, colour = Producto), size = 2.5, shape = 21, fill = "white", stroke = 1.3) +
     ggrepel::geom_text_repel(data = ext[ext$et != "inicio", ], aes(D1, D2, label = Producto, colour = Producto), fontface = "bold", show.legend = FALSE) +
     scale_colour_manual(values = cols) + coord_equal() +
-    labs(x = sprintf("Dim 1 (%.1f%%)", tr$pct[1]), y = sprintf("Dim 2 (%.1f%%)", tr$pct[2]), colour = NULL,
+    labs(x = sprintf("Dim 1 (%.1f%%)", tj$pct[1]), y = sprintf("Dim 2 (%.1f%%)", tj$pct[2]), colour = NULL,
          title = "Trayectorias de los productos en el tiempo",
          subtitle = "ACP de las curvas (producto × instante en filas, atributos en columnas). Círculo: inicio; flecha: final.") + tema()
 }

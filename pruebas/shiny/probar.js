@@ -72,7 +72,7 @@ PAN.forEach(V => vocab[V].forEach((a, i) => { const base = i === 0 ? [5, 4, 1, 3
   rangos[V + a] = Object.fromEntries(ord.map((k, r) => [k, r + 1])); }));
 estudio('flash1', { nombre: 'Vinos Perfil flash (prueba)', tecnica: 'flash' },
   diseno(k => 'ABCDE'[k]), (V, k) => ({ valores: Object.fromEntries(vocab[V].map(a => [a, rangos[V + a][k]])),
-    def: Object.fromEntries(vocab[V].map(a => [a, 'definición de ' + a.toLowerCase()])) }));
+    def: Object.fromEntries(vocab[V].map(a => [a, a.toLowerCase() + ' (def.)'])) }));
 
 // TDS y TCATA: cada evaluación es { dur, t: [toques], a: [atributos], on: [marca/desmarca] } (src/temporal.js)
 const atrT = ['Frutado', 'Dulce', 'Ácido', 'Madera', 'Astringente', 'Persistente'];
@@ -95,6 +95,17 @@ const uno = docs => Object.fromEntries(Object.entries(docs).filter(([k]) => !/\/
 for (const [de, a] of [['rata1', 'rata1p'], ['cata1', 'cata1p'], ['sor1', 'sor1p'], ['nap1', 'nap1p'], ['flash1', 'flash1p'], ['tds1', 'tds1p'], ['tcata1', 'tcata1p']])
   Object.entries(uno(docs)).filter(([k]) => k === `estudios/${de}` || k.startsWith(`estudios/${de}/`)).forEach(([k, v]) => {
     docs[k.replace(`estudios/${de}`, `estudios/${a}`)] = k === `estudios/${de}` ? { ...v, nombre: v.nombre.replace('(prueba)', '(un panelista)') } : v; });
+
+// Detector de castellano para la prueba en inglés: palabras típicas, sin contar los datos (productos, atributos, estudios, palabras)
+const DATOS = new Set(Object.entries(docs).flatMap(([k, d]) => [d.nombre, ...(d.atributos || []), ...(k.includes('/respuestas/') ? [JSON.stringify(d.valores), JSON.stringify(d.def || {})] : []), ...(d.filas || []).map(x => x.split('|')[4])])
+  .filter(Boolean).flatMap(x => String(x).match(/[\p{L}]+/gu) || []).map(x => x.toLowerCase()));
+const CASTELLANO = /\b(de|del|los|las|el|la|que|con|para|por|una|según|cada|sin|más|menos|todavía|también|está|son|hay|entre|desde|hasta|todos|todas|juntos|sesión|sesiones|aceptabilidad|elegí|evaluaci\w+|productos?|panelistas?|términos?|atributos?|consumidores?|estudio|datos|análisis|gráfico|muestras?|tiempo|elegí|abrí|subí)\b/giu;
+function castellano(texto) {
+  const out = [];
+  for (const m of texto.matchAll(CASTELLANO)) { if (DATOS.has(m[0].toLowerCase())) continue;
+    out.push(texto.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ')); }
+  return [...new Set(out)];
+}
 
 const CASOS = { perfilflash: ['flash1'], napping: ['nap1'], cata: ['cata1'], sorting: ['sor1'], rata: ['rata1'], temporal: ['tds1', 'tcata1'] };
 const UN_PANELISTA = { perfilflash: ['flash1p'], napping: ['nap1p'], cata: ['cata1p'], sorting: ['sor1p'], rata: ['rata1p'], temporal: ['tds1p', 'tcata1p'] };
@@ -138,6 +149,8 @@ const servidor = http.createServer((req, res) => {
   const pedidas = process.argv.slice(2);
   const tecnicas = pedidas.length ? pedidas : Object.keys(CASOS);
   const APP = process.env.APP || 'shiny';   // shiny = app integrada; shiny/cata = app suelta
+  const IDIOMA = process.env.IDIOMA === 'en' ? 'en' : 'es';   // IDIOMA=en: todo en inglés
+  const L = IDIOMA === 'en' ? 'lang=en' : '';
   await new Promise(r => servidor.listen(P_MOCK, r));
   if (process.env.SOLO_SIMULADO) { console.log(`Firestore simulado en http://localhost:${P_MOCK}/v1 (proyecto ${PROYECTO}, token ${TOKEN}); estudios: ${Object.values(CASOS).flat().join(', ')}`); return; }
   const r = spawn('Rscript', ['-e', `shiny::runApp(${JSON.stringify(path.join(RAIZ, APP))}, port = ${P_SHINY}, launch.browser = FALSE)`],
@@ -152,14 +165,14 @@ const servidor = http.createServer((req, res) => {
   const fallas = [];
   // portada de la app integrada
   if (APP === 'shiny' && !pedidas.length) {
-    const p = await ctx.newPage(); await p.goto(`http://localhost:${P_SHINY}/`);
-    const n = await p.locator('a.btn:has-text("Abrir")').count(); console.log(`portada: ${n} técnicas`); if (n !== Object.keys(CASOS).length) fallas.push('portada');
+    const p = await ctx.newPage(); await p.goto(`http://localhost:${P_SHINY}/${L ? '?' + L : ''}`);
+    const n = await p.locator(`a.btn:has-text("${IDIOMA === 'en' ? 'Open' : 'Abrir'}")`).count(); console.log(`portada: ${n} técnicas`); if (n !== Object.keys(CASOS).length) fallas.push('portada');
     await p.close();
   }
   const casos = [...tecnicas.flatMap(t => CASOS[t].map(e => [t, e, true])), ...tecnicas.flatMap(t => UN_PANELISTA[t].map(e => [t, e, false]))];
   for (const [t, eid, conInforme] of casos) {
     const nombre = docs[`estudios/${eid}`].nombre, etiqueta = (CASOS[t].length > 1 ? docs[`estudios/${eid}`].tecnica : t) + (conInforme ? '' : ' (1 pan.)');
-    const url = APP === 'shiny' ? `http://localhost:${P_SHINY}/?t=${t}` : `http://localhost:${P_SHINY}/`;
+    const url = APP === 'shiny' ? `http://localhost:${P_SHINY}/?t=${t}${L ? '&' + L : ''}` : `http://localhost:${P_SHINY}/${L ? '?' + L : ''}`;
     const err = []; const abridor = await ctx.newPage();
     const [app] = await Promise.all([ctx.waitForEvent('page'), abridor.goto(`http://localhost:${P_MOCK}/abridor.html?url=${encodeURIComponent(url)}&eid=${eid}`)]);
     app.on('pageerror', e => err.push('JS: ' + e.message));
@@ -172,7 +185,10 @@ const servidor = http.createServer((req, res) => {
         await app.waitForFunction(() => !document.querySelector('html.shiny-busy'), null, { timeout: 120000 }).catch(() => {});
         const e = await app.$$eval('.shiny-output-error:not(.shiny-output-error-validation)', xs => xs.map(x => x.textContent.trim()).filter(Boolean));
         e.forEach(x => err.push(`[${pestanas[i].trim()}] ${x.slice(0, 160)}`));
-        await app.screenshot({ path: path.join(SALIDA, `shiny_${eid}_${i}.png`), fullPage: true });
+        // (el código R equivalente queda en castellano: es código, como en LibreSense)
+        if (IDIOMA === 'en') castellano(await app.evaluate(() => [document.querySelector('.navbar'), document.querySelector('.sidebar, aside'), document.querySelector('.tab-pane.active')]
+          .filter(Boolean).map(x => { const c = x.cloneNode(true); c.querySelectorAll('pre').forEach(p => p.remove()); return c.innerText; }).join('\n'))).forEach(x => err.push(`[${pestanas[i].trim()}] castellano: …${x}…`));
+        await app.screenshot({ path: path.join(SALIDA, `shiny_${eid}${IDIOMA === 'en' ? '_en' : ''}_${i}.png`), fullPage: true });
       }
       // informe, en Word y en HTML (pestaña de descargas)
       const informe = [];
@@ -181,7 +197,8 @@ const servidor = http.createServer((req, res) => {
       for (const [fmt, ext] of [['word', 'docx'], ['html', 'html']]) {
         await app.check(`input[name=formato][value=${fmt}]`);
         const [dl] = await Promise.all([app.waitForEvent('download', { timeout: 240000 }), app.click('#d_informe')]);
-        const f = path.join(SALIDA, `shiny_${t}_informe.${ext}`); await dl.saveAs(f); const kb = fs.statSync(f).size / 1024;
+        const f = path.join(SALIDA, `shiny_${eid}${IDIOMA === 'en' ? '_en' : ''}_informe.${ext}`); await dl.saveAs(f); const kb = fs.statSync(f).size / 1024;
+        if (IDIOMA === 'en' && ext === 'html') castellano(fs.readFileSync(f, 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>|data:[^"')\s]+/g, ' ')).slice(0, 15).forEach(x => err.push(`[informe] castellano: …${x}…`));
         informe.push(`${ext} ${kb.toFixed(0)} KB`); if (kb < 15) err.push(`informe ${ext} demasiado chico (¿falló el render?)`);
       }
       }

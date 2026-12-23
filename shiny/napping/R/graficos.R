@@ -93,7 +93,7 @@ g_palabras_mapa <- function(mfa, dims = 1:2, minimo = 2, pal = NULL) {
     scale_size_continuous(range = c(3, 5.5)) +
     geom_point(size = 3.6, colour = "#1e1b4b") + ggrepel::geom_text_repel(aes(label = vino), fontface = "bold", size = 4.6, colour = "#1e1b4b") +
     labs(x = etq(dims[1], pct[dims[1]]), y = etq(dims[2], pct[dims[2]]), title = "Muestras y palabras",
-         subtitle = sprintf("Palabras usadas al menos %d veces, ubicadas en el promedio de las muestras donde se usaron (no influyen en el mapa)", minimo)) + tema()
+         subtitle = sprintf(tr("Palabras usadas al menos %d veces, ubicadas en el promedio de las muestras donde se usaron (no influyen en el mapa)"), minimo)) + tema()
 }
 
 # hojas originales de cada panelista

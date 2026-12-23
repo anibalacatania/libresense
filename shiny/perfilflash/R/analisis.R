@@ -43,8 +43,8 @@ armar_matriz <- function(largo, sesiones = NULL) {
     for (at in sort(unique(a$Atributo))) {
       v <- a$Rango[a$Atributo == at][match(prods, a$NombreProducto[a$Atributo == at])]
       nom <- paste0(p, "_", at)
-      if (anyNA(v)) { excl <- c(excl, paste(nom, "(faltan vinos)")); next }
-      if (stats::sd(v) == 0) { excl <- c(excl, paste(nom, "(todos iguales)")); next }
+      if (anyNA(v)) { excl <- c(excl, paste(nom, tr("(faltan vinos)"))); next }
+      if (stats::sd(v) == 0) { excl <- c(excl, paste(nom, tr("(todos iguales)"))); next }
       cols[[nom]] <- v; k <- k + 1
     }
     if (k > 0) { grupos <- c(grupos, k); nombres <- c(nombres, p) }

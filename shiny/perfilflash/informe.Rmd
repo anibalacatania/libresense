@@ -1,7 +1,8 @@
 ---
-title: "Perfil Flash: `r params$nombre`"
+title: "`r if (identical(params$idioma, 'en')) 'Flash profile' else 'Perfil Flash'`: `r params$nombre`"
 date: "`r format(Sys.Date(), '%d/%m/%Y')`"
 params:
+  idioma: "es"
   largo: NULL
   nombre: "Estudio"
   sesiones: NULL
@@ -11,49 +12,54 @@ params:
 ---
 
 ```{r setup, include = FALSE}
+options(pf.idioma = params$idioma)
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width = 9, fig.height = 7, dpi = 150)
 suppressMessages({ library(FactoMineR); library(SensoMineR); library(ggplot2) })
 for (f in list.files("R", pattern = "\\.R$", full.names = TRUE)) source(f, local = TRUE, encoding = "UTF-8")
+
+# gráficos y tablas en el idioma del informe
+knitr::opts_chunk$set(render = function(x, ...) knitr::knit_print(if (inherits(x, "ggplot")) trg(x) else x, ...))
+kable <- function(x, ...) knitr::kable(tr_tabla(x), ...)
 M <- armar_matriz(params$largo, params$sesiones)
 mfa <- correr_mfa(M); gpa <- correr_gpa(M)
 d <- params$dims
 ```
 
-## Datos
+## `r t2("Datos", "Data")`
 
-- Vinos: **`r nrow(M$d)`** · Panelistas: **`r length(M$nombres)`** · Descriptores: **`r ncol(M$d)`** (`r sprintf("%.1f", mean(M$grupos))` por panelista)
-- Sesiones analizadas: `r if (length(params$sesiones)) paste(params$sesiones, collapse = ", ") else paste(orden_nat(params$largo$Sesion), collapse = ", ")`
-- Rangos con empates promediados (1 = menos intenso). `r if (length(M$excluidas)) paste("No entran al análisis:", paste(M$excluidas, collapse = ", ")) else ""`
+- `r t2("Vinos", "Wines")`: **`r nrow(M$d)`** · `r t2("Panelistas", "Panelists")`: **`r length(M$nombres)`** · `r t2("Descriptores", "Descriptors")`: **`r ncol(M$d)`** (`r sprintf("%.1f", mean(M$grupos))` `r t2("por panelista", "per panelist")`)
+- `r t2("Sesiones analizadas:", "Sessions analysed:")` `r if (length(params$sesiones)) paste(params$sesiones, collapse = ", ") else paste(orden_nat(params$largo$Sesion), collapse = ", ")`
+- `r t2("Rangos con empates promediados (1 = menos intenso).", "Ranks with averaged ties (1 = least intense).")` `r if (length(M$excluidas)) paste(t2("No entran al análisis:", "Not included in the analysis:"), paste(M$excluidas, collapse = ", ")) else ""`
 
 ```{r}
-knitr::kable(data.frame(Panelista = M$nombres,
+kable(data.frame(Panelista = M$nombres,
   Descriptores = vapply(M$nombres, function(p) paste(M$atributo[M$panelista == p], collapse = ", "), "")), row.names = FALSE)
 ```
 
-## Mapa de consenso (MFA)
+## `r t2("Mapa de consenso (MFA)", "Consensus map (MFA)")`
 
 ```{r}
-g_consenso(mfa$ind$coord, mfa$eig[, 2], d, titulo = "Consenso MFA")
+g_consenso(mfa$ind$coord, mfa$eig[, 2], d, titulo = tr("Consenso MFA"))
 ```
 
-## Mapa de consenso (GPA)
+## `r t2("Mapa de consenso (GPA)", "Consensus map (GPA)")`
 
 ```{r}
-g_consenso(gpa$consensus, pct_gpa(gpa), d, titulo = "Consenso GPA")
+g_consenso(gpa$consensus, pct_gpa(gpa), d, titulo = tr("Consenso GPA"))
 ```
 
-## Elipses de confianza (95 %)
+## `r t2("Elipses de confianza (95 %)", "Confidence ellipses (95%)")`
 
-Paneles virtuales por remuestreo de panelistas (`r params$nsim` simulaciones; Cadoret y Husson, 2013).
+`r t2("Paneles virtuales por remuestreo de panelistas", "Virtual panels by resampling panelists")` (`r params$nsim` `r t2("simulaciones; Cadoret y Husson, 2013", "simulations; Cadoret & Husson, 2013")`).
 
 ```{r}
 set.seed(1); invisible(SensoMineR::boot(M$d, method = "freechoice", group = M$grupos, nbsim = params$nsim, new.plot = FALSE,
-  title = "Elipses de confianza (95%)"))
+  title = tr("Elipses de confianza (95%)")))
 ```
 
-## Descriptores
+## `r t2("Descriptores", "Descriptors")`
 
-Interpretar con cuidado: distintos panelistas pueden usar una misma palabra para cosas distintas, y viceversa.
+`r t2("Interpretar con cuidado: distintos panelistas pueden usar una misma palabra para cosas distintas, y viceversa.", "Interpret with care: different panelists may use the same word for different things, and vice versa.")`
 
 ```{r, fig.height = 9}
 g_circulo(mfa, M, d, 0.5)
@@ -63,37 +69,37 @@ g_circulo(mfa, M, d, 0.5)
 g_terminos(frecuencia_terminos(params$largo))
 ```
 
-## Panelistas
+## `r t2("Panelistas", "Panelists")`
 
 ```{r, fig.height = 5}
-g_barras(mfa$group$RV[M$nombres, "MFA"], "Acuerdo de cada panelista con el consenso (RV)", "RV", 0.5)
+g_barras(mfa$group$RV[M$nombres, "MFA"], tr("Acuerdo de cada panelista con el consenso (RV)"), "RV", 0.5)
 ```
 
 ```{r, fig.height = 5}
 v <- gpa$PANOVA$config[M$nombres, "SSresidual"]; names(v) <- M$nombres
-g_barras(v, "Residuo de Procrustes por panelista (GPA)", "% de la variación total", invertir = TRUE)
+g_barras(v, tr("Residuo de Procrustes por panelista (GPA)"), tr("% de la variación total"), invertir = TRUE)
 ```
 
 ```{r}
 g_rv(mfa$group$RV[M$nombres, M$nombres])
 ```
 
-## Clasificación de los vinos
+## `r t2("Clasificación de los vinos", "Clustering of the wines")`
 
 ```{r}
-hc <- correr_hcpc(mfa, params$k); plot(hc, choice = "tree", title = "Clasificación jerárquica")
+hc <- correr_hcpc(mfa, params$k); plot(hc, choice = "tree", title = tr("Clasificación jerárquica"))
 cl <- hc$data.clust$clust
-knitr::kable(data.frame(Grupo = sort(unique(cl)), Vinos = vapply(sort(unique(cl)), function(k) paste(rownames(hc$data.clust)[cl == k], collapse = ", "), "")), row.names = FALSE)
+kable(data.frame(Grupo = sort(unique(cl)), Vinos = vapply(sort(unique(cl)), function(k) paste(rownames(hc$data.clust)[cl == k], collapse = ", "), "")), row.names = FALSE)
 ```
 
-## Repetibilidad
+## `r t2("Repetibilidad", "Repeatability")`
 
 ```{r, results = "asis"}
 dt <- duplicados(mfa)
-if (is.null(dt)) cat("Sin duplicados.\n\n") else print(knitr::kable(dt, row.names = FALSE))
+if (is.null(dt)) cat(t2("Sin duplicados.", "No duplicates."), "\n\n") else print(kable(dt, row.names = FALSE))
 R <- rv_sesiones(params$largo)
-if (!is.null(R)) { cat("\nRV entre las configuraciones de cada sesión:\n\n"); print(knitr::kable(R)) }
+if (!is.null(R)) { cat("\n", t2("RV entre las configuraciones de cada sesión:", "RV between the configurations of each session:"), "\n\n"); print(kable(R)) }
 ```
 
 ---
-*Delarue, J. (2015). Flash Profile. En Varela y Ares (eds.), Novel Techniques in Sensory Characterization and Consumer Profiling, cap. 7. Análisis con FactoMineR y SensoMineR.*
+*Delarue, J. (2015). Flash Profile. `r t2("En Varela y Ares (eds.)", "In Varela & Ares (eds.)")`, Novel Techniques in Sensory Characterization and Consumer Profiling, `r t2("cap. 7. Análisis con FactoMineR y SensoMineR.", "ch. 7. Analysis with FactoMineR and SensoMineR.")`*

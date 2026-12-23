@@ -1,0 +1,44 @@
+<div style="max-width: 860px">
+<h4>Flash profile</h4>
+<p>Each panelist receives all the glasses together (letters A, B, C…), creates their own descriptors —only those that
+discriminate the wines, with no hedonic terms— and for each one ranks the glasses from least to most, with ties allowed.
+The main result is the <b>relative position of the wines</b>; interpreting the descriptors is secondary
+and must be done with care (Delarue, 2015).</p>
+
+<h5>Data</h5>
+<ul>
+<li>Ranks: 1 = least intense; ties get the mean rank. The sum of ranks of each descriptor is p(p+1)/2.</li>
+<li>One table per panelist (wines × their descriptors); the tables are analysed together. With several sessions the mean rank is used.</li>
+<li>Descriptors with all wines tied carry no information and are excluded.</li>
+</ul>
+
+<h5>Analysis</h5>
+<ul>
+<li><b>GPA</b> (generalised Procrustes analysis): fits the panelists' configurations (translation, rotation,
+scaling) to a consensus. It is the traditional method for the Flash profile. Each panelist's Procrustes residual shows
+how far they are from the consensus.</li>
+<li><b>MFA</b> (multiple factor analysis): each panelist is a group of variables weighted so that none dominates.
+It gives maps very similar to GPA, plus the correlation circle of the descriptors and the RV coefficients.</li>
+<li><b>RV</b>: similarity between two configurations (0 to 1). It is computed between panelists and between each panelist and the consensus.</li>
+<li><b>Confidence ellipses</b>: virtual panels by resampling panelists (Cadoret and Husson, 2013).</li>
+<li><b>Clustering</b>: hierarchical clustering (Ward) of the wines on the MFA coordinates (HCPC).</li>
+<li><b>Repeatability</b>: with duplicates (the same wine under another letter) or with repeated sessions.</li>
+</ul>
+
+<h5>Cautions (Delarue, 2015)</h5>
+<ul>
+<li>At least 4–5 panelists; preferably with sensory evaluation experience or product experts.</li>
+<li>Two panelists may use the same word for different perceptions, and different words for the same one.</li>
+<li>The data are comparative: results cannot be compared across different studies.</li>
+</ul>
+
+<h5>References</h5>
+<ul class="small">
+<li>Delarue, J. (2015). Flash Profile. In P. Varela and G. Ares (eds.), <i>Novel Techniques in Sensory Characterization and Consumer Profiling</i>, ch. 7. CRC Press.</li>
+<li>Dairou, V. and Sieffermann, J.-M. (2002). A comparison of 14 jams characterized by conventional profile and a quick original method, the Flash Profile. <i>Journal of Food Science</i>, 67, 826–834.</li>
+<li>Cadoret, M. and Husson, F. (2013). Construction and evaluation of confidence ellipses applied at sensory data. <i>Food Quality and Preference</i>, 28, 106–115.</li>
+<li>Lê, S. and Husson, F. (2008). SensoMineR: a package for sensory data analysis. <i>Journal of Sensory Studies</i>, 23, 14–25.</li>
+<li>Escofier, B. and Pagès, J. (2008). <i>Analyses factorielles simples et multiples</i>. Dunod.</li>
+<li>Gower, J. C. (1975). Generalized Procrustes analysis. <i>Psychometrika</i>, 40, 33–51.</li>
+</ul>
+</div>

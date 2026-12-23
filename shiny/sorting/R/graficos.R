@@ -13,7 +13,7 @@ NOMBRES <- c(mca = "Análisis de correspondencias múltiples", distatis = "DISTA
 # mapa de productos, coloreados por grupo (clasificación), con palabras y elipses opcionales
 g_mapa <- function(F, pct, dims = 1:2, metodo = "mca", cl = NULL, palabras = NULL, boot = NULL) {
   df <- data.frame(Producto = rownames(F), x = F[, dims[1]], y = F[, dims[2]])
-  df$Grupo <- if (!is.null(cl)) factor(paste("Grupo", cl[df$Producto])) else factor("Producto")
+  df$Grupo <- if (!is.null(cl)) factor(tr("Grupo {0}", cl[df$Producto])) else factor(tr("Producto"))
   p <- ggplot(df, aes(x, y)) + ejes()
   if (!is.null(boot)) {
     boot$Grupo <- df$Grupo[match(boot$Producto, df$Producto)]
@@ -25,9 +25,9 @@ g_mapa <- function(F, pct, dims = 1:2, metodo = "mca", cl = NULL, palabras = NUL
   p + geom_point(aes(colour = Grupo), size = 4) +
     ggrepel::geom_label_repel(aes(label = Producto, colour = Grupo), fontface = "bold", size = 4.3, label.size = 0, fill = alpha("white", 0.85), max.overlaps = 80, show.legend = FALSE) +
     scale_colour_manual(values = col_n(nlevels(df$Grupo)), name = NULL) + coord_equal() +
-    labs(x = etq(dims[1], pct[dims[1]]), y = etq(dims[2], pct[dims[2]]), title = NOMBRES[[metodo]],
-         subtitle = paste0("Muestras cerca = muchos panelistas las pusieron en el mismo grupo",
-                           if (!is.null(boot)) "\nElipses de confianza al 95% (bootstrap de panelistas)" else "")) + tema()
+    labs(x = etq(dims[1], pct[dims[1]]), y = etq(dims[2], pct[dims[2]]), title = tr(NOMBRES[[metodo]]),
+         subtitle = paste0(tr("Muestras cerca = muchos panelistas las pusieron en el mismo grupo"),
+                           if (!is.null(boot)) tr("\nElipses de confianza al 95% (bootstrap de panelistas)") else "")) + tema()
 }
 
 # co-ocurrencias (% de panelistas), ordenadas según el dendrograma

@@ -38,7 +38,7 @@ tarjeta <- function(titulo, ..., descargar = NULL) card(full_screen = TRUE,
   card_header(class = "d-flex justify-content-between align-items-center", titulo, descargar), card_body(...))
 bajar <- function(id) downloadButton(id, "PNG", class = "btn-sm btn-outline-secondary")
 
-ui <- page_navbar(
+ui_de <- function() page_navbar(
   title = tags$b("Napping"), window_title = "Napping · análisis completo", id = "nav", theme = tema_app, fillable = FALSE,
   header = tagList(
     tags$script(HTML(sprintf("window.PF_ORIGENES_EXTRA = %s;", jsonlite::toJSON(origenes_extra)))),
@@ -129,16 +129,37 @@ ui <- page_navbar(
         downloadButton("d_informe", "Generar informe", class = "btn-primary"))),
     tarjeta("Código R equivalente", verbatimTextOutput("codigo_r"))),
 
-  nav_panel("Ayuda", icon = icon("circle-question"), card(card_body(includeHTML("ayuda.html"))))
+  nav_panel("Ayuda", icon = icon("circle-question"), card(card_body(includeHTML(ayuda_html())))),
+  nav_spacer(), nav_item(selector_idioma())
 )
 
+# una interfaz por idioma (?lang=es|en), armada la primera vez que se pide y traducida entera con el diccionario
+ayuda_html <- function() { f <- file.path(DIR_APP, if (idioma() == "en") "ayuda_en.html" else "ayuda.html"); if (file.exists(f)) f else file.path(DIR_APP, "ayuda.html") }
+.ui_cache <- list()
+ui <- function(req) {
+  l <- idioma_de_url(req$QUERY_STRING)
+  if (is.null(.ui_cache[[l]])) .ui_cache[[l]] <<- con_idioma(l, traducir_tags(ui_de()))
+  .ui_cache[[l]]
+}
+
+# salidas en el idioma de la sesión: interfaces, gráficos, tablas y mensajes de validación
+renderUI <- function(expr, env = parent.frame(), quoted = FALSE, ...) { force(env); if (!quoted) expr <- substitute(expr)
+  shiny::renderUI(traducir_tags(eval(expr, env)), ...) }
+renderPlot <- function(expr, ..., env = parent.frame(), quoted = FALSE) { force(env); if (!quoted) expr <- substitute(expr)
+  shiny::renderPlot({ x <- eval(expr, env); if (inherits(x, "ggplot")) trg(x) else x }, ...) }
+renderTable <- function(expr, ..., env = parent.frame(), quoted = FALSE) { force(env); if (!quoted) expr <- substitute(expr)
+  shiny::renderTable(tr_tabla(eval(expr, env)), ...) }
+need <- function(expr, message = paste(label, "must be provided"), label) shiny::need(expr, if (is.character(message)) tr(message) else message)
+datatable <- function(data, ...) DT::datatable(tr_tabla(data), ...)
+
 server <- function(input, output, session) {
+  session$userData$idioma <- idioma_de_url(isolate(session$clientData$url_search))
   datos <- reactiveVal(NULL); fb <- reactiveVal(NULL); mensaje <- reactiveVal(NULL)
 
   cargar_firebase <- function(x) {
     mensaje("Leyendo los datos del estudio…")
     r <- tryCatch(fs_leer_estudio(x$proyecto, x$eid, x$token), error = function(e) e)
-    if (inherits(r, "error")) { mensaje(paste("No se pudieron leer los datos:", conditionMessage(r))); return() }
+    if (inherits(r, "error")) { mensaje(paste(tr("No se pudieron leer los datos:"), tr(conditionMessage(r)))); return() }
     if (!identical(r$estudio$tecnica, "napping")) { mensaje("Este estudio no es de Napping."); return() }
     datos(list(largo = r$largo, tareas = r$tareas, hoja = r$hoja, pal_tabla = NULL, nombre = r$estudio$nombre %||% "Estudio", fuente = "Firebase (en vivo)"))
     mensaje(NULL)
@@ -147,7 +168,7 @@ server <- function(input, output, session) {
   observeEvent(input$actualizar, { req(fb()); cargar_firebase(fb()) })
   observeEvent(input$archivo, {
     r <- tryCatch(leer_archivo(input$archivo$datapath), error = function(e) e)
-    if (inherits(r, "error")) { mensaje(paste("No se pudo leer el archivo:", conditionMessage(r))); return() }
+    if (inherits(r, "error")) { mensaje(paste(tr("No se pudo leer el archivo:"), tr(conditionMessage(r)))); return() }
     fb(NULL); datos(c(r, list(hoja = NULL, nombre = tools::file_path_sans_ext(input$archivo$name), fuente = "Archivo"))); mensaje(NULL)
   })
   output$desde_archivo <- reactive(!is.null(datos()) && is.null(datos()$hoja)); outputOptions(output, "desde_archivo", suspendWhenHidden = FALSE)
@@ -181,7 +202,7 @@ server <- function(input, output, session) {
   output$cajas <- renderUI({ a <- A()
     layout_columns(fill = FALSE,
       value_box("Muestras", nrow(a$d), showcase = icon("wine-glass"), theme = "primary"),
-      value_box("Hojas analizadas", length(a$grupos), p(paste(length(unique(a$largo$Valuador)), "panelistas")), showcase = icon("users"), theme = "secondary"),
+      value_box("Hojas analizadas", length(a$grupos), p(tr("{0} panelistas", length(unique(a$largo$Valuador)))), showcase = icon("users"), theme = "secondary"),
       value_box("Palabras distintas", if (is.null(a$pal)) 0 else ncol(a$pal), showcase = icon("comment-dots"), theme = "info"),
       value_box("Hoja", (HOJAS[[hoja()]] %||% HOJAS$rect)$nombre, showcase = icon("note-sticky"), theme = "light")) })
   output$tabla_pan <- renderDT({ a <- A()
@@ -243,7 +264,7 @@ server <- function(input, output, session) {
 
   # ---------------- Clasificación
   hc <- reactive(correr_hcpc(mfa(), input$k))
-  plot_arbol <- function() plot(hc(), choice = "tree", title = "Clasificación jerárquica de las muestras")
+  plot_arbol <- function() plot(hc(), choice = "tree", title = tr("Clasificación jerárquica de las muestras"))
   output$p_arbol <- renderPlot(plot_arbol(), res = 100)
   output$t_grupos <- renderTable({ cl <- hc()$data.clust$clust; v <- rownames(hc()$data.clust)
     data.frame(Grupo = sort(unique(cl)), Muestras = vapply(sort(unique(cl)), function(k) paste(v[cl == k], collapse = ", "), "")) })
@@ -262,7 +283,7 @@ server <- function(input, output, session) {
 
   # ---------------- Descargas
   png_de <- function(g, w = 10, h = 8) downloadHandler(filename = function() paste0("napping_", format(Sys.time(), "%Y%m%d_%H%M"), ".png"),
-    content = function(file) ggsave(file, g(), width = w, height = h, dpi = 200, bg = "white"))
+    content = function(file) ggsave(file, trg(g()), width = w, height = h, dpi = 200, bg = "white"))
   output$d_consenso <- png_de(g_cons); output$d_pal_mapa <- png_de(g_palm); output$d_terminos <- png_de(g_term)
   output$d_rv_cons <- png_de(g_rvc); output$d_uso <- png_de(g_uso); output$d_rv <- png_de(g_rvm); output$d_grupos <- png_de(g_grp)
   output$d_hojas <- png_de(g_hj, 12, 10); output$d_superp <- png_de(g_sp, 12, 10)
@@ -273,7 +294,7 @@ server <- function(input, output, session) {
   output$d_matriz <- downloadHandler(function() paste0(nombre_archivo(), "_matriz.csv"), function(file) utils::write.csv(matriz(), file, row.names = FALSE))
   output$d_excel <- downloadHandler(function() paste0(nombre_archivo(), "_napping.xlsx"), function(file) {
     m <- mfa(); a <- A()
-    writexl::write_xlsx(list(
+    write_xlsx_tr(list(
       Matriz = matriz(),
       Consenso_MFA = data.frame(Muestra = rownames(m$ind$coord), round(m$ind$coord, 4), check.names = FALSE),
       Inercia = data.frame(Dimension = seq_len(nrow(m$eig)), round(m$eig, 3), check.names = FALSE),
@@ -288,7 +309,7 @@ server <- function(input, output, session) {
       dir <- tempfile(); dir.create(dir); file.copy(file.path(DIR_APP, "informe.Rmd"), dir); file.copy(file.path(DIR_APP, "R"), dir, recursive = TRUE)
       out <- rmarkdown::render(file.path(dir, "informe.Rmd"),
         output_format = if (input$formato == "word") rmarkdown::word_document() else rmarkdown::html_document(self_contained = TRUE, toc = TRUE),
-        params = list(largo = datos()$largo, pal_tabla = datos()$pal_tabla, nombre = datos()$nombre, sesiones = input$sesiones, tarea = input$tarea %||% "",
+        params = list(idioma = idioma(), largo = datos()$largo, pal_tabla = datos()$pal_tabla, nombre = datos()$nombre, sesiones = input$sesiones, tarea = input$tarea %||% "",
                       hoja = hoja(), dims = dims(), nsim = input$nsim, k = input$k),
         envir = new.env(parent = globalenv()), quiet = TRUE)
       file.copy(out, file) }))

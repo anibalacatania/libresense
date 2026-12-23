@@ -53,8 +53,8 @@ armar <- function(largo, sesiones = NULL, tarea = NULL, pal_tabla = NULL) {
   for (g in grupos) {
     a <- largo[largo$Grupo == g, ]
     i <- match(prods, a$NombreProducto)
-    if (anyNA(i)) { excl <- c(excl, paste(g, "(faltan muestras)")); next }
-    if (stats::sd(a$X[i]) + stats::sd(a$Y[i]) == 0) { excl <- c(excl, paste(g, "(todas en el mismo lugar)")); next }
+    if (anyNA(i)) { excl <- c(excl, paste(g, tr("(faltan muestras)"))); next }
+    if (stats::sd(a$X[i]) + stats::sd(a$Y[i]) == 0) { excl <- c(excl, paste(g, tr("(todas en el mismo lugar)"))); next }
     cols[[paste0(g, "_X")]] <- a$X[i]; cols[[paste0(g, "_Y")]] <- a$Y[i]; ok <- c(ok, g)
   }
   if (length(ok) < 2) stop("Se necesitan al menos 2 panelistas con datos completos.")

@@ -46,7 +46,7 @@ g_circulo <- function(mfa, M, dims = 1:2, r2min = 0.5, panelistas = NULL) {
     coord_equal(xlim = c(-1.1, 1.1), ylim = c(-1.1, 1.1)) +
     labs(x = etq(dims[1], pct[dims[1]]), y = etq(dims[2], pct[dims[2]]),
          title = "Descriptores (correlación con las dimensiones del MFA)",
-         subtitle = sprintf("Se muestran los que tienen r² ≥ %.2f en este plano", r2min)) + tema()
+         subtitle = sprintf(tr("Se muestran los que tienen r² ≥ %.2f en este plano"), r2min)) + tema()
 }
 
 # representación de los panelistas (grupos del MFA)
@@ -90,7 +90,7 @@ g_individual <- function(M, p) {
   if (ncol(X) < 2) {
     df <- data.frame(vino = rownames(X), v = X[, 1])
     return(ggplot(df, aes(v, 0)) + geom_point(size = 3) + ggrepel::geom_text_repel(aes(label = vino)) +
-             labs(x = paste("Rango en", colnames(X)), y = NULL, title = paste("Panelista", p, "(un solo descriptor)")) + tema())
+             labs(x = paste(tr("Rango en"), colnames(X)), y = NULL, title = tr("Panelista {0} (un solo descriptor)", p)) + tema())
   }
   pc <- FactoMineR::PCA(X, graph = FALSE)
   df <- data.frame(vino = rownames(pc$ind$coord), x = pc$ind$coord[, 1], y = pc$ind$coord[, 2])
@@ -100,5 +100,5 @@ g_individual <- function(M, p) {
     geom_segment(data = va, aes(x = 0, y = 0, xend = x * k, yend = y * k), colour = "#db2777", arrow = arrow(length = unit(0.15, "cm"))) +
     geom_text(data = va, aes(x = x * k * 1.12, y = y * k * 1.12, label = a), colour = "#be185d", size = 3.6) +
     geom_point(size = 3, colour = "#1e1b4b") + ggrepel::geom_text_repel(aes(label = vino), fontface = "bold") +
-    coord_equal() + labs(x = etq(1, pc$eig[1, 2]), y = etq(2, pc$eig[2, 2]), title = paste("Mapa individual del panelista", p)) + tema()
+    coord_equal() + labs(x = etq(1, pc$eig[1, 2]), y = etq(2, pc$eig[2, 2]), title = tr("Mapa individual del panelista {0}", p)) + tema()
 }

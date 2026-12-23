@@ -34,10 +34,10 @@ ayuda <- function(...) tags$p(class = "text-muted small mb-2", ...)
 tarjeta <- function(titulo, ..., descargar = NULL) card(full_screen = TRUE,
   card_header(class = "d-flex justify-content-between align-items-center", titulo, descargar), card_body(...))
 bajar <- function(id) downloadButton(id, "PNG", class = "btn-sm btn-outline-secondary")
-tabla <- function(x, n = 25, ...) datatable(x, rownames = FALSE, options = list(pageLength = n, dom = if (nrow(x) > n) "tp" else "t", scrollX = TRUE), ...)
+tabla <- function(x, n = 25, ...) datatable(tr_tabla(x), rownames = FALSE, options = list(pageLength = n, dom = if (nrow(x) > n) "tp" else "t", scrollX = TRUE), ...)
 nombre_modo <- function(m) if (identical(m, "tds")) "TDS" else "TCATA"
 
-ui <- page_navbar(
+ui_de <- function() page_navbar(
   title = tags$b("TDS · TCATA"), window_title = "TDS y TCATA · análisis completo", id = "nav", theme = tema_app, fillable = FALSE,
   header = tagList(
     tags$script(HTML(sprintf("window.PF_ORIGENES_EXTRA = %s;", jsonlite::toJSON(origenes_extra)))),
@@ -113,10 +113,31 @@ ui <- page_navbar(
         downloadButton("d_informe", "Generar informe", class = "btn-primary"))),
     tarjeta("Código R equivalente (paquete tempR)", verbatimTextOutput("codigo_r"))),
 
-  nav_panel("Ayuda", icon = icon("circle-question"), card(card_body(includeHTML("ayuda.html"))))
+  nav_panel("Ayuda", icon = icon("circle-question"), card(card_body(includeHTML(ayuda_html())))),
+  nav_spacer(), nav_item(selector_idioma())
 )
 
+# una interfaz por idioma (?lang=es|en), armada la primera vez que se pide y traducida entera con el diccionario
+ayuda_html <- function() { f <- file.path(DIR_APP, if (idioma() == "en") "ayuda_en.html" else "ayuda.html"); if (file.exists(f)) f else file.path(DIR_APP, "ayuda.html") }
+.ui_cache <- list()
+ui <- function(req) {
+  l <- idioma_de_url(req$QUERY_STRING)
+  if (is.null(.ui_cache[[l]])) .ui_cache[[l]] <<- con_idioma(l, traducir_tags(ui_de()))
+  .ui_cache[[l]]
+}
+
+# salidas en el idioma de la sesión: interfaces, gráficos, tablas y mensajes de validación
+renderUI <- function(expr, env = parent.frame(), quoted = FALSE, ...) { force(env); if (!quoted) expr <- substitute(expr)
+  shiny::renderUI(traducir_tags(eval(expr, env)), ...) }
+renderPlot <- function(expr, ..., env = parent.frame(), quoted = FALSE) { force(env); if (!quoted) expr <- substitute(expr)
+  shiny::renderPlot({ x <- eval(expr, env); if (inherits(x, "ggplot")) trg(x) else x }, ...) }
+renderTable <- function(expr, ..., env = parent.frame(), quoted = FALSE) { force(env); if (!quoted) expr <- substitute(expr)
+  shiny::renderTable(tr_tabla(eval(expr, env)), ...) }
+need <- function(expr, message = paste(label, "must be provided"), label) shiny::need(expr, if (is.character(message)) tr(message) else message)
+datatable <- function(data, ...) DT::datatable(tr_tabla(data), ...)
+
 server <- function(input, output, session) {
+  session$userData$idioma <- idioma_de_url(isolate(session$clientData$url_search))
   datos <- reactiveVal(NULL); fb <- reactiveVal(NULL); mensaje <- reactiveVal(NULL)
 
   al_cargar <- function(r, nombre, fuente) {
@@ -127,16 +148,16 @@ server <- function(input, output, session) {
   cargar_firebase <- function(x) {
     mensaje("Leyendo los datos del estudio…")
     r <- tryCatch(fs_leer_estudio(x$proyecto, x$eid, x$token), error = function(e) e)
-    if (inherits(r, "error")) { mensaje(paste("No se pudieron leer los datos:", conditionMessage(r))); return() }
-    al_cargar(r, r$estudio$nombre %||% "Estudio", paste(nombre_modo(r$modo), "· Firebase (en vivo)"))
+    if (inherits(r, "error")) { mensaje(paste(tr("No se pudieron leer los datos:"), tr(conditionMessage(r)))); return() }
+    al_cargar(r, r$estudio$nombre %||% "Estudio", paste(nombre_modo(r$modo), "·", tr("Firebase (en vivo)")))
   }
   observeEvent(input$fb, { x <- input$fb; viejo <- fb(); fb(x); if (is.null(viejo) || !identical(viejo$eid, x$eid) || is.null(datos())) cargar_firebase(x) })
   observeEvent(input$actualizar, { req(fb()); cargar_firebase(fb()) })
   leer_csv <- function() {
     req(input$archivo)
     r <- tryCatch(leer_archivo(input$archivo$datapath, input$modo_archivo), error = function(e) e)
-    if (inherits(r, "error")) { mensaje(paste("No se pudo leer el archivo:", conditionMessage(r))); return() }
-    fb(NULL); al_cargar(r, tools::file_path_sans_ext(input$archivo$name), paste(nombre_modo(r$modo), "· Archivo"))
+    if (inherits(r, "error")) { mensaje(paste(tr("No se pudo leer el archivo:"), tr(conditionMessage(r)))); return() }
+    fb(NULL); al_cargar(r, tools::file_path_sans_ext(input$archivo$name), paste(nombre_modo(r$modo), "·", tr("Archivo")))
   }
   observeEvent(input$archivo, leer_csv())
   observeEvent(input$modo_archivo, if (!is.null(input$archivo) && is.null(fb())) leer_csv(), ignoreInit = TRUE)
@@ -161,7 +182,7 @@ server <- function(input, output, session) {
     validate(need(!inherits(r, "error"), if (inherits(r, "error")) conditionMessage(r) else "")); r
   })
   P <- reactive(proporciones(A(), isTRUE(input$suave)))
-  niv <- reactive({ req(A()$modo == "tds"); n <- niveles_tds(A(), alfa()); attr(n, "alfa") <- format(alfa(), decimal.mark = ","); n })
+  niv <- reactive({ req(A()$modo == "tds"); n <- niveles_tds(A(), alfa()); attr(n, "alfa") <- num_txt(alfa()); n })
   vs <- reactive({ req(A()$modo == "tcata"); validate(need(length(A()$productos) >= 2, "Hacen falta al menos 2 productos para comparar.")); tcata_vs_ref(A(), input$ref %||% "otros", alfa()) })
   observe({ a <- A()
     updateCheckboxGroupInput(session, "prod_curvas", choices = a$productos, selected = a$productos)
@@ -172,9 +193,9 @@ server <- function(input, output, session) {
   # ---------------- Datos
   output$cajas <- renderUI({ a <- A()
     layout_columns(fill = FALSE,
-      value_box("Panelistas", length(a$panelistas), p(paste(nrow(a$ev), "evaluaciones")), showcase = icon("users"), theme = "primary"),
+      value_box("Panelistas", length(a$panelistas), p(tr("{0} evaluaciones", nrow(a$ev))), showcase = icon("users"), theme = "primary"),
       value_box("Productos", length(a$productos), showcase = icon("wine-glass"), theme = "secondary"),
-      value_box("Atributos", length(a$atributos), p(paste(length(unique(a$iv$Atributo)), "usados")), showcase = icon("list-check"), theme = "info"),
+      value_box("Atributos", length(a$atributos), p(tr("{0} usados", length(unique(a$iv$Atributo)))), showcase = icon("list-check"), theme = "info"),
       value_box(nombre_modo(a$modo), sprintf("%.0f s", mean(a$ev$Dur)), p("duración media de una evaluación"), showcase = icon("stopwatch"), theme = "light")) })
   output$t_prod <- renderDT({ a <- A()
     tabla(do.call(rbind, lapply(a$productos, function(p) { f <- filas_de(a, p); ids <- a$ev$Id[f]
@@ -184,16 +205,16 @@ server <- function(input, output, session) {
   output$controles <- renderUI({ a <- A(); ids <- unique(a$iv$Id)
     sin <- sum(!a$ev$Id %in% ids); nmin <- min(a$n)
     tagList(
-      if (nmin < 20) div(class = "alert alert-warning small", sprintf("Hay productos con %d evaluaciones. Con pocas evaluaciones el límite de significación es alto y las curvas son poco estables: se suelen usar al menos 20–30 por producto (panelistas × repeticiones).", nmin)),
+      if (nmin < 20) div(class = "alert alert-warning small", sprintf(tr("Hay productos con %d evaluaciones. Con pocas evaluaciones el límite de significación es alto y las curvas son poco estables: se suelen usar al menos 20–30 por producto (panelistas × repeticiones)."), nmin)),
       if (sin) div(class = "alert alert-warning small", sin, " evaluaciones sin ningún toque (no aportan a las curvas)."),
       if (length(setdiff(a$atributos, unique(a$iv$Atributo)))) div(class = "small text-muted mb-2", "Nunca usados: ", paste(setdiff(a$atributos, unique(a$iv$Atributo)), collapse = ", ")),
-      if (a$modo == "tds") div(class = "small mb-2", sprintf("Nivel de azar: 1/%d = %.2f. Límite de significación (α = %s): entre %.2f y %.2f según el producto.",
-        length(a$atributos), niv()$azar, format(alfa(), decimal.mark = ","), min(niv()$signif), max(niv()$signif))),
-      div(class = "small text-muted", if (a$estd) "Tiempo estandarizado: cada evaluación va de su primer toque (0) a su final (1)." else sprintf("Tiempo en segundos, de 0 a %.0f s.", a$fin))) })
+      if (a$modo == "tds") div(class = "small mb-2", sprintf(tr("Nivel de azar: 1/%d = %.2f. Límite de significación (α = %s): entre %.2f y %.2f según el producto."),
+        length(a$atributos), niv()$azar, num_txt(alfa()), min(niv()$signif), max(niv()$signif))),
+      div(class = "small text-muted", if (a$estd) tr("Tiempo estandarizado: cada evaluación va de su primer toque (0) a su final (1).") else sprintf(tr("Tiempo en segundos, de 0 a %.0f s."), a$fin))) })
 
   # ---------------- Curvas
   bandas_ok <- reactive(isTRUE(input$bandas))
-  Cl <- reactive(withProgress(message = if (bandas_ok()) "Calculando bandas de confianza…" else "Calculando curvas…",
+  Cl <- reactive(withProgress(message = tr(if (bandas_ok()) "Calculando bandas de confianza…" else "Calculando curvas…"),
     curvas_largo(A(), P(), bandas_ok(), 199, alfa(), isTRUE(input$suave))))
   g_cu <- reactive({ a <- A(); pr <- intersect(a$productos, input$prod_curvas %||% a$productos); at <- intersect(a$atributos, input$atr_curvas %||% a$atributos)
     validate(need(length(pr) && length(at), "Elegí al menos un producto y un atributo."))
@@ -236,15 +257,15 @@ server <- function(input, output, session) {
   output$t_param <- renderDT(tabla(tp(), 60))
 
   # ---------------- Trayectorias
-  tr <- reactive({ r <- tryCatch(trayectorias(A(), P(), input$paso), error = function(e) e); validate(need(!inherits(r, "error"), if (inherits(r, "error")) conditionMessage(r) else "")); r })
-  g_tr <- reactive(g_trayectorias(A(), tr())); output$p_tray <- renderPlot(g_tr(), res = 100)
+  tray <- reactive({ r <- tryCatch(trayectorias(A(), P(), input$paso), error = function(e) e); validate(need(!inherits(r, "error"), if (inherits(r, "error")) conditionMessage(r) else "")); r })
+  g_tr <- reactive(g_trayectorias(A(), tray())); output$p_tray <- renderPlot(g_tr(), res = 100)
 
   # ---------------- Panelistas
   output$t_pan <- renderDT(tabla(panelistas(A()), 40))
 
   # ---------------- Descargas
   png_de <- function(g, w = 11, h = 8) downloadHandler(filename = function() paste0(tolower(nombre_modo(A()$modo)), "_", format(Sys.time(), "%Y%m%d_%H%M"), ".png"),
-    content = function(file) ggsave(file, g(), width = w, height = h, dpi = 200, bg = "white"))
+    content = function(file) ggsave(file, trg(g()), width = w, height = h, dpi = 200, bg = "white"))
   output$d_curvas <- png_de(g_cu, 12, 4 + 3 * ceiling(length(A()$productos) / 2)); output$d_bandas <- png_de(g_ba, 12, 3 + length(A()$productos))
   output$d_par <- png_de(g_pa, 12, 3 + 2.5 * ceiling(length(A()$atributos) / 2)); output$d_param <- png_de(g_pm, 10, 8); output$d_tray <- png_de(g_tr, 10, 9)
 
@@ -266,7 +287,7 @@ server <- function(input, output, session) {
       hojas$Pares <- do.call(rbind, lapply(utils::combn(a$productos, 2, simplify = FALSE), function(q) cbind(Par = paste(q[1], "vs", q[2]), comparar_par(a, q[1], q[2], alfa())))) }
     hojas$Parametros <- tp(); hojas$Parametros_por_evaluacion <- PM()
     hojas$Panelistas <- panelistas(a); hojas$Intervalos <- intervalos_csv()
-    writexl::write_xlsx(hojas, file) })
+    write_xlsx_tr(hojas, file) })
   output$d_informe <- downloadHandler(
     filename = function() paste0(nombre_archivo(), "_informe_", tolower(nombre_modo(datos()$modo)), ".", if (input$formato == "word") "docx" else "html"),
     content = function(file) withProgress(message = "Armando el informe…", {
@@ -274,7 +295,7 @@ server <- function(input, output, session) {
       d <- datos()
       out <- rmarkdown::render(file.path(dir, "informe.Rmd"),
         output_format = if (input$formato == "word") rmarkdown::word_document() else rmarkdown::html_document(self_contained = TRUE, toc = TRUE),
-        params = list(D = d$D, modo = d$modo, atributos = d$atributos, duracion = d$duracion, nombre = d$nombre, sesiones = input$sesiones,
+        params = list(idioma = idioma(), D = d$D, modo = d$modo, atributos = d$atributos, duracion = d$duracion, nombre = d$nombre, sesiones = input$sesiones,
                       estd = input$tiempo == "estd", suave = isTRUE(input$suave), alfa = alfa(), ref = input$ref %||% "otros"),
         envir = new.env(parent = globalenv()), quiet = TRUE)
       file.copy(out, file) }))

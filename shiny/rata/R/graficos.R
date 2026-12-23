@@ -27,7 +27,7 @@ g_medias <- function(A, R, escala, solo_sig = FALSE) {
     scale_fill_gradient(low = "#fdf2f8", high = "#9d174d", limits = c(0, escala), name = "Media") +
     scale_x_discrete(position = "top") +
     labs(x = NULL, y = NULL, title = "Intensidad media por producto",
-         subtitle = sprintf("0 = no marcado; 1–%d = intensidad\nANOVA: *** p<0,001 ** p<0,01 * p<0,05 · letras distintas = Tukey (p<0,05)", escala)) +
+         subtitle = sprintf(tr("0 = no marcado; 1–%d = intensidad\nANOVA: *** p<0,001 ** p<0,01 * p<0,05 · letras distintas = Tukey (p<0,05)"), escala)) +
     tema() + theme(legend.position = "right", panel.grid = element_blank())
 }
 
@@ -57,14 +57,14 @@ g_descriptor <- function(A, R, a, escala) {
   orden <- A$productos[order(-r$medias)]
   df <- data.frame(Producto = factor(A$productos, levels = orden), m = r$medias, se = se, l = r$letras, cita = r$cita)
   partir <- function(x) vapply(x, function(t) paste(strwrap(t, 14), collapse = "\n"), "")
-  etiquetas <- setNames(sprintf("%s\n%.0f%% lo marcó", partir(as.character(df$Producto)), 100 * df$cita), as.character(df$Producto))
+  etiquetas <- setNames(sprintf(tr("%s\n%.0f%% lo marcó"), partir(as.character(df$Producto)), 100 * df$cita), as.character(df$Producto))
   ggplot(df, aes(Producto, m)) + geom_col(fill = "#f472b6", width = 0.65) +
     geom_errorbar(aes(ymin = pmax(0, m - se), ymax = m + se), width = 0.2, colour = "#831843") +
     geom_text(aes(y = m + se + escala * 0.03, label = sprintf("%.2f %s", m, l)), vjust = 0, size = 3.8, fontface = "bold") +
     scale_x_discrete(labels = etiquetas) +
     scale_y_continuous(limits = c(0, escala * 1.15), breaks = 0:escala, expand = expansion(mult = c(0, 0.02))) +
     labs(x = NULL, y = "Media ± error estándar", title = a,
-         subtitle = sprintf("ANOVA: F = %.2f, p = %s\nLetras distintas = Tukey (p < 0,05)", r$an$F, format.pval(r$an$p, digits = 3))) +
+         subtitle = sprintf(tr("ANOVA: F = %.2f, p = %s\nLetras distintas = Tukey (p < 0,05)"), r$an$F, format.pval(r$an$p, digits = 3))) +
     tema() + theme(panel.grid.major.x = element_blank(),
                    axis.text.x = element_text(size = 10, angle = if (length(A$productos) > 6) 30 else 0, hjust = if (length(A$productos) > 6) 1 else 0.5))
 }
@@ -76,7 +76,7 @@ g_interaccion <- function(A, a) {
   ggplot(m, aes(Producto, x, group = Panelista, colour = Panelista)) + geom_line(alpha = 0.6) + geom_point(size = 1.5, alpha = 0.7) +
     geom_line(data = panel, aes(Producto, x, group = 1), inherit.aes = FALSE, colour = "black", linewidth = 1.4) +
     scale_colour_manual(values = col_n(length(unique(m$Panelista)))) +
-    labs(x = NULL, y = "Media del panelista", title = paste("Producto × panelista:", a),
+    labs(x = NULL, y = "Media del panelista", title = paste(tr("Producto × panelista:"), a),
          subtitle = "Línea negra = media del panel. Líneas que se cruzan = panelistas que ordenan distinto los productos") +
     tema() + theme(legend.position = "right", axis.text.x = element_text(angle = 30, hjust = 1))
 }
@@ -85,7 +85,7 @@ g_interaccion <- function(A, a) {
 g_pca <- function(pca, dims = 1:2, cl = NULL, boot = NULL) {
   pct <- pca$eig[, 2]
   ind <- data.frame(et = rownames(pca$ind$coord), x = pca$ind$coord[, dims[1]], y = pca$ind$coord[, dims[2]])
-  ind$Grupo <- if (!is.null(cl)) factor(paste("Grupo", cl[ind$et])) else factor("Producto")
+  ind$Grupo <- if (!is.null(cl)) factor(tr("Grupo {0}", cl[ind$et])) else factor(tr("Producto"))
   v <- data.frame(et = rownames(pca$var$coord), x = pca$var$coord[, dims[1]], y = pca$var$coord[, dims[2]])
   k <- max(abs(c(ind$x, ind$y))) * 0.9
   p <- ggplot() + ejes()
@@ -98,8 +98,8 @@ g_pca <- function(pca, dims = 1:2, cl = NULL, boot = NULL) {
     ggrepel::geom_label_repel(data = ind, aes(x, y, label = et, colour = Grupo), fontface = "bold", label.size = 0, fill = alpha("white", 0.85), show.legend = FALSE, max.overlaps = 80) +
     scale_colour_manual(values = col_n(nlevels(ind$Grupo)), name = NULL) + coord_equal() +
     labs(x = etq(dims[1], pct[dims[1]]), y = etq(dims[2], pct[dims[2]]), title = "PCA de las medias (estandarizado)",
-         subtitle = paste0("Un producto está del lado hacia donde apuntan sus descriptores más intensos",
-                           if (!is.null(boot)) "\nElipses de confianza al 95% (remuestreo de panelistas)" else "")) + tema()
+         subtitle = paste0(tr("Un producto está del lado hacia donde apuntan sus descriptores más intensos"),
+                           if (!is.null(boot)) tr("\nElipses de confianza al 95% (remuestreo de panelistas)") else "")) + tema()
 }
 
 # mapas de calor del desempeño (panelistas × descriptores)

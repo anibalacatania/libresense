@@ -1,0 +1,44 @@
+<div style="max-width: 860px">
+<h4>Napping / projective mapping</h4>
+<p>Each panelist tastes the samples one at a time (balanced order) and places them on a sheet: those perceived as similar, close together;
+different ones, far apart. The criterion is up to them. Afterwards they can write a few words for each sample (Ultra Flash Profile).
+The data are the (X, Y) coordinates of each sample on each sheet and the frequency of the words (Dehlholm, 2015).</p>
+
+<h5>Variants</h5>
+<ul>
+<li><b>Sheet</b>: rectangular 60 × 40 cm (Napping, Pagès), square 60 × 60 cm or round. The shape influences the results:
+on the rectangular sheet the horizontal direction tends to be given more importance.</li>
+<li><b>Global napping</b> (free criterion) or <b>partial</b> (one sheet per focus: appearance, aroma, mouth…). Partial sheets can
+be analysed separately or together (Dehlholm showed that together they give a space similar to the conventional profile).</li>
+</ul>
+
+<h5>Analysis</h5>
+<ul>
+<li><b>MFA</b>: each sheet is a group of two unstandardised variables (X, Y) (<code>type = "c"</code>); the words, a supplementary
+group of frequencies (they do not change the map).</li>
+<li><b>RV</b> of each sheet with the consensus and between panelists; <b>sheets superimposed</b> on the consensus (Procrustes, like <code>pmfa</code>).</li>
+<li><b>Confidence ellipses</b>: bootstrap of the MFA partial points (Dehlholm et al., 2012; appendix of the chapter) or virtual
+panels (Cadoret and Husson, 2013; <code>boot(method = "napping")</code>).</li>
+<li><b>Words</b>: <code>descfreq</code> shows the ones that characterise each sample.</li>
+<li><b>Performance index</b> (Hopfer and Heymann, 2013): distance between a duplicate and its original divided by the maximum
+distance between that panelist's samples (lower = better).</li>
+<li><b>Use of the sheet</b>: area occupied by the samples; very low values indicate “crowded” projections.</li>
+</ul>
+
+<h5>Cautions</h5>
+<ul>
+<li>It is fast but not very precise (“quick and dirty”): interpret the first two dimensions and the groups of samples.</li>
+<li>Panelists use different strategies (linear, L- or T-shaped, scattered, crowded, by categories): look at the individual sheets.</li>
+<li>Individual replicates rarely match; for a spontaneous evaluation a single session is recommended.</li>
+</ul>
+
+<h5>References</h5>
+<ul class="small">
+<li>Dehlholm, C. (2015). Projective Mapping and Napping. In P. Varela and G. Ares (eds.), <i>Novel Techniques in Sensory Characterization and Consumer Profiling</i>, ch. 9. CRC Press.</li>
+<li>Pagès, J. (2005). Collection and analysis of perceived product inter-distances using multiple factor analysis: Application to the study of 10 white wines from the Loire Valley. <i>Food Quality and Preference</i>, 16, 642–649.</li>
+<li>Risvik, E., McEwan, J. A., Colwill, J. S., Rogers, R. and Lyon, D. H. (1994). Projective mapping: A tool for sensory analysis and consumer research. <i>Food Quality and Preference</i>, 5, 263–269.</li>
+<li>Dehlholm, C., Brockhoff, P. B. and Bredie, W. L. P. (2012). Confidence ellipses: A variation based on parametric bootstrapping applicable on Multiple Factor Analysis results for rapid graphical evaluation. <i>Food Quality and Preference</i>, 26, 278–280.</li>
+<li>Cadoret, M. and Husson, F. (2013). Construction and evaluation of confidence ellipses applied at sensory data. <i>Food Quality and Preference</i>, 28, 106–115.</li>
+<li>Hopfer, H. and Heymann, H. (2013). A summary of projective mapping observations: The effect of replicates and shape, and individual performance measurements. <i>Food Quality and Preference</i>, 28, 164–181.</li>
+</ul>
+</div>

@@ -25,7 +25,7 @@ g_distribucion <- function(ag) {
   d <- ag$datos
   tab <- as.data.frame(prop.table(table(d$Producto, factor(d$Aceptabilidad, levels = 1:9)), 1))
   names(tab) <- c("Producto", "Puntaje", "Prop")
-  tab$Puntaje <- factor(tab$Puntaje, levels = 9:1, labels = paste(9:1, "·", rev(HEDONICA)))
+  tab$Puntaje <- factor(tab$Puntaje, levels = 9:1, labels = paste(9:1, "·", rev(tr(HEDONICA))))
   ggplot(tab, aes(Prop, Producto, fill = Puntaje)) + geom_col(width = 0.7) +
     scale_fill_manual(values = grDevices::colorRampPalette(c("#15803d", "#86efac", "#f3f4f6", "#fca5a5", "#b91c1c"))(9), name = NULL) +
     scale_x_continuous(labels = function(x) paste0(round(100 * x), "%")) +
@@ -76,7 +76,7 @@ g_ca <- function(ca, dims = 1:2) {
     q <- ca$quanti.sup$coord; r <- max(abs(c(pr$x, pr$y, te$x, te$y))) * 0.85
     ag <- data.frame(x = q[1, dims[1]] * r, y = q[1, dims[2]] * r)
     p <- p + geom_segment(data = ag, aes(x = 0, y = 0, xend = x, yend = y), colour = "#059669", linewidth = 1.1, arrow = arrow(length = unit(0.25, "cm"))) +
-      geom_text(data = ag, aes(label = "Aceptabilidad"), colour = "#047857", fontface = "bold", vjust = -0.6)
+      geom_text(data = ag, aes(label = tr("Aceptabilidad")), colour = "#047857", fontface = "bold", vjust = -0.6)
   }
   p + coord_equal() + labs(x = etq(dims[1], pct[dims[1]]), y = etq(dims[2], pct[dims[2]]), title = "Análisis de correspondencias",
                            subtitle = "Productos (azul), términos (rosa), ideal (asterisco naranja) y dirección de la aceptabilidad (flecha verde)") + tema()
@@ -107,7 +107,7 @@ g_penal <- function(pe, umbral = 20) {
     scale_size_manual(values = c(`FALSE` = 2, `TRUE` = 3.6), guide = "none") +
     scale_colour_manual(values = c("#7c3aed", "#ea580c"), name = NULL) + guides(colour = guide_legend(ncol = 1)) +
     labs(x = "% de evaluaciones", y = "Caída del agrado (puntos)", title = "Penalidades respecto del ideal",
-         subtitle = sprintf("Zona roja: al menos %d%% de las evaluaciones; en negrita, caída significativa (p < 0,05)", umbral)) + tema()
+         subtitle = sprintf(tr("Zona roja: al menos %d%% de las evaluaciones; en negrita, caída significativa (p < 0,05)"), umbral)) + tema()
 }
 
 # brecha con el ideal (puntos porcentuales): positivo = le falta, negativo = le sobra

@@ -2,6 +2,7 @@
 title: "Sorting: `r params$nombre`"
 date: "`r format(Sys.Date(), '%d/%m/%Y')`"
 params:
+  idioma: "es"
   largo: NULL
   nombre: "Estudio"
   sesiones: NULL
@@ -13,9 +14,14 @@ params:
 ---
 
 ```{r setup, include = FALSE}
+options(pf.idioma = params$idioma)
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width = 9, fig.height = 7, dpi = 150)
 suppressMessages({ library(FactoMineR); library(ggplot2) })
 for (f in list.files("R", pattern = "\\.R$", full.names = TRUE)) source(f, local = TRUE, encoding = "UTF-8")
+
+# gráficos y tablas en el idioma del informe
+knitr::opts_chunk$set(render = function(x, ...) knitr::knit_print(if (inherits(x, "ggplot")) trg(x) else x, ...))
+kable <- function(x, ...) knitr::kable(tr_tabla(x), ...)
 A <- armar(params$largo, params$sesiones)
 M <- coordenadas(A$G, params$metodo); d <- params$dims
 k <- min(params$k, nrow(A$G) - 1); cl <- clasificar(M$F, k)
@@ -23,55 +29,55 @@ D <- distatis(A$G)
 ng <- apply(A$G, 2, function(x) length(unique(x)))
 ```
 
-## Datos
+## `r t2("Datos", "Data")`
 
-- Panelistas: **`r ncol(A$G)`** · Muestras: **`r nrow(A$G)`** · Grupos por panelista: **`r sprintf("%.1f", mean(ng))`** (entre `r min(ng)` y `r max(ng)`)
-- Palabras distintas: **`r if (is.null(A$pal)) 0 else ncol(A$pal)`**
-- `r if (length(A$excluidas)) paste("No entran (no agruparon todas las muestras):", paste(A$excluidas, collapse = ", ")) else "Todos los panelistas entran al análisis."`
+- `r t2("Panelistas", "Panelists")`: **`r ncol(A$G)`** · `r t2("Muestras", "Samples")`: **`r nrow(A$G)`** · `r t2("Grupos por panelista", "Groups per panelist")`: **`r sprintf("%.1f", mean(ng))`** (`r t2("entre", "between")` `r min(ng)` `r t2("y", "and")` `r max(ng)`)
+- `r t2("Palabras distintas", "Distinct words")`: **`r if (is.null(A$pal)) 0 else ncol(A$pal)`**
+- `r if (length(A$excluidas)) paste(t2("No entran (no agruparon todas las muestras):", "Not included (did not sort all samples):"), paste(A$excluidas, collapse = ", ")) else t2("Todos los panelistas entran al análisis.", "All panelists are included in the analysis.")`
 
-## Mapa de las muestras (`r NOMBRES[[params$metodo]]`)
+## `r t2("Mapa de las muestras", "Map of the samples")` (`r tr(NOMBRES[[params$metodo]])`)
 
 ```{r}
 b <- bootstrap(A$G, params$metodo, M$F, params$nboot, d)
 g_mapa(M$F, M$pct, d, params$metodo, cl$cl, palabras_en_mapa(M$F, A$pal, d, params$minpal), b)
 ```
 
-Elipses de confianza al 95% por bootstrap de panelistas (Cadoret y Husson, 2013).
+`r t2("Elipses de confianza al 95% por bootstrap de panelistas (Cadoret y Husson, 2013).", "95% confidence ellipses by bootstrapping panelists (Cadoret & Husson, 2013).")`
 
-## Co-ocurrencias y clasificación
+## `r t2("Co-ocurrencias y clasificación", "Co-occurrences and clustering")`
 
 ```{r, fig.height = 8}
 g_cooc(coocurrencia(A$G), ncol(A$G), cl$hc$labels[cl$hc$order])
 ```
 
 ```{r, fig.height = 5.5}
-plot(cl$hc, main = "Clasificación de las muestras", xlab = "", sub = "", ylab = "Altura (Ward)")
+plot(cl$hc, main = tr("Clasificación de las muestras"), xlab = "", sub = "", ylab = tr("Altura (Ward)"))
 stats::rect.hclust(cl$hc, k = k, border = col_n(k))
 ```
 
 ```{r}
-knitr::kable(data.frame(Grupo = sort(unique(cl$cl)), Muestras = vapply(sort(unique(cl$cl)), function(g) paste(names(cl$cl)[cl$cl == g], collapse = ", "), "")))
+kable(data.frame(Grupo = sort(unique(cl$cl)), Muestras = vapply(sort(unique(cl$cl)), function(g) paste(names(cl$cl)[cl$cl == g], collapse = ", "), "")))
 ```
 
 ```{r, results = "asis", eval = !is.null(A$pal)}
-cat("## Palabras\n\n")
-print(g_terminos(frecuencia_palabras(A$pal)))
+cat("##", t2("Palabras", "Words"), "\n\n")
+print(trg(g_terminos(frecuencia_palabras(A$pal))))
 cat("\n\n")
 x <- palabras_por_muestra(A$pal)
-if (!is.null(x) && nrow(x)) print(knitr::kable(x[x$v.test > 0, ], row.names = FALSE))
+if (!is.null(x) && nrow(x)) print(kable(x[x$v.test > 0, ], row.names = FALSE))
 ```
 
-## Panelistas
+## `r t2("Panelistas", "Panelists")`
 
 ```{r}
-g_barras(D$alfa, "Peso en el compromiso DISTATIS", "Peso (α)", 1 / length(D$alfa), "%.3f")
+g_barras(D$alfa, tr("Peso en el compromiso DISTATIS"), tr("Peso (α)"), 1 / length(D$alfa), "%.3f")
 ```
 
 ```{r}
-knitr::kable(panelistas(A, cl$cl), row.names = FALSE)
+kable(panelistas(A, cl$cl), row.names = FALSE)
 ```
 
 ```{r, results = "asis"}
 dp <- duplicados(A$G)
-if (!is.null(dp)) { cat("## Duplicados\n\n"); print(knitr::kable(dp, row.names = FALSE)) }
+if (!is.null(dp)) { cat("##", t2("Duplicados", "Duplicates"), "\n\n"); print(kable(dp, row.names = FALSE)) }
 ```
