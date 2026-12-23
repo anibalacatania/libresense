@@ -104,11 +104,11 @@ do no harm in your project, so leave them in.
     "messagingSenderId": "1234567890",
     "appId": "1:1234567890:web:abcdef123456"
   },
-  "shiny": "https://acatania.shinyapps.io/perfilflash/",
-  "shinyNapping": "https://acatania.shinyapps.io/napping/",
-  "shinyCata": "https://acatania.shinyapps.io/cata/",
-  "shinySorting": "https://acatania.shinyapps.io/sorting/",
-  "shinyRata": "https://acatania.shinyapps.io/rata/"
+  "shiny": "https://acatania.shinyapps.io/libresense/?t=perfilflash",
+  "shinyNapping": "https://acatania.shinyapps.io/libresense/?t=napping",
+  "shinyCata": "https://acatania.shinyapps.io/libresense/?t=cata",
+  "shinySorting": "https://acatania.shinyapps.io/libresense/?t=sorting",
+  "shinyRata": "https://acatania.shinyapps.io/libresense/?t=rata"
 }
 ```
 

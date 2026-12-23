@@ -3,7 +3,7 @@
 App Shiny que acompaña a la app **LibreSense**. Analiza los estudios CATA con aceptabilidad (y producto ideal, si se pidió)
 con R y FactoMineR, siguiendo a Meyners y Castura (2014, cap. 11 de *Novel Techniques in Sensory Characterization and
 Consumer Profiling*), Ares y Jaeger (2015, cap. 11 de *Rapid Sensory Profiling Techniques*), Meyners, Castura y Carr (2013) y Ares et al. (2014).
-Se publica en **https://acatania.shinyapps.io/cata/** (dirección configurada en `config.json` de la app LibreSense, `shinyCata`).
+Se publica dentro de la app de R integrada: **https://acatania.shinyapps.io/libresense/?t=cata** (ver [../LEEME.md](../LEEME.md)).
 
 Pestañas: datos (consumidores y controles), aceptabilidad (ANOVA, Tukey, distribución), términos (frecuencias, Q de Cochran,
 McNemar de a pares), mapa (análisis de correspondencias con ideal y aceptabilidad suplementarios), penalidades (impacto de
@@ -14,6 +14,9 @@ La conexión con la app es la misma que la de Perfil Flash y Napping: la adminis
 el token de la sesión del administrador. También se puede usar subiendo el CSV de Resultados.
 
 ## Publicar (desde RStudio)
+> Normalmente no hace falta: esta técnica se publica junto con las demás, en la app integrada (ver [../LEEME.md](../LEEME.md)).
+> Lo que sigue es solo para publicarla como app suelta.
+
 ```r
 d <- path.expand("~/libresense_app"); z <- tempfile(fileext = ".zip")
 download.file("https://github.com/anibalacatania/libresense/archive/refs/heads/main.zip", z, mode = "wb")

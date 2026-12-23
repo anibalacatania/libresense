@@ -4,7 +4,7 @@ App Shiny que acompaña a la app **LibreSense** (https://anibalacatania.github.i
 Perfil Flash con FactoMineR y SensoMineR, siguiendo a Delarue (2015, cap. 7 de *Novel Techniques in Sensory
 Characterization and Consumer Profiling*).
 
-Se publica en **https://acatania.shinyapps.io/perfilflash/** (dirección configurada en `config.json` de la app LibreSense).
+Se publica dentro de la app de R integrada: **https://acatania.shinyapps.io/libresense/?t=perfilflash** (ver [../LEEME.md](../LEEME.md)).
 
 ## Qué muestra
 - **Datos:** vinos, panelistas, descriptores de cada uno (con su definición), control de suma de rangos p(p+1)/2.
@@ -27,6 +27,9 @@ Se publica en **https://acatania.shinyapps.io/perfilflash/** (dirección configu
 También se puede usar sola, subiendo la **Matriz para MFA / GPA** o el **Formato largo** (CSV) que descarga la app.
 
 ## Publicar (una vez, desde RStudio)
+> Normalmente no hace falta: esta técnica se publica junto con las demás, en la app integrada (ver [../LEEME.md](../LEEME.md)).
+> Lo que sigue es solo para publicarla como app suelta.
+
 ```r
 install.packages(c("shiny", "bslib", "ggplot2", "ggrepel", "FactoMineR", "SensoMineR", "DT", "httr2",
                    "jsonlite", "writexl", "wordcloud", "gtools", "rmarkdown", "htmltools", "rsconnect"))
