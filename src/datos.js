@@ -194,7 +194,7 @@ export async function rolAdmin() {
   const email = auth.currentUser && auth.currentUser.email;
   if (!email) return 'no';
   const a = await getDoc(doc(db, 'admins', email));
-  if (a.exists()) return (a.data().rol || 'super') === 'super' ? 'super' : 'admin';
+  if (a.exists()) { guardarPermisos(a.data()); return (a.data().rol || 'super') === 'super' ? 'super' : 'admin'; }
   const s = await getDoc(doc(db, 'meta', 'setup'));
   return s.exists() ? 'no' : 'registrable';
 }
@@ -207,9 +207,23 @@ export async function registrarPrimerAdmin() {
   await b.commit();
 }
 
-// [{ email, rol: 'super' | 'admin' }]
+// Permisos del administrador que entró: técnicas que puede usar al crear estudios (null = todas) y si puede abrir
+// el análisis en R. El administrador total tiene todo. Lo hacen cumplir las reglas de Firestore y la app de R.
+let permisos = { tecnicas: null, shiny: true };
+function guardarPermisos(d) {
+  const total = (d.rol || 'super') === 'super';
+  permisos = { tecnicas: total || !Array.isArray(d.tecnicas) ? null : d.tecnicas, shiny: total || d.shiny !== false };
+}
+export const misPermisos = () => permisos;
+
+// [{ email, rol: 'super' | 'admin', tecnicas: [..] | null, shiny }]
 export async function listarAdmins() {
-  return (await getDocs(collection(db, 'admins'))).docs.map(d => ({ email: d.id, rol: (d.data().rol || 'super') })).sort((a, b) => a.email.localeCompare(b.email));
+  return (await getDocs(collection(db, 'admins'))).docs.map(d => ({ email: d.id, rol: (d.data().rol || 'super'),
+    tecnicas: Array.isArray(d.data().tecnicas) ? d.data().tecnicas : null, shiny: d.data().shiny !== false })).sort((a, b) => a.email.localeCompare(b.email));
+}
+// tecnicas: lista, o null para todas (se borra el campo)
+export async function cambiarPermisosAdmin(email, { tecnicas, shiny }) {
+  await updateDoc(doc(db, 'admins', email), { tecnicas: tecnicas ? tecnicas : deleteField(), shiny: !!shiny });
 }
 export async function agregarAdmin(email, rol = 'admin') {
   const e = String(email).trim().toLowerCase();

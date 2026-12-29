@@ -2031,7 +2031,7 @@ function leerRuta(h) {
   const [, tipo = '', a = '', b = ''] = h.replace(/^#admin\/?/, '#/').split('/').map(x => { try { return decodeURIComponent(x); } catch { return x; } });
   if (tipo === 'archivados') return { tipo: 'lista', donde: '*' };
   if (tipo === 'carpeta' && a) return { tipo: 'lista', donde: a };
-  if (tipo === 'nuevo') return { tipo: 'nuevo', tecnica: TECNICAS[a] ? a : '' };
+  if (tipo === 'nuevo') return { tipo: 'nuevo', tecnica: TECNICAS[a] && tecnicaPermitida(a) ? a : '' };
   if (tipo === 'admins') return { tipo: 'admins' };
   if (tipo === 'uso') return { tipo: 'uso' };
   if (tipo === 'informe' && a) return { tipo: 'informe', id: a };
@@ -2479,6 +2479,9 @@ function DuplicarEstudio({ eid, creado, cancelar }) {
     setX({ est, priv, nombre, origen: eid });
   }).catch(e => setMsg({ t: 'error', m: textoError(e) })); }, [eid]);
   if (!x) return <div><Mensaje msg={msg}/><p className="text-gray-500">{tx('Cargando…')}</p></div>;
+  if (!tecnicaPermitida(x.est.tecnica || 'descriptiva')) return <div data-sin-permiso-tecnica>
+    <Mensaje msg={{ t: 'error', m: tx('Tu cuenta no tiene permiso para crear estudios de {0}. Pedíselo al administrador total.', nombreTecnica(x.est.tecnica)) }}/>
+    <button onClick={cancelar} className="text-sm text-purple-700 hover:underline">{tx('Volver')}</button></div>;
   return <NuevoEstudio base={x} creado={creado} cancelar={cancelar} />;
 }
 
@@ -2525,8 +2528,11 @@ function EditorCuestionario({ valor, cambiar }) {
   );
 }
 
-// catálogo para elegir la técnica (primer paso de "Nuevo estudio")
-const catalogoTecnicas = () => [
+// técnicas que el administrador puede usar al crear estudios (el administrador total, todas; ver Administradores)
+const tecnicaPermitida = k => { const p = datos.misPermisos ? datos.misPermisos() : null; return !p || !p.tecnicas || p.tecnicas.includes(k); };
+// catálogo para elegir la técnica (primer paso de "Nuevo estudio"): solo las permitidas, más la actual si se está editando
+const catalogoTecnicas = (actual) => todasLasTecnicas().filter(x => tecnicaPermitida(x.k) || x.k === actual);
+const todasLasTecnicas = () => [
   { k: 'descriptiva', t: tx('QDA (Quantitative Descriptive Analysis)'), d: tx('Cada panelista puntúa la intensidad de cada atributo en una escala continua de 0 a 10.'),
     panel: tx('Entrenado, 8 a 12'), muestras: tx('De a una, orden de Williams'), sale: tx('Medias, ANOVA, ACP') },
   { k: 'rata', t: tx('RATA (Rate-All-That-Apply)'), d: tx('Marca los descriptores presentes en cada muestra y su intensidad (bajo, medio, alto).'),
@@ -2596,6 +2602,7 @@ function ElegirTecnica({ elegir, cancelar }) {
         <button onClick={cancelar} className="text-sm text-gray-500 hover:underline">{tx('Cancelar')}</button>
       </div>
       <p className="text-gray-600 mb-4">{tx('¿Qué técnica vas a usar? Pasá el mouse sobre cada una (o tocá la ⓘ) para ver de qué se trata.')}</p>
+      {!catalogoTecnicas().length && <p className="text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4" data-sin-tecnicas>{tx('Tu cuenta no tiene ninguna técnica habilitada para crear estudios. Pedíselo al administrador total.')}</p>}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pb-40" data-elegir-tecnica>
         {catalogoTecnicas().map((x, n) => (
           <div key={x.k} className="relative group" onMouseLeave={() => info === x.k && setInfo(null)}>
@@ -3067,19 +3074,19 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   if (tecnica === 'formulario') return <FormFormulario creado={creado} cancelar={cancelar} editar={editar} base={base}
     cambiarTecnica={elegirTecnica ? () => elegirTecnica('') : null}
     selectorTecnica={<select aria-label={tx('Técnica')} value={tecnica} onChange={e => setTecnica(e.target.value)} className="text-sm border border-purple-200 rounded-lg px-2 py-1 bg-white">
-      {catalogoTecnicas().map(x => <option key={x.k} value={x.k}>{txSiHay(TECNICAS[x.k].corto)}</option>)}</select>} />;
+      {catalogoTecnicas(tecnica).map(x => <option key={x.k} value={x.k}>{txSiHay(TECNICAS[x.k].corto)}</option>)}</select>} />;
   if (esDiferencia(tecnica)) return <FormDiferencia tipo={tecnica} creado={creado} cancelar={cancelar} editar={editar} base={base}
     cambiarTecnica={elegirTecnica ? () => elegirTecnica('') : null}
     selectorTecnica={<select aria-label={tx('Técnica')} value={tecnica} onChange={e => setTecnica(e.target.value)} className="text-sm border border-purple-200 rounded-lg px-2 py-1 bg-white">
-      {catalogoTecnicas().map(x => <option key={x.k} value={x.k}>{txSiHay(TECNICAS[x.k].corto)}</option>)}</select>} />;
+      {catalogoTecnicas(tecnica).map(x => <option key={x.k} value={x.k}>{txSiHay(TECNICAS[x.k].corto)}</option>)}</select>} />;
   if (tecnica === 'triangular') return <FormTriangular creado={creado} cancelar={cancelar} editar={editar} base={base}
     cambiarTecnica={elegirTecnica ? () => elegirTecnica('') : null}
     selectorTecnica={<select aria-label={tx('Técnica')} value={tecnica} onChange={e => setTecnica(e.target.value)} className="text-sm border border-purple-200 rounded-lg px-2 py-1 bg-white">
-      {catalogoTecnicas().map(x => <option key={x.k} value={x.k}>{txSiHay(TECNICAS[x.k].corto)}</option>)}</select>} />;
+      {catalogoTecnicas(tecnica).map(x => <option key={x.k} value={x.k}>{txSiHay(TECNICAS[x.k].corto)}</option>)}</select>} />;
   if (tecnica === 'concurso') return <FormConcurso creado={creado} cancelar={cancelar} editar={editar} base={base}
     cambiarTecnica={elegirTecnica ? () => elegirTecnica('') : null}
     selectorTecnica={<select aria-label={tx('Técnica')} value={tecnica} onChange={e => setTecnica(e.target.value)} className="text-sm border border-purple-200 rounded-lg px-2 py-1 bg-white">
-      {catalogoTecnicas().map(x => <option key={x.k} value={x.k}>{txSiHay(TECNICAS[x.k].corto)}</option>)}</select>} />;
+      {catalogoTecnicas(tecnica).map(x => <option key={x.k} value={x.k}>{txSiHay(TECNICAS[x.k].corto)}</option>)}</select>} />;
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
@@ -3102,15 +3109,15 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
         <div className="lg:col-span-2 space-y-4">
           <div className="rounded-xl border-2 border-purple-200 bg-purple-50 p-3" data-tecnica-elegida={tecnica}>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm text-gray-600">{tx('Técnica:')} <b className="text-gray-800">{(catalogoTecnicas().find(x => x.k === tecnica) || catalogoTecnicas()[0]).t}</b></span>
+              <span className="text-sm text-gray-600">{tx('Técnica:')} <b className="text-gray-800">{(todasLasTecnicas().find(x => x.k === tecnica) || todasLasTecnicas()[0]).t}</b></span>
               {elegirTecnica
                 ? <button type="button" onClick={() => elegirTecnica('')} className="text-sm text-purple-700 hover:underline shrink-0">{tx('Cambiar')}</button>
                 : <select aria-label={tx('Técnica')} value={tecnica} onChange={e => { setTecnica(e.target.value); if (e.target.value === 'cata') setOrdenAzar(true); }}
                     className="text-sm border border-purple-200 rounded-lg px-2 py-1 bg-white">
-                    {catalogoTecnicas().map(x => <option key={x.k} value={x.k}>{txSiHay(TECNICAS[x.k].corto)}</option>)}
+                    {catalogoTecnicas(tecnica).map(x => <option key={x.k} value={x.k}>{txSiHay(TECNICAS[x.k].corto)}</option>)}
                   </select>}
             </div>
-            <p className="text-xs text-gray-500 mt-1">{(catalogoTecnicas().find(x => x.k === tecnica) || catalogoTecnicas()[0]).d}</p>
+            <p className="text-xs text-gray-500 mt-1">{(todasLasTecnicas().find(x => x.k === tecnica) || todasLasTecnicas()[0]).d}</p>
           </div>
           <Campo label={tx('Nombre del estudio')}>
             <input className={inp} value={nombre} onChange={e => setNombre(e.target.value)} placeholder={tx('Ej: Yogures bebibles 2026')} />
@@ -4895,7 +4902,7 @@ function abrirShiny(eid, tecnica, setMsg) {
   };
   window.addEventListener('message', oyente);
 }
-const BotonShiny = ({ eid, tecnica = 'flash', setMsg }) => datos.configShiny(tecnica)
+const BotonShiny = ({ eid, tecnica = 'flash', setMsg }) => datos.configShiny(tecnica) && (!datos.misPermisos || datos.misPermisos().shiny)
   ? <button onClick={() => abrirShiny(eid, tecnica, setMsg)} className={btn + ' bg-indigo-600 hover:bg-indigo-700 text-white'}>{tx('Análisis completo en R (Shiny) ↗')}</button>
   : null;
 
@@ -7900,11 +7907,49 @@ function InformeEstudio({ eid, rol, volver }) {
     </div>);
 }
 
+// panel de permisos de un administrador "solo sus estudios": técnicas para crear estudios y análisis en R
+function PermisosAdmin({ a, guardar, cerrar }) {
+  const todas = todasLasTecnicas().map(x => x.k);
+  const [sel, setSel] = useState(new Set(a.tecnicas || todas));
+  const [shiny, setShiny] = useState(a.shiny);
+  const cambiar = (k, v) => { const n = new Set(sel); v ? n.add(k) : n.delete(k); setSel(n); };
+  const lista = todas.filter(k => sel.has(k));
+  return (
+    <div className="w-full rounded-lg border border-purple-200 bg-purple-50 p-3 mt-1" data-panel-permisos={a.email}>
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <b className="text-sm text-gray-800">{tx('Puede crear estudios de:')}</b>
+        <span className="text-xs space-x-3">
+          <button type="button" onClick={() => setSel(new Set(todas))} className="text-purple-700 hover:underline">{tx('Todas')}</button>
+          <button type="button" onClick={() => setSel(new Set())} className="text-purple-700 hover:underline">{tx('Ninguna')}</button>
+        </span>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1 mb-3">
+        {todasLasTecnicas().map(x => (
+          <label key={x.k} className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={sel.has(x.k)} onChange={e => cambiar(x.k, e.target.checked)} className="w-4 h-4" data-permiso-tecnica={x.k} />
+            {txSiHay(TECNICAS[x.k].corto)}
+          </label>))}
+      </div>
+      <label className="flex items-center gap-2 text-sm mb-3">
+        <input type="checkbox" checked={shiny} onChange={e => setShiny(e.target.checked)} className="w-4 h-4" data-permiso-shiny />
+        <span><b>{tx('Análisis completo en R (Shiny)')}</b> {tx('desde sus estudios')}</span>
+      </label>
+      <div className="flex gap-2">
+        <button onClick={() => guardar({ tecnicas: lista.length === todas.length ? null : lista, shiny })} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white'}>{tx('Guardar')}</button>
+        <button onClick={cerrar} className="text-sm text-gray-500 hover:underline">{tx('Cancelar')}</button>
+      </div>
+    </div>);
+}
+
 function Administradores({ yo }) {
   const [lista, setLista] = useState(null);
   const [nuevo, setNuevo] = useState('');
   const [rolNuevo, setRolNuevo] = useState('admin');
   const [msg, setMsg] = useState(null);
+  const [abierto, setAbierto] = useState(null);   // administrador con el panel de permisos abierto
+  const resumenPermisos = a => [
+    a.tecnicas ? tx('Técnicas: {0}', a.tecnicas.length ? a.tecnicas.map(k => txSiHay((TECNICAS[k] || {}).corto || k)).join(', ') : tx('ninguna')) : tx('Todas las técnicas'),
+    a.shiny ? tx('con análisis en R') : tx('sin análisis en R')].join(' · ');
   const cargar = () => datos.listarAdmins().then(setLista).catch(e => setMsg({ t: 'error', m: textoError(e) }));
   useEffect(() => { cargar(); }, []);
   const valido = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(nuevo.trim());
@@ -7918,6 +7963,7 @@ function Administradores({ yo }) {
         <li><b>{tx('Administrador:')}</b> {tx('crea estudios y solo ve y maneja los suyos (resultados, análisis, configuración). No ve los de los demás ni esta lista.')}</li>
         <li><b>{tx('Administrador total:')}</b> {tx('ve y maneja todos los estudios y agrega o quita administradores.')}</li>
       </ul>
+      <p className="text-sm text-gray-600 mb-4">{tx('Con “Permisos” elegís, para cada administrador, con qué técnicas puede crear estudios nuevos y si puede abrir el análisis completo en R. Sus estudios ya creados no cambian.')}</p>
       <Mensaje msg={msg}/>
       {!lista ? <p className="text-gray-500">{tx('Cargando…')}</p> : (
         <ul className="divide-y border rounded-lg mb-4">{lista.map(a => (
@@ -7929,8 +7975,13 @@ function Administradores({ yo }) {
                   <select value={a.rol} onChange={e => hacer(() => datos.cambiarRolAdmin(a.email, e.target.value))} className="border rounded px-2 py-1 text-sm">
                     {Object.entries(ROLES).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
                   </select>
+                  {a.rol === 'admin' && <button onClick={() => setAbierto(abierto === a.email ? null : a.email)} aria-expanded={abierto === a.email}
+                    className="text-sm text-purple-700 hover:underline" data-permisos-de={a.email}>{tx('Permisos')}</button>}
                   <button onClick={() => hacer(() => datos.quitarAdmin(a.email))} className="text-sm text-red-600 hover:underline">{tx('Quitar')}</button>
                 </span>}
+            {a.email !== yo && a.rol === 'admin' && <p className="w-full text-xs text-gray-500 -mt-1">{resumenPermisos(a)}</p>}
+            {abierto === a.email && a.rol === 'admin' && <PermisosAdmin a={a} cerrar={() => setAbierto(null)}
+              guardar={p => hacer(async () => { await datos.cambiarPermisosAdmin(a.email, p); setAbierto(null); })} />}
           </li>))}
         </ul>
       )}

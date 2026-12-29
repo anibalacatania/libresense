@@ -161,6 +161,14 @@ el indicador “Todo guardado en la nube” cambia a “pendiente” y vuelve a 
   <tr><td><b>Administrador (solo sus estudios)</b></td><td>Crea estudios y solo ve, modifica, analiza y borra los que creó. No ve los estudios de otros ni la sección Administradores.</td></tr>
 </table>
 <figure class="medio"><img src="img/admins.jpg"><figcaption>Administradores: correo de Google y rol de cada uno.</figcaption></figure>
+<h3>Permisos de cada administrador</h3>
+<p>En <b>Administradores</b>, junto a cada administrador “solo sus estudios”, el botón <b>Permisos</b> abre dos opciones:</p>
+<ul>
+  <li><b>Puede crear estudios de:</b> las técnicas que esa persona puede elegir en <b>+ Nuevo estudio</b> (y al duplicar). <b>Todas</b> incluye también las técnicas que se agreguen en el futuro.</li>
+  <li><b>Análisis completo en R (Shiny):</b> si está desmarcado, no ve el botón del análisis en R y la app de R no le abre los datos de Firebase. Igual puede descargar los resultados y analizarlos donde quiera.</li>
+</ul>
+<p>Debajo de cada correo se ve un resumen, por ejemplo “Técnicas: RATA, CATA · sin análisis en R”. Los permisos solo afectan a los estudios <b>nuevos</b>:
+los que ya creó los sigue viendo, analizando y editando. Un administrador nuevo empieza con todo permitido, y el administrador total no tiene límites.</p>
 <h3>Compartir un estudio con un administrador</h3>
 <p>El administrador total puede hacer visible un estudio para administradores puntuales: en el estudio, <b>Configuración → Compartir con administradores</b>,
 marcar a quiénes y tocar <b>Guardar</b>. Esos administradores lo ven en su lista con la etiqueta <b>“Compartido con vos · solo lectura”</b> y pueden mirar el progreso,

@@ -115,6 +115,11 @@ let oyUsuario = null;
 export function observarUsuario(cb) { oyUsuario = cb; setTimeout(() => cb(st.usuario), 0); return () => { oyUsuario = null; }; }
 export async function entrarConGoogle() { st.usuario = st.proximoUsuario || { email: 'admin@prueba.test' }; persistir(); oyUsuario && oyUsuario(st.usuario); }
 export async function salir() { st.usuario = null; persistir(); oyUsuario && oyUsuario(null); }
+// permisos del administrador que entró (mismas reglas que firestore.rules: sin "tecnicas", todas; shiny !== false)
+const permisosDe = a => { const total = (a.rol || 'super') === 'super';
+  return { tecnicas: total || !Array.isArray(a.tecnicas) ? null : a.tecnicas, shiny: total || a.shiny !== false }; };
+export const misPermisos = () => (esAdmin() ? permisosDe(g('admins/' + st.usuario.email)) : { tecnicas: null, shiny: true });
+const puedeTecnica = t => { const p = misPermisos(); return !p.tecnicas || p.tecnicas.includes(t || 'descriptiva'); };
 export async function rolAdmin() {
   if (!st.usuario) return 'no';
   if (esAdmin()) return esSuper() ? 'super' : 'admin';
@@ -124,7 +129,8 @@ export async function registrarPrimerAdmin() {
   if (st.docs['meta/setup']) denegar();
   s('admins/' + st.usuario.email, { email: st.usuario.email, rol: 'super' }); s('meta/setup', { listo: true });
 }
-export async function listarAdmins() { if (!esSuper()) denegar(); return Object.keys(st.docs).filter(k => k.startsWith('admins/')).map(k => ({ email: k.slice(7), rol: st.docs[k].rol || 'super' })).sort((a, b) => a.email.localeCompare(b.email)); }
+export async function listarAdmins() { if (!esSuper()) denegar(); return Object.keys(st.docs).filter(k => k.startsWith('admins/')).map(k => ({ email: k.slice(7), rol: st.docs[k].rol || 'super', tecnicas: Array.isArray(st.docs[k].tecnicas) ? st.docs[k].tecnicas : null, shiny: st.docs[k].shiny !== false })).sort((a, b) => a.email.localeCompare(b.email)); }
+export async function cambiarPermisosAdmin(e, { tecnicas, shiny }) { if (!esSuper() || e === st.usuario.email) denegar(); const a = { ...g('admins/' + e), shiny: !!shiny }; if (tecnicas) a.tecnicas = tecnicas; else delete a.tecnicas; s('admins/' + e, a); }
 export async function agregarAdmin(e, rol = 'admin') { if (!esSuper()) denegar(); const m = e.trim().toLowerCase(); s('admins/' + m, { email: m, rol }); }
 export async function cambiarRolAdmin(e, rol) { if (!esSuper() || e === st.usuario.email) denegar(); s('admins/' + e, { ...g('admins/' + e), rol }); }
 export async function quitarAdmin(e) { if (!esSuper() || e === st.usuario.email) denegar(); del('admins/' + e); }
@@ -148,7 +154,7 @@ export async function guardarImagenes(eid, nuevas = [], borrar = []) {
 export async function leerImagen(eid, id) { await dormir(st.latencia); const d = g(`estudios/${eid}/publico/img_${id}`); return d ? d.data : null; }
 export async function imagenesPublicas(eid) { await dormir(st.latencia); return (g(`estudios/${eid}/publico/diseno`) || {}).imagenes || {}; }
 export async function crearEstudio(est) {
-  if (!esAdmin()) denegar();
+  if (!esAdmin() || !puedeTecnica(est.tecnica)) denegar();
   const id = 'est' + (++n) + '_' + Date.now().toString(36);
   s(`estudios/${id}`, { nombre: est.nombre, descripcion: est.descripcion || '', tecnica: est.tecnica || 'descriptiva', activo: true, atributos: est.atributos, estructura: est.estructura || null, escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugerencias: est.sugerencias || [], napping: est.napping || null, cata: est.cata || null, sorting: est.sorting || null, ranking: est.ranking || null, concurso: est.concurso || null, triangular: est.triangular || null, formulario: est.formulario || null, temporal: est.temporal || null, diferencia: est.diferencia || null, cuestionario: est.cuestionario || null, conNombre: !!est.conNombre, sesionesEnOrden: !!est.sesionesEnOrden, ordenFijo: !!est.ordenFijo,
     sesiones: est.sesiones.map(x => ({ Sesion: x.Sesion, NMuestras: x.NMuestras })), panelistas: est.panelistas, creado: new Date().toISOString(), dueno: st.usuario.email,
@@ -184,7 +190,7 @@ export async function agregarPanelistas(eid, nuevos, filas) {
     parametros: { ...(priv.parametros || {}), nPanelistas: (e.panelistas || []).length + nuevos.length } });
 }
 export async function editarEstudio(eid, est) {
-  if (!puede(eid)) denegar();
+  if (!puede(eid) || ((est.tecnica || 'descriptiva') !== ((g('estudios/' + eid) || {}).tecnica || 'descriptiva') && !puedeTecnica(est.tecnica))) denegar();
   Object.keys(st.docs).filter(k => k.startsWith(`estudios/${eid}/progreso/`)).forEach(del);
   s(`estudios/${eid}`, { ...g(`estudios/${eid}`), nombre: est.nombre, descripcion: est.descripcion || '', tecnica: est.tecnica || 'descriptiva', atributos: est.atributos, estructura: est.estructura || null, escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugerencias: est.sugerencias || [], napping: est.napping || null, cata: est.cata || null, sorting: est.sorting || null, ranking: est.ranking || null, concurso: est.concurso || null, triangular: est.triangular || null, formulario: est.formulario || null, temporal: est.temporal || null, diferencia: est.diferencia || null, cuestionario: est.cuestionario || null, conNombre: !!est.conNombre, sesionesEnOrden: !!est.sesionesEnOrden, ordenFijo: !!est.ordenFijo,
     sesiones: est.sesiones.map(x => ({ Sesion: x.Sesion, NMuestras: x.NMuestras })), panelistas: est.panelistas, reinicio: Date.now() });

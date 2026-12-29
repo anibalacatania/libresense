@@ -39,6 +39,7 @@ fs_pedir <- function(url, token, query = list()) {
 
 # Lee estudio + diseño privado + respuestas y arma la tabla ancha (una fila por evaluación)
 fs_leer_estudio <- function(proyecto, eid, token) {
+  fs_permiso_shiny(proyecto, token)
   base <- fs_base(proyecto)
   est <- fs_doc(fs_pedir(sprintf("%s/estudios/%s", base, eid), token))
   priv <- fs_doc(fs_pedir(sprintf("%s/estudios/%s/privado/diseno", base, eid), token))
@@ -109,4 +110,23 @@ leer_archivo <- function(ruta) {
   list(atributos = atributos, grupos = stats::setNames(rep("", length(atributos)), atributos),
        escala = if (mx > 5) 10 else if (mx > 3) 5 else 3,
        ancho = d[, c("Sesion", "Valuador", "Orden", "NombreProducto", "Rep", "CodigoProducto", atributos)])
+}
+
+# Permiso para el análisis en R: el administrador total siempre lo tiene; a un administrador "solo sus estudios"
+# se le puede quitar en LibreSense (Administradores → "Análisis en R"), que guarda shiny = false en admins/{email}.
+# El correo sale del token de Firebase; si no se puede leer o no hay documento, decide Firebase con sus reglas.
+fs_permiso_shiny <- function(proyecto, token) {
+  email <- tryCatch({
+    p <- strsplit(token, ".", fixed = TRUE)[[1]][2]
+    jsonlite::fromJSON(rawToChar(jsonlite::base64url_dec(p)))$email
+  }, error = function(e) NULL)
+  if (is.null(email) || !nzchar(email)) return(invisible(TRUE))
+  resp <- tryCatch(httr2::request(sprintf("%s/admins/%s", fs_base(proyecto), utils::URLencode(tolower(email), reserved = TRUE))) |>
+    httr2::req_auth_bearer_token(token) |> httr2::req_timeout(30) |>
+    httr2::req_error(is_error = function(resp) FALSE) |> httr2::req_perform(), error = function(e) NULL)
+  if (is.null(resp) || httr2::resp_status(resp) != 200) return(invisible(TRUE))
+  a <- fs_doc(httr2::resp_body_json(resp))
+  if (!identical(a$rol %||% "super", "super") && identical(a$shiny, FALSE))
+    stop("Tu cuenta no tiene permiso para el análisis en R. Pedíselo al administrador total de LibreSense.")
+  invisible(TRUE)
 }

@@ -7,6 +7,8 @@ rules_version = '2';
 //   y escriben sus respuestas y su progreso SOLO si el estudio está activo y con formato válido.
 // - Administrador total (rol "super", o sin rol: el primero): todos los estudios y la lista de administradores.
 // - Administradores (rol "admin"): crean estudios y solo pueden ver y modificar los suyos (campo "dueno").
+//   El administrador total puede limitar qué técnicas usa cada uno al crear estudios (campo "tecnicas" en
+//   admins/{email}; sin el campo, todas) y quitarle el análisis en R (shiny = false; lo verifica la app de R).
 //   El administrador total puede además compartir un estudio con administradores puntuales (campo "compartido"):
 //   esos lo pueden ver (diseño, respuestas, análisis) pero no modificar ni borrar.
 // - Código de acceso opcional: el estudio guarda solo el hash (accesoHash) de "<id>|<código>"; el código queda en
@@ -26,6 +28,16 @@ service cloud.firestore {
     function esSuper() {
       return esAdmin()
         && get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.get('rol', 'super') == 'super';
+    }
+    // técnicas que puede usar al crear un estudio: sin el campo "tecnicas", todas; el administrador total, siempre todas
+    function puedeTecnica(t) {
+      let a = get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data;
+      return esSuper() || !('tecnicas' in a) || t in a.tecnicas;
+    }
+    // permisos de un administrador, como los guarda el administrador total
+    function permisosValidos(d) {
+      return (!('tecnicas' in d) || (d.tecnicas is list && d.tecnicas.size() <= 50))
+        && (!('shiny' in d) || d.shiny is bool);
     }
     // dueño del estudio: como está ahora (para leer) y como queda después de la escritura (para crear/modificar en lote)
     function puedeVer(e) {
@@ -67,13 +79,13 @@ service cloud.firestore {
     match /admins/{email} {
       allow get: if esSuper() || (autenticado() && request.auth.token.email == email);
       allow list: if esSuper();
-      allow create: if (esSuper() && request.resource.data.get('rol', '') in ['admin', 'super'])
+      allow create: if (esSuper() && request.resource.data.get('rol', '') in ['admin', 'super'] && permisosValidos(request.resource.data))
         || (autenticado() && request.auth.token.email == email
             && request.resource.data.get('rol', 'super') == 'super'
             && !exists(/databases/$(database)/documents/meta/setup)
             && getAfter(/databases/$(database)/documents/meta/setup).data.listo == true);
       allow update: if esSuper() && request.auth.token.email != email
-        && request.resource.data.get('rol', '') in ['admin', 'super'];
+        && request.resource.data.get('rol', '') in ['admin', 'super'] && permisosValidos(request.resource.data);
       allow delete: if esSuper() && request.auth.token.email != email;
     }
     match /meta/setup {
@@ -98,8 +110,11 @@ service cloud.firestore {
     // ---- estudios
     match /estudios/{e} {
       allow read: if true;
-      allow create: if esAdmin() && request.resource.data.get('dueno', '') == request.auth.token.email;
+      allow create: if esAdmin() && request.resource.data.get('dueno', '') == request.auth.token.email
+        && puedeTecnica(request.resource.data.get('tecnica', 'descriptiva'));
       allow update: if puedeVer(e) && request.resource.data.get('dueno', '') == resource.data.get('dueno', '')
+        && (request.resource.data.get('tecnica', 'descriptiva') == resource.data.get('tecnica', 'descriptiva')
+            || puedeTecnica(request.resource.data.get('tecnica', 'descriptiva')))
         && (esSuper() || request.resource.data.get('compartido', []) == resource.data.get('compartido', []));
       allow delete: if puedeVer(e);
 

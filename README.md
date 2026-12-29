@@ -63,7 +63,7 @@ Each study has a **📄 Informe** button that builds a report (design, participa
 - Works on phones (including iPhone), tablets and computers.
 
 **For administrators**
-- **Roles:** the *full administrator* sees and manages everything; an *administrator* only sees and manages the studies they created. The full administrator can **share** a study read-only with specific administrators. All of this is enforced by the Firestore security rules, not just hidden in the UI.
+- **Roles:** the *full administrator* sees and manages everything; an *administrator* only sees and manages the studies they created. The full administrator can **share** a study read-only with specific administrators, and set **permissions** per administrator: which techniques they may use to create new studies, and whether they may open the R/Shiny analysis. All of this is enforced by the Firestore security rules, not just hidden in the UI.
 - **New study:** technique, name, optional **description**, products, replicates, products per session, number of panelists and attributes (optionally grouped as `# Modality` / `## Category`) → preview → publish. Optional randomised attribute order per panelist, hidden duplicates (Flash, Napping, Sorting), and a **fixed-order teaching mode** (everyone tastes in the same order, samples shown as "Muestra 1, Muestra 2…" or A, B, C…).
 - **Design:** one Williams square per session, a product never repeats within a session, unique 3-digit codes across the study, reproducible from a seed. Printable serving sheet and labels.
 - **Inside each study:** live progress (panelist × session), printable serving sheet, **live analysis**, results download (CSV for R, or for Spanish-locale Excel), and a button that opens the full **R/Shiny analysis** with the study's data.
@@ -132,7 +132,7 @@ The analyses include mixed-model ANOVA with Tukey tests, Cochran/McNemar tests, 
 | `estudios/{id}/privado/acceso` | access code (plain) | administrators of the study |
 | `estudios/{id}/respuestas/{panelist_session_order}` | values per attribute | administrators of the study |
 | `estudios/{id}/progreso/{panelist}` | answered samples per session | everyone |
-| `admins/{email}` | administrators and their role | full administrator / oneself |
+| `admins/{email}` | administrators, their role and permissions (`tecnicas`, `shiny`) | full administrator / oneself |
 
 ## Building
 

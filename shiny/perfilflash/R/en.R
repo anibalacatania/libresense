@@ -184,6 +184,7 @@ EN <- c(
   "Media - EE" = "Mean - SE",
   "Toggle navigation" = "Toggle navigation",
   "panelista" = "panelist",
+  "Tu cuenta no tiene permiso para el análisis en R. Pedíselo al administrador total de LibreSense." = "Your account does not have permission for the R analysis. Ask the LibreSense full administrator for it.",
   "Perfil Flash · análisis completo" = "Flash profile · full analysis",
   "Perfil Flash" = "Flash profile",
   "Descriptores de cada panelista" = "Descriptors of each panelist",

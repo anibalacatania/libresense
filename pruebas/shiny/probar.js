@@ -13,7 +13,10 @@ const { spawn } = require('child_process');
 const { chromium } = require('playwright');
 
 const RAIZ = path.join(__dirname, '..', '..');
-const P_MOCK = 8790, P_SHINY = 8791, PROYECTO = 'demo-libresense', TOKEN = 'token-de-prueba';
+const P_MOCK = 8790, P_SHINY = 8791, PROYECTO = 'demo-libresense';
+// tokens con la forma de un token de Firebase (la app de R lee el correo para ver el permiso de análisis en R)
+const jwt = email => 'x.' + Buffer.from(JSON.stringify({ email })).toString('base64url') + '.firma';
+const TOKEN = jwt('prueba@libresense.test'), TOKEN_SIN_R = jwt('sin-r@libresense.test');
 const SALIDA = path.join(RAIZ, 'pruebas', 'salida'); fs.mkdirSync(SALIDA, { recursive: true });
 
 // ---------- datos simulados ----------
@@ -25,7 +28,11 @@ function diseno(cod) {   // una sesión, cada panelista prueba todos los product
   PAN.forEach((v, i) => PROD.forEach((_, j) => { const k = (i + j) % PROD.length; filas.push(['S1', v, j + 1, cod(k), PROD[k], 1].join('|')); }));
   return filas;
 }
-const docs = {};
+const docs = {
+  // administradores: uno con análisis en R (sin el campo: permitido) y otro al que se le quitó
+  'admins/prueba@libresense.test': { email: 'prueba@libresense.test', rol: 'admin' },
+  'admins/sin-r@libresense.test': { email: 'sin-r@libresense.test', rol: 'admin', shiny: false },
+};
 function estudio(id, est, filas, valores) {
   docs[`estudios/${id}`] = { nombre: est.nombre, tecnica: est.tecnica, activo: true, atributos: est.atributos || [], escala: est.escala || 3,
     estructura: est.estructura || null, napping: est.napping || null, sorting: est.sorting || null, cata: est.cata || null,
@@ -127,12 +134,12 @@ const servidor = http.createServer((req, res) => {
       const q = new URLSearchParams(location.search), url = q.get('url'), eid = q.get('eid');
       const w = window.open(url + (url.includes('?') ? '&' : '?') + 'e=' + encodeURIComponent(eid), 'pf_shiny');
       addEventListener('message', ev => { if (ev.data && ev.data.tipo === 'pf-shiny-listo')
-        ev.source.postMessage({ tipo: 'pf-token', token: '${TOKEN}', proyecto: '${PROYECTO}', eid }, new URL(url).origin); });
+        ev.source.postMessage({ tipo: 'pf-token', token: q.get('tok') || '${TOKEN}', proyecto: '${PROYECTO}', eid }, new URL(url).origin); });
     </script>`);
   }
   const pref = `/v1/projects/${PROYECTO}/databases/(default)/documents/`;
   if (!u.pathname.startsWith(pref)) { res.writeHead(404); return res.end(); }
-  if (req.headers.authorization !== 'Bearer ' + TOKEN) { res.writeHead(403); return res.end('{}'); }
+  if (![TOKEN, TOKEN_SIN_R].map(t => 'Bearer ' + t).includes(req.headers.authorization)) { res.writeHead(403); return res.end('{}'); }
   const ruta = decodeURIComponent(u.pathname.slice(pref.length)); pedidos.push(ruta);
   res.writeHead(200, { 'content-type': 'application/json' });
   if (docs[ruta]) return res.end(JSON.stringify(doc(ruta, docs[ruta])));
@@ -205,6 +212,17 @@ const servidor = http.createServer((req, res) => {
       console.log(`${err.length ? '✘' : '✔'} ${etiqueta.padEnd(20)} ${pestanas.length} pestañas${conInforme ? ' · informe ' + informe.join(', ') : ''}`);
     } catch (e) { err.push(e.message.split('\n')[0]); console.log(`✘ ${etiqueta}`); }
     err.forEach(x => console.log('    ' + x)); if (err.length) fallas.push(etiqueta);
+    await app.close(); await abridor.close();
+  }
+  // un administrador sin permiso de análisis en R (shiny: false) ve el aviso y no los datos
+  if (!pedidas.length || pedidas.includes('cata')) {
+    const url = APP === 'shiny' ? `http://localhost:${P_SHINY}/?t=cata${L ? '&' + L : ''}` : `http://localhost:${P_SHINY}/${L ? '?' + L : ''}`;
+    const abridor = await ctx.newPage();
+    const [app] = await Promise.all([ctx.waitForEvent('page'), abridor.goto(`http://localhost:${P_MOCK}/abridor.html?url=${encodeURIComponent(url)}&eid=cata1&tok=${encodeURIComponent(TOKEN_SIN_R)}`)]);
+    const aviso = IDIOMA === 'en' ? 'does not have permission for the R analysis' : 'no tiene permiso para el análisis en R';
+    const ok = await app.waitForSelector(`text=${aviso}`, { timeout: 60000 }).then(() => true, () => false);
+    const vioDatos = await app.locator(`text=${docs['estudios/cata1'].nombre}`).count();
+    console.log(`${ok && !vioDatos ? '✔' : '✘'} sin permiso de análisis en R`); if (!ok || vioDatos) fallas.push('permiso de R');
     await app.close(); await abridor.close();
   }
   const leidos = new Set(pedidos.map(x => x.split('/')[1]));

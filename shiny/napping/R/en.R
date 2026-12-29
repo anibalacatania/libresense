@@ -184,6 +184,7 @@ EN <- c(
   "Media - EE" = "Mean - SE",
   "Toggle navigation" = "Toggle navigation",
   "panelista" = "panelist",
+  "Tu cuenta no tiene permiso para el análisis en R. Pedíselo al administrador total de LibreSense." = "Your account does not have permission for the R analysis. Ask the LibreSense full administrator for it.",
   "Napping · análisis completo" = "Napping · full analysis",
   "Napping" = "Napping",
   "Hojas individuales" = "Individual sheets",
