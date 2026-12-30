@@ -22,6 +22,8 @@ import { esTemporal, registrosTemporales } from './temporal.jsx';
 import { lecturaRanking, pIgual, productosRanking } from './ranking.jsx';
 import { NOMBRES_PARAM_TI, fmtTI, productosTI, tMaxTI, tablaParametrosTI } from './ti.jsx';
 import { esDiferencia } from './diferencia.jsx';
+import { datosLibre } from './libre.jsx';
+import { gpa } from '../gpa.js';
 
 // =====================================================================
 // Informe automático de un estudio: un mismo contenido (bloques) se muestra en pantalla (imprimible como PDF) y se exporta a Word.
@@ -165,6 +167,20 @@ export function bloquesInforme(est, priv, resp, nombres = {}) {
     const R = resultadosConcurso(est, priv, resp);
     B.push({ t: 'tabla', cols: [tx('Muestra'), tx('Producto'), tx('Categoría'), tx('Nota'), tx('Medalla')], filas: R.muestras.map(m => [m.codigo, m.vino, m.categoria || '', fx(m.nota, 1), m.medalla || m.motivo || '']) });
     B.push({ t: 'p', chico: true, x: tx('Nota: promedio de los jurados después de descartar las notas que se apartan 7 puntos o más; medallas según la norma OIV, con el límite del 30 % de las muestras.') });
+  } else if (t === 'libre') {
+    const D = datosLibre(est, priv, resp, {}), G = gpa(D.productos, D.bloques);
+    if (!G) B.push({ t: 'p', x: tx('Todavía no hay datos suficientes para el mapa de consenso: hacen falta al menos 2 panelistas que hayan evaluado todos los productos (mínimo 3).') });
+    else {
+      B.push({ t: 'p', x: tx('Análisis Procrustes Generalizado (GPA) de {0} panelistas, cada uno con sus propios descriptores ({1} en total). El consenso explica el {2} % de la variación; la dimensión 1, el {3} % del consenso y la dimensión 2, el {4} %.', G.panelistas.length, G.vars.length, fx(G.consensoPct, 1), fx(G.pct[0], 1), fx(G.pct[1], 1)) });
+      B.push({ t: 'tabla', cols: [tx('Muestra'), 'Dim 1', 'Dim 2', tx('% del residuo')], filas: G.ind.map((p, i) => [p.v, fx(p.x), fx(p.y), fx(G.productos[i].residuoPct, 1)]) });
+      [1, 2].forEach(d => {
+        const vs = G.vars.filter(v => Math.abs(d === 1 ? v.x : v.y) >= 0.7).sort((a, b) => Math.abs(d === 1 ? b.x : b.y) - Math.abs(d === 1 ? a.x : a.y));
+        B.push({ t: 'p', x: vs.length ? tx('Dimensión {0}: {1}.', d, vs.map(v => `${v.a} (${fx(d === 1 ? v.x : v.y)})`).join(', ')) : tx('Dimensión {0}: ningún descriptor con |r| ≥ 0,7.', d) });
+      });
+      B.push({ t: 'tabla', cols: [tx('Panelista'), tx('Descriptores'), tx('Factor de escala'), tx('% del residuo')], filas: G.panelistas.map(p => [nombres[p.nombre] ? `${p.nombre} (${nombres[p.nombre]})` : p.nombre, String(p.n), fx(p.escala), fx(p.residuoPct, 1)]) });
+      B.push({ t: 'p', chico: true, x: tx('Correlación de cada descriptor (medias por producto) con las dimensiones del consenso. Factor de escala > 1: el panelista usó un rango más chico de la escala. Residuo alto: su mapa se parece menos al del resto. Método de Gower (1975) con el escalado de Ten Berge (1977), como FactoMineR::GPA.') });
+      if (D.incompletos.length) B.push({ t: 'p', chico: true, x: tx('Con evaluaciones incompletas (todavía no entran): {0}', D.incompletos.join(', ')) });
+    }
   } else if (t === 'formulario') {
     const fr = resp.filter(r => r.CodigoProducto === 'FORM');
     ((est.formulario && est.formulario.preguntas) || []).filter(q => ['multiple', 'casillas', 'desplegable'].includes(q.tipo)).forEach(q => {

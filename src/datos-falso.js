@@ -272,6 +272,18 @@ export function guardarFlash(eid, { Sesion, Valuador, muestras, atributos, def }
   })().finally(() => { pendientes--; avisar(); notificar(); });
 }
 
+export function guardarAtributosLibre(eid, { Valuador, atributos, def }) {
+  pendientes++; avisar();
+  return (async () => {
+    await dormir(st.latencia);
+    const est = g(`estudios/${eid}`);
+    if (!est || !est.activo) denegar();
+    const p = g(`estudios/${eid}/progreso/${Valuador}`) || {};
+    p._atributos = atributos; p._defLibre = def || {};
+    s(`estudios/${eid}/progreso/${Valuador}`, p);
+  })().finally(() => { pendientes--; avisar(); notificar(); });
+}
+
 export const configShiny = (tecnica) => (tecnica === 'napping' ? (window.__SHINY_NAP || null) : tecnica === 'cata' ? (window.__SHINY_CATA || null) : tecnica === 'sorting' ? (window.__SHINY_SORT || null) : tecnica === 'rata' ? (window.__SHINY_RATA || null) : tecnica === 'tds' || tecnica === 'tcata' ? (window.__SHINY_TEMP || null) : (window.__SHINY || null));
 export const proyectoId = () => 'demo';
 export async function tokenAdmin() { return esAdmin() ? 'TOKEN-OK' : null; }

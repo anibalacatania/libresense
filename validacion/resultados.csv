@@ -828,3 +828,42 @@
 "Distribuciones","t de Welch p · caso 4",0.1289614499,0.1289614499,3.51e-13,TRUE
 "Distribuciones","t de Welch p · caso 5",0.3813236012,0.3813236012,3.3e-13,TRUE
 "Distribuciones","t de Welch p · caso 6",0.1781867495,0.1781867495,3.39e-13,TRUE
+"Perfil de libre elección (GPA)","% consenso",91.9292332,91.92923316,3.64e-08,TRUE
+"Perfil de libre elección (GPA)","% del consenso · dim 1",63.29972241,63.29972188,5.29e-07,TRUE
+"Perfil de libre elección (GPA)","% del consenso · dim 2",32.19800341,32.19800398,5.68e-07,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V1",1.109513439,1.109513442,2.37e-09,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V1",7.286648756,7.286648305,4.51e-07,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V2",0.6729845854,0.6729845848,5.7e-10,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V2",6.264417739,6.264418007,2.69e-07,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V3",1.503080047,1.503080048,4.46e-10,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V3",12.10323126,12.10323122,3.65e-08,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V4",1.199553767,1.199553767,1.37e-13,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V4",8.048928567,8.048928622,5.46e-08,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V5",1.155155043,1.155155044,3.53e-10,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V5",10.03841424,10.03841421,2.8e-08,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V6",1.050938256,1.050938257,1.75e-09,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V6",8.185954379,8.185954039,3.4e-07,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V7",0.7804374521,0.7804374487,3.46e-09,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V7",19.78642415,19.78642475,6e-07,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V8",1.432461846,1.432461846,5.61e-10,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V8",23.1254723,23.12547235,4.97e-08,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V9",0.9922175567,0.9922175574,7.69e-10,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V9",5.160508607,5.16050849,1.17e-07,TRUE
+"Perfil de libre elección (GPA)","% del residuo · L1",12.85542311,12.85542437,1.26e-06,TRUE
+"Perfil de libre elección (GPA)","% del residuo · L2",14.5788608,14.57886231,1.51e-06,TRUE
+"Perfil de libre elección (GPA)","% del residuo · L3",14.93330672,14.93330825,1.53e-06,TRUE
+"Perfil de libre elección (GPA)","% del residuo · L4",18.4141066,18.41410226,4.34e-06,TRUE
+"Perfil de libre elección (GPA)","% del residuo · L5",15.85511839,15.85512106,2.67e-06,TRUE
+"Perfil de libre elección (GPA)","% del residuo · L6",23.36318439,23.36318175,2.64e-06,TRUE
+"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L1",0.1474161102,0.1474161078,2.37e-09,TRUE
+"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L1",0.1228344731,0.1228344744,1.37e-09,TRUE
+"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L2",0.665155912,0.6651559112,8.61e-10,TRUE
+"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L2",0.07986289822,0.0798628965,1.73e-09,TRUE
+"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L3",0.04162609018,0.04162609732,7.14e-09,TRUE
+"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L3",0.3804406477,0.3804406453,2.33e-09,TRUE
+"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L4",0.1025729812,0.1025729781,3.12e-09,TRUE
+"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L4",0.1171043494,0.117104363,1.35e-08,TRUE
+"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L5",0.3867679684,0.3867679669,1.44e-09,TRUE
+"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L5",0.09108974073,0.09108973592,4.81e-09,TRUE
+"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L6",0.1919187245,0.1919187172,7.31e-09,TRUE
+"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L6",0.3859373665,0.3859373733,6.77e-09,TRUE

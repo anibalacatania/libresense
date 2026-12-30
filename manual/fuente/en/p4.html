@@ -1,6 +1,6 @@
 
 <!-- ===================================================================== 9 FLASH -->
-<h1 id="t-flash"><span class="num">9</span>Flash profile</h1>
+<h1 id="t-flash"><span class="num">9</span>Flash and free-choice profiles</h1>
 <div class="tecnica-cab"><p>Each panelist creates their own descriptors and, for each one, ranks all the samples from least to most. Following Delarue (ch. 7 in Varela and Ares, 2014).</p></div>
 <div class="ficha">
   <b>Panel</b><span>People with experience in describing (winemakers, semi-trained panel); 5–10 are enough. No training on common attributes is needed.</span>
@@ -44,6 +44,39 @@ clustering of the products (HCPC) with the descriptors that characterise each gr
   <li>The descriptors belong to the panelist: they are not corrected or merged before the analysis; MFA finds what is common.</li>
   <li>With few panelists (fewer than 4) the map is unstable.</li>
   <li>More than the number of descriptors, what matters is that each one differentiates the samples: a descriptor where all samples are tied adds nothing.</li>
+</ul></div>
+
+<h2 id="t-libre">Free-Choice Profile</h2>
+<div class="tecnica-cab"><p>As in the Flash profile, each panelist uses their own descriptors; but instead of ranking the samples, they <b>rate them one at a time on a 0 to 10 scale</b>, as in QDA. After Tárrega and Tarancón (ch. 6 of Varela and Ares, 2014).</p></div>
+<div class="ficha">
+  <b>Panel</b><span>A semi-trained panel (8 to 24) or consumers (25 to 35). No training or common vocabulary needed.</span>
+  <b>Samples</b><span>One at a time, with 3-digit codes and a Williams order. Usually 4 to 6 per session. At least 3 products.</span>
+  <b>Descriptors</b><span>Each panelist builds their own (2 to 30; usually 5 to 12). When creating the study you can load an optional <b>help list</b>, as in the Flash profile.</span>
+  <b>Data</b><span>For each panelist, a table of products × their descriptors (0 to 10).</span>
+</div>
+<h3>What the panelist does</h3>
+<ol>
+  <li><b>Builds their list</b> before their first sample: tastes the samples the organiser gives them and writes down the characteristics that help tell them apart, in their own words (no “tasty” or “bad”).
+  They can add a note to each descriptor. If they are stuck, the app suggests the <i>Repertory Grid</i> trick: take three samples and think how two are alike and different from the third.</li>
+  <li><b>Rates each sample</b> one at a time, with their list, on 0 to 10 scales. Until they submit the first sample they can still change the list (on their sessions screen, <b>Change my list</b>).</li>
+</ol>
+<p>For vocabulary generation it is best to serve all samples (or a representative set) beforehand, as in the literature. If you prefer <i>Repertory Grid</i> triad interviews, run them outside the app and the panelist then enters their list.
+The mandatory break between samples also works here.</p>
+<h3>Live analysis: Generalised Procrustes Analysis (GPA)</h3>
+<ul>
+  <li><b>Consensus map.</b> GPA takes each panelist's map (their product means) and translates, scales and rotates it until it is as similar as possible to the others. The consensus is the average.
+  The arrows are each panelist's descriptors with a high correlation with the map (selectable threshold, 0.5 to 0.9; 0.7 by default, as in the literature).</li>
+  <li><b>Consensus and permutation test.</b> The percentage of the variation shared by the panel; the test (Wakeling et al., 1992) shuffles each panelist's samples at random 199 times: if p ≤ 0.05, the consensus is not chance.</li>
+  <li><b>What each dimension describes</b>: the descriptors of all panelists sorted by their correlation with the dimension.</li>
+  <li><b>Panelists</b>: the <b>scaling factor</b> (above 1 if they used a narrow range of the scale, below 1 if a wide one) and their share of the <b>residual</b> (high = their map resembles the rest little).</li>
+  <li><b>Products</b>: a product with a large residual is one the panel agrees less about.</li>
+</ul>
+<p>Only panelists who evaluated all products are included. The computation gives the same results as <code>FactoMineR::GPA</code> in R (see the repository's <code>validacion</code> folder).
+In <b>Results</b> you can download the answers (one row per score), the matrix for GPA or MFA in R (with the code) and the descriptor lists with their notes.</p>
+<div class="caja idea"><span class="tit">Tips from chapter 6</span><ul>
+  <li>Compared with the Flash profile it gives intensities, not just an order, but takes longer: use it when how much the products differ matters.</li>
+  <li>The words belong to the panelist: they are not corrected or merged; GPA finds what is common, and when interpreting it you group descriptors pointing the same way.</li>
+  <li>Most studies use 25 to 35 consumers; with few panelists the map is unstable.</li>
 </ul></div>
 
 <!-- ===================================================================== 10 NAPPING -->

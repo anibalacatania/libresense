@@ -137,6 +137,19 @@ for (x in L$distribuciones) {
 }
 for (k in seq_along(L$welch)) { w <- L$welch[[k]]; cmp("Distribuciones", sprintf("t de Welch p · caso %d", k), w$p, t.test(unlist(w$a), unlist(w$b), var.equal = FALSE)$p.value, tol = 1e-8) }
 
+# ---------------------------------------------------------------- 11. GPA (Perfil de libre elección) contra FactoMineR::GPA
+d <- dat("libre.csv"); rownames(d) <- d$Producto; d <- d[, -1]; g <- unlist(L$libre$grupos)
+gp <- suppressWarnings(GPA(d, group = g, name.group = paste0("V", seq_along(g)), graph = FALSE)); pa <- gp$PANOVA
+sec <- "Perfil de libre elección (GPA)"
+cmp(sec, "% consenso", L$libre$consensoPct, 100 * pa$objet["sum", "SSfit"] / pa$objet["sum", "SStotal"])
+for (k in 1:2) cmp(sec, paste0("% del consenso · dim ", k), L$libre$pct[[k]], 100 * pa$dimension[k, 1] / pa$dimension[nrow(pa$dimension), 1])
+for (k in seq_along(g)) { cmp(sec, paste0("factor de escala · V", k), L$libre$escala[[k]], gp$scaling[k])
+  cmp(sec, paste0("% del residuo · V", k), L$libre$resPan[[k]], 100 * pa$config[k, "SSresidual"] / pa$config["sum", "SSresidual"]) }
+for (i in seq_len(nrow(d))) cmp(sec, paste0("% del residuo · ", rownames(d)[i]), L$libre$resProd[[i]], 100 * pa$objet[i, "SSresidual"] / pa$objet["sum", "SSresidual"])
+ac <- PCA(gp$consensus, scale.unit = FALSE, graph = FALSE)   # el consenso, en sus ejes principales
+nl <- sqrt(sum(sapply(L$libre$ind, function(i) i$x^2 + i$y^2))); nr <- sqrt(sum(ac$ind$coord[, 1:2]^2))   # misma forma; la escala del consenso es arbitraria
+for (i in L$libre$ind) { cmp(sec, paste0("coord. dim 1 (relativa) · ", i$v), i$x / nl, ac$ind$coord[i$v, 1] / nr, abs_ = TRUE); cmp(sec, paste0("coord. dim 2 (relativa) · ", i$v), i$y / nl, ac$ind$coord[i$v, 2] / nr, abs_ = TRUE) }
+
 # ---------------------------------------------------------------- resumen
 R <- do.call(rbind, res)
 write.csv(R, file.path(dir, "resultados.csv"), row.names = FALSE)

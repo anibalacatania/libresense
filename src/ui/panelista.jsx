@@ -23,6 +23,7 @@ import { EvaluacionTI } from './ti.jsx';
 import { EvaluacionDiferencia, esDiferencia, faltaDif } from './diferencia.jsx';
 import { EvaluacionJar } from './jar.jsx';
 import { PantallaDescanso, admiteDescanso, segundosDescanso } from './descanso.jsx';
+import { DescriptoresLibre } from './libre.jsx';
 
 export function PanelApp() {
   const [estudios, setEstudios] = useState(LS.get('pf_estudios', null));
@@ -53,7 +54,12 @@ export function PanelApp() {
   const pendientes = Math.max(pendN, progPend ? 1 : 0);
 
   const estudio = (estudios || []).find(e => e.id === eid) || null;
-  const atributos = estudio ? estudio.atributos : [];
+  // Perfil de libre elección: cada panelista evalúa con su propia lista (progreso._atributos)
+  const esLibre = !!(estudio && estudio.tecnica === 'libre');
+  const [atribLocal, setAtribLocal] = useState(null);
+  const [sesionTrasDesc, setSesionTrasDesc] = useState(null);
+  const misAtributos = esLibre ? (atribLocal || (progreso && progreso._atributos) || []) : null;
+  const atributos = estudio ? (esLibre ? misAtributos : estudio.atributos) : [];
   const unicoEstudio = estudios && estudios.length === 1;
   const esRata = estudio && estudio.tecnica === 'rata';
   const esCata = estudio && estudio.tecnica === 'cata';
@@ -63,7 +69,7 @@ export function PanelApp() {
   const [idealLocal, setIdealLocal] = useState(false);
   const idealHecho = idealLocal || !!(progreso && progreso._ideal && progreso._ideal.length);
   const claves = conGusto || esJar ? [GUSTO, ...atributos] : atributos;
-  const bloques = useMemo(() => (estudio ? bloquesDe(estudio, `${eid}|${valuador}`) : []), [estudio, eid, valuador]);
+  const bloques = useMemo(() => (estudio ? bloquesDe(esLibre ? { atributos, estructura: null } : estudio, `${eid}|${valuador}`) : []), [estudio, eid, valuador, esLibre && atributos.join('|')]);
   // código de acceso: si el estudio lo pide, se ingresa una vez y queda recordado en el dispositivo
   const [, setAccesoTick] = useState(0);
   const codGuardado = estudio && estudio.accesoHash ? LS.get('pf_acc_' + eid, '') : '';
@@ -78,7 +84,7 @@ export function PanelApp() {
   const conNombre = !!(estudio && (estudio.ordenFijo || esConcurso || estudio.conNombre));   // opción didáctica y concursos: el panelista (jurado) pone su nombre
   const claveNombre = estudio ? `pf_nom_${eid}_${estudio.reinicio || 0}` : '';
   const quien = nombre || (esConcurso ? tx('Jurado {0}', String(valuador).replace(/^V/, '')) : tx('Panelista {0}', valuador));
-  const entrarComo = (v, n = '') => { setValuador(v); setNombre(n); setHechasLocal({}); setIdealLocal(false); setPerfilLocal(false); setVista('sesiones'); };
+  const entrarComo = (v, n = '') => { setValuador(v); setNombre(n); setHechasLocal({}); setIdealLocal(false); setPerfilLocal(false); setAtribLocal(null); setVista('sesiones'); };
   const cuest = estudio && estudio.cuestionario && (estudio.cuestionario.preguntas || []).length ? estudio.cuestionario : null;
   const perfilHecho = perfilLocal || !!(progreso && progreso._perfil);
 
@@ -132,6 +138,7 @@ export function PanelApp() {
     setHechasLocal(prev => (sR ? { ...prev, [sR]: [] } : {}));
     if (!progreso._ideal) setIdealLocal(false);
     if (!progreso._perfil) setPerfilLocal(false);
+    if (!progreso._atributos) setAtribLocal(null);
     setBuffer({});
     if (!['estudios', 'inicio', 'sesiones'].includes(vista) && (!sR || (sesion && sesion.Sesion === sR))) { setVista('sesiones'); window.scrollTo(0, 0); }
     setAviso(sR ? tx('Se borraron tus respuestas de la sesión {0}: podés hacerla de nuevo desde el principio.', sR.replace(/^S/, ''))
@@ -180,10 +187,11 @@ export function PanelApp() {
     LS.set(claveDescanso(), d); setDescanso(d);
   };
   const terminarDescanso = () => { LS.set(claveDescanso(), null); setDescanso(null); };
-  const abrirSesion = (s, saltarPerfil = false) => {
+  const abrirSesion = (s, saltarPerfil = false, atrNuevos = null) => {
     setAviso('');
     if (sesionPendienteAntes(s)) return;
     if (cuest && cuest.momento === 'inicio' && !perfilHecho && !saltarPerfil) { setSesionTrasPerfil(s); setVista('cuestionario'); window.scrollTo(0, 0); return; }
+    if (esLibre && !(atrNuevos || misAtributos).length) { setSesionTrasDesc(s); setVista('libreDesc'); window.scrollTo(0, 0); return; }
     const hechas = respondidas(s.Sesion);
     const primera = s.filas.findIndex(f => !hechas.has(f.Orden));
     const guardadas = esConcurso ? LS.get(claveFichas(s.Sesion), {}) || {} : {};
@@ -392,6 +400,14 @@ export function PanelApp() {
         </div>
         {aviso && <p className="mb-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm p-3" data-aviso>🔄 {aviso}</p>}
         <AvisoCerrado/>
+        {esLibre && listo && misAtributos.length > 0 && (() => {
+          const empezo = misSesiones.some(x => respondidas(x.Sesion).size > 0);
+          return (
+            <div className="mb-4 rounded-xl bg-orange-50 border border-orange-200 p-3 text-sm" data-mis-descriptores>
+              <p className="text-orange-900"><b>{tx('Tus descriptores ({0}):', misAtributos.length)}</b> {misAtributos.join(' · ')}</p>
+              {!empezo && <button onClick={() => { setSesionTrasDesc(null); setVista('libreDesc'); }} className="mt-1 text-orange-700 underline" data-cambiar-descriptores>{tx('Cambiar mi lista')}</button>}
+            </div>);
+        })()}
         {!listo
           ? <p className="text-gray-500 text-center py-8 animate-pulse">{tx('Cargando tus sesiones…')}</p>
           : <div className="space-y-3">
@@ -430,6 +446,16 @@ export function PanelApp() {
         <div className="mt-5 text-center"><EstadoNube pendientes={pendientes} /></div>
       </Tarjeta>
     );
+  }
+
+  if (vista === 'libreDesc' && esLibre) {
+    return <DescriptoresLibre eid={eid} estudio={estudio} valuador={valuador} quien={quien} previos={misAtributos} defPrevios={(progreso && progreso._defLibre) || {}}
+      pendientes={pendientes} cerrado={cerrado} volver={() => setVista('sesiones')}
+      guardar={(lista, def) => {
+        setAtribLocal(lista);
+        datos.guardarAtributosLibre(eid, { Valuador: valuador, atributos: lista, def }).catch(e => { if (e && e.code === 'permission-denied') setCerrado(true); });
+        if (sesionTrasDesc) { const s = sesionTrasDesc; setSesionTrasDesc(null); abrirSesion(s, true, lista); } else { setVista('sesiones'); window.scrollTo(0, 0); }
+      }} />;
   }
 
   if (vista === 'cuestionario' && cuest) {

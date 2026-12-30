@@ -1,8 +1,8 @@
 # Validación de LibreSense contra R
 
-Generado el 2026-12-22 con R version 4.3.3 (2024-02-29), FactoMineR 2.9 y car 3.1.2.
+Generado el 2026-12-30 con R version 4.3.3 (2024-02-29), FactoMineR 2.9 y car 3.1.2.
 
-**829 de 829 valores coinciden** (diferencia ≤ 10⁻⁶; 10⁻⁸ para valores p). El detalle, número por número, está en `resultados.csv`.
+**868 de 868 valores coinciden** (diferencia ≤ 10⁻⁶; 10⁻⁸ para valores p). El detalle, número por número, está en `resultados.csv`.
 
 | Técnica / cálculo | Valores comparados | Coinciden | Diferencia máxima |
 |---|---:|---:|---:|
@@ -21,4 +21,5 @@ Generado el 2026-12-22 con R version 4.3.3 (2024-02-29), FactoMineR 2.9 y car 3.
 | Tiempo-intensidad | 158 | 158 | 5.7e-13 |
 | Ranking | 6 | 6 | 7.4e-21 |
 | Distribuciones | 20 | 20 | 3.5e-13 |
+| Perfil de libre elección (GPA) | 39 | 39 | 4.3e-06 |
 

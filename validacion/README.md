@@ -4,7 +4,7 @@ LibreSense hace todos sus análisis en el navegador, en JavaScript. Esta carpeta
 obtienen en R con las funciones de referencia: se generan datos de ejemplo para cada técnica, se analizan con **los mismos
 módulos que usa la app** (`src/*.js`) y con R, y se comparan valor por valor.
 
-**Resultado actual: 829 de 829 valores coinciden**, con diferencias del orden de 10⁻¹² o menores (redondeo de punto flotante).
+**Resultado actual: 868 de 868 valores coinciden**, con diferencias del orden de 10⁻¹² o menores (redondeo de punto flotante); en el GPA, que es iterativo, del orden de 10⁻⁶.
 El resumen está en [`RESULTADOS.md`](RESULTADOS.md) y el detalle número por número en [`resultados.csv`](resultados.csv).
 
 ## Qué se compara
@@ -22,6 +22,7 @@ El resumen está en [`RESULTADOS.md`](RESULTADOS.md) y el detalle número por n�
 | TCATA | Fisher exacta bilateral en cada instante | `fisher.test` |
 | TDS | prueba z de dos proporciones en cada instante | `prop.test(..., correct = FALSE)` |
 | Sorting | MDS clásico de 1 − proporción de co-ocurrencias | `cmdscale(..., eig = TRUE)` |
+| Perfil de libre elección | Análisis Procrustes Generalizado: % de consenso, % de cada dimensión, factores de escala, residuos por panelista y por producto, coordenadas del consenso | `FactoMineR::GPA` (`$scaling`, `$PANOVA`, `$consensus`) |
 | Napping y Perfil Flash | Análisis Factorial Múltiple: % inercia, coordenadas, RV de cada panelista con el consenso | `FactoMineR::MFA(type = "c")` y `type = "s"`; `$group$RV` |
 | Tiempo-intensidad | Imax, Timax, inicio, tiempo total y área de cada curva; ANOVA de los parámetros | recalculados en R desde los puntos de las curvas; `car::Anova` |
 | Ranking | Friedman (χ² y p) y sumas de rangos | `friedman.test` |

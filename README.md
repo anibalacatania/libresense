@@ -26,6 +26,7 @@ The user interface and the user manual are in **Spanish** (rioplatense); this RE
 | **RATA** (Rate-All-That-Apply) | Trained or semi-trained; also consumers | One at a time, Williams design | Ticks the attributes present and rates their intensity (low/medium/high, or a 5-point scale) | Citation frequencies and intensities, PCA |
 | **CATA with liking** | Consumers, 50–100+ | One at a time, Williams design | Rates liking (9-point hedonic scale), then ticks every term that describes the sample; optional *ideal* product at the end | Liking, Cochran's Q, correspondence analysis, mean-impact and penalty analysis |
 | **Flash Profile** | Semi-trained or experts, 5–10 | All together, letter codes | Creates their own descriptors and ranks all the samples on each one by drag-and-drop | Consensus map (MFA), RV coefficients |
+| **Free-Choice Profile** | Semi-trained (8–24) or consumers (25–35) | One at a time, Williams order | Builds their own list of descriptors, then rates each sample 0–10 with it | Consensus map (GPA), scaling factors, residuals, permutation test |
 | **Napping** (projective mapping) | Anyone, 10–30 | One at a time, then all on the sheet | Places the samples on a sheet: close = similar; optional words per sample (Ultra Flash Profile); global or partial napping | MFA consensus map, panelist performance |
 | **Sorting** (free sorting) | Anyone, 15–30+ | All together — samples or **images** (packaging, labels, photos) | Drags samples or images into groups of similar ones; optional words per group | MDS/MCA/DISTATIS map, co-occurrence matrix |
 | **Wine competition** (OIV-UIOE sheet) | Juries of 5–7 | One at a time, same order for all, 3-digit service number | Scores each sample on the OIV-UIOE tasting sheet (still wines, sparkling and semi-sparkling wines, or wine-based spirits; 100 points) and can flag it as eliminated for a major defect | Final score (discarding scores 7+ points from the mean), medals (Grand Gold ≥ 92, Gold ≥ 85, Silver ≥ 82, Bronze ≥ 80) and the 30 % cap on awards, per the OIV Standard for international competitions |
@@ -91,7 +92,7 @@ Any laboratory or university can run its own LibreSense, with its data in its ow
 
 ## Automated tests
 
-[`pruebas/`](pruebas/) has 34 end-to-end tests that drive the app in a headless browser (Playwright + Chromium) the way a
+[`pruebas/`](pruebas/) has 35 end-to-end tests that drive the app in a headless browser (Playwright + Chromium) the way a
 person would: they create studies of every technique, answer as panelists on a phone-sized screen, and check the live analysis,
 results, report, GitHub backup (with a mocked API) and the English interface. Key results are asserted (for example the binomial
 p-values of the triangle test and Friedman's χ² for ranking), and any JavaScript error on the page fails the test.

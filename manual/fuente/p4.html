@@ -1,6 +1,6 @@
 
 <!-- ===================================================================== 9 FLASH -->
-<h1 id="t-flash"><span class="num">9</span>Perfil Flash</h1>
+<h1 id="t-flash"><span class="num">9</span>Perfil Flash y libre elección</h1>
 <div class="tecnica-cab"><p>Cada panelista crea sus propios descriptores y, para cada uno, ordena todas las muestras de menos a más. Según Delarue (cap. 7 de Varela y Ares, 2014).</p></div>
 <div class="ficha">
   <b>Panel</b><span>Personas con experiencia en describir (enólogos, panel semi-entrenado); 5–10 alcanzan. No necesita entrenamiento en atributos comunes.</span>
@@ -44,6 +44,39 @@ clasificación de los productos (HCPC) con los descriptores que caracterizan a c
   <li>Los descriptores son del panelista: no se corrigen ni se unifican antes del análisis; el AFM se encarga de encontrar lo común.</li>
   <li>Con pocos panelistas (menos de 4) el mapa es inestable.</li>
   <li>Más que la cantidad de descriptores importa que cada uno diferencie las muestras: un descriptor donde todas quedan empatadas no aporta.</li>
+</ul></div>
+
+<h2 id="t-libre">Perfil de libre elección</h2>
+<div class="tecnica-cab"><p>Como en el Perfil Flash, cada panelista usa sus propios descriptores; pero en vez de ordenar las muestras, las <b>puntúa de a una en una escala de 0 a 10</b>, como en un QDA. Según Tárrega y Tarancón (cap. 6 de Varela y Ares, 2014).</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Panel semi-entrenado (de 8 a 24) o consumidores (de 25 a 35). No necesita entrenamiento ni vocabulario común.</span>
+  <b>Muestras</b><span>De a una, con códigos de 3 cifras y orden de Williams. Lo habitual: de 4 a 6 por sesión. Mínimo 3 productos.</span>
+  <b>Descriptores</b><span>Los arma cada panelista (de 2 a 30; lo habitual es de 5 a 12). Al crear el estudio se puede cargar una <b>lista de ayuda</b> opcional, como en el Perfil Flash.</span>
+  <b>Datos</b><span>Para cada panelista, una tabla productos × sus descriptores (0 a 10).</span>
+</div>
+<h3>Qué hace el panelista</h3>
+<ol>
+  <li><b>Arma su lista</b> antes de su primera muestra: prueba las muestras que le da el organizador y anota las características que le sirven para diferenciarlas, con sus palabras (nada de “rico” o “feo”).
+  Puede agregar una aclaración a cada descriptor. Si no se le ocurren, la app le sugiere el truco del <i>Repertory Grid</i>: tomar tres muestras y pensar en qué se parecen dos y se diferencian de la tercera.</li>
+  <li><b>Puntúa cada muestra</b> de a una, con su lista, en escalas de 0 a 10. Mientras no envíe la primera muestra, puede volver a cambiar la lista (en la pantalla de sus sesiones, <b>Cambiar mi lista</b>).</li>
+</ol>
+<p>Para la generación del vocabulario conviene servir antes todas las muestras (o un grupo representativo), igual que en la bibliografía. Si se prefieren las entrevistas con tríadas del <i>Repertory Grid</i>, se hacen fuera de la app y el panelista carga después su lista.
+Vale también el descanso obligatorio entre muestras.</p>
+<h3>Análisis en vivo: Procrustes generalizado (GPA)</h3>
+<ul>
+  <li><b>Mapa de consenso.</b> El GPA toma el mapa de cada panelista (sus medias por producto) y lo traslada, lo agranda o achica y lo rota hasta que se parezca lo más posible al de los demás. El consenso es el promedio.
+  Las flechas son los descriptores de cada panelista con correlación alta con el mapa (umbral elegible, de 0,5 a 0,9; por defecto 0,7, como en la bibliografía).</li>
+  <li><b>Consenso y prueba de permutaciones.</b> El porcentaje de la variación que es común al panel; la prueba (Wakeling y otros, 1992) mezcla al azar las muestras de cada panelista 199 veces: si p ≤ 0,05, el consenso no es casualidad.</li>
+  <li><b>Qué describe cada dimensión</b>: los descriptores de todos los panelistas ordenados por su correlación con la dimensión.</li>
+  <li><b>Panelistas</b>: el <b>factor de escala</b> (mayor que 1 si usó un rango chico de la escala, menor que 1 si usó uno amplio) y su parte del <b>residuo</b> (alto = su mapa se parece poco al del resto).</li>
+  <li><b>Productos</b>: un producto con mucho residuo es uno en el que el panel coincide menos.</li>
+</ul>
+<p>Solo entran los panelistas que evaluaron todos los productos. El cálculo da los mismos resultados que <code>FactoMineR::GPA</code> en R (ver la carpeta <code>validacion</code> del repositorio).
+En <b>Resultados</b> se descargan las respuestas (una fila por puntaje), la matriz para GPA o MFA en R (con el código) y las listas de descriptores con sus aclaraciones.</p>
+<div class="caja idea"><span class="tit">Consejos del capítulo 6</span><ul>
+  <li>Comparado con el Perfil Flash, da intensidades y no solo un orden, pero lleva más tiempo: conviene cuando importa cuánto difieren los productos.</li>
+  <li>Las palabras son del panelista: no se corrigen ni se unifican; el GPA encuentra lo común, y al interpretarlo se juntan los descriptores que apuntan hacia el mismo lado.</li>
+  <li>La mayoría de los estudios usan de 25 a 35 consumidores; con pocos panelistas el mapa es inestable.</li>
 </ul></div>
 
 <!-- ===================================================================== 10 NAPPING -->

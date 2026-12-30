@@ -18,6 +18,7 @@ import { coocurrencias, mdsSorting } from '../src/sorting.js';
 import { parametros, anovaLSD } from '../src/ti.js';
 import { analizarRanking } from '../src/ranking.js';
 import { desempenoPanel } from '../src/desempeno.js';
+import { gpa } from '../src/gpa.js';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const DATOS = join(AQUI, 'datos');
@@ -180,6 +181,24 @@ L.welch = [];
 for (let k = 0; k < 6; k++) {
   const a = Array.from({ length: 8 + k * 3 }, () => r1(5 + normal() * (1 + k * 0.2))), b = Array.from({ length: 10 + k }, () => r1(5.6 + normal() * (1.5 - k * 0.1)));
   L.welch.push({ a, b, p: welch(a, b).p });
+}
+
+// ---------------------------------------------------------------- 10. GPA (Perfil de libre elección), con su propia semilla
+{
+  const r2 = rng(20261230);
+  const prods = Array.from({ length: 6 }, (_, i) => 'L' + (i + 1));
+  const lat = prods.map(() => [r2() * 4 - 2, r2() * 4 - 2]);
+  const bloques = [], cols = {};
+  for (let v = 1; v <= 9; v++) {
+    const m = 3 + Math.floor(r2() * 6), rango = 0.5 + r2() * 2;   // cada panelista: sus descriptores y su uso de la escala
+    const cs = Array.from({ length: m }, (_, j) => { const a = r2() * 2 - 1, b = r2() * 2 - 1;
+      return { a: `V${v}_${j + 1}`, x: lat.map(([u, w]) => r1(entre(5 + rango * (a * u + b * w) + (r2() - 0.5) * 1.5, 0, 10))) }; });
+    bloques.push({ nombre: 'V' + v, cols: cs }); cs.forEach(c => { cols[c.a] = c.x; });
+  }
+  const G = gpa(prods, bloques);
+  csv('libre.csv', prods.map((p, i) => ({ Producto: p, ...Object.fromEntries(Object.entries(cols).map(([a, x]) => [a, x[i]])) })), ['Producto', ...Object.keys(cols)]);
+  L.libre = { grupos: bloques.map(b => b.cols.length), consensoPct: G.consensoPct, pct: G.pct, escala: G.panelistas.map(x => x.escala),
+    resPan: G.panelistas.map(x => x.residuoPct), resProd: G.productos.map(x => x.residuoPct), ind: G.ind };
 }
 
 writeFileSync(join(AQUI, 'libresense.json'), JSON.stringify(L, null, 1));

@@ -73,6 +73,8 @@ export const todasLasTecnicas = () => [
     panel: tx('Consumidores, 50 a 100 o más'), muestras: tx('De a una, orden de Williams'), sale: tx('Aceptabilidad, Q de Cochran, mapa, penalidades') },
   { k: 'flash', t: tx('Perfil Flash'), d: tx('Cada panelista crea sus propios descriptores y ordena todas las muestras juntas, de menos a más.'),
     panel: tx('Semientrenado o expertos, 5 a 10'), muestras: tx('Todas juntas, con letras'), sale: tx('Mapa de consenso (AFM)') },
+  { k: 'libre', t: tx('Perfil de libre elección'), d: tx('Cada panelista crea sus propios descriptores y después puntúa cada muestra, de a una, en una escala de 0 a 10 con su lista.'),
+    panel: tx('Semientrenados (8 a 24) o consumidores (25 a 35)'), muestras: tx('De a una, orden de Williams'), sale: tx('Mapa de consenso (GPA)') },
   { k: 'sorting', t: tx('Sorting (agrupamiento libre)'), d: tx('Cada panelista arma grupos con las muestras que le parecen parecidas. Con palabras por grupo opcionales.'),
     panel: tx('Cualquiera, 15 a 30 o más'), muestras: tx('Todas juntas'), sale: tx('Mapa (MDS, DISTATIS), co-ocurrencias') },
   { k: 'napping', t: tx('Napping (mapeo proyectivo)'), d: tx('Cada panelista ubica las muestras en una hoja: parecidas cerca, distintas lejos. Con palabras opcionales.'),
@@ -107,6 +109,7 @@ export const TRAZOS_TECNICA = {
   rata: <><rect x="3" y="3.5" width="7" height="7" rx="1.5"/><path d="M4.8 7l1.6 1.6L9 5.6"/><path d="M13 20v-4M17 20v-8M21 20V8" strokeWidth="2.6"/><path d="M3 14.5h7M3 18.5h5"/></>,
   cata: <><rect x="3" y="4" width="5" height="5" rx="1"/><path d="M4.2 6.6l1 1 1.8-2"/><rect x="3" y="13" width="5" height="5" rx="1"/><path d="M11 6.5h3M11 15.5h2"/><path d="M18 20.5s-4.5-2.8-4.5-5.7a2.3 2.3 0 014.5-.7 2.3 2.3 0 014.5.7c0 2.9-4.5 5.7-4.5 5.7z" fill="currentColor" fillOpacity=".25"/></>,
   flash: <path d="M13.5 2.5L5 13.5h6l-1.5 8 8.5-11h-6z" fill="currentColor" fillOpacity=".25"/>,
+  libre: <><path d="M4 20l1-4L15.5 5.5a2.1 2.1 0 013 3L8 19z" fill="currentColor" fillOpacity=".25"/><path d="M13.5 7.5l3 3"/><path d="M14 20h6" strokeWidth="2.4"/></>,
   sorting: <><ellipse cx="7" cy="8" rx="4.5" ry="4"/><ellipse cx="17" cy="7" rx="4" ry="3.5"/><ellipse cx="12" cy="17.5" rx="5" ry="3.8"/><g fill="currentColor" stroke="none"><circle cx="5.6" cy="7.2" r="1.2"/><circle cx="8.4" cy="9" r="1.2"/><circle cx="16" cy="6.4" r="1.2"/><circle cx="18.2" cy="7.8" r="1.2"/><circle cx="9.8" cy="17.2" r="1.2"/><circle cx="12.6" cy="18.6" r="1.2"/><circle cx="14.6" cy="16.6" r="1.2"/></g></>,
   napping: <><rect x="2.5" y="4" width="19" height="16" rx="2"/><g fill="currentColor" stroke="none"><circle cx="7" cy="8.5" r="1.4"/><circle cx="9.5" cy="10.5" r="1.4"/><circle cx="16.5" cy="9" r="1.4"/><circle cx="14" cy="16" r="1.4"/><circle cx="6.5" cy="15.5" r="1.4"/></g></>,
   concurso: <><path d="M8 2.5l2.5 6M16 2.5l-2.5 6" /><circle cx="12" cy="14.5" r="6" fill="currentColor" fillOpacity=".2"/><path d="M12 11.3l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="currentColor" stroke="none"/></>,
@@ -231,6 +234,7 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
   useEffect(() => { setPrev(null); }, [claveImgs, usaImagenes]);
   const desc = useMemo(() => parsearDescriptores(atrTxt), [atrTxt]);
   const atributos = desc.claves;
+  const esLibre = tecnica === 'libre';
   const esRata = tecnica === 'rata', esFlash = tecnica === 'flash', esNap = tecnica === 'napping', esCata = tecnica === 'cata', esSort = tecnica === 'sorting', esRank = tecnica === 'ranking';
   const esTemp = esTemporal(tecnica), finT = finTemp || (tecnica === 'tcata' ? 'fijo' : 'libre');
   const juntas = esFlash || esNap || esSort || esRank;   // todas las muestras en la misma sesión, sin lista fija de atributos
@@ -257,7 +261,8 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
     if (vinos.length < 1) return setMsg({ t: 'error', m: tx('Pegá al menos un producto.') });
     if (dup.length) return setMsg({ t: 'error', m: tx('Hay productos repetidos: ') + [...new Set(dup)].join(', ') });
     if (vinos.some(v => v.includes('|'))) return setMsg({ t: 'error', m: tx('Los nombres de productos no pueden tener el carácter |') });
-    if (!juntas && !atributos.length) return setMsg({ t: 'error', m: tx('Agregá al menos un descriptor.') });
+    if (!juntas && !esLibre && !atributos.length) return setMsg({ t: 'error', m: tx('Agregá al menos un descriptor.') });
+    if (esLibre && vinos.length < 3) return setMsg({ t: 'error', m: tx('El Perfil de libre elección necesita al menos 3 productos para el mapa de consenso.') });
     if (esNap && vinos.length + duplicados.length < 4) return setMsg({ t: 'error', m: tx('El Napping necesita al menos 4 muestras para ocupar las dos dimensiones de la hoja.') });
     if (usaImagenes && cargandoImgs) return setMsg({ t: 'error', m: tx('Esperá a que terminen de cargar las imágenes.') });
     if (usaImagenes && imgs.some(i => !i.nombre.trim())) return setMsg({ t: 'error', m: tx('Hay imágenes sin nombre: el nombre es el del producto en los resultados.') });
@@ -271,8 +276,8 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
     if (esFlash && vinos.length < 3) return setMsg({ t: 'error', m: tx('El Perfil Flash necesita al menos 3 muestras para ordenar.') });
     if (esFlash && vinos.length + duplicados.length > 26) return setMsg({ t: 'error', m: tx('En Perfil Flash las muestras se codifican con letras: máximo 26 (A–Z), duplicados incluidos.') });
     if (esFlash && dupMalos.length) return setMsg({ t: 'error', m: tx('Estos duplicados no están en la lista de productos: ') + dupMalos.join(', ') });
-    if (!juntas && desc.dup.length) return setMsg({ t: 'error', m: tx('Hay descriptores repetidos en el mismo grupo: ') + desc.dup.join(', ') });
-    if (!juntas && desc.malos.length) return setMsg({ t: 'error', m: tx('Descriptores con el carácter | o demasiado largos: ') + desc.malos.join(', ') });
+    if (!juntas && !esLibre && desc.dup.length) return setMsg({ t: 'error', m: tx('Hay descriptores repetidos en el mismo grupo: ') + desc.dup.join(', ') });
+    if (!juntas && !esLibre && desc.malos.length) return setMsg({ t: 'error', m: tx('Descriptores con el carácter | o demasiado largos: ') + desc.malos.join(', ') });
     if (esCata && atributos.some(a => a.toLowerCase() === GUSTO.toLowerCase())) return setMsg({ t: 'error', m: tx('“{0}” está reservado para la escala de agrado: usá otro nombre de término.', GUSTO) });
     if (pideCodigo && normalizarCodigo(codigoNuevo).length < 4) return setMsg({ t: 'error', m: tx('El código de acceso tiene que tener al menos 4 letras o números.') });
     if (tecnica === 'ti' && atributos.length > 6) return setMsg({ t: 'error', m: tx('En tiempo-intensidad el máximo es de 6 atributos: cada uno es otra prueba de la muestra.') });
@@ -306,9 +311,9 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
         descanso: admiteDescanso(tecnica) ? limpiarDescanso(descanso) : null,
         conNombre: esRata && !conFijo && pideNombre,
         sesionesEnOrden: (juntas ? Number(reps) : nSesionesPrev) > 1 && enOrden,
-        atributos: juntas ? [] : atributos, estructura: juntas ? null : desc.estructura,
-        escala: esRata || tecnica === 'jar' ? Number(escala) : 3, ordenAzar: juntas ? false : ordenAzar,
-        sugerencias: esFlash || ((esNap || esSort) && palabras !== 'no') ? sugerencias : [],
+        atributos: juntas || esLibre ? [] : atributos, estructura: juntas || esLibre ? null : desc.estructura,
+        escala: esRata || tecnica === 'jar' ? Number(escala) : 3, ordenAzar: juntas || esLibre ? false : ordenAzar,
+        sugerencias: esFlash || esLibre || ((esNap || esSort) && palabras !== 'no') ? sugerencias : [],
         napping: esNap ? { hoja, tareas, palabras } : null,
         sorting: esSort ? { palabras, ...(usaImagenes ? { imagenes: true } : {}) } : null,
         ranking: esRank ? { tipo: rkTipo, ...(rkTipo === 'intensidad' ? { atributo: rkAtributo.trim().slice(0, 40) } : {}) } : null,
@@ -341,7 +346,7 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
 
   const balanceado = prev ? prev.sesiones.every(s => Number(nPan) % s.filasWilliams === 0) : true;
   // armado: título del bloque de lo que se evalúa, opciones avanzadas (abiertas si ya hay alguna en uso) y resumen vivo
-  const tituloEvalua = esRank ? tx('Qué se ordena') : esFlash ? tx('Descriptores') : (esNap || esSort) ? tx('Palabras') : esRata ? tx('Descriptores') : esCata ? tx('Términos') : tecnica === 'jar' ? tx('Características JAR') : tx('Atributos');
+  const tituloEvalua = esRank ? tx('Qué se ordena') : esFlash || esLibre ? tx('Descriptores') : (esNap || esSort) ? tx('Palabras') : esRata ? tx('Descriptores') : esCata ? tx('Términos') : tecnica === 'jar' ? tx('Características JAR') : tx('Atributos');
   const [avanzadasAbiertas] = useState(() => !!(F.repetirCodigos || F.conNombre || F.fijo || F.cuestionario || F.consentimiento || F.descanso));
   const resumenAvanzadas = [
     !conFijo && tx('semilla {0}', semilla),
@@ -529,7 +534,7 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
                 {rkTipo === 'intensidad' && <Campo label={tx('Atributo')} ayuda={tx('Por ejemplo: dulzor, amargor, acidez. El panelista lee “Ordená las muestras según su dulzor”.')}>
                   <input className={inp} value={rkAtributo} maxLength={40} onChange={e => setRkAtributo(e.target.value)} placeholder={tx('dulzor')} data-rk-atributo /></Campo>}
               </div>
-            : esFlash
+            : esFlash || esLibre
             ? <Campo label={tx('Lista de ayuda (opcional) · {0} términos', nIdeas)}
                 ayuda={<>{tx('Los descriptores los crea cada panelista. Si querés, cargá una lista de ayuda (de la bibliografía, una rueda de aromas o una sesión previa):')}
                   {' '}{tx('el panelista la puede desplegar y tocar los términos que le sirvan. Uno por línea; podés agruparlos por modalidad con')} <code>{tx('# Aroma')}</code>, <code>{tx('# Boca')}</code>…
@@ -570,6 +575,14 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
                 {' '}{tx('que los números de 3 cifras. Las letras se sortean entre los productos y son')} <b>{tx('las mismas para todos')}</b>{tx('. No se usa Williams.')}</p>
               <p>{tx('Cada repetición es una sesión con otro sorteo de letras (lo habitual es 1). Se recomiendan al menos 4–5 panelistas.')}</p>
               {Number(nPan) < 4 && <p className="font-semibold text-red-700">{tx('Con menos de 4 panelistas el mapa de consenso es poco estable.')}</p>}
+            </div>
+          )}
+          {esLibre && (
+            <div className="text-sm bg-orange-50 text-orange-900 rounded-lg p-3 space-y-1" data-info-libre>
+              <p>{tx('Antes de su primera muestra, cada panelista')} <b>{tx('arma su propia lista de descriptores')}</b> {tx('(entre 2 y 30) probando las muestras: las palabras que le sirven para diferenciarlas.')}
+                {' '}{tx('Después prueba las muestras')} <b>{tx('de a una')}</b>{tx(', en orden balanceado (Williams), y puntúa cada descriptor de su lista en una escala de 0 a 10.')}</p>
+              <p>{tx('Se analiza con el Análisis Procrustes Generalizado (GPA): un mapa de consenso aunque cada uno use palabras distintas. En la bibliografía: de 8 a 24 panelistas (25 a 35 si son consumidores), de 4 a 6 muestras por sesión.')}</p>
+              {Number(nPan) < 8 && <p className="font-semibold text-red-700">{tx('Con menos de 8 panelistas el mapa de consenso es poco estable.')}</p>}
             </div>
           )}
           {esSort && (
@@ -624,7 +637,7 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
               </Campo>
             </div>
           )}
-          {!(esNap || esSort || esRank || esFlash) && <>
+          {!(esNap || esSort || esRank || esFlash || esLibre) && <>
           {esTemp && (
             <div className="rounded-lg border border-gray-200 p-3 space-y-2 text-sm" data-opciones-temporal>
               <p className="font-semibold text-gray-700">{tx('Tiempo de cada muestra')}</p>

@@ -167,6 +167,13 @@ export function guardarFlash(eid, { Sesion, Valuador, muestras, atributos, def }
   return b.commit().finally(() => { pendientes--; avisar(); });
 }
 
+// Perfil de libre elección: la lista de descriptores propia de cada panelista (y lo que quiso aclarar de cada uno)
+export function guardarAtributosLibre(eid, { Valuador, atributos, def }) {
+  pendientes++; avisar();
+  return setDoc(ses(eid, 'progreso', Valuador), { _atributos: atributos, _defLibre: def || {} }, { merge: true })
+    .finally(() => { pendientes--; avisar(); });
+}
+
 // ------------------------------------------------------------- análisis en Shiny (R)
 export const configShiny = (tecnica) => (tecnica === 'napping' ? urlShinyNapping : tecnica === 'cata' ? urlShinyCata : tecnica === 'sorting' ? urlShinySorting : tecnica === 'rata' ? urlShinyRata : tecnica === 'tds' || tecnica === 'tcata' ? urlShinyTemporal : urlShiny);
 export const proyectoId = () => app.options.projectId;
