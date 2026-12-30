@@ -13,13 +13,13 @@ const log = (...a) => console.log('•', ...a);
   // QDA: no debe ofrecer la opción
   await p.click('text=+ Nuevo estudio'); await p.click('[data-tecnica="descriptiva"]');
   await p.fill('textarea.h-40', vinos); await p.locator('input[type=number]').nth(1).fill('7');
-  log('QDA ofrece la opción:', await p.isVisible('[data-repetir-codigos]'));
+  await p.evaluate(() => document.querySelectorAll('[data-avanzadas]').forEach(d => { d.open = true; })); log('QDA ofrece la opción:', await p.isVisible('[data-repetir-codigos]'));
   await p.click('[data-tecnica-elegida] button:text-is("Cambiar")'); await p.click('[data-tecnica="rata"]');
   await p.fill('input[placeholder="Ej: Yogures bebibles 2026"]', 'RATA 14 vinos');
   await p.fill('textarea.h-40', vinos);
   const n = p.locator('input[type=number]'); await n.nth(0).fill('1'); await n.nth(1).fill('7'); await n.nth(2).fill('6');
   await p.fill('textarea.h-56', 'Frutado\nMadera\nAcidez');
-  log('RATA con 2 sesiones ofrece la opción:', await p.isVisible('[data-repetir-codigos]'));
+  await p.evaluate(() => document.querySelectorAll('[data-avanzadas]').forEach(d => { d.open = true; })); log('RATA con 2 sesiones ofrece la opción:', await p.isVisible('[data-repetir-codigos]'));
   await p.check('[data-repetir-codigos] input'); await p.screenshot({ path: 'rep_form.png', fullPage: true });
   await p.click('button:has-text("Generar vista previa")'); await p.click('text=Crear y publicar este estudio'); await p.waitForSelector('text=sesiones completadas');
   const info = await p.evaluate(() => { const st = JSON.parse(localStorage.getItem('__falso'));
@@ -47,6 +47,6 @@ const log = (...a) => console.log('•', ...a);
   // editar: la casilla viene tildada
   await p.goto('http://app/index.html#admin'); await p.waitForSelector('[data-estudio]');
   await p.click('[data-estudio="RATA 14 vinos"] [aria-label="Más opciones"]'); await p.click('[role=menu] >> text=Duplicar');
-  log('al duplicar viene tildada:', await p.isChecked('[data-repetir-codigos] input'));
+  await p.evaluate(() => document.querySelectorAll('[data-avanzadas]').forEach(d => { d.open = true; })); log('al duplicar viene tildada:', await p.isChecked('[data-repetir-codigos] input'));
   log('errores:', err.length ? err : 'ninguno'); await b.close(); if (err.length) process.exitCode = 1;
 })().catch(e => { console.error('FALLÓ', e.message); process.exit(1); });

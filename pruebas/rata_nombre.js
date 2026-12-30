@@ -14,7 +14,7 @@ const log = (...a) => console.log('•', ...a);
   await p.fill('textarea.h-40', 'Malbec\nCabernet\nSyrah\nBonarda\nMerlot\nPinot\nTannat');
   const n = p.locator('input[type=number]'); await n.nth(0).fill('2'); await n.nth(1).fill('7'); await n.nth(2).fill('7');
   await p.fill('textarea.h-56', 'Frutado\nMadera');
-  await p.check('[data-pide-nombre] input'); await p.check('[data-repetir-codigos] input');
+  await p.evaluate(() => document.querySelectorAll('[data-avanzadas]').forEach(d => { d.open = true; })); await p.check('[data-pide-nombre] input'); await p.check('[data-repetir-codigos] input');
   await p.click('button:has-text("Generar vista previa")'); await p.click('text=Crear y publicar este estudio'); await p.waitForSelector('text=sesiones completadas');
   const eid = (await p.evaluate(() => location.hash)).split('/')[2];
   const ordenes = {};

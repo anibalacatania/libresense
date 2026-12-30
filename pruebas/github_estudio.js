@@ -39,7 +39,7 @@ async function api(route) {
   await p.fill('input[placeholder="Ej: Yogures bebibles 2026"]', 'Malbec Luján 2026'); await p.fill('textarea[placeholder^="Ej: Efecto"]', 'Efecto de la altitud en Malbec de Luján.');
   await p.fill('textarea.h-40', 'Malbec 900 m\nMalbec 1100 m\nMalbec 1300 m');
   const n = p.locator('input[type=number]'); await n.nth(0).fill('1'); await n.nth(1).fill('3'); await n.nth(2).fill('3');
-  await p.fill('textarea.h-56', 'Frutado\nAcidez'); await p.check('[data-editor-cuestionario] input[type=checkbox] >> nth=0');
+  await p.fill('textarea.h-56', 'Frutado\nAcidez'); await p.evaluate(() => document.querySelectorAll('[data-avanzadas]').forEach(d => { d.open = true; })); await p.check('[data-editor-cuestionario] input[type=checkbox] >> nth=0');
   await p.click('button:has-text("Generar vista previa")'); await p.click('text=Crear y publicar este estudio'); await p.waitForSelector('text=sesiones completadas');
   const eid = (await p.evaluate(() => location.hash)).split('/')[2];
   const q = await ctx.newPage(); await q.goto('http://app/index.html?e=' + eid); await q.click('button:text-is("V1")'); await q.locator('text=Comenzar →').first().click();

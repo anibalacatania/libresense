@@ -2013,6 +2013,13 @@ function SesionSorting({ eid, estudio, valuador, rein = 0, quien = tx('Panelista
 // =====================================================================
 // APP DEL ADMINISTRADOR  (index.html#admin)
 // =====================================================================
+// bloque con título del armado de un estudio
+const Bloque = ({ titulo, children }) => (
+  <section className="rounded-xl border border-gray-200 p-4">
+    <h3 className="font-bold text-gray-800 mb-3">{titulo}</h3>
+    {children}
+  </section>
+);
 const Campo = ({ label, children, ayuda }) => (
   <label className="block"><span className="text-sm font-semibold text-gray-700">{label}</span>{children}
     {ayuda && <span className="block text-xs text-gray-500 mt-1">{ayuda}</span>}</label>
@@ -2496,7 +2503,7 @@ function EditorCuestionario({ valor, cambiar }) {
   const momento = (valor && valor.momento) || 'fin';
   const sel = new Set(PREGUNTAS_PERFIL.filter(p => ids.has(p.id)).map(p => p.id));
   return (
-    <div className={`rounded-lg p-3 ${activo ? 'bg-sky-50 border border-sky-200' : ''}`} data-editor-cuestionario>
+    <div className={`rounded-lg ${activo ? 'p-3 bg-sky-50 border border-sky-200' : ''}`} data-editor-cuestionario>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" checked={activo} onChange={e => cambiar(e.target.checked ? armar(new Set(PERFIL_POR_DEFECTO), txt, 'fin') : null)} className="w-4 h-4 mt-0.5" />
         <span><b>{tx('Cuestionario del consumidor')}</b> {tx('(opcional): edad, género, consumo… Una sola vez por panelista; sirve para describir la muestra de consumidores y para segmentar los resultados.')}</span>
@@ -2954,6 +2961,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
     [nombre, vinosTxt, porSesion, reps, nPan, parejo, semilla, atrTxt, tecnica, escala, ordenAzar, sugTxt, hoja, parcial, focosTxt, palabras, gusto, conIdeal, fijo, prefijo]);
   const [prev, setPrev] = useState(null);
   useEffect(() => { setPrev(null); }, [repetirCodigos]);
+  useEffect(() => { if (prev) window.scrollTo(0, 0); }, [prev]);   // la revisión arranca arriba
   const [msg, setMsg] = useState(null);
   const [ocupado, setOcupado] = useState(false);
 
@@ -3070,6 +3078,29 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   };
 
   const balanceado = prev ? prev.sesiones.every(s => Number(nPan) % s.filasWilliams === 0) : true;
+  // armado: título del bloque de lo que se evalúa, opciones avanzadas (abiertas si ya hay alguna en uso) y resumen vivo
+  const tituloEvalua = esRank ? tx('Qué se ordena') : esFlash ? tx('Descriptores') : (esNap || esSort) ? tx('Palabras') : esRata ? tx('Descriptores') : esCata ? tx('Términos') : tecnica === 'jar' ? tx('Características JAR') : tx('Atributos');
+  const [avanzadasAbiertas] = useState(() => !!(F.repetirCodigos || F.conNombre || F.fijo || F.cuestionario));
+  const resumenAvanzadas = [
+    !conFijo && tx('semilla {0}', semilla),
+    conFijo && tx('mismo orden para todos'),
+    esRata && pideNombre && !conFijo && tx('con nombre'),
+    puedeRepetir && repetirCodigos && tx('códigos repetidos'),
+    cuestionario && tx('con cuestionario'),
+    !editar && pideCodigo && tx('con código de acceso'),
+  ].filter(Boolean).join(' · ');
+  const resumenVivo = (() => {
+    const nP = Number(nPan) || 0, nR = Number(reps) || 0, nV = usaImagenes ? imgs.length : vinos.length;
+    if (!nV || !nR || !nP) return tx('Completá los productos, las repeticiones y los panelistas.');
+    const tam = juntas ? Array(nR).fill(nV + (esRank ? 0 : duplicados.length)) : (Number(porSesion) > 0 ? tamaniosSesiones(nV * nR, Number(porSesion), parejo) : []);
+    if (!tam.length) return tx('Completá cuántos productos van por sesión.');
+    if (!juntas && Number(porSesion) > nV) return tx('Hay más productos por sesión ({0}) que productos distintos ({1}): bajá los productos por sesión.', porSesion, nV);
+    const total = tam.reduce((a, b) => a + b, 0);
+    const filas = [...new Set(tam.filter(k => k > 1).map(k => (k % 2 ? 2 * k : k)))];
+    const aviso = !esFlash && !conFijo && filas.some(k => nP % k !== 0) ? tx(' Para que el orden de Williams quede balanceado, los panelistas deberían ser múltiplo de {0}.', filas.join(tx(' y de '))) : '';
+    return (tam.length === 1 ? tx('{0} productos · 1 sesión · {1} panelistas → cada panelista evalúa {2} muestras.', nV, nP, total)
+      : tx('{0} productos · {1} sesiones ({2}) · {3} panelistas → cada panelista evalúa {4} muestras.', nV, tam.length, tam.join(' + '), nP, total)) + aviso;
+  })();
   if (elegirTecnica && !tecnicaElegida) return <ElegirTecnica elegir={elegirTecnica} cancelar={cancelar} />;
   if (tecnica === 'formulario') return <FormFormulario creado={creado} cancelar={cancelar} editar={editar} base={base}
     cambiarTecnica={elegirTecnica ? () => elegirTecnica('') : null}
@@ -3105,8 +3136,46 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
           </div>
         : <p className="mb-4 rounded-lg bg-sky-50 text-sky-900 text-sm p-3">{tx('Cambiá lo que necesites, tocá “Generar vista previa” y después “Guardar los cambios”.')}
             {' '}{tx('Se mantienen el link, el código QR, el código de acceso, la carpeta y con quién está compartido. Si cambiás el diseño, la planilla de servicio y los códigos cambian: reimprimila.')}</p>)}
-      <div className="grid lg:grid-cols-5 gap-6">
-        <div className="lg:col-span-2 space-y-4">
+      {prev ? (
+        <div data-revisar>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <button type="button" onClick={() => { setPrev(null); window.scrollTo(0, 0); }} className="text-sm text-purple-700 hover:underline" data-volver-editar>{tx('← Volver a editar')}</button>
+            <span className="text-sm text-gray-500">{tx('Revisá el diseño. Nada se publica hasta que lo guardes.')}</span>
+          </div>
+                <h2 className="text-lg font-bold text-gray-800 mb-1">{tx('Vista previa:')} {prev.sesiones.length} {prev.sesiones.length === 1 ? tx('sesión') : tx('sesiones')}</h2>
+                <p className="text-sm text-gray-600 mb-3">
+                  <b>{nombreTecnica(tecnica)}</b> · {esRank ? (rkTipo === 'intensidad' ? tx('ordenar por {0}', rkAtributo || '…') : tx('ordenar por preferencia')) : esSort ? (palabras === 'no' ? tx('sin palabras') : palabras === 'obligatorio' ? tx('palabras obligatorias por grupo') : tx('palabras opcionales por grupo')) : esNap ? `${txSiHay(HOJAS[hoja].nombre)} · ${parcial ? tx('parcial: ') + focos.join(', ') : tx('global')} · ${palabras === 'no' ? tx('sin palabras') : palabras === 'obligatorio' ? tx('palabras obligatorias') : tx('palabras opcionales')}` : esFlash ? tx('descriptores propios de cada panelista') : `${atributos.length} ${palabraLista(tecnica)}${esCata ? (gusto ? tx(' · con agrado') : tx(' · sin agrado')) + (conIdeal ? tx(' · con ideal') : '') : ''}`}{!juntas && desc.hayGrupos ? tx(' en {0} grupos', desc.estructura.filter(i => i.t === 'g1').length || desc.estructura.filter(i => i.t === 'g2').length) : ''} ·{' '}
+                  {tx('{0} muestras ({1}{2} productos × {3} rep.) · {4} panelistas · {5} evaluaciones en total', prev.totalMuestras, vinos.length, juntas && duplicados.length ? (duplicados.length > 1 ? tx(' + {0} duplicados', duplicados.length) : tx(' + 1 duplicado')) : '', reps, nPan, prev.diseno.length)}
+                </p>
+                {!esFlash && !balanceado && (
+                  <p className="text-sm bg-amber-50 text-amber-800 p-3 rounded-lg mb-3">
+                    {tx('Para que el diseño de Williams quede completamente balanceado, el número de panelistas debería ser múltiplo de')} {
+                      [...new Set(prev.sesiones.map(s => s.filasWilliams))].join(' y ')}. Igual se puede usar.
+                  </p>
+                )}
+                <div className="overflow-auto max-h-[420px] border rounded-lg">
+                  <table className="w-full text-sm">
+                    <thead className="bg-gray-100 sticky top-0"><tr>
+                      <th className="p-2 text-left">{tx('Sesión')}</th><th className="p-2 text-left">N</th><th className="p-2 text-left">{esFlash ? tx('Muestras (letra: producto)') : conFijo ? tx('Orden de servicio (igual para todos)') : tx('Productos (repetición, código)')}</th>
+                    </tr></thead>
+                    <tbody>{prev.sesiones.map(s => (
+                      <tr key={s.Sesion} className="border-t align-top">
+                        <td className="p-2 font-bold">{s.Sesion}</td><td className="p-2">{s.NMuestras}</td>
+                        <td className="p-2">{s.muestras.map(m => esFlash || conFijo
+                          ? <span key={m.vino} className="inline-block bg-amber-50 border border-amber-200 rounded px-2 py-0.5 mr-1 mb-1"><b className="text-amber-700">{m.codigo}</b>: {m.vino}{conFijo && Number(reps) > 1 ? <span className="text-gray-500"> r{m.rep}</span> : ''}</span>
+                          : <span key={m.vino} className="inline-block bg-gray-100 rounded px-2 py-0.5 mr-1 mb-1">{m.vino} <span className="text-gray-500">r{m.rep}</span> <b>{m.codigo}</b></span>)}</td>
+                      </tr>))}
+                    </tbody>
+                  </table>
+                </div>
+                <button onClick={guardar} disabled={ocupado || (editar && (nResp == null || (nResp > 0 && !aceptaBorrar)))}
+                  className="mt-4 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg disabled:opacity-50">
+                  {ocupado ? tx('Guardando…') : editar ? tx('Guardar los cambios') : tx('Crear y publicar este estudio')}
+                </button>
+          <Mensaje msg={msg}/>
+        </div>
+      ) : (
+      <div className="space-y-5" data-armado>
           <div className="rounded-xl border-2 border-purple-200 bg-purple-50 p-3" data-tecnica-elegida={tecnica}>
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm text-gray-600">{tx('Técnica:')} <b className="text-gray-800">{(todasLasTecnicas().find(x => x.k === tecnica) || todasLasTecnicas()[0]).t}</b></span>
@@ -3119,6 +3188,8 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
             </div>
             <p className="text-xs text-gray-500 mt-1">{(todasLasTecnicas().find(x => x.k === tecnica) || todasLasTecnicas()[0]).d}</p>
           </div>
+        <Bloque titulo={tx('Datos del estudio')}>
+          <div className="grid md:grid-cols-2 gap-4">
           <Campo label={tx('Nombre del estudio')}>
             <input className={inp} value={nombre} onChange={e => setNombre(e.target.value)} placeholder={tx('Ej: Yogures bebibles 2026')} />
           </Campo>
@@ -3126,6 +3197,11 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
             <textarea className={inp + ' h-20 text-sm'} value={descripcion} maxLength={2000} onChange={e => setDescripcion(e.target.value)}
               placeholder={tx('Ej: Efecto de reducir el azúcar (0, 15 y 30 %) en un yogur bebible. Panel entrenado de la facultad.')} />
           </Campo>
+          </div>
+        </Bloque>
+        <Bloque titulo={usaImagenes ? tx('Imágenes y sesiones') : tx('Productos y sesiones')}>
+          <div className="grid md:grid-cols-2 gap-x-6 gap-y-4">
+            <div className="space-y-3">
           {esSort && (
             <div className="flex rounded-xl bg-gray-100 p-1 text-sm" role="radiogroup" aria-label={tx('Qué agrupan los panelistas')} data-estimulos>
               {[[false, tx('Muestras (productos)')], [true, tx('🖼 Imágenes')]].map(([v, t]) => (
@@ -3137,6 +3213,8 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
             : <Campo label={tx('Productos ({0})', vinos.length)} ayuda={tx('Uno por línea. Podés pegar una columna desde Excel.')}>
             <textarea className={inp + ' h-40 font-mono text-sm'} value={vinosTxt} onChange={e => setVinosTxt(e.target.value)} placeholder={tx('T1R1\nT1R2\nT2R1\n…')} />
           </Campo>}
+            </div>
+            <div className="space-y-3">
           <div className="grid grid-cols-3 gap-3">
             <Campo label={juntas ? tx('Repeticiones (= sesiones)') : tx('Repeticiones')}><input type="number" min="1" className={inp} value={reps} onChange={e => setReps(e.target.value)} /></Campo>
             {juntas
@@ -3144,6 +3222,66 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
               : <Campo label={tx('Productos por sesión')}><input type="number" min="1" className={inp} value={porSesion} onChange={e => setPorSesion(e.target.value)} /></Campo>}
             <Campo label={tx('Panelistas')}><input type="number" min="1" className={inp} value={nPan} onChange={e => setNPan(e.target.value)} /></Campo>
           </div>
+          {!juntas && <label className="flex items-center gap-2 text-sm text-gray-700">
+            <input type="checkbox" checked={parejo} onChange={e => setParejo(e.target.checked)} className="w-4 h-4" />
+            {tx('Repartir parejo entre sesiones (ej. 24 muestras de a 7 → 6+6+6+6 en vez de 7+7+7+3)')}
+          </label>}
+          {(juntas ? Number(reps) : nSesionesPrev) > 1 && (
+            <label className="flex items-start gap-2 text-sm text-gray-700" data-en-orden-form>
+              <input type="checkbox" checked={enOrden} onChange={e => setEnOrden(e.target.checked)} className="w-4 h-4 mt-0.5" />
+              <span><b>{tx('Hacer las sesiones en orden')}</b>{tx(': un panelista no puede empezar la sesión 2 sin haber terminado la 1, y así. Se puede cambiar después en Configuración.')}</span>
+            </label>)}
+          {juntas && !esRank && (
+            <Campo label={tx('Duplicados (opcional) · {0}', duplicados.length)}
+              ayuda={tx('Productos que se sirven dos veces en la misma sesión, con otra letra, para mirar la repetibilidad en el mapa. Pocos, y el panelista no debe saberlo. Uno por línea, con el mismo nombre que en la lista de productos.')}>
+              <textarea className={inp + ' h-16 text-sm'} value={dupTxt} onChange={e => setDupTxt(e.target.value)} />
+              {dupMalos.length > 0 && <span className="block text-xs text-red-600 mt-1">{tx('No están en la lista de productos:')} {dupMalos.join(', ')}</span>}
+            </Campo>
+          )}
+            </div>
+          </div>
+        </Bloque>
+        <Bloque titulo={tituloEvalua}>
+          <div className="grid md:grid-cols-2 gap-x-6 gap-y-4">
+            <div className="space-y-3">
+          {esNap || esSort
+            ? (palabras !== 'no' && <Campo label={tx('Lista de ayuda para las palabras (opcional) · {0} términos', nIdeas)}
+                ayuda={<>{tx('El panelista la puede desplegar y tocar los términos que le sirvan. Uno por línea; se pueden agrupar con')} <code>{tx('# Aroma')}</code>…
+                  {tx('Con consumidores, una lista puede sesgar las respuestas.')}</>}>
+                <textarea className={inp + ' h-24 text-sm font-mono'} value={sugTxt} onChange={e => setSugTxt(e.target.value)} placeholder={tx('# Aroma\nFrutado\nAmaderado\n# Boca\nÁcido\nSuave')} />
+              </Campo>)
+            : esRank
+            ? <div className="space-y-3" data-opciones-ranking>
+                <div className="text-sm bg-amber-50 text-amber-900 rounded-lg p-3 space-y-1">
+                  <p>{tx('Cada panelista recibe')} <b>{tx('todas las muestras juntas')}</b> {tx('(códigos de 3 cifras; orden de cata sugerido, balanceado con Williams) y las')} <b>{tx('ordena')}</b>{tx(', sin empates. Se analiza con el test de Friedman y la comparación de sumas de rangos de la ISO 8587.')}</p>
+                  <p>{tx('Lo habitual: de 3 a 6 muestras. Para preferencia, consumidores (60 o más); para intensidad, panel entrenado o semientrenado.')}</p>
+                </div>
+                <Campo label={tx('Qué ordenan')}>
+                  <select className={inp} value={rkTipo} onChange={e => setRkTipo(e.target.value)} data-rk-tipo>
+                    <option value="preferencia">{tx('Preferencia: de la que más gusta a la que menos (ranking hedónico)')}</option>
+                    <option value="intensidad">{tx('Intensidad de un atributo: de menos a más')}</option>
+                  </select>
+                </Campo>
+                {rkTipo === 'intensidad' && <Campo label={tx('Atributo')} ayuda={tx('Por ejemplo: dulzor, amargor, acidez. El panelista lee “Ordená las muestras según su dulzor”.')}>
+                  <input className={inp} value={rkAtributo} maxLength={40} onChange={e => setRkAtributo(e.target.value)} placeholder={tx('dulzor')} data-rk-atributo /></Campo>}
+              </div>
+            : esFlash
+            ? <Campo label={tx('Lista de ayuda (opcional) · {0} términos', nIdeas)}
+                ayuda={<>{tx('Los descriptores los crea cada panelista. Si querés, cargá una lista de ayuda (de la bibliografía, una rueda de aromas o una sesión previa):')}
+                  {' '}{tx('el panelista la puede desplegar y tocar los términos que le sirvan. Uno por línea; podés agruparlos por modalidad con')} <code>{tx('# Aroma')}</code>, <code>{tx('# Boca')}</code>…
+                  (se muestran en orden alfabético). Con consumidores, tené en cuenta que una lista puede sesgar las respuestas.</>}>
+                <textarea className={inp + ' h-32 text-sm font-mono'} value={sugTxt} onChange={e => setSugTxt(e.target.value)} placeholder={tx('# Aroma\nFrutos rojos\nVainilla\n# Boca\nAstringencia')} />
+              </Campo>
+            : <>
+          <Campo label={tx(esRata ? 'Descriptores ({0})' : esCata ? 'Términos ({0})' : tecnica === 'jar' ? 'Características JAR ({0})' : 'Atributos ({0})', atributos.length)}
+            ayuda={<>{tx('Uno por línea. Opcional: agrupá con títulos —')} <code>{tx('# Aroma')}</code> {tx('para la modalidad y')} <code>{tx('## Cítricos')}</code> {tx('para una categoría.')}
+              {' '}{tx('Si un descriptor se repite en distintos grupos (ej. Limón en Aroma y en Sabor) la columna se llama “Aroma: Limón”.')}</>}>
+            <textarea className={inp + ' h-56 text-sm font-mono'} value={atrTxt} onChange={e => setAtrTxt(e.target.value)}
+              placeholder={tx('# Aroma\n## Frutal\nFrutos rojos\nCiruela\n## Especiado\nPimienta\n# Boca\nAcidez\nAmargor\nAstringencia')} />
+          </Campo>
+            </>}
+            </div>
+            <div className="space-y-3">
           {esCata && (
             <div className="space-y-3">
               <div className="text-sm bg-sky-50 text-sky-900 rounded-lg p-3 space-y-1">
@@ -3222,111 +3360,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
               </Campo>
             </div>
           )}
-          {juntas && !esRank && (
-            <Campo label={tx('Duplicados (opcional) · {0}', duplicados.length)}
-              ayuda={tx('Productos que se sirven dos veces en la misma sesión, con otra letra, para mirar la repetibilidad en el mapa. Pocos, y el panelista no debe saberlo. Uno por línea, con el mismo nombre que en la lista de productos.')}>
-              <textarea className={inp + ' h-16 text-sm'} value={dupTxt} onChange={e => setDupTxt(e.target.value)} />
-              {dupMalos.length > 0 && <span className="block text-xs text-red-600 mt-1">{tx('No están en la lista de productos:')} {dupMalos.join(', ')}</span>}
-            </Campo>
-          )}
-          {!juntas && vinos.length > 0 && Number(reps) > 0 && Number(porSesion) > 0 && (
-            <p className="text-sm bg-purple-50 text-purple-900 rounded-lg p-3">
-              {tx('{0} productos × {1} repeticiones =', vinos.length, reps)} <b>{vinos.length * reps} {tx('muestras')}</b> →{' '}
-              <b>{tamaniosSesiones(vinos.length * reps, Number(porSesion), parejo).length} {tx('sesiones')}</b>{' '}
-              ({tamaniosSesiones(vinos.length * reps, Number(porSesion), parejo).join(' + ')})
-            </p>
-          )}
-          {!juntas && <label className="flex items-center gap-2 text-sm text-gray-700">
-            <input type="checkbox" checked={parejo} onChange={e => setParejo(e.target.checked)} className="w-4 h-4" />
-            {tx('Repartir parejo entre sesiones (ej. 24 muestras de a 7 → 6+6+6+6 en vez de 7+7+7+3)')}
-          </label>}
-          {(juntas ? Number(reps) : nSesionesPrev) > 1 && (
-            <label className="flex items-start gap-2 text-sm text-gray-700 rounded-lg px-3" data-en-orden-form>
-              <input type="checkbox" checked={enOrden} onChange={e => setEnOrden(e.target.checked)} className="w-4 h-4 mt-0.5" />
-              <span><b>{tx('Hacer las sesiones en orden')}</b>{tx(': un panelista no puede empezar la sesión 2 sin haber terminado la 1, y así. Se puede cambiar después en Configuración.')}</span>
-            </label>)}
-          {esRata && !conFijo && (
-            <label className="flex items-start gap-2 text-sm text-gray-700 rounded-lg p-3" data-pide-nombre>
-              <input type="checkbox" checked={pideNombre} onChange={e => setPideNombre(e.target.checked)} className="w-4 h-4 mt-0.5" />
-              <span><b>{tx('Los panelistas escriben su nombre')}</b> {tx('en vez de elegir un número. El diseño sigue siendo de Williams: cada nombre ocupa un lugar libre (V1, V2…) con su propio orden.')}
-                {pideNombre && <span className="block text-xs text-gray-500 mt-1">{tx('Para que quede balanceado, poné en “Panelistas” la cantidad de personas que van a participar.')}</span>}</span>
-            </label>)}
-          {puedeRepetir && (
-            <div className={`rounded-lg p-3 ${repetirCodigos ? 'bg-amber-50 border border-amber-200' : ''}`} data-repetir-codigos>
-              <label className="flex items-start gap-2 text-sm text-gray-700">
-                <input type="checkbox" checked={repetirCodigos} onChange={e => setRepetirCodigos(e.target.checked)} className="w-4 h-4 mt-0.5" />
-                <span><b>{tx('Repetir los códigos en todas las sesiones')}</b> {tx('(se usan las mismas muestras): todas las sesiones usan el mismo juego de códigos de 3 cifras.')}
-                  {' '}{tx('Un producto que se repite conserva su código; los productos nuevos toman los códigos libres.')}</span>
-              </label>
-              {repetirCodigos && <div className="mt-2 ml-6 text-xs text-amber-800 space-y-1">
-                {Number(reps) > 1 && <p>{tx('Con repeticiones, el panelista sabe que la misma muestra es el mismo producto que en la sesión anterior y puede tender a repetir el puntaje:')}
-                  {' '}{tx('sirve para fines prácticos o didácticos, pero la repetibilidad del panel va a quedar sobrestimada.')}</p>}
-                {vinos.length > Math.max(1, Number(porSesion)) && <p>{tx('Como no todos los productos entran en una sesión, un mismo código puede corresponder a productos distintos en distintas sesiones:')}
-                  {' '}{tx('en los resultados, el producto se identifica por la sesión y el código (o por la columna NombreProducto).')}</p>}
-              </div>}
-            </div>)}
-          {(!juntas || esNap) && (
-            <div className={`rounded-lg p-3 ${fijo ? 'bg-amber-50 border border-amber-200' : ''}`}>
-              <label className="flex items-start gap-2 text-sm text-gray-700">
-                <input type="checkbox" checked={fijo} onChange={e => setFijo(e.target.checked)} className="w-4 h-4 mt-0.5" />
-                {esNap
-                  ? <span><b>{tx('Mismo orden para todos, con letras')}</b> {tx('(uso didáctico): sin diseño de Williams; todos prueban las muestras en el orden de la lista,')}
-                      {' '}{tx('identificadas con letras como en el Perfil Flash: A = el primer producto de la lista, B = el segundo… (los duplicados, al final).')}
-                      {tx('Cada panelista')} <b>{tx('escribe su nombre')}</b> {tx('al entrar, en vez de elegir un número.')}</span>
-                  : <span><b>{tx('Mismo orden para todos, sin códigos')}</b> {tx('(uso didáctico): sin diseño de Williams; todos prueban los productos en el orden de la lista')}
-                      {' '}{tx('y los ven como “{0} 1”, “{0} 2”… La app pasa de uno al siguiente al enviar. Cada panelista', pref)} <b>{tx('escribe su nombre')}</b> {tx('al entrar, en vez de elegir un número.')}</span>}
-              </label>
-              {fijo && <p className="mt-2 ml-6 text-xs text-amber-800">{tx('En “Panelistas” poné la cantidad máxima de personas que pueden anotarse (por ejemplo, los alumnos del curso): cada nombre ocupa un lugar.')}</p>}
-              {fijo && esNap && <p className="mt-2 ml-6 text-xs text-amber-800">{tx('Sin orden balanceado ni códigos al azar, el mapa puede tener efectos de orden y de expectativa:')}
-                {' '}{tx('sirve para enseñar la técnica o para practicar, no para conclusiones sobre los productos.')}</p>}
-              {fijo && !esNap && (
-                <div className="mt-2 ml-6 space-y-2">
-                  <label className="flex items-center gap-2 text-sm text-gray-700">{tx('Nombre de las muestras')}
-                    <input className="border-2 border-gray-200 rounded-lg px-2 py-1 w-28" value={prefijo} maxLength={7} onChange={e => setPrefijo(e.target.value)} />
-                    <span className="text-gray-500">→ {pref} 1, {pref} 2…</span></label>
-                  <p className="text-xs text-amber-800">{tx('Sin orden balanceado ni códigos ciegos, los resultados pueden tener efectos de orden y de expectativa:')}
-                    {' '}{tx('sirve para enseñar la técnica o para practicar, no para conclusiones sobre los productos.')}</p>
-                </div>)}
-            </div>
-          )}
-          {!conFijo && <Campo label={tx('Semilla')} ayuda={esFlash ? tx('Con la misma semilla y los mismos datos se obtiene el mismo sorteo de letras.') : tx('Con la misma semilla y los mismos datos se obtiene exactamente el mismo diseño.')}>
-            <input type="number" className={inp} value={semilla} onChange={e => setSemilla(e.target.value)} />
-          </Campo>}
-          {esNap || esSort
-            ? (palabras !== 'no' && <Campo label={tx('Lista de ayuda para las palabras (opcional) · {0} términos', nIdeas)}
-                ayuda={<>{tx('El panelista la puede desplegar y tocar los términos que le sirvan. Uno por línea; se pueden agrupar con')} <code>{tx('# Aroma')}</code>…
-                  {tx('Con consumidores, una lista puede sesgar las respuestas.')}</>}>
-                <textarea className={inp + ' h-24 text-sm font-mono'} value={sugTxt} onChange={e => setSugTxt(e.target.value)} placeholder={tx('# Aroma\nFrutado\nAmaderado\n# Boca\nÁcido\nSuave')} />
-              </Campo>)
-            : esRank
-            ? <div className="space-y-3" data-opciones-ranking>
-                <div className="text-sm bg-amber-50 text-amber-900 rounded-lg p-3 space-y-1">
-                  <p>{tx('Cada panelista recibe')} <b>{tx('todas las muestras juntas')}</b> {tx('(códigos de 3 cifras; orden de cata sugerido, balanceado con Williams) y las')} <b>{tx('ordena')}</b>{tx(', sin empates. Se analiza con el test de Friedman y la comparación de sumas de rangos de la ISO 8587.')}</p>
-                  <p>{tx('Lo habitual: de 3 a 6 muestras. Para preferencia, consumidores (60 o más); para intensidad, panel entrenado o semientrenado.')}</p>
-                </div>
-                <Campo label={tx('Qué ordenan')}>
-                  <select className={inp} value={rkTipo} onChange={e => setRkTipo(e.target.value)} data-rk-tipo>
-                    <option value="preferencia">{tx('Preferencia: de la que más gusta a la que menos (ranking hedónico)')}</option>
-                    <option value="intensidad">{tx('Intensidad de un atributo: de menos a más')}</option>
-                  </select>
-                </Campo>
-                {rkTipo === 'intensidad' && <Campo label={tx('Atributo')} ayuda={tx('Por ejemplo: dulzor, amargor, acidez. El panelista lee “Ordená las muestras según su dulzor”.')}>
-                  <input className={inp} value={rkAtributo} maxLength={40} onChange={e => setRkAtributo(e.target.value)} placeholder={tx('dulzor')} data-rk-atributo /></Campo>}
-              </div>
-            : esFlash
-            ? <Campo label={tx('Lista de ayuda (opcional) · {0} términos', nIdeas)}
-                ayuda={<>{tx('Los descriptores los crea cada panelista. Si querés, cargá una lista de ayuda (de la bibliografía, una rueda de aromas o una sesión previa):')}
-                  {' '}{tx('el panelista la puede desplegar y tocar los términos que le sirvan. Uno por línea; podés agruparlos por modalidad con')} <code>{tx('# Aroma')}</code>, <code>{tx('# Boca')}</code>…
-                  (se muestran en orden alfabético). Con consumidores, tené en cuenta que una lista puede sesgar las respuestas.</>}>
-                <textarea className={inp + ' h-32 text-sm font-mono'} value={sugTxt} onChange={e => setSugTxt(e.target.value)} placeholder={tx('# Aroma\nFrutos rojos\nVainilla\n# Boca\nAstringencia')} />
-              </Campo>
-            : <>
-          <Campo label={tx(esRata ? 'Descriptores ({0})' : esCata ? 'Términos ({0})' : tecnica === 'jar' ? 'Características JAR ({0})' : 'Atributos ({0})', atributos.length)}
-            ayuda={<>{tx('Uno por línea. Opcional: agrupá con títulos —')} <code>{tx('# Aroma')}</code> {tx('para la modalidad y')} <code>{tx('## Cítricos')}</code> {tx('para una categoría.')}
-              {' '}{tx('Si un descriptor se repite en distintos grupos (ej. Limón en Aroma y en Sabor) la columna se llama “Aroma: Limón”.')}</>}>
-            <textarea className={inp + ' h-56 text-sm font-mono'} value={atrTxt} onChange={e => setAtrTxt(e.target.value)}
-              placeholder={tx('# Aroma\n## Frutal\nFrutos rojos\nCiruela\n## Especiado\nPimienta\n# Boca\nAcidez\nAmargor\nAstringencia')} />
-          </Campo>
+          {!(esNap || esSort || esRank || esFlash) && <>
           {esTemp && (
             <div className="rounded-lg border border-gray-200 p-3 space-y-2 text-sm" data-opciones-temporal>
               <p className="font-semibold text-gray-700">{tx('Tiempo de cada muestra')}</p>
@@ -3360,9 +3394,66 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
             <span>{tx('Orden de los {0} al azar para cada panelista (dentro de cada grupo; los títulos quedan en su lugar).', palabraLista(tecnica))}
               {' '}{tx('Reduce el sesgo por posición en la lista.')}</span>
           </label>
-            </>}
+          </>}
+            </div>
+          </div>
+        </Bloque>
+        <details className="rounded-xl border border-gray-200" open={avanzadasAbiertas} data-avanzadas>
+          <summary className="cursor-pointer select-none p-4 font-bold text-gray-800">
+            {tx('Opciones avanzadas')} <span className="text-xs font-normal text-gray-500 ml-1">{resumenAvanzadas}</span>
+          </summary>
+          <div className="px-4 pb-4 grid md:grid-cols-2 gap-x-6 gap-y-3 items-start">
+          {esRata && !conFijo && (
+            <label className="flex items-start gap-2 text-sm text-gray-700" data-pide-nombre>
+              <input type="checkbox" checked={pideNombre} onChange={e => setPideNombre(e.target.checked)} className="w-4 h-4 mt-0.5" />
+              <span><b>{tx('Los panelistas escriben su nombre')}</b> {tx('en vez de elegir un número. El diseño sigue siendo de Williams: cada nombre ocupa un lugar libre (V1, V2…) con su propio orden.')}
+                {pideNombre && <span className="block text-xs text-gray-500 mt-1">{tx('Para que quede balanceado, poné en “Panelistas” la cantidad de personas que van a participar.')}</span>}</span>
+            </label>)}
+          {puedeRepetir && (
+            <div className={`rounded-lg ${repetirCodigos ? 'p-3 bg-amber-50 border border-amber-200' : ''}`} data-repetir-codigos>
+              <label className="flex items-start gap-2 text-sm text-gray-700">
+                <input type="checkbox" checked={repetirCodigos} onChange={e => setRepetirCodigos(e.target.checked)} className="w-4 h-4 mt-0.5" />
+                <span><b>{tx('Repetir los códigos en todas las sesiones')}</b> {tx('(se usan las mismas muestras): todas las sesiones usan el mismo juego de códigos de 3 cifras.')}
+                  {' '}{tx('Un producto que se repite conserva su código; los productos nuevos toman los códigos libres.')}</span>
+              </label>
+              {repetirCodigos && <div className="mt-2 ml-6 text-xs text-amber-800 space-y-1">
+                {Number(reps) > 1 && <p>{tx('Con repeticiones, el panelista sabe que la misma muestra es el mismo producto que en la sesión anterior y puede tender a repetir el puntaje:')}
+                  {' '}{tx('sirve para fines prácticos o didácticos, pero la repetibilidad del panel va a quedar sobrestimada.')}</p>}
+                {vinos.length > Math.max(1, Number(porSesion)) && <p>{tx('Como no todos los productos entran en una sesión, un mismo código puede corresponder a productos distintos en distintas sesiones:')}
+                  {' '}{tx('en los resultados, el producto se identifica por la sesión y el código (o por la columna NombreProducto).')}</p>}
+              </div>}
+            </div>)}
+          {(!juntas || esNap) && (
+            <div className={`rounded-lg ${fijo ? 'p-3 bg-amber-50 border border-amber-200' : ''}`}>
+              <label className="flex items-start gap-2 text-sm text-gray-700">
+                <input type="checkbox" checked={fijo} onChange={e => setFijo(e.target.checked)} className="w-4 h-4 mt-0.5" />
+                {esNap
+                  ? <span><b>{tx('Mismo orden para todos, con letras')}</b> {tx('(uso didáctico): sin diseño de Williams; todos prueban las muestras en el orden de la lista,')}
+                      {' '}{tx('identificadas con letras como en el Perfil Flash: A = el primer producto de la lista, B = el segundo… (los duplicados, al final).')}
+                      {tx('Cada panelista')} <b>{tx('escribe su nombre')}</b> {tx('al entrar, en vez de elegir un número.')}</span>
+                  : <span><b>{tx('Mismo orden para todos, sin códigos')}</b> {tx('(uso didáctico): sin diseño de Williams; todos prueban los productos en el orden de la lista')}
+                      {' '}{tx('y los ven como “{0} 1”, “{0} 2”… La app pasa de uno al siguiente al enviar. Cada panelista', pref)} <b>{tx('escribe su nombre')}</b> {tx('al entrar, en vez de elegir un número.')}</span>}
+              </label>
+              {fijo && <p className="mt-2 ml-6 text-xs text-amber-800">{tx('En “Panelistas” poné la cantidad máxima de personas que pueden anotarse (por ejemplo, los alumnos del curso): cada nombre ocupa un lugar.')}</p>}
+              {fijo && esNap && <p className="mt-2 ml-6 text-xs text-amber-800">{tx('Sin orden balanceado ni códigos al azar, el mapa puede tener efectos de orden y de expectativa:')}
+                {' '}{tx('sirve para enseñar la técnica o para practicar, no para conclusiones sobre los productos.')}</p>}
+              {fijo && !esNap && (
+                <div className="mt-2 ml-6 space-y-2">
+                  <label className="flex items-center gap-2 text-sm text-gray-700">{tx('Nombre de las muestras')}
+                    <input className="border-2 border-gray-200 rounded-lg px-2 py-1 w-28" value={prefijo} maxLength={7} onChange={e => setPrefijo(e.target.value)} />
+                    <span className="text-gray-500">→ {pref} 1, {pref} 2…</span></label>
+                  <p className="text-xs text-amber-800">{tx('Sin orden balanceado ni códigos ciegos, los resultados pueden tener efectos de orden y de expectativa:')}
+                    {' '}{tx('sirve para enseñar la técnica o para practicar, no para conclusiones sobre los productos.')}</p>
+                </div>)}
+            </div>
+          )}
+          {!conFijo && <Campo label={tx('Semilla')} ayuda={esFlash ? tx('Con la misma semilla y los mismos datos se obtiene el mismo sorteo de letras.') : tx('Con la misma semilla y los mismos datos se obtiene exactamente el mismo diseño.')}>
+            <input type="number" className={inp} value={semilla} onChange={e => setSemilla(e.target.value)} />
+          </Campo>}
+            <div className="md:col-span-2">
           <EditorCuestionario valor={cuestionario} cambiar={setCuestionario} />
-          {!editar && <div className={`rounded-lg p-3 ${pideCodigo ? 'bg-purple-50 border border-purple-200' : ''}`}>
+            </div>
+          {!editar && <div className={`rounded-lg ${pideCodigo ? 'p-3 bg-purple-50 border border-purple-200' : ''}`}>
             <label className="flex items-start gap-2 text-sm text-gray-700">
               <input type="checkbox" checked={pideCodigo} onChange={e => setPideCodigo(e.target.checked)} className="w-4 h-4 mt-0.5" />
               <span><b>{tx('Pedir un código para entrar')}</b> {tx('(como en Zoom): los panelistas tienen que escribirlo antes de elegir su número. Útil cuando hay varios estudios abiertos.')}</span>
@@ -3375,48 +3466,18 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
                 <span className="text-xs text-gray-500">{tx('Se puede cambiar o sacar después, en Configuración.')}</span>
               </div>)}
           </div>}
-          <button onClick={generar} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg">{tx('Generar vista previa')}</button>
+          </div>
+        </details>
+        <div className="sticky bottom-0 z-10 bg-white/95 backdrop-blur border-t border-gray-200 pt-3 pb-2" data-resumen-armado>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="flex-1 min-w-[16rem] text-sm text-gray-700" data-resumen-vivo>{resumenVivo}</p>
+            <button onClick={generar} className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg">{tx('Generar vista previa')}</button>
+          </div>
           <Mensaje msg={msg}/>
         </div>
-        <div className="lg:col-span-3">
-          {!prev
-            ? <div className="h-full min-h-[200px] border-2 border-dashed rounded-xl flex items-center justify-center text-gray-400 p-6 text-center">
-                {tx('Completá los datos y tocá “Generar vista previa”.')}<br/>{tx('Nada se publica hasta que lo guardes.')}
-              </div>
-            : <div>
-                <h2 className="text-lg font-bold text-gray-800 mb-1">{tx('Vista previa:')} {prev.sesiones.length} {tx('sesiones')}</h2>
-                <p className="text-sm text-gray-600 mb-3">
-                  <b>{nombreTecnica(tecnica)}</b> · {esRank ? (rkTipo === 'intensidad' ? tx('ordenar por {0}', rkAtributo || '…') : tx('ordenar por preferencia')) : esSort ? (palabras === 'no' ? tx('sin palabras') : palabras === 'obligatorio' ? tx('palabras obligatorias por grupo') : tx('palabras opcionales por grupo')) : esNap ? `${txSiHay(HOJAS[hoja].nombre)} · ${parcial ? tx('parcial: ') + focos.join(', ') : tx('global')} · ${palabras === 'no' ? tx('sin palabras') : palabras === 'obligatorio' ? tx('palabras obligatorias') : tx('palabras opcionales')}` : esFlash ? tx('descriptores propios de cada panelista') : `${atributos.length} ${palabraLista(tecnica)}${esCata ? (gusto ? tx(' · con agrado') : tx(' · sin agrado')) + (conIdeal ? tx(' · con ideal') : '') : ''}`}{!juntas && desc.hayGrupos ? tx(' en {0} grupos', desc.estructura.filter(i => i.t === 'g1').length || desc.estructura.filter(i => i.t === 'g2').length) : ''} ·{' '}
-                  {tx('{0} muestras ({1}{2} productos × {3} rep.) · {4} panelistas · {5} evaluaciones en total', prev.totalMuestras, vinos.length, juntas && duplicados.length ? (duplicados.length > 1 ? tx(' + {0} duplicados', duplicados.length) : tx(' + 1 duplicado')) : '', reps, nPan, prev.diseno.length)}
-                </p>
-                {!esFlash && !balanceado && (
-                  <p className="text-sm bg-amber-50 text-amber-800 p-3 rounded-lg mb-3">
-                    {tx('Para que el diseño de Williams quede completamente balanceado, el número de panelistas debería ser múltiplo de')} {
-                      [...new Set(prev.sesiones.map(s => s.filasWilliams))].join(' y ')}. Igual se puede usar.
-                  </p>
-                )}
-                <div className="overflow-auto max-h-[420px] border rounded-lg">
-                  <table className="w-full text-sm">
-                    <thead className="bg-gray-100 sticky top-0"><tr>
-                      <th className="p-2 text-left">{tx('Sesión')}</th><th className="p-2 text-left">N</th><th className="p-2 text-left">{esFlash ? tx('Muestras (letra: producto)') : conFijo ? tx('Orden de servicio (igual para todos)') : tx('Productos (repetición, código)')}</th>
-                    </tr></thead>
-                    <tbody>{prev.sesiones.map(s => (
-                      <tr key={s.Sesion} className="border-t align-top">
-                        <td className="p-2 font-bold">{s.Sesion}</td><td className="p-2">{s.NMuestras}</td>
-                        <td className="p-2">{s.muestras.map(m => esFlash || conFijo
-                          ? <span key={m.vino} className="inline-block bg-amber-50 border border-amber-200 rounded px-2 py-0.5 mr-1 mb-1"><b className="text-amber-700">{m.codigo}</b>: {m.vino}{conFijo && Number(reps) > 1 ? <span className="text-gray-500"> r{m.rep}</span> : ''}</span>
-                          : <span key={m.vino} className="inline-block bg-gray-100 rounded px-2 py-0.5 mr-1 mb-1">{m.vino} <span className="text-gray-500">r{m.rep}</span> <b>{m.codigo}</b></span>)}</td>
-                      </tr>))}
-                    </tbody>
-                  </table>
-                </div>
-                <button onClick={guardar} disabled={ocupado || (editar && (nResp == null || (nResp > 0 && !aceptaBorrar)))}
-                  className="mt-4 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg disabled:opacity-50">
-                  {ocupado ? tx('Guardando…') : editar ? tx('Guardar los cambios') : tx('Crear y publicar este estudio')}
-                </button>
-              </div>}
-        </div>
       </div>
+      )}
+
     </div>
   );
 }
