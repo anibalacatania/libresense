@@ -125,7 +125,7 @@ clustering (HCPC), repeatability (duplicates, Hopfer and Heymann index, sessions
 <figure class="medio"><img src="img/sh_nap.jpg"><figcaption>Shiny Napping: consensus map.</figcaption></figure>
 
 <!-- ===================================================================== 11 SORTING -->
-<h1 id="t-sort"><span class="num">11</span>Sorting (free sorting)</h1>
+<h1 id="t-sort"><span class="num">11</span>Sorting and polarized positioning (PSP)</h1>
 <div class="tecnica-cab"><p>Each panelist makes groups of the samples that seem similar to them, with whatever criterion they like, and can describe each group.
 Following Chollet, Valentin and Abdi (ch. 8 in Varela and Ares, 2014).</p></div>
 <div class="ficha">
@@ -180,6 +180,34 @@ the <b>weight of each panelist</b> in DISTATIS (those who agree more with the re
   <figure><img src="img/sh_sort.jpg"><figcaption>Shiny Sorting: DISTATIS with confidence ellipses.</figcaption></figure>
   <figure><img src="img/sh_sort_pan.jpg"><figcaption>Weight of each panelist and map of panelists.</figcaption></figure>
 </div>
+
+<h2 id="t-psp">Polarized Sensory Positioning (PSP)</h2>
+<div class="tecnica-cab"><p>Each sample is compared with <b>fixed reference products, the “poles”</b>, and not with the other samples. After Teillet (ch. 10 of Varela and Ares, 2014), who developed it to describe the taste of water.</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Anyone: trained, semi-trained or consumers. In the book the map is stable from 40 consumers.</span>
+  <b>Poles</b><span>3 to 8 reference products, well known and stable over time, representing the main types in the category (for example, three wines of clearly different styles). Panelists see them as letters: A, B, C…</span>
+  <b>Samples</b><span>One at a time, with 3-digit codes and a Williams order. The poles stay on the table for the whole session.</span>
+  <b>What for</b><span>Since the poles do not change, samples evaluated in different sessions or studies can be compared: useful for quality control or to follow a product over time.</span>
+</div>
+<h3>The two modes</h3>
+<ul>
+  <li><b>With scale</b>: for each pole, the panelist marks how different the sample is, from “same” (0) to “totally different” (10). They must touch all three (or more) scales to submit.</li>
+  <li><b>Triadic</b>: they choose which pole the sample resembles <b>most</b> and which <b>least</b>. Easier for consumers and, according to the book, it gives equivalent maps.</li>
+</ul>
+<p>With the option <b>Also serve the poles as blind samples</b>, each pole is also served as one more sample, with a code (it appears as “Joven (polo A)”). It is a consistency check: on the map, each should end up close to its own pole.
+The <b>serving sheet</b> lists the poles with their letter, to prepare one set per panelist.</p>
+<h3>Live analysis</h3>
+<ul>
+  <li><b>With scale</b>: the mean distance from each sample to each pole, with its ANOVA (sample + panelist), and the pole it resembles most. The <b>consensus map</b> uses MFA, as in the book's appendix: the similarity to each pole (10 − distance) works as a descriptor and each panelist is a centred group,
+  so it does not matter that one person uses a wider part of the scale than another. The poles are drawn as arrows, and each panelist's agreement with the consensus (RV) is shown.</li>
+  <li><b>Triadic</b>: the table of how many times each sample resembled each pole most (A+, B+…) and least (A−, B−…), and the <b>correspondence analysis</b> of that table, with its χ².</li>
+</ul>
+<p>Both computations (MFA and correspondence analysis) are the same ones used by Napping and CATA, validated against FactoMineR. In <b>Results</b> you can download the answers and the matrix or table for R, with the code from appendix 10.A.</p>
+<div class="caja idea"><span class="tit">Tips from chapter 10</span><ul>
+  <li>Choosing the poles is the key step: they must be available in the future (or their formulation known) and cover the product space. If there are previous data (a QDA or a Sorting), choose the most typical product of each group.</li>
+  <li>If a sample ends up far from all the poles, a pole may be missing; if two poles are always close together, one is redundant.</li>
+  <li>The comparison is overall, without attributes: there is no need to train the panel in a vocabulary.</li>
+</ul></div>
 
 <h1 id="t-concurso"><span class="num">12</span>Wine competition (OIV-UIOE sheet)</h1>
 <div class="tecnica-cab"><p>To evaluate and award wines with a jury, following the <b>OIV Standard for international wine and spirituous beverages of vitivinicultural origin competitions</b>

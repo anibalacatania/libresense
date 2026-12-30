@@ -15,6 +15,7 @@ import { PerfilConsumidores } from './analisis.jsx';
 import { BarraGithub, Resultados } from './respaldo.jsx';
 import { AnalisisFlash, ResultadosFlash } from './flash.jsx';
 import { AnalisisLibre, ResultadosLibre } from './libre.jsx';
+import { AnalisisPSP, ResultadosPSP, polosDe } from './psp.jsx';
 import { AnalisisNapping, ResultadosNapping } from './napping.jsx';
 import { AnalisisSorting, ResultadosSorting } from './sorting.jsx';
 import { Configuracion, QR } from './configuracion.jsx';
@@ -71,10 +72,10 @@ export function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', s
       {esForm && tab === 'preguntas' && <FormFormulario key={eid} editar={{ eid, est }} embebido creado={() => recargar()} cancelar={() => {}} />}
       {tab === 'progreso' && <Progreso eid={eid} est={est} priv={priv} editable={!soloLectura} recargar={recargar} />}
       {tab === 'servicio' && (esDiferencia(est.tecnica) ? <ServicioDiferencia est={est} priv={priv} /> : est.tecnica === 'triangular' ? <ServicioTriangular est={est} priv={priv} /> : est.tecnica === 'concurso' ? <ServicioConcurso est={est} priv={priv} /> : <Servicio est={est} priv={priv} />)}
-      {tab === 'analisis' && (est.tecnica === 'ranking' ? <AnalisisRanking eid={eid} est={est} priv={priv} /> : est.tecnica === 'jar' ? <AnalisisJar eid={eid} est={est} priv={priv} /> : esDiferencia(est.tecnica) ? <AnalisisDiferencia eid={eid} est={est} priv={priv} /> : est.tecnica === 'ti' ? <AnalisisTI eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <AnalisisTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <AnalisisTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'concurso' ? <AnalisisConcurso eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'libre' ? <AnalisisLibre eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <AnalisisConDesempeno eid={eid} est={est} priv={priv} rol={rol} />)}
+      {tab === 'analisis' && (est.tecnica === 'ranking' ? <AnalisisRanking eid={eid} est={est} priv={priv} /> : est.tecnica === 'jar' ? <AnalisisJar eid={eid} est={est} priv={priv} /> : esDiferencia(est.tecnica) ? <AnalisisDiferencia eid={eid} est={est} priv={priv} /> : est.tecnica === 'ti' ? <AnalisisTI eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <AnalisisTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <AnalisisTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'concurso' ? <AnalisisConcurso eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <AnalisisSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'cata' ? <AnalisisCata eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <AnalisisFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'libre' ? <AnalisisLibre eid={eid} est={est} priv={priv} /> : est.tecnica === 'psp' ? <AnalisisPSP eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <AnalisisNapping eid={eid} est={est} priv={priv} /> : <AnalisisConDesempeno eid={eid} est={est} priv={priv} rol={rol} />)}
       {tab === 'resultados' && rol === 'super' && <BarraGithub est={est} recargar={recargar} />}
       {tab === 'resultados' && est.cuestionario && <PerfilConsumidores eid={eid} est={est} />}
-      {tab === 'resultados' && (est.tecnica === 'ranking' ? <ResultadosRanking eid={eid} est={est} priv={priv} /> : esDiferencia(est.tecnica) ? <ResultadosDiferencia eid={eid} est={est} priv={priv} /> : est.tecnica === 'ti' ? <ResultadosTI eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <ResultadosTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <ResultadosTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'libre' ? <ResultadosLibre eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
+      {tab === 'resultados' && (est.tecnica === 'ranking' ? <ResultadosRanking eid={eid} est={est} priv={priv} /> : esDiferencia(est.tecnica) ? <ResultadosDiferencia eid={eid} est={est} priv={priv} /> : est.tecnica === 'ti' ? <ResultadosTI eid={eid} est={est} priv={priv} /> : esTemporal(est.tecnica) ? <ResultadosTemporal eid={eid} est={est} priv={priv} /> : est.tecnica === 'triangular' ? <ResultadosTriangular eid={eid} est={est} priv={priv} /> : est.tecnica === 'sorting' ? <ResultadosSorting eid={eid} est={est} priv={priv} /> : est.tecnica === 'flash' ? <ResultadosFlash eid={eid} est={est} priv={priv} /> : est.tecnica === 'libre' ? <ResultadosLibre eid={eid} est={est} priv={priv} /> : est.tecnica === 'psp' ? <ResultadosPSP eid={eid} est={est} priv={priv} /> : est.tecnica === 'napping' ? <ResultadosNapping eid={eid} est={est} priv={priv} /> : <Resultados eid={eid} est={est} priv={priv} />)}
       {tab === 'config' && !soloLectura && <Configuracion eid={eid} est={est} rol={rol} recargar={recargar} borrado={() => volver(est.carpeta, true)} editar={editar} />}
     </div>
   );
@@ -289,6 +290,13 @@ export function Servicio({ est, priv }) {
             </div>)))}</div>
         </div>
       ) : (<>
+      {est.tecnica === 'psp' && (
+        <div className="mb-4 rounded-lg border border-fuchsia-200 bg-fuchsia-50 p-3" data-servicio-polos>
+          <h3 className="font-semibold mb-1">{tx('Polos (referencias): un juego para cada panelista, marcado con la letra')}</h3>
+          <table className="text-sm border bg-white"><tbody>{polosDe(est, priv).map(p => (
+            <tr key={p.l}><td className="p-2 border text-center font-black text-2xl w-12">{p.l}</td><td className="p-2 border">{p.n}</td></tr>))}</tbody></table>
+          <p className="text-xs text-gray-600 mt-1">{tx('Los polos quedan en la mesa durante toda la sesión, para volver a probarlos. Si se sirven también como muestras ciegas, aparecen abajo con su código como “… (polo A)”.')}</p>
+        </div>)}
       {priv.parametros && priv.parametros.repetirCodigos && est.sesiones.length > 1 &&
         <p className="mt-3 text-sm rounded-lg bg-amber-50 border border-amber-200 text-amber-900 p-2">{tx('Los códigos se repiten en todas las sesiones: cada producto que se repite conserva su código y,')}
           {' '}{tx('si en otra sesión hay productos distintos, reutilizan los mismos códigos. Revisá esta planilla para cada sesión antes de servir.')}</p>}

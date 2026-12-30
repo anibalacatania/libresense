@@ -24,6 +24,7 @@ import { EvaluacionDiferencia, esDiferencia, faltaDif } from './diferencia.jsx';
 import { EvaluacionJar } from './jar.jsx';
 import { PantallaDescanso, admiteDescanso, segundosDescanso } from './descanso.jsx';
 import { DescriptoresLibre } from './libre.jsx';
+import { EvaluacionPSP, faltaPSP, valoresPSP } from './psp.jsx';
 
 export function PanelApp() {
   const [estudios, setEstudios] = useState(LS.get('pf_estudios', null));
@@ -80,7 +81,9 @@ export function PanelApp() {
   const esTempo = !!(estudio && esTemporal(estudio.tecnica));
   const esTriangular = !!(estudio && estudio.tecnica === 'triangular');
   const esDif = !!(estudio && esDiferencia(estudio.tecnica));
-  const esJuego = esTriangular || esDif;   // cada "muestra" de la sesión es un juego de varias copas
+  const esJuego = esTriangular || esDif;
+  const esPsp = !!(estudio && estudio.tecnica === 'psp');
+  const polosP = (esPsp && estudio.psp && estudio.psp.polos) || [], modoP = (esPsp && estudio.psp && estudio.psp.modo) || 'escala';   // cada "muestra" de la sesión es un juego de varias copas
   const conNombre = !!(estudio && (estudio.ordenFijo || esConcurso || estudio.conNombre));   // opción didáctica y concursos: el panelista (jurado) pone su nombre
   const claveNombre = estudio ? `pf_nom_${eid}_${estudio.reinicio || 0}` : '';
   const quien = nombre || (esConcurso ? tx('Jurado {0}', String(valuador).replace(/^V/, '')) : tx('Panelista {0}', valuador));
@@ -230,6 +233,21 @@ export function PanelApp() {
       const codigoResp = t === 'tetrada' ? vals.grupo[0] : t === 'igualdif' ? f.copas[0] : valores.elegida;
       if (String(valores.comentario || '').trim()) vals.comentario = String(valores.comentario).trim().slice(0, 300);
       datos.guardarRespuesta(eid, { Sesion: sesion.Sesion, Valuador: valuador, Orden: f.Orden, CodigoProducto: codigoResp, valores: vals })
+        .catch(e => { if (e && e.code === 'permission-denied') setCerrado(true); });
+      const nb = { ...buffer, [f.Orden]: { ...valores } }; setBuffer(nb);
+      const hechas = new Set([...(hechasLocal[sesion.Sesion] || []), f.Orden]);
+      setHechasLocal(prev => ({ ...prev, [sesion.Sesion]: [...hechas] }));
+      const todas = respondidas(sesion.Sesion); hechas.forEach(o => todas.add(o));
+      let sig = filas.findIndex((x, i) => i > idx && !todas.has(x.Orden));
+      if (sig === -1) sig = filas.findIndex(x => !todas.has(x.Orden));
+      if (sig === -1) { setVista('finSesion'); window.scrollTo(0, 0); return; }
+      empezarDescanso(todas.size); setIdx(sig); setValores(nb[filas[sig].Orden] || {}); window.scrollTo(0, 0); return;
+    }
+    if (esPsp) {
+      const fal = faltaPSP(polosP, modoP, valores);
+      if (fal.length) { setFaltan(fal); return; }
+      setFaltan([]);
+      datos.guardarRespuesta(eid, { Sesion: sesion.Sesion, Valuador: valuador, Orden: f.Orden, CodigoProducto: f.CodigoProducto, valores: valoresPSP(polosP, modoP, valores) })
         .catch(e => { if (e && e.code === 'permission-denied') setCerrado(true); });
       const nb = { ...buffer, [f.Orden]: { ...valores } }; setBuffer(nb);
       const hechas = new Set([...(hechasLocal[sesion.Sesion] || []), f.Orden]);
@@ -612,6 +630,8 @@ export function PanelApp() {
             ? <EvaluacionTemporal key={sesion.Sesion + '_' + f.Orden} modo={estudio.tecnica} atributos={bloques.flatMap(b => b.attrs.map(x => x.k))}
                 duracion={(estudio.temporal && estudio.temporal.duracion) || 60} fin={(estudio.temporal && estudio.temporal.fin) || (estudio.tecnica === 'tcata' ? 'fijo' : 'libre')}
                 valores={valores} cambiar={(k, v) => { setValores(prev => { const n = { ...prev }; if (v === undefined) delete n[k]; else n[k] = v; return n; }); setFaltan([]); }} />
+            : esPsp
+            ? <EvaluacionPSP polos={polosP} modo={modoP} valores={valores} cambiar={cambiar} faltan={faltan} />
             : esDif
             ? <EvaluacionDiferencia tipo={estudio.tecnica} copas={f.copas} valores={valores} cambiar={cambiar} faltan={faltan} comentario={!(estudio.diferencia && estudio.diferencia.comentario === false)} />
             : esTriangular
@@ -628,7 +648,7 @@ export function PanelApp() {
         </div>
         {faltan.length > 0 && (
           <p className="mb-3 bg-red-500/90 text-white font-semibold p-3 rounded-xl text-center">
-            {esJar ? (faltan.includes(GUSTO) ? tx('Falta indicar cuánto te gusta la muestra') : tx('Falta responder: {0}', faltan.map(txSiHay).join(', '))) : esDif ? (estudio.tecnica === 'duotrio' ? tx('Elegí cuál muestra es igual a la referencia (aunque no estés seguro)') : estudio.tecnica === 'tetrada' ? tx('Elegí las dos muestras que van juntas (aunque no estés seguro)') : tx('Indicá si las muestras son iguales o distintas')) : esTempo ? (faltan[0] === '_vacio' ? tx('No elegiste ninguna sensación dominante: tocá “Repetir esta muestra” y volvé a probarla') : (estudio.tecnica === 'ti' ? tx('Falta registrar: {0}', bloques.flatMap(b => b.attrs.map(x => x.k)).filter(a => !(valores._ti || {})[a]).join(', ')) : tx('Primero tocá Empezar y registrá la muestra hasta el final'))) : esTriangular ? tx('Elegí cuál es la muestra distinta (aunque no estés seguro)') : esCata ? tx('Falta indicar cuánto te gustó la muestra') : esConcurso ? (faltan.length > 3 ? tx('Faltan puntuar {0} criterios (marcados en rojo)', faltan.length) : tx('Falta puntuar: {0}', faltan.map(txSiHay).join(', '))) : tx('Falta indicar la intensidad de: {0}', faltan.join(', '))}
+            {esPsp ? (modoP === 'triadica' ? tx('Elegí a qué referencia se parece más y a cuál menos') : tx('Falta marcar la referencia: {0}', faltan.join(', '))) : esJar ? (faltan.includes(GUSTO) ? tx('Falta indicar cuánto te gusta la muestra') : tx('Falta responder: {0}', faltan.map(txSiHay).join(', '))) : esDif ? (estudio.tecnica === 'duotrio' ? tx('Elegí cuál muestra es igual a la referencia (aunque no estés seguro)') : estudio.tecnica === 'tetrada' ? tx('Elegí las dos muestras que van juntas (aunque no estés seguro)') : tx('Indicá si las muestras son iguales o distintas')) : esTempo ? (faltan[0] === '_vacio' ? tx('No elegiste ninguna sensación dominante: tocá “Repetir esta muestra” y volvé a probarla') : (estudio.tecnica === 'ti' ? tx('Falta registrar: {0}', bloques.flatMap(b => b.attrs.map(x => x.k)).filter(a => !(valores._ti || {})[a]).join(', ')) : tx('Primero tocá Empezar y registrá la muestra hasta el final'))) : esTriangular ? tx('Elegí cuál es la muestra distinta (aunque no estés seguro)') : esCata ? tx('Falta indicar cuánto te gustó la muestra') : esConcurso ? (faltan.length > 3 ? tx('Faltan puntuar {0} criterios (marcados en rojo)', faltan.length) : tx('Falta puntuar: {0}', faltan.map(txSiHay).join(', '))) : tx('Falta indicar la intensidad de: {0}', faltan.join(', '))}
           </p>
         )}
 

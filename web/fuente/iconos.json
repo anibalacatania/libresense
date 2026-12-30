@@ -16,5 +16,6 @@
  "formulario": "<rect x=\"4.5\" y=\"3.5\" width=\"15\" height=\"18\" rx=\"2\"/><path d=\"M9 3.5V2.5h6v1\"/><circle cx=\"8.5\" cy=\"9\" r=\"1.2\"/><path d=\"M11.5 9h5\"/><rect x=\"7.3\" y=\"12.8\" width=\"2.4\" height=\"2.4\" rx=\".4\"/><path d=\"M11.5 14h5M8 18.5h8.5\"/>",
  "ti": "<path d=\"M3 20.5h18M3 20.5V3.5\" opacity=\".45\"/><path d=\"M4.5 19c2.5 0 3-12.5 6-12.5S14 15 21 18\" stroke-width=\"2\" fill=\"currentColor\" fill-opacity=\".2\"/><path d=\"M10.5 6.5V3\" stroke-dasharray=\"1.5 1.5\" opacity=\".6\"/>",
  "ranking": "<rect x=\"3.5\" y=\"4\" width=\"4\" height=\"4\" rx=\"1\" fill=\"currentColor\" fill-opacity=\".25\"/><rect x=\"3.5\" y=\"10\" width=\"4\" height=\"4\" rx=\"1\"/><rect x=\"3.5\" y=\"16\" width=\"4\" height=\"4\" rx=\"1\"/><path d=\"M10 6h10.5M10 12h7.5M10 18h4.5\" stroke-width=\"2\"/>",
- "libre": "<path d=\"M4 20l1-4L15.5 5.5a2.1 2.1 0 013 3L8 19z\" fill=\"currentColor\" fill-opacity=\".25\"/><path d=\"M13.5 7.5l3 3\"/><path d=\"M14 20h6\" stroke-width=\"2.4\"/>"
+ "libre": "<path d=\"M4 20l1-4L15.5 5.5a2.1 2.1 0 013 3L8 19z\" fill=\"currentColor\" fill-opacity=\".25\"/><path d=\"M13.5 7.5l3 3\"/><path d=\"M14 20h6\" stroke-width=\"2.4\"/>",
+ "psp": "<circle cx=\"5\" cy=\"5\" r=\"2.2\" fill=\"currentColor\" fill-opacity=\".3\"/><circle cx=\"19\" cy=\"5\" r=\"2.2\" fill=\"currentColor\" fill-opacity=\".3\"/><circle cx=\"12\" cy=\"19.5\" r=\"2.2\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"M12 11.5L6.6 6.4M12 11.5l5.4-5.1M12 11.5v6\" opacity=\".5\"/><circle cx=\"12\" cy=\"11.5\" r=\"2.4\"/>"
 }

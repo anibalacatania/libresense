@@ -125,7 +125,7 @@ clasificación (HCPC), repetibilidad (duplicados, índice de Hopfer y Heymann, s
 <figure class="medio"><img src="img/sh_nap.jpg"><figcaption>Shiny Napping: mapa de consenso.</figcaption></figure>
 
 <!-- ===================================================================== 11 SORTING -->
-<h1 id="t-sort"><span class="num">11</span>Sorting (agrupamiento libre)</h1>
+<h1 id="t-sort"><span class="num">11</span>Sorting y posicionamiento polarizado (PSP)</h1>
 <div class="tecnica-cab"><p>Cada panelista arma grupos con las muestras que le parecen parecidas, con el criterio que quiera, y puede describir cada grupo.
 Según Chollet, Valentin y Abdi (cap. 8 de Varela y Ares, 2014).</p></div>
 <div class="ficha">
@@ -180,6 +180,34 @@ el <b>peso de cada panelista</b> en DISTATIS (los que coinciden más con el rest
   <figure><img src="img/sh_sort.jpg"><figcaption>Shiny Sorting: DISTATIS con elipses de confianza.</figcaption></figure>
   <figure><img src="img/sh_sort_pan.jpg"><figcaption>Peso de cada panelista y mapa de panelistas.</figcaption></figure>
 </div>
+
+<h2 id="t-psp">Posicionamiento sensorial polarizado (PSP)</h2>
+<div class="tecnica-cab"><p>Cada muestra se compara con unos <b>productos de referencia fijos, los “polos”</b>, y no con las otras muestras. Según Teillet (cap. 10 de Varela y Ares, 2014), que lo desarrolló para describir el sabor del agua.</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Cualquiera: entrenado, semi-entrenado o consumidores. En el libro, desde 40 consumidores el mapa es estable.</span>
+  <b>Polos</b><span>De 3 a 8 productos de referencia, conocidos y estables en el tiempo, que representen los tipos principales de la categoría (por ejemplo, tres vinos de estilos bien distintos). El panelista los ve con letras: A, B, C…</span>
+  <b>Muestras</b><span>De a una, con códigos de 3 cifras y orden de Williams. Los polos quedan en la mesa toda la sesión.</span>
+  <b>Para qué</b><span>Como los polos no cambian, se pueden comparar muestras evaluadas en sesiones o estudios distintos: sirve para control de calidad o para seguir un producto en el tiempo.</span>
+</div>
+<h3>Las dos modalidades</h3>
+<ul>
+  <li><b>Con escala</b>: para cada polo, el panelista marca qué tan distinta es la muestra, de “igual” (0) a “totalmente distinta” (10). Tiene que tocar las tres (o más) escalas para poder enviar.</li>
+  <li><b>Triádica</b>: elige a qué polo se parece <b>más</b> y a cuál <b>menos</b>. Es más fácil para consumidores y, según el libro, da mapas equivalentes.</li>
+</ul>
+<p>Con la opción <b>Servir también los polos como muestras ciegas</b>, cada polo entra además como una muestra más, con código (aparece como “Joven (polo A)”). Es un control de consistencia: en el mapa, cada uno debería quedar cerca de su propio polo.
+La <b>planilla de servicio</b> lista los polos con su letra, para armar un juego por panelista.</p>
+<h3>Análisis en vivo</h3>
+<ul>
+  <li><b>Con escala</b>: la distancia media de cada muestra a cada polo, con su ANOVA (muestra + panelista), y el polo al que más se parece. El <b>mapa de consenso</b> se hace con AFM, como en el apéndice del libro: la similitud a cada polo (10 − distancia) funciona como un descriptor y cada panelista es un grupo, centrado,
+  así que no importa que uno use la escala más amplia que otro. Los polos se dibujan como flechas, y se muestra el acuerdo de cada panelista con el consenso (RV).</li>
+  <li><b>Triádica</b>: la tabla de cuántas veces cada muestra se pareció más (A+, B+…) y menos (A−, B−…) a cada polo, y el <b>análisis de correspondencias</b> de esa tabla, con su χ².</li>
+</ul>
+<p>Los dos cálculos (AFM y correspondencias) son los mismos que usan el Napping y el CATA, validados contra FactoMineR. En <b>Resultados</b> se descargan las respuestas y la matriz o tabla para R, con el código del apéndice 10.A.</p>
+<div class="caja idea"><span class="tit">Consejos del capítulo 10</span><ul>
+  <li>La elección de los polos es lo más importante: tienen que estar disponibles en el futuro (o conocer su formulación) y cubrir el espacio de productos. Si hay datos previos (un QDA o un Sorting), elegí el producto más típico de cada grupo.</li>
+  <li>Si una muestra queda lejos de todos los polos, puede faltar un polo; si dos polos quedan siempre juntos, uno sobra.</li>
+  <li>Se compara en el conjunto, sin atributos: no hace falta entrenar al panel en un vocabulario.</li>
+</ul></div>
 
 <h1 id="t-concurso"><span class="num">12</span>Concurso de vinos (ficha OIV-UIOE)</h1>
 <div class="tecnica-cab"><p>Para evaluar y premiar vinos con un jurado, siguiendo la <b>Norma OIV de los concursos internacionales de vinos y bebidas espirituosas de origen vitivinícola</b>

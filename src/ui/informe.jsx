@@ -23,6 +23,7 @@ import { lecturaRanking, pIgual, productosRanking } from './ranking.jsx';
 import { NOMBRES_PARAM_TI, fmtTI, productosTI, tMaxTI, tablaParametrosTI } from './ti.jsx';
 import { esDiferencia } from './diferencia.jsx';
 import { datosLibre } from './libre.jsx';
+import { datosPSP, analisisEscala, analisisTriadico } from './psp.jsx';
 import { gpa } from '../gpa.js';
 
 // =====================================================================
@@ -180,6 +181,21 @@ export function bloquesInforme(est, priv, resp, nombres = {}) {
       B.push({ t: 'tabla', cols: [tx('Panelista'), tx('Descriptores'), tx('Factor de escala'), tx('% del residuo')], filas: G.panelistas.map(p => [nombres[p.nombre] ? `${p.nombre} (${nombres[p.nombre]})` : p.nombre, String(p.n), fx(p.escala), fx(p.residuoPct, 1)]) });
       B.push({ t: 'p', chico: true, x: tx('Correlación de cada descriptor (medias por producto) con las dimensiones del consenso. Factor de escala > 1: el panelista usó un rango más chico de la escala. Residuo alto: su mapa se parece menos al del resto. Método de Gower (1975) con el escalado de Ten Berge (1977), como FactoMineR::GPA.') });
       if (D.incompletos.length) B.push({ t: 'p', chico: true, x: tx('Con evaluaciones incompletas (todavía no entran): {0}', D.incompletos.join(', ')) });
+    }
+  } else if (t === 'psp') {
+    const D = datosPSP(est, priv, resp), et = p => (p.n ? `${p.l} (${p.n})` : p.l);
+    B.push({ t: 'p', x: tx('Polos: {0}.', D.polos.map(et).join(', ')) });
+    if (!D.filas.length) B.push({ t: 'p', x: tx('Todavía no hay respuestas.') });
+    else if (D.modo === 'triadica') {
+      const T = analisisTriadico(D);
+      B.push({ t: 'tabla', cols: [tx('Muestra'), 'n', ...T.cols], filas: D.productos.map(p => [p, String(T.n[p]), ...T.cols.map(c => String(T.tabla[p][c]))]) });
+      B.push({ t: 'p', x: T.ca ? tx('Análisis de correspondencias: χ² = {0}, {1} gl, {2}. La dimensión 1 explica el {3} % y la 2, el {4} %.', fx(T.ca.chi2, 1), T.ca.gl, pIgual(T.ca.p), fx(T.ca.pct[0], 1), fx(T.ca.pct[1], 1)) : tx('Para el mapa hacen falta al menos 3 muestras con respuestas.') });
+      B.push({ t: 'p', chico: true, x: tx('PSP triádico: A+ = cuántos panelistas dijeron que la muestra se parece más al polo A; A− = cuántos, que se parece menos (Teillet, 2014).') });
+    } else {
+      const E = analisisEscala(D), R = E.R;
+      B.push({ t: 'tabla', cols: [tx('Muestra'), ...D.polos.map(et)], filas: [...R.vinos.map(v => [v, ...D.L.map(l => fx(R.medias[v][l], 1))]), [tx('p (ANOVA)'), ...D.L.map(l => fP(R.anova[l].p))]] });
+      if (E.afm) B.push({ t: 'p', x: tx('Mapa de consenso por AFM ({0} panelistas): la dimensión 1 explica el {1} % y la 2, el {2} %.', E.afm.grupos.length, fx(E.afm.pct[0], 1), fx(E.afm.pct[1], 1)) });
+      B.push({ t: 'p', chico: true, x: tx('Distancia media a cada polo: 0 = igual, 10 = totalmente distinta. ANOVA con muestra y panelista (Teillet, 2014).') });
     }
   } else if (t === 'formulario') {
     const fr = resp.filter(r => r.CodigoProducto === 'FORM');
