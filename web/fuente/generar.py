@@ -64,8 +64,8 @@ T = {
   demoTit='Probar sin cuenta', demoTxt='Entrá a la demostración: ya trae estudios de ejemplo con respuestas (descriptivo, triangular, CATA, JAR y TDS). Todo queda en tu navegador, no se guarda nada en la nube.',
   usarTit='Usar LibreSense', usarTxt=f'Los panelistas no necesitan cuenta. Para crear estudios hace falta una cuenta de administrador: pedila por email.',
   usarBtn='Pedir una cuenta', usarAsunto='Cuenta de administrador en LibreSense',
-  propiaTit='Tener tu propia copia', propiaTxt='LibreSense es software libre (licencia GPL-3.0) y el código está en GitHub. Con un proyecto de Firebase en el plan gratuito tenés tu propia copia, con los datos en tu cuenta.',
-  propiaBtn='Ver el código en GitHub',
+  propiaTit='Tener tu propia copia', propiaTxt='LibreSense es software libre (licencia GPL-3.0) y el código está en GitHub. Con un proyecto de Firebase en el plan gratuito tenés tu propia copia, con los datos en tu cuenta. La guía de instalación explica paso a paso cómo hacerlo, sin necesidad de programar.',
+  propiaBtn='Ver el código en GitHub', instalBtn='Guía de instalación', instalArchivo='INSTALACION.md',
   manualTxt='El manual explica cada técnica, cómo armar un estudio y cómo leer los resultados.', manualBtn='Leer el manual (PDF)',
   preguntasTit='Preguntas frecuentes',
   preguntas=[('¿Cuesta algo?', 'No. LibreSense es gratuita y de código abierto (licencia GPL-3.0), y funciona con el plan gratuito de Firebase.'),
@@ -125,8 +125,8 @@ T = {
   demoTit='Try it without an account', demoTxt='Open the demo: it comes with example studies and their answers (descriptive, triangle, CATA, JAR and TDS). Everything stays in your browser; nothing is saved to the cloud. The app is in English and Spanish (ES/EN at the top).',
   usarTit='Use LibreSense', usarTxt='Panelists need no account. To create studies you need an administrator account: ask for one by email.',
   usarBtn='Ask for an account', usarAsunto='LibreSense administrator account',
-  propiaTit='Run your own copy', propiaTxt='LibreSense is free software (GPL-3.0 license) and the code is on GitHub. With a Firebase project on the free plan you get your own copy, with the data in your own account.',
-  propiaBtn='See the code on GitHub',
+  propiaTit='Run your own copy', propiaTxt='LibreSense is free software (GPL-3.0 license) and the code is on GitHub. With a Firebase project on the free plan you get your own copy, with the data in your own account. The installation guide walks you through it step by step, no programming needed.',
+  propiaBtn='See the code on GitHub', instalBtn='Installation guide', instalArchivo='INSTALL.md',
   manualTxt='The manual covers each method, how to set up a study and how to read the results.', manualBtn='Read the manual (PDF)',
   preguntasTit='Questions',
   preguntas=[('Does it cost anything?', 'No. LibreSense is free and open source (GPL-3.0 license), and runs on Firebase\'s free plan.'),
@@ -243,6 +243,7 @@ section{padding:4.5rem 0}
 .caminos h3{color:var(--torrontes)}
 .manual{margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(255,255,255,.2);display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center}
 .manual p{margin:0;color:#ead7e2}
+.botones-propia{display:flex;flex-wrap:wrap;gap:.6rem}
 details{border-bottom:1px solid var(--borde);padding:1rem 0}
 summary{cursor:pointer;font-weight:700;font-size:1.08rem;list-style-position:outside}
 details p{margin:.6rem 0 0;color:var(--gris)}
@@ -334,7 +335,7 @@ def pagina(L):
     <div class="caminos">
       <div><h3>{e(t['demoTit'])}</h3><p>{e(t['demoTxt'])}</p><a class="boton oro" href="{app}demo/">{e(t['demoBtn'])}</a></div>
       <div><h3>{e(t['usarTit'])}</h3><p>{e(t['usarTxt'])}</p><a class="boton contorno" href="{mailto}">{e(t['usarBtn'])}</a></div>
-      <div><h3>{e(t['propiaTit'])}</h3><p>{e(t['propiaTxt'])}</p><a class="boton contorno" href="{REPO}">{e(t['propiaBtn'])}</a></div>
+      <div><h3>{e(t['propiaTit'])}</h3><p>{e(t['propiaTxt'])}</p><div class="botones-propia"><a class="boton contorno" href="{REPO}/blob/main/{t['instalArchivo']}" data-instalacion>{e(t['instalBtn'])}</a><a class="boton contorno" href="{REPO}">{e(t['propiaBtn'])}</a></div></div>
     </div>
     <div class="manual"><p>{e(t['manualTxt'])}</p><a class="boton contorno" href="{manual}">{e(t['manualBtn'])}</a></div>
   </div></section>
@@ -343,7 +344,7 @@ def pagina(L):
       <p class="paypal">{e(t['paypalTxt'])} <b>{PAYPAL}</b> <button type="button" class="copiar" data-copiar="{PAYPAL}" data-ok="{e(t['copiado'])}">{e(t['copiar'])}</button></p></div></div></section>
   <section class="preguntas"><div class="ancho"><div><h2>{e(t['preguntasTit'])}</h2>{preg}</div></div></section>
 </main>
-<footer><div class="ancho"><span>LibreSense · {e(t['pie'])} <a href="{REPO}/blob/main/LICENSE">GPL-3.0</a></span><a href="{CAFECITO}" rel="noopener">☕ {e(t['pieApoyo'])}</a><a href="mailto:{EMAIL}">{e(t['pieContacto'])}</a><a href="{manual}">{e(t['pieManual'])}</a><a href="{REPO}">{e(t['pieCodigo'])}</a><a href="{t['rutaOtro']}" hreflang="{t['otro']}">{e(t['idiomaTxt'])}</a></div></footer>
+<footer><div class="ancho"><span>LibreSense · {e(t['pie'])} <a href="{REPO}/blob/main/LICENSE">GPL-3.0</a></span><a href="{CAFECITO}" rel="noopener">☕ {e(t['pieApoyo'])}</a><a href="mailto:{EMAIL}">{e(t['pieContacto'])}</a><a href="{manual}">{e(t['pieManual'])}</a><a href="{REPO}/blob/main/{t['instalArchivo']}">{e(t['instalBtn'])}</a><a href="{REPO}">{e(t['pieCodigo'])}</a><a href="{t['rutaOtro']}" hreflang="{t['otro']}">{e(t['idiomaTxt'])}</a></div></footer>
 <script>document.querySelectorAll('[data-copiar]').forEach(b=>b.addEventListener('click',()=>{{navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copiar).then(()=>{{const t=b.textContent;b.textContent=b.dataset.ok;setTimeout(()=>{{b.textContent=t}},1800)}})}}))</script>
 </body>
 </html>

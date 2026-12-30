@@ -110,6 +110,7 @@ section{padding:4.5rem 0}
 .caminos h3{color:var(--torrontes)}
 .manual{margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(255,255,255,.2);display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center}
 .manual p{margin:0;color:#ead7e2}
+.botones-propia{display:flex;flex-wrap:wrap;gap:.6rem}
 details{border-bottom:1px solid var(--borde);padding:1rem 0}
 summary{cursor:pointer;font-weight:700;font-size:1.08rem;list-style-position:outside}
 details p{margin:.6rem 0 0;color:var(--gris)}
@@ -174,7 +175,7 @@ footer .ancho span{margin-right:auto}
     <div class="caminos">
       <div><h3>Probar sin cuenta</h3><p>Entrá a la demostración: ya trae estudios de ejemplo con respuestas (descriptivo, triangular, CATA, JAR y TDS). Todo queda en tu navegador, no se guarda nada en la nube.</p><a class="boton oro" href="../demo/">Probar sin cuenta</a></div>
       <div><h3>Usar LibreSense</h3><p>Los panelistas no necesitan cuenta. Para crear estudios hace falta una cuenta de administrador: pedila por email.</p><a class="boton contorno" href="mailto:anibalacatania@gmail.com?subject=Cuenta%20de%20administrador%20en%20LibreSense">Pedir una cuenta</a></div>
-      <div><h3>Tener tu propia copia</h3><p>LibreSense es software libre (licencia GPL-3.0) y el código está en GitHub. Con un proyecto de Firebase en el plan gratuito tenés tu propia copia, con los datos en tu cuenta.</p><a class="boton contorno" href="https://github.com/anibalacatania/libresense">Ver el código en GitHub</a></div>
+      <div><h3>Tener tu propia copia</h3><p>LibreSense es software libre (licencia GPL-3.0) y el código está en GitHub. Con un proyecto de Firebase en el plan gratuito tenés tu propia copia, con los datos en tu cuenta. La guía de instalación explica paso a paso cómo hacerlo, sin necesidad de programar.</p><div class="botones-propia"><a class="boton contorno" href="https://github.com/anibalacatania/libresense/blob/main/INSTALACION.md" data-instalacion>Guía de instalación</a><a class="boton contorno" href="https://github.com/anibalacatania/libresense">Ver el código en GitHub</a></div></div>
     </div>
     <div class="manual"><p>El manual explica cada técnica, cómo armar un estudio y cómo leer los resultados.</p><a class="boton contorno" href="../manual/LibreSense-manual.pdf">Leer el manual (PDF)</a></div>
   </div></section>
@@ -183,7 +184,7 @@ footer .ancho span{margin-right:auto}
       <p class="paypal">Desde otros países, por PayPal: enviá tu aporte a <b>anibalacatania@gmail.com</b> <button type="button" class="copiar" data-copiar="anibalacatania@gmail.com" data-ok="Copiado">Copiar</button></p></div></div></section>
   <section class="preguntas"><div class="ancho"><div><h2>Preguntas frecuentes</h2><details><summary>¿Cuesta algo?</summary><p>No. LibreSense es gratuita y de código abierto (licencia GPL-3.0), y funciona con el plan gratuito de Firebase.</p></details><details><summary>¿Para qué productos sirve?</summary><p>Para cualquier producto que se pruebe, se huela o se mire: lácteos, panificados, bebidas, frutas, aceite de oliva, café, vino o cosmética. Para concursos de vinos trae además las fichas de la OIV.</p></details><details><summary>¿Qué pasa si se corta internet en la sala?</summary><p>Cada celular guarda las respuestas y las sube cuando vuelve la conexión. El panelista ve si quedó algo pendiente.</p></details><details><summary>¿Hace falta saber estadística o R?</summary><p>No para empezar: el análisis en vivo ya muestra las pruebas y los gráficos, explicados. Para ir más lejos, los datos salen listos para R.</p></details><details><summary>¿Dónde quedan los datos?</summary><p>En Firebase, el servicio de Google. Cada administrador ve solo sus estudios, y los nombres de los productos nunca llegan a los panelistas.</p></details></div></div></section>
 </main>
-<footer><div class="ancho"><span>LibreSense · Desarrollada por Aníbal Catania. <a href="https://github.com/anibalacatania/libresense/blob/main/LICENSE">GPL-3.0</a></span><a href="https://cafecito.app/acatania77" rel="noopener">☕ Invitame un café</a><a href="mailto:anibalacatania@gmail.com">Contacto</a><a href="../manual/LibreSense-manual.pdf">Manual</a><a href="https://github.com/anibalacatania/libresense">Código</a><a href="en/" hreflang="en">English</a></div></footer>
+<footer><div class="ancho"><span>LibreSense · Desarrollada por Aníbal Catania. <a href="https://github.com/anibalacatania/libresense/blob/main/LICENSE">GPL-3.0</a></span><a href="https://cafecito.app/acatania77" rel="noopener">☕ Invitame un café</a><a href="mailto:anibalacatania@gmail.com">Contacto</a><a href="../manual/LibreSense-manual.pdf">Manual</a><a href="https://github.com/anibalacatania/libresense/blob/main/INSTALACION.md">Guía de instalación</a><a href="https://github.com/anibalacatania/libresense">Código</a><a href="en/" hreflang="en">English</a></div></footer>
 <script>document.querySelectorAll('[data-copiar]').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copiar).then(()=>{const t=b.textContent;b.textContent=b.dataset.ok;setTimeout(()=>{b.textContent=t},1800)})}))</script>
 </body>
 </html>
