@@ -90,7 +90,7 @@ Any laboratory or university can run its own LibreSense, with its data in its ow
 
 ## Automated tests
 
-[`pruebas/`](pruebas/) has 29 end-to-end tests that drive the app in a headless browser (Playwright + Chromium) the way a
+[`pruebas/`](pruebas/) has 32 end-to-end tests that drive the app in a headless browser (Playwright + Chromium) the way a
 person would: they create studies of every technique, answer as panelists on a phone-sized screen, and check the live analysis,
 results, report, GitHub backup (with a mocked API) and the English interface. Key results are asserted (for example the binomial
 p-values of the triangle test and Friedman's χ² for ranking), and any JavaScript error on the page fails the test.
@@ -136,7 +136,7 @@ The analyses include mixed-model ANOVA with Tukey tests, Cochran/McNemar tests, 
 
 ## Building
 
-The source is in `src/`; `index.html` and `js/` are generated.
+The source is in `src/`; `index.html` and `js/` are generated. `src/app.jsx` is the entry point; the screens live in `src/ui/` (one file per technique plus shared pieces) and the calculations, without UI, in `src/*.js`. The full map is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```bash
 npm install                   # build and test dependencies (package.json)
@@ -148,6 +148,16 @@ npm run build:demo            # demo mode in demo/: fake backend in the browser 
 `config.json` holds the Firebase web configuration and the Shiny app URLs (the Firebase web config is public by design; security is in the rules). The security rules are in `firestore.rules` and are published from the Firebase console (Firestore → Rules).
 
 The manual is generated from `manual/fuente/` with `node manual/fuente/generar_pdf.js` (Playwright/Chromium).
+
+## How to cite
+
+If you use LibreSense in published work, please cite it. GitHub shows a **"Cite this repository"** button built from
+[`CITATION.cff`](CITATION.cff); each release is archived in Zenodo with its own DOI.
+
+## Contributing
+
+Bug reports, ideas, translations and code are welcome: see **[CONTRIBUTING.md](CONTRIBUTING.md)** (Spanish and English)
+for how to set up the project, the code layout, the conventions and the tests.
 
 ## Contact
 

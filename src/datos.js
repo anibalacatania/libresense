@@ -115,7 +115,7 @@ export function guardarIdeal(eid, { Sesion, Valuador, valores }) {
 // Cuestionario del consumidor (edad, género, consumo…): una vez por panelista. Se guarda como una respuesta más, con
 // Sesion "PERFIL", Orden 99 y código PERFIL (así lo leen solo los administradores y no hace falta tocar las reglas);
 // los análisis de muestras lo dejan afuera. En el progreso (público) solo queda la marca de que ya respondió.
-// consentimiento informado: fecha de aceptación y versión del texto (ver versionConsentimiento en app.jsx)
+// consentimiento informado: fecha de aceptación y versión del texto (ver versionConsentimiento en ui/consentimiento.jsx)
 export function registrarConsentimiento(eid, Valuador, version) {
   const b = writeBatch(db);
   b.set(ses(eid, 'progreso', Valuador), { _consentimiento: new Date().toISOString(), _consVersion: version }, { merge: true });

@@ -98,9 +98,15 @@ validation suite (`validacion/`) that generates reproducible example data for ev
 used by the app and with R (`car::Anova`, `FactoMineR::PCA`, `CA` and `MFA`, `cmdscale`, `friedman.test`, `binom.test`,
 `fisher.test`, `prop.test`, `t.test`), and compares the results value by value. All 829 compared values agree, with
 differences below $10^{-11}$. The suite already found and fixed one approximation: the two-way ANOVA is now solved by least
-squares (type II sums of squares), so it is exact when some evaluations are missing. In addition, 29 end-to-end tests (`pruebas/`) drive the application in a headless browser
+squares (type II sums of squares), so it is exact when some evaluations are missing. In addition, 32 end-to-end tests (`pruebas/`) drive the application in a headless browser
 with Playwright, creating studies of every method, answering as panelists and checking the analyses, reports and English
 interface; they run with the validation on every change through GitHub Actions.
+
+The source is organised for outside contributors: screens are split by method in `src/ui/` (one module per technique plus
+shared pieces), the statistical modules in `src/` have no user-interface dependencies and can be tested with Node alone, and
+an in-memory imitation of Firestore that applies the same access rules (`src/datos-falso.js`) lets anyone develop and test
+without a Firebase project. Contribution guidelines in Spanish and English (`CONTRIBUTING.md`), issue templates and a
+citation file (`CITATION.cff`) are included in the repository.
 
 Serving orders follow Williams Latin squares [@williams1949] and can be extended when assessors join a study that is already
 running, keeping the balance of the original design. The analyses follow the methodological literature

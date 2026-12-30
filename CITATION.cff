@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "Si usás LibreSense en un trabajo publicado, citalo así. / If you use LibreSense in published work, please cite it as below."
+type: software
+title: "LibreSense: a free, serverless web application for collecting and analysing sensory evaluation data"
+abstract: >-
+  LibreSense is a free, open-source web application that covers the whole workflow of a sensory study:
+  design (Williams designs and three-digit codes), data collection on the panelists' own devices,
+  live analysis, reports and data files for R or Excel. It implements sixteen methods, including QDA,
+  RATA, CATA, JAR, flash profile, napping, free sorting, TDS, TCATA, time-intensity, ranking, triangle,
+  duo-trio, tetrad and same-different tests, plus an R/Shiny companion app for the full analysis.
+authors:
+  - family-names: Catania
+    given-names: Aníbal Alejandro
+    email: anibalacatania@gmail.com
+    affiliation: "Instituto Nacional de Tecnología Agropecuaria (INTA), Estación Experimental Agropecuaria Mendoza, Argentina"
+version: 1.0.0
+date-released: 2026-12-30
+license: GPL-3.0-or-later
+repository-code: "https://github.com/anibalacatania/libresense"
+url: "https://anibalacatania.github.io/libresense/"
+keywords:
+  - sensory analysis
+  - sensometrics
+  - sensory evaluation
+  - food science
+  - wine
+  - Firebase
+  - R
+  - Shiny

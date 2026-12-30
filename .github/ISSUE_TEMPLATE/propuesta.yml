@@ -1,0 +1,20 @@
+name: "Propuesta / Feature request"
+description: "Una técnica, un análisis o una mejora nueva / A new technique, analysis or improvement"
+labels: ["propuesta"]
+body:
+  - type: textarea
+    id: para
+    attributes:
+      label: "Qué necesitás y para qué / What you need and why"
+      description: "Contá el uso concreto (docencia, investigación, control de calidad…). / Describe the actual use."
+    validations:
+      required: true
+  - type: textarea
+    id: como
+    attributes:
+      label: "Cómo te imaginás que funcione / How you picture it"
+  - type: textarea
+    id: referencias
+    attributes:
+      label: "Referencias / References"
+      description: "Artículos, normas o paquetes de R que describan el método. / Papers, standards or R packages that describe the method."

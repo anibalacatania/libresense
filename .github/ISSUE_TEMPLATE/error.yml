@@ -1,0 +1,43 @@
+name: "Error / Bug"
+description: "Algo no funciona como debería / Something does not work as expected"
+labels: ["error"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por avisar. No incluyas datos personales de panelistas ni el contenido de tu `config.json`.
+        Thanks for reporting. Please do not include panelists' personal data or your `config.json`.
+  - type: textarea
+    id: que
+    attributes:
+      label: "Qué pasó / What happened"
+      description: "Qué hiciste, qué esperabas y qué pasó. / What you did, what you expected and what happened."
+    validations:
+      required: true
+  - type: dropdown
+    id: parte
+    attributes:
+      label: "Dónde / Where"
+      options:
+        - "App del panelista / Panelist app"
+        - "Administración / Administration"
+        - "Análisis o resultados / Analysis or results"
+        - "App de R (Shiny) / R app (Shiny)"
+        - "Manual o sitio web / Manual or website"
+        - "Instalación propia / Own installation"
+    validations:
+      required: true
+  - type: input
+    id: tecnica
+    attributes:
+      label: "Técnica / Technique"
+      placeholder: "QDA, CATA, triangular…"
+  - type: input
+    id: dispositivo
+    attributes:
+      label: "Dispositivo y navegador / Device and browser"
+      placeholder: "Android 14, Chrome · Windows 11, Firefox…"
+  - type: textarea
+    id: extra
+    attributes:
+      label: "Capturas o mensajes de error / Screenshots or error messages"
