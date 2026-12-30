@@ -147,6 +147,20 @@ rsconnect::deployApp(file.path(d, "libresense-main/shiny"), appPrimaryDoc = "app
   <tr><td><b>Borrar los datos (empezar de cero)</b></td><td>Borra todas las respuestas y el progreso, pero deja el estudio con su diseño y sus códigos. Hay que escribir BORRAR para confirmar. Los dispositivos de los panelistas también se reinician.</td></tr>
   <tr><td><b>Borrar estudio</b></td><td>Borra el estudio y todas sus respuestas, sin vuelta atrás. Hay que escribir el nombre del estudio para confirmar.</td></tr>
 </table>
+<h2 id="consentimiento">Consentimiento informado</h2>
+<p>Muchas universidades y comités de ética piden que cada participante acepte por escrito antes de una evaluación sensorial. Al armar un estudio, en <b>Opciones avanzadas → Pedir consentimiento informado</b>
+(en cuestionarios, debajo de las opciones del cuestionario), se activa una pantalla que el panelista lee y acepta antes de empezar.</p>
+<ul>
+  <li><b>El texto</b> viene con un modelo para completar: institución, producto, para qué se usan los datos y quién es el responsable. Lo que queda entre corchetes hay que completarlo; si no, la app no deja publicar el estudio.
+    El último texto usado queda como modelo para los próximos estudios.</li>
+  <li><b>Alérgenos</b> (opcional): se muestran destacados arriba del texto, por ejemplo “Contiene sulfitos”.</li>
+  <li><b>El panelista</b> tilda “Leí la información y acepto participar” y toca <b>Acepto, empezar</b>. Si toca <b>No acepto</b>, no llega a las sesiones y no se registra nada. Se le pide una sola vez por estudio,
+    aunque cambie de dispositivo. Si el organizador cambia el texto, se le pide de nuevo.</li>
+  <li><b>El registro</b>: en Progreso (o en Respuestas, en los cuestionarios) se ve cuántas personas aceptaron, y cada tarjeta de panelista lleva la marca 🖊. <b>Descargar el registro (CSV)</b> da el número de panelista,
+    su nombre si lo escribió, la fecha y hora de aceptación y si aceptó el texto vigente.</li>
+</ul>
+<p>El consentimiento no reemplaza la aprobación del comité de ética cuando la institución la exige: es el registro de que cada participante fue informado y aceptó.</p>
+<figure class="movil"><img src="img/consentimiento_panelista.jpg"><figcaption>Lo que ve el panelista antes de empezar.</figcaption></figure>
 <h2 id="fichero">Fichero de panelistas</h2>
 <p>En la barra de arriba, <b>Panelistas</b> abre el fichero: la lista de personas de tu panel con su grupo (entrenado, consumidor…), datos de contacto opcionales y notas.
 Se cargan de a una (<b>+ Persona</b>) o pegando una lista (<code>Nombre ; email ; teléfono ; grupo</code>, también desde Excel). Son datos personales: cada administrador ve solo las personas que cargó;

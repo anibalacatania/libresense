@@ -71,6 +71,89 @@ const EstadoNube = ({ pendientes, oscuro }) => (
 // =====================================================================
 // APP DEL PANELISTA
 // =====================================================================
+// =====================================================================
+// Consentimiento informado: el texto lo escribe el organizador (con un modelo para completar); cada panelista
+// lo lee y acepta antes de empezar. Se registra en progreso/{V}: _consentimiento (fecha) y _consVersion (qué texto).
+// =====================================================================
+const modeloConsentimiento = () => tx('Te invitamos a participar en una evaluación sensorial organizada por [institución o grupo].\n\n• Vas a probar muestras de [producto]. Si tenés alguna alergia, intolerancia o restricción alimentaria, avisá antes de empezar.\n• Tu participación es voluntaria: podés dejar de participar en cualquier momento, sin dar explicaciones y sin ninguna consecuencia.\n• Tus respuestas se registran con un número, sin tu nombre, y se usan solo con fines de [investigación / docencia / control de calidad]. Los resultados se informan en conjunto, sin identificar a nadie.\n• Si querés que borremos tus respuestas, podés pedirlo.\n\nResponsable: [nombre], [email o teléfono].');
+const versionConsentimiento = c => { const t = `${(c && c.texto) || ''}|${(c && c.alergenos) || ''}`; let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const errorConsentimiento = c => (!c ? null : !String(c.texto || '').trim() ? tx('Escribí el texto del consentimiento informado o desactivalo.')
+  : /\[[^\]]{2,}\]/.test(c.texto) ? tx('Completá los datos entre corchetes del consentimiento informado (por ejemplo, {0}).', c.texto.match(/\[[^\]]{2,}\]/)[0]) : null);
+const limpiarConsentimiento = c => (c ? { texto: String(c.texto || '').trim().slice(0, 5000), alergenos: String(c.alergenos || '').trim().slice(0, 300) } : null);
+
+function EditorConsentimiento({ valor, cambiar }) {
+  const poner = v => { cambiar(v); if (v) LS.set('pf_consentimiento', v); };   // el último texto queda como modelo para el próximo estudio
+  return (
+    <div className={`rounded-lg ${valor ? 'p-3 bg-emerald-50 border border-emerald-200' : ''}`} data-editor-consentimiento>
+      <label className="flex items-start gap-2 text-sm text-gray-700">
+        <input type="checkbox" className="mt-1" checked={!!valor} onChange={e => poner(e.target.checked ? (LS.get('pf_consentimiento', null) || { texto: modeloConsentimiento(), alergenos: '' }) : null)} />
+        <span><b>{tx('Pedir consentimiento informado')}</b> — {tx('antes de empezar, cada panelista lee el texto y acepta participar. Queda registrado quién aceptó y cuándo.')}</span>
+      </label>
+      {valor && <div className="mt-3 space-y-3">
+        <Campo label={tx('Texto que lee el panelista')} ayuda={tx('Completá lo que está entre corchetes. El texto queda como modelo para tus próximos estudios.')}>
+          <textarea className={inp + ' h-60 text-sm leading-relaxed'} value={valor.texto} onChange={e => poner({ ...valor, texto: e.target.value })} maxLength={5000} data-texto-consentimiento />
+        </Campo>
+        <Campo label={tx('Alérgenos o ingredientes a declarar (opcional)')} ayuda={tx('Se muestra destacado arriba del texto. Por ejemplo: contiene sulfitos; puede contener frutos secos.')}>
+          <input className={inp} value={valor.alergenos || ''} onChange={e => poner({ ...valor, alergenos: e.target.value })} maxLength={300} data-alergenos />
+        </Campo>
+        <button type="button" onClick={() => poner({ ...valor, texto: modeloConsentimiento() })} className="text-xs text-purple-700 hover:underline">{tx('Volver al texto modelo')}</button>
+      </div>}
+    </div>);
+}
+
+// lo que ve el panelista (en la app de panelistas o en un cuestionario)
+function ContenidoConsentimiento({ estudio, aceptar, rechazar }) {
+  const [ok, setOk] = useState(false);
+  const c = estudio.consentimiento;
+  return (
+    <div data-consentimiento>
+      <h1 className="text-2xl font-bold text-gray-800">{tx('Consentimiento informado')}</h1>
+      <p className="text-sm text-gray-500 mb-4">{estudio.nombre}</p>
+      {c.alergenos && <p className="rounded-lg border-2 border-amber-300 bg-amber-50 p-3 mb-4 text-amber-900" data-aviso-alergenos><b>⚠ {tx('Alérgenos:')}</b> {c.alergenos}</p>}
+      <div className="text-gray-800 whitespace-pre-line leading-relaxed max-h-[55vh] overflow-y-auto border rounded-lg p-4 bg-gray-50" data-texto-consentimiento-panelista>{c.texto}</div>
+      <label className="flex items-start gap-3 mt-4 text-gray-800 cursor-pointer">
+        <input type="checkbox" className="w-6 h-6 mt-0.5 shrink-0" checked={ok} onChange={e => setOk(e.target.checked)} data-acepto-casilla />
+        <span>{tx('Leí la información y acepto participar.')}</span>
+      </label>
+      <button disabled={!ok} onClick={aceptar} className="w-full mt-4 bg-purple-600 hover:bg-purple-700 disabled:opacity-40 text-white font-bold py-4 rounded-xl text-lg" data-aceptar-consentimiento>{tx('Acepto, empezar')}</button>
+      <button onClick={rechazar} className="w-full mt-2 text-gray-600 py-2 hover:underline" data-rechazar-consentimiento>{tx('No acepto')}</button>
+    </div>);
+}
+function ConsentimientoRechazado({ releer, salir }) {
+  return (
+    <div className="text-center" data-consentimiento-rechazado>
+      <p className="text-4xl mb-3">🙏</p>
+      <h1 className="text-xl font-bold text-gray-800 mb-2">{tx('Gracias igual')}</h1>
+      <p className="text-gray-600 mb-5">{tx('Sin tu consentimiento no participás de este estudio y no se registra ninguna respuesta.')}</p>
+      <button onClick={releer} className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-xl mb-2">{tx('Volver a leer')}</button>
+      {salir && <button onClick={salir} className="w-full text-gray-600 py-2 hover:underline">{tx('Salir')}</button>}
+    </div>);
+}
+
+// registro en el estudio (pestaña Progreso o Respuestas): cuántos aceptaron y CSV
+function RegistroConsentimientos({ eid, est }) {
+  const [prog, setProg] = useState(null);
+  useEffect(() => datos.observarProgresoEstudio(eid, setProg), [eid]);
+  if (!prog) return null;
+  const ver = versionConsentimiento(est.consentimiento);
+  const filas = Object.entries(prog).filter(([, p]) => p && p._consentimiento)
+    .map(([v, p]) => ({ Panelista: v, Nombre: p._nombre || '', Fecha: p._consentimiento, Version: p._consVersion || '', TextoActual: p._consVersion === ver ? 'si' : 'no' }))
+    .sort((a, b) => a.Fecha.localeCompare(b.Fecha));
+  const viejos = filas.filter(f => f.TextoActual === 'no').length;
+  const archivo = `consentimientos_${normNombre(est.nombre).replace(/[^a-z0-9]+/g, '_').slice(0, 40) || eid}.csv`;
+  return (
+    <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 px-3 py-2 mb-4 text-sm no-print" data-registro-consentimientos>
+      <div className="flex flex-wrap items-center gap-3">
+        <span>🖊 <b>{tx('Consentimiento informado:')}</b> {filas.length === 1 ? tx('1 persona aceptó') : tx('{0} personas aceptaron', filas.length)}
+          {viejos > 0 && <span className="text-amber-700"> {tx('({0} con una versión anterior del texto)', viejos)}</span>}</span>
+        {filas.length > 0 && <button onClick={() => descargar(archivo, aCSV(filas, ['Panelista', 'Nombre', 'Fecha', 'Version', 'TextoActual'], ';', true))} className="text-purple-700 font-semibold hover:underline" data-csv-consentimientos>{tx('Descargar el registro (CSV)')}</button>}
+        <details className="w-full"><summary className="cursor-pointer text-xs text-gray-600">{tx('Ver el texto')}</summary>
+          {est.consentimiento.alergenos && <p className="mt-2 text-xs"><b>{tx('Alérgenos:')}</b> {est.consentimiento.alergenos}</p>}
+          <p className="mt-2 text-xs text-gray-700 whitespace-pre-line">{est.consentimiento.texto}</p></details>
+      </div>
+    </div>);
+}
+
 function PanelApp() {
   const [estudios, setEstudios] = useState(LS.get('pf_estudios', null));
   const [error, setError] = useState(null);
@@ -92,6 +175,8 @@ function PanelApp() {
   const [aviso, setAviso] = useState('');              // p. ej., el organizador borró sus respuestas
   const [perfilLocal, setPerfilLocal] = useState(false); // ya respondió el cuestionario del consumidor (en este dispositivo)
   const [sesionTrasPerfil, setSesionTrasPerfil] = useState(null);
+  const [, setConsTick] = useState(0);             // aceptó el consentimiento en este dispositivo
+  const [consRechazado, setConsRechazado] = useState(false);
   const reinVisto = useRef(undefined);
   const pendN = usePendientes();
   const pendientes = Math.max(pendN, progPend ? 1 : 0);
@@ -402,6 +487,15 @@ function PanelApp() {
     );
   }
 
+  // consentimiento informado: una vez por panelista (y de nuevo si el organizador cambia el texto)
+  if (vista === 'sesiones' && estudio.consentimiento && valuador && progreso) {
+    const ver = versionConsentimiento(estudio.consentimiento), clave = `pf_cons_${eid}_${valuador}_${ver}`;
+    const salirCons = () => { setConsRechazado(false); if (conNombre) LS.set(claveNombre, null); setVista('inicio'); setValuador(''); setNombre(''); };
+    if (consRechazado) return <Tarjeta ancho="max-w-xl"><ConsentimientoRechazado releer={() => setConsRechazado(false)} salir={salirCons} /></Tarjeta>;
+    if (!(progreso._consentimiento && progreso._consVersion === ver) && !LS.get(clave, false))
+      return <Tarjeta ancho="max-w-xl"><ContenidoConsentimiento estudio={estudio} rechazar={() => setConsRechazado(true)}
+        aceptar={() => { LS.set(clave, true); setConsTick(t => t + 1); datos.registrarConsentimiento(eid, valuador, ver).catch(() => {}); window.scrollTo(0, 0); }} /></Tarjeta>;
+  }
   if (vista === 'sesiones') {
     const listo = diseno && progreso;
     return (
@@ -2455,7 +2549,7 @@ function formDesde(est, priv) {
   const fila1 = priv.filas[0];
   const prefijo = P.prefijo || (est.ordenFijo && est.tecnica !== 'napping' && fila1 ? String(fila1.CodigoProducto).replace(/\s*\d+$/, '') : tx('Muestra'));
   return {
-    nombre: est.nombre, descripcion: est.descripcion || '', cuestionario: est.cuestionario || null, vinosTxt: vinos.join('\n'), porSesion: P.porSesion ?? 8, reps: P.reps ?? (est.sesiones || []).length ?? 1,
+    nombre: est.nombre, descripcion: est.descripcion || '', cuestionario: est.cuestionario || null, consentimiento: est.consentimiento || null, vinosTxt: vinos.join('\n'), porSesion: P.porSesion ?? 8, reps: P.reps ?? (est.sesiones || []).length ?? 1,
     nPan: P.nPanelistas ?? (est.panelistas || []).length, parejo: !!P.parejo, repetirCodigos: !!P.repetirCodigos, conNombre: !!est.conNombre, sesionesEnOrden: !!est.sesionesEnOrden, semilla: P.semilla ?? 1, atrTxt, tecnica: est.tecnica || 'descriptiva',
     escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugTxt: (est.sugerencias || []).join('\n'), dupTxt: (P.duplicados || []).join('\n'),
     hoja: (est.napping && est.napping.hoja) || 'rect', parcial, focosTxt: parcial ? tareas.join('\n') : 'Aspecto\nAroma\nBoca',
@@ -2784,10 +2878,10 @@ function FormConcurso({ creado, cancelar, editar = null, base = null, cambiarTec
 function FormTriangular({ creado, cancelar, editar = null, base = null, cambiarTecnica = null, selectorTecnica = null }) {
   const desde = editar || base;
   const ini = useMemo(() => {
-    if (!desde) return { nombre: '', descripcion: '', paresTxt: '', nPan: 24, comentario: true, cuest: null };
+    if (!desde) return { nombre: '', descripcion: '', paresTxt: '', nPan: 24, comentario: true, cuest: null, cons: null };
     const e = desde.est, P = desde.priv.parametros || {};
     return { nombre: base ? base.nombre : e.nombre, descripcion: e.descripcion || '', paresTxt: (P.pares || []).map(p => `${p.a} ; ${p.b}`).join('\n'),
-      nPan: e.panelistas.length, comentario: !(e.triangular && e.triangular.comentario === false), cuest: e.cuestionario || null };
+      nPan: e.panelistas.length, comentario: !(e.triangular && e.triangular.comentario === false), cuest: e.cuestionario || null, cons: e.consentimiento || null };
   }, []);
   const [nombre, setNombre] = useState(ini.nombre);
   const [descripcion, setDescripcion] = useState(ini.descripcion);
@@ -2795,6 +2889,7 @@ function FormTriangular({ creado, cancelar, editar = null, base = null, cambiarT
   const [nPan, setNPan] = useState(ini.nPan);
   const [comentario, setComentario] = useState(ini.comentario);
   const [cuestionario, setCuestionario] = useState(ini.cuest);
+  const [consentimiento, setConsentimiento] = useState(ini.cons);
   const [semilla] = useState(() => Math.floor(Math.random() * 1e6));
   const [prev, setPrev] = useState(null);
   const [msg, setMsg] = useState(null);
@@ -2808,6 +2903,7 @@ function FormTriangular({ creado, cancelar, editar = null, base = null, cambiarT
   const generar = () => {
     setMsg(null);
     if (!nombre.trim()) return setMsg({ t: 'error', m: tx('Poné un nombre a la prueba.') });
+    if (errorConsentimiento(consentimiento)) return setMsg({ t: 'error', m: errorConsentimiento(consentimiento) });
     if (!pares.length) return setMsg({ t: 'error', m: tx('Cargá al menos un par de muestras: “Muestra A ; Muestra B”.') });
     const malo = pares.find(p => !p.b || p.a === p.b);
     if (malo) return setMsg({ t: 'error', m: tx('En la línea “{0}” faltan las dos muestras separadas por punto y coma (y tienen que ser distintas).', malo.a) });
@@ -2825,7 +2921,7 @@ function FormTriangular({ creado, cancelar, editar = null, base = null, cambiarT
       const campos = {
         nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000), tecnica: 'triangular',
         atributos: [], estructura: null, escala: 3, ordenAzar: false, sugerencias: [], napping: null, sorting: null, cata: null, concurso: null, ordenFijo: false, codigoAcceso: '',
-        triangular: { pares: pares.length, comentario }, cuestionario: cuestionario && cuestionario.preguntas.length ? cuestionario : null,
+        triangular: { pares: pares.length, comentario }, cuestionario: cuestionario && cuestionario.preguntas.length ? cuestionario : null, consentimiento: limpiarConsentimiento(consentimiento),
         sesiones: prev.sesiones, panelistas: Array.from({ length: Number(nPan) }, (_, i) => 'V' + (i + 1)), diseno: prev.diseno,
         parametros: { vinos: [...new Set(pares.flatMap(p => [p.a, p.b]))], pares, duplicados: [], reps: 1, porSesion: pares.length, nPanelistas: Number(nPan), parejo: true, semilla },
       };
@@ -2865,6 +2961,7 @@ function FormTriangular({ creado, cancelar, editar = null, base = null, cambiarT
           <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={comentario} onChange={e => setComentario(e.target.checked)} className="w-4 h-4 mt-0.5" />
             <span>{tx('Pedir un comentario opcional: “¿en qué se diferencia?”')}</span></label>
           <EditorCuestionario valor={cuestionario} cambiar={setCuestionario} />
+          <EditorConsentimiento valor={consentimiento} cambiar={setConsentimiento} />
           <button onClick={generar} className={btn + ' w-full bg-purple-600 hover:bg-purple-700 text-white'}>{tx('Generar vista previa')}</button>
           <Mensaje msg={msg}/>
         </div>
@@ -2911,6 +3008,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   const [nombre, setNombre] = useState(F.nombre ?? '');
   const [descripcion, setDescripcion] = useState(F.descripcion ?? '');
   const [cuestionario, setCuestionario] = useState(F.cuestionario ?? null);
+  const [consentimiento, setConsentimiento] = useState(F.consentimiento ?? null);
   const [vinosTxt, setVinosTxt] = useState(F.vinosTxt ?? '');
   const [porSesion, setPorSesion] = useState(F.porSesion ?? 8);
   const [reps, setReps] = useState(F.reps ?? 3);
@@ -2994,6 +3092,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   const generar = () => {
     setMsg(null);
     if (!nombre.trim()) return setMsg({ t: 'error', m: tx('Poné un nombre al estudio.') });
+    if (errorConsentimiento(consentimiento)) return setMsg({ t: 'error', m: errorConsentimiento(consentimiento) });
     if (vinos.length < 1) return setMsg({ t: 'error', m: tx('Pegá al menos un producto.') });
     if (dup.length) return setMsg({ t: 'error', m: tx('Hay productos repetidos: ') + [...new Set(dup)].join(', ') });
     if (vinos.some(v => v.includes('|'))) return setMsg({ t: 'error', m: tx('Los nombres de productos no pueden tener el carácter |') });
@@ -3042,7 +3141,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
       if (editar && nResp > 0) { if (!aceptaBorrar) throw new Error(tx('Para guardar los cambios hay que borrar las respuestas.')); await datos.borrarRespuestas(editar.eid); }
       const campos = {
         nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000), tecnica,
-        cuestionario: cuestionario && cuestionario.preguntas.length ? cuestionario : null,
+        cuestionario: cuestionario && cuestionario.preguntas.length ? cuestionario : null, consentimiento: limpiarConsentimiento(consentimiento),
         conNombre: esRata && !conFijo && pideNombre,
         sesionesEnOrden: (juntas ? Number(reps) : nSesionesPrev) > 1 && enOrden,
         atributos: juntas ? [] : atributos, estructura: juntas ? null : desc.estructura,
@@ -3081,13 +3180,14 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
   const balanceado = prev ? prev.sesiones.every(s => Number(nPan) % s.filasWilliams === 0) : true;
   // armado: título del bloque de lo que se evalúa, opciones avanzadas (abiertas si ya hay alguna en uso) y resumen vivo
   const tituloEvalua = esRank ? tx('Qué se ordena') : esFlash ? tx('Descriptores') : (esNap || esSort) ? tx('Palabras') : esRata ? tx('Descriptores') : esCata ? tx('Términos') : tecnica === 'jar' ? tx('Características JAR') : tx('Atributos');
-  const [avanzadasAbiertas] = useState(() => !!(F.repetirCodigos || F.conNombre || F.fijo || F.cuestionario));
+  const [avanzadasAbiertas] = useState(() => !!(F.repetirCodigos || F.conNombre || F.fijo || F.cuestionario || F.consentimiento));
   const resumenAvanzadas = [
     !conFijo && tx('semilla {0}', semilla),
     conFijo && tx('mismo orden para todos'),
     esRata && pideNombre && !conFijo && tx('con nombre'),
     puedeRepetir && repetirCodigos && tx('códigos repetidos'),
     cuestionario && tx('con cuestionario'),
+    consentimiento && tx('con consentimiento'),
     !editar && pideCodigo && tx('con código de acceso'),
   ].filter(Boolean).join(' · ');
   const resumenVivo = (() => {
@@ -3453,6 +3553,7 @@ function NuevoEstudio({ creado, cancelar, editar = null, base = null, tecnicaEle
           </Campo>}
             <div className="md:col-span-2">
           <EditorCuestionario valor={cuestionario} cambiar={setCuestionario} />
+          <EditorConsentimiento valor={consentimiento} cambiar={setConsentimiento} />
             </div>
           {!editar && <div className={`rounded-lg ${pideCodigo ? 'p-3 bg-purple-50 border border-purple-200' : ''}`}>
             <label className="flex items-start gap-2 text-sm text-gray-700">
@@ -3522,6 +3623,7 @@ function EstudioAdmin({ eid, volver, rol, yo, editar, tab = 'progreso', setTab }
             className={`px-4 py-2 font-semibold rounded-t-lg whitespace-nowrap ${tab === k ? 'bg-purple-600 text-white' : 'text-gray-600 hover:bg-gray-100'}`}>{t}</button>
         ))}
       </div>
+      {est.consentimiento && (tab === 'progreso' || tab === 'respuestas') && <RegistroConsentimientos eid={eid} est={est} />}
       {esForm && tab === 'respuestas' && rol === 'super' && <BarraGithub est={est} recargar={recargar} />}
       {esForm && tab === 'respuestas' && <RespuestasFormulario eid={eid} est={est} editable={!soloLectura} recargar={recargar} />}
       {esForm && tab === 'preguntas' && <FormFormulario key={eid} editar={{ eid, est }} embebido creado={() => recargar()} cancelar={() => {}} />}
@@ -3663,7 +3765,7 @@ function Progreso({ eid, est, priv = null, editable = false, recargar = null }) 
           return (
             <div key={v} data-panelista={v} onClick={editable ? () => setElegido(v) : undefined} title={editable ? tx('Tocá para borrar los datos de este panelista') : undefined}
               className={`rounded-lg border px-2 py-1.5 ${listo ? 'border-emerald-300 bg-emerald-50' : 'border-gray-200'} ${editable ? 'cursor-pointer hover:border-purple-400 hover:shadow-sm' : ''}`}>
-              <p className="text-xs leading-tight truncate" title={nom ? `${v} · ${nom}` : v}><b className="text-gray-800">{v}</b>{nom && <span className="text-gray-600"> {nom}</span>}</p>
+              <p className="text-xs leading-tight truncate" title={nom ? `${v} · ${nom}` : v}><b className="text-gray-800">{v}</b>{nom && <span className="text-gray-600"> {nom}</span>}{prog[v] && prog[v]._consentimiento && <span className="ml-1" title={tx('Aceptó el consentimiento el {0}', new Date(prog[v]._consentimiento).toLocaleString(loc()))} data-consintio>🖊</span>}</p>
               <div className="flex gap-1 mt-1">
                 {sesiones.map(s => {
                   const c = cuenta(v, s.Sesion);
@@ -5977,9 +6079,11 @@ function ResponderFormulario({ estudio, eid, volver }) {
   const [vuelta, setVuelta] = useState(0);
   const [error, setError] = useState('');
   const yaRespondio = LS.get(clave, 0) > 0;
+  const [rid, setRid] = useState(null);              // quien aceptó el consentimiento (mismo número que su respuesta)
+  const [rechazo, setRechazo] = useState(false);
   const enviar = valores => {
     setError('');
-    datos.guardarFormulario(eid, { Valuador: idRespondente(), valores })
+    datos.guardarFormulario(eid, { Valuador: rid || idRespondente(), valores })
       .catch(e => setError(e && e.code === 'permission-denied' ? tx('El cuestionario está cerrado: tu respuesta no se pudo guardar.') : tx('No se pudo guardar la respuesta. Revisá la conexión.')));
     LS.set(clave, LS.get(clave, 0) + 1); setBorrador({}); setEnviado(true); window.scrollTo(0, 0);
   };
@@ -5990,8 +6094,13 @@ function ResponderFormulario({ estudio, eid, volver }) {
       <h1 className="text-2xl font-bold text-gray-900">{estudio.nombre}</h1>
       {error ? <p className="text-red-600 mt-3">{error}</p>
         : <p className="text-gray-700 mt-3 whitespace-pre-line">{enviado ? (F.confirmacion || tx('Se registró tu respuesta. ¡Gracias!')) : tx('Ya respondiste este cuestionario desde este dispositivo. ¡Gracias!')}</p>}
-      {F.otraRespuesta && <button onClick={() => { setEnviado(false); setVuelta(v => v + 1); }} className="mt-4 text-purple-700 font-semibold hover:underline" data-otra-respuesta>{tx('Enviar otra respuesta')}</button>}
+      {F.otraRespuesta && <button onClick={() => { setEnviado(false); setRid(null); setVuelta(v => v + 1); }} className="mt-4 text-purple-700 font-semibold hover:underline" data-otra-respuesta>{tx('Enviar otra respuesta')}</button>}
     </div>);
+  if (estudio.consentimiento && !rid) return marco(<div className="bg-white rounded-xl border border-gray-200 border-t-8 border-t-purple-600 p-6">
+    {rechazo ? <ConsentimientoRechazado releer={() => setRechazo(false)} />
+      : <ContenidoConsentimiento estudio={estudio} rechazar={() => setRechazo(true)}
+        aceptar={() => { const id = idRespondente(); setRid(id); datos.registrarConsentimiento(eid, id, versionConsentimiento(estudio.consentimiento)).catch(() => {}); window.scrollTo(0, 0); }} />}
+  </div>);
   return marco(<FormularioVista key={vuelta} nombre={estudio.nombre} descripcion={estudio.descripcion} preguntas={F.preguntas} borrador={borrador} setBorrador={setBorrador} alEnviar={enviar} />);
 }
 
@@ -6101,20 +6210,21 @@ function FormFormulario({ creado, cancelar, editar = null, base = null, cambiarT
     const e = desde && desde.est, f = (e && e.formulario) || {};
     return { nombre: base ? base.nombre : e ? e.nombre : '', descripcion: e ? e.descripcion || '' : '',
       preguntas: f.preguntas && f.preguntas.length ? JSON.parse(JSON.stringify(f.preguntas)) : [{ ...nuevaPregunta('multiple'), titulo: '' }],
-      confirmacion: f.confirmacion || '', otraRespuesta: !!f.otraRespuesta };
+      confirmacion: f.confirmacion || '', otraRespuesta: !!f.otraRespuesta, cons: (e && e.consentimiento) || null };
   });
   const [nombre, setNombre] = useState(ini.nombre);
   const [descripcion, setDescripcion] = useState(ini.descripcion);
   const [preguntas, setPreguntas] = useState(ini.preguntas);
   const [confirmacion, setConfirmacion] = useState(ini.confirmacion);
   const [otraRespuesta, setOtraRespuesta] = useState(ini.otraRespuesta);
+  const [consentimiento, setConsentimiento] = useState(ini.cons);
   const [previa, setPrevia] = useState(false);
   const [borrador, setBorrador] = useState({});
   const [msg, setMsg] = useState(null);
   const [ocupado, setOcupado] = useState(false);
   const [nResp, setNResp] = useState(0);
   useEffect(() => { if (editar) datos.contarRespuestas(editar.eid).then(setNResp).catch(() => {}); }, []);
-  const cambiado = JSON.stringify([nombre, descripcion, preguntas, confirmacion, otraRespuesta]) !== JSON.stringify([ini.nombre, ini.descripcion, ini.preguntas, ini.confirmacion, ini.otraRespuesta]);
+  const cambiado = JSON.stringify([nombre, descripcion, preguntas, confirmacion, otraRespuesta, consentimiento]) !== JSON.stringify([ini.nombre, ini.descripcion, ini.preguntas, ini.confirmacion, ini.otraRespuesta, ini.cons]);
   const poner = (i, q) => setPreguntas(p => p.map((x, j) => (j === i ? q : x)));
   const insertar = (i, q) => setPreguntas(p => { const n = [...p]; n.splice(i, 0, q); return n; });
   const mover = (i, d) => setPreguntas(p => { const n = [...p]; [n[i], n[i + d]] = [n[i + d], n[i]]; return n; });
@@ -6123,16 +6233,17 @@ function FormFormulario({ creado, cancelar, editar = null, base = null, cambiarT
     if (!nombre.trim()) return setMsg({ t: 'error', m: tx('Poné un título al cuestionario.') });
     const r = prepararPreguntas(preguntas);
     if (r.error) return setMsg({ t: 'error', m: r.error });
+    if (errorConsentimiento(consentimiento)) return setMsg({ t: 'error', m: errorConsentimiento(consentimiento) });
     const formulario = { preguntas: r.preguntas, confirmacion: confirmacion.trim().slice(0, 1000), otraRespuesta };
     setOcupado(true);
     try {
       if (editar) {
-        await datos.actualizarEstudio(editar.eid, { nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000), formulario });
-        if (embebido) { setPreguntas(r.preguntas); setIni({ nombre, descripcion, preguntas: r.preguntas, confirmacion, otraRespuesta }); setMsg({ t: 'ok', m: tx('Cambios guardados. Quien abra el link ya ve la versión nueva.') }); }
+        await datos.actualizarEstudio(editar.eid, { nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000), formulario, consentimiento: limpiarConsentimiento(consentimiento) });
+        if (embebido) { setPreguntas(r.preguntas); setIni({ nombre, descripcion, preguntas: r.preguntas, confirmacion, otraRespuesta, cons: consentimiento }); setMsg({ t: 'ok', m: tx('Cambios guardados. Quien abra el link ya ve la versión nueva.') }); }
         creado(editar.eid);
       } else {
         creado(await datos.crearEstudio({
-          nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000), tecnica: 'formulario', formulario,
+          nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000), tecnica: 'formulario', formulario, consentimiento: limpiarConsentimiento(consentimiento),
           atributos: [], estructura: null, escala: 3, ordenAzar: false, sugerencias: [], napping: null, sorting: null, cata: null, concurso: null, triangular: null, cuestionario: null, ordenFijo: false, codigoAcceso: '',
           sesiones: [{ Sesion: 'F', NMuestras: 1, Vinos: [] }], panelistas: [], diseno: [], parametros: {},
         }));
@@ -6185,6 +6296,7 @@ function FormFormulario({ creado, cancelar, editar = null, base = null, cambiarT
             <p className="font-bold text-gray-800">{tx('Opciones')}</p>
             <label className="flex items-start gap-2"><input type="checkbox" checked={otraRespuesta} onChange={e => setOtraRespuesta(e.target.checked)} className="w-4 h-4 mt-0.5" data-otra-respuesta-op />
               <span>{tx('Permitir')} <b>{tx('enviar otra respuesta')}</b> {tx('desde el mismo dispositivo (por ejemplo, una tablet en un stand o en una degustación). Si no, cada dispositivo responde una vez.')}</span></label>
+            <EditorConsentimiento valor={consentimiento} cambiar={setConsentimiento} />
             <label className="block"><span className="font-semibold text-gray-700">{tx('Mensaje al terminar')}</span>
               <input value={confirmacion} maxLength={1000} onChange={e => setConfirmacion(e.target.value)} placeholder={tx('Se registró tu respuesta. ¡Gracias!')} className={inp + ' text-sm'} /></label>
             <p className="text-xs text-gray-500">{tx('Las respuestas son anónimas. Para saber quién respondió, agregá una pregunta “Nombre”. El código de acceso, el link y el QR están en Configuración.')}</p>
@@ -6989,10 +7101,10 @@ function FormDiferencia({ tipo, creado, cancelar, editar = null, base = null, ca
   const info = INFO_DIF[tipo], T = TEXTO_DIF()[tipo];
   const desde = editar || base;
   const ini = useMemo(() => {
-    if (!desde) return { nombre: '', descripcion: '', paresTxt: '', nPan: tipo === 'duotrio' ? 32 : 24, comentario: true, cuest: null, refConstante: false };
+    if (!desde) return { nombre: '', descripcion: '', paresTxt: '', nPan: tipo === 'duotrio' ? 32 : 24, comentario: true, cuest: null, cons: null, refConstante: false };
     const e = desde.est, P = desde.priv.parametros || {};
     return { nombre: base ? base.nombre : e.nombre, descripcion: e.descripcion || '', paresTxt: (P.pares || []).map(p => `${p.a} ; ${p.b}`).join('\n'),
-      nPan: e.panelistas.length, comentario: !(e.diferencia && e.diferencia.comentario === false), cuest: e.cuestionario || null, refConstante: !!(e.diferencia && e.diferencia.refConstante) };
+      nPan: e.panelistas.length, comentario: !(e.diferencia && e.diferencia.comentario === false), cuest: e.cuestionario || null, cons: e.consentimiento || null, refConstante: !!(e.diferencia && e.diferencia.refConstante) };
   }, []);
   const [nombre, setNombre] = useState(ini.nombre);
   const [descripcion, setDescripcion] = useState(ini.descripcion);
@@ -7001,6 +7113,7 @@ function FormDiferencia({ tipo, creado, cancelar, editar = null, base = null, ca
   const [comentario, setComentario] = useState(ini.comentario);
   const [refConstante, setRefConstante] = useState(ini.refConstante);
   const [cuestionario, setCuestionario] = useState(ini.cuest);
+  const [consentimiento, setConsentimiento] = useState(ini.cons);
   const [semilla] = useState(() => Math.floor(Math.random() * 1e6));
   const [prev, setPrev] = useState(null);
   const [msg, setMsg] = useState(null);
@@ -7015,6 +7128,7 @@ function FormDiferencia({ tipo, creado, cancelar, editar = null, base = null, ca
   const generar = () => {
     setMsg(null);
     if (!nombre.trim()) return setMsg({ t: 'error', m: tx('Poné un nombre a la prueba.') });
+    if (errorConsentimiento(consentimiento)) return setMsg({ t: 'error', m: errorConsentimiento(consentimiento) });
     if (!pares.length) return setMsg({ t: 'error', m: tx('Cargá al menos un par de muestras: “Muestra A ; Muestra B”.') });
     const malo = pares.find(p => !p.b || p.a === p.b);
     if (malo) return setMsg({ t: 'error', m: tx('En la línea “{0}” faltan las dos muestras separadas por punto y coma (y tienen que ser distintas).', malo.a) });
@@ -7032,7 +7146,7 @@ function FormDiferencia({ tipo, creado, cancelar, editar = null, base = null, ca
       const campos = {
         nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000), tecnica: tipo,
         atributos: [], estructura: null, escala: 3, ordenAzar: false, sugerencias: [], napping: null, sorting: null, cata: null, concurso: null, ordenFijo: false, codigoAcceso: '',
-        diferencia: { pares: pares.length, comentario, ...(tipo === 'duotrio' ? { refConstante } : {}) }, cuestionario: cuestionario && cuestionario.preguntas.length ? cuestionario : null,
+        diferencia: { pares: pares.length, comentario, ...(tipo === 'duotrio' ? { refConstante } : {}) }, cuestionario: cuestionario && cuestionario.preguntas.length ? cuestionario : null, consentimiento: limpiarConsentimiento(consentimiento),
         sesiones: prev.sesiones, panelistas: Array.from({ length: Number(nPan) }, (_, i) => 'V' + (i + 1)), diseno: prev.diseno,
         parametros: { vinos: [...new Set(pares.flatMap(p => [p.a, p.b]))], pares, duplicados: [], reps: 1, porSesion: pares.length * porPan, nPanelistas: Number(nPan), parejo: true, semilla },
       };
@@ -7078,6 +7192,7 @@ function FormDiferencia({ tipo, creado, cancelar, editar = null, base = null, ca
           <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={comentario} onChange={e => setComentario(e.target.checked)} className="w-4 h-4 mt-0.5" />
             <span>{tx('Pedir un comentario opcional: “¿en qué se diferencian?”')}</span></label>
           <EditorCuestionario valor={cuestionario} cambiar={setCuestionario} />
+          <EditorConsentimiento valor={consentimiento} cambiar={setConsentimiento} />
           <button onClick={generar} className={btn + ' w-full bg-purple-600 hover:bg-purple-700 text-white'}>{tx('Generar vista previa')}</button>
           <Mensaje msg={msg}/>
         </div>
