@@ -252,12 +252,69 @@ export const AyudaMedidas = () => (
     </ul>
   </details>);
 
+
+// Pedido de borrado de datos (lo promete el consentimiento informado): borra las respuestas y el progreso de la
+// persona en todos los estudios donde está vinculada, deja constancia en su ficha y descarga una constancia en texto.
+function BorrarDatosPersona({ p, estudios, cerrar, listo }) {
+  const [quitarFicha, setQuitarFicha] = useState(false);
+  const [txt, setTxt] = useState('');
+  const [estado, setEstado] = useState(null);   // null | 'borrando' | { filas, errores }
+  const vinc = Object.entries(p.estudios || {}).map(([eid, V]) => ({ eid, V, est: (estudios || []).find(e => e.id === eid) }));
+  const palabra = tx('BORRAR');
+  const constancia = (filas, fecha) => [
+    tx('Constancia de borrado de datos personales'), '',
+    `${tx('Persona')}: ${p.nombre}`, `${tx('Fecha')}: ${new Date(fecha).toLocaleString(loc())}`, `${tx('Hecho por')}: ${datos.emailActual() || ''}`, '',
+    tx('Se borraron sus respuestas y su progreso (incluido el registro de consentimiento) en:'),
+    ...filas.map(f => `- ${f.nombre} (${f.V}): ${f.error ? tx('NO SE PUDO BORRAR ({0})', f.error) : tx('{0} respuestas', f.n)}`), '',
+    quitarFicha ? tx('También se borró su ficha del fichero de panelistas.') : tx('Su ficha queda en el fichero, sin vínculos con estos estudios.'),
+    tx('Las copias descargadas antes (CSV, informes, respaldos en GitHub) no se modifican: si existen, hay que borrarlas a mano.'),
+  ].join('\n');
+  const borrar = async () => {
+    setEstado('borrando'); const fecha = new Date().toISOString(), filas = [];
+    for (const { eid, V, est } of vinc) {
+      try { filas.push({ eid, V, nombre: est ? est.nombre : eid, n: await datos.borrarDatosPanelista(eid, V) }); cacheDesemp.delete(eid); }
+      catch (e) { filas.push({ eid, V, nombre: est ? est.nombre : eid, error: textoError(e) }); }
+    }
+    const errores = filas.filter(f => f.error);
+    try {
+      if (quitarFicha && !errores.length) await datos.borrarPersona(p.id);
+      else await datos.anotarBaja(p.id, { fecha, por: datos.emailActual() || '', estudios: filas.filter(f => !f.error).map(f => ({ eid: f.eid, nombre: f.nombre, V: f.V, respuestas: f.n })) });
+    } catch (e) { errores.push({ error: textoError(e) }); }
+    descargar(`constancia_borrado_${normNombre(p.nombre).replace(/[^a-z0-9]+/g, '_') || 'persona'}_${fecha.slice(0, 10)}.txt`, constancia(filas, fecha));
+    setEstado({ filas, errores });
+  };
+  if (estado && estado !== 'borrando') return (
+    <div className={`rounded-xl border p-4 mb-5 ${estado.errores.length ? 'border-amber-300 bg-amber-50' : 'border-emerald-300 bg-emerald-50'}`} data-borrado-hecho>
+      <p className="font-bold text-gray-800 mb-1">{estado.errores.length ? tx('El borrado quedó incompleto') : tx('Datos borrados')}</p>
+      <ul className="text-sm text-gray-700 list-disc ml-5">{estado.filas.map(f => <li key={f.eid}>{f.nombre} ({f.V}): {f.error ? <span className="text-red-700">{tx('no se pudo borrar: {0}', f.error)}</span> : tx('{0} respuestas', f.n)}</li>)}</ul>
+      <p className="text-xs text-gray-500 mt-2">{tx('Se descargó una constancia en texto. Las copias descargadas antes (CSV, informes, respaldos en GitHub) no se modifican.')}</p>
+      <button onClick={() => listo(quitarFicha && !estado.errores.length)} className={btn + ' bg-white border mt-3 text-sm'}>{tx('Listo')}</button>
+    </div>);
+  return (
+    <div className="rounded-xl border-2 border-red-200 bg-red-50/60 p-4 mb-5" data-borrar-datos>
+      <h3 className="font-bold text-red-800 mb-1">{tx('Borrar los datos de esta persona')}</h3>
+      <p className="text-sm text-gray-700 mb-3">{tx('Para cuando la persona pide que se borren sus respuestas. Se borran sus respuestas y su progreso (con su nombre y el registro del consentimiento) en todos los estudios donde está vinculada, aunque estén cerrados. Los resultados de esos estudios se recalculan sin ella. No se puede deshacer.')}</p>
+      {vinc.length ? <ul className="text-sm text-gray-800 mb-3 list-disc ml-5">{vinc.map(({ eid, V, est }) => <li key={eid}><b>{est ? est.nombre : eid}</b> <span className="font-mono text-gray-500">({V})</span></li>)}</ul>
+        : <p className="text-sm text-amber-800 mb-3">{tx('No está vinculada a ningún estudio: no hay respuestas que borrar. Si participó, vinculala primero en cada estudio (Configuración → ¿Quién es quién?).')}</p>}
+      <label className="flex items-start gap-2 text-sm text-gray-700 mb-3"><input type="checkbox" className="mt-1" checked={quitarFicha} onChange={e => setQuitarFicha(e.target.checked)} data-quitar-ficha />
+        <span>{tx('Borrar también su ficha (nombre, contacto y notas). Si no, la ficha queda con la anotación del borrado.')}</span></label>
+      <p className="text-sm text-gray-700">{tx('Para confirmar, escribí')} <b>{palabra}</b>:</p>
+      <div className="flex flex-wrap gap-2 mt-1">
+        <input className={inp + ' max-w-[12rem]'} value={txt} onChange={e => setTxt(e.target.value)} placeholder={palabra} data-confirmar-borrado />
+        <button onClick={borrar} disabled={estado === 'borrando' || !vinc.length && !quitarFicha || ![palabra, 'BORRAR'].includes(txt.trim().toUpperCase())} className={btn + ' bg-red-600 hover:bg-red-700 text-white disabled:opacity-40'} data-borrar-datos-si>
+          {estado === 'borrando' ? tx('Borrando…') : tx('Borrar sus datos')}</button>
+        <button onClick={cerrar} className={btn + ' bg-gray-100'}>{tx('Cancelar')}</button>
+      </div>
+    </div>);
+}
+
 export function PersonaFichero({ id, rol, volver, abrirEstudio }) {
   const [p, setP] = useState(null);
   const [estudios, setEstudios] = useState(null);
   const [desemp, setDesemp] = useState({});
   const [editando, setEditando] = useState(false);
   const [borrar, setBorrar] = useState(false);
+  const [borrarDatos, setBorrarDatos] = useState(false);
   const [msg, setMsg] = useState(null);
   const cargar = async () => {
     try {
@@ -295,9 +352,15 @@ export function PersonaFichero({ id, rol, volver, abrirEstudio }) {
               {borrar ? <span className="flex items-center gap-2"><span className="text-red-700">{tx('¿Borrar del fichero? (sus respuestas en los estudios quedan)')}</span>
                   <button onClick={async () => { try { await datos.borrarPersona(id); volver(); } catch (e) { setMsg({ t: 'error', m: errorFichero(e) }); } }} className={btn + ' bg-red-600 text-white'}>{tx('Sí, borrar')}</button>
                   <button onClick={() => setBorrar(false)} className={btn + ' bg-gray-100'}>{tx('No')}</button></span>
-                : <button onClick={() => setBorrar(true)} className={btn + ' bg-red-50 text-red-700'}>{tx('Borrar')}</button>}
+                : <button onClick={() => setBorrar(true)} className={btn + ' bg-red-50 text-red-700'}>{tx('Quitar del fichero')}</button>}
+              {!borrar && <button onClick={() => setBorrarDatos(true)} className={btn + ' bg-red-50 text-red-700'} data-abrir-borrar-datos>{tx('Borrar sus datos…')}</button>}
             </div>
           </div>}
+      {borrarDatos && <BorrarDatosPersona p={p} estudios={estudios} cerrar={() => setBorrarDatos(false)}
+        listo={sinFicha => { setBorrarDatos(false); if (sinFicha) volver(); else { setDesemp({}); cargar(); } }} />}
+      {(p.bajas || []).length > 0 && <div className="rounded-lg bg-gray-50 border px-3 py-2 mb-4 text-xs text-gray-600" data-bajas>
+        {p.bajas.map((b, i) => <p key={i}>🗑 {tx('Datos borrados a pedido el {0}', new Date(b.fecha).toLocaleString(loc()))}: {(b.estudios || []).map(e => `${e.nombre} (${e.V}, ${tx('{0} respuestas', e.respuestas)})`).join('; ') || tx('sin estudios')}</p>)}
+      </div>}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-5" data-resumen-persona>
         <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">{tx('Estudios')}</p><p className="text-2xl font-black">{(estudios || []).length}</p></div>
         <div className="rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">{tx('Acuerdo medio con el panel')}</p><p className="text-2xl font-black">{R.acuerdo != null ? fmt(R.acuerdo) : '—'}</p>

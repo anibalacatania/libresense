@@ -167,6 +167,12 @@ Se cargan de a una (<b>+ Persona</b>) o pegando una lista (<code>Nombre ; email 
 el administrador total ve todas. Los panelistas no ven nada de esto.</p>
 <p>En cada estudio, en <b>Configuración → ¿Quién es quién?</b>, se elige qué persona fue cada número (V1, V2…). Si los panelistas escribieron su nombre (modo didáctico, RATA con nombre, concursos),
 el botón <b>Vincular por el nombre que escribieron</b> lo hace solo: busca el nombre en el fichero (sin importar tildes ni mayúsculas) y, si no está, lo agrega.</p>
+<h3>Borrar los datos de una persona</h3>
+<p>Si una persona pide que se borren sus datos (el texto modelo del consentimiento lo ofrece), en su ficha tocá <b>Borrar sus datos…</b>. La app lista los estudios donde está vinculada y,
+al confirmar escribiendo BORRAR, borra en todos ellos —aunque estén cerrados— sus respuestas y su progreso, con su nombre y el registro del consentimiento. Los demás panelistas no se tocan
+y los resultados se recalculan sin ella. Se descarga una <b>constancia</b> en texto (quién, cuándo, qué estudios y cuántas respuestas) y la ficha queda con la anotación del borrado;
+si tildás <b>Borrar también su ficha</b>, desaparece del fichero. Solo se borra lo que está vinculado: si participó en otros estudios, vinculala primero con ¿Quién es quién?.
+Las copias descargadas antes (CSV, informes, respaldos en GitHub) no cambian y hay que borrarlas a mano. El botón <b>Quitar del fichero</b>, en cambio, saca a la persona del fichero sin tocar sus respuestas.</p>
 <p>Al tocar una persona se abre su ficha, con su <b>historial</b>: en qué estudios participó, con qué número, cuántas muestras evaluó y su desempeño en cada uno (ver más abajo, “Historial entre estudios”).</p>
 <p><b>Para usar el fichero hay que publicar una vez las reglas nuevas de Firebase</b>: en la consola de Firebase, Firestore Database → Reglas, pegar el contenido del archivo
 <code>firestore.rules</code> del repositorio y tocar Publicar. </p>

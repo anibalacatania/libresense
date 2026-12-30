@@ -551,6 +551,23 @@ export async function guardarPersonas(lista) {   // alta de varias juntas (impor
   }
   return ids;
 }
+// pedido de borrado de datos de una persona: en un estudio, todas sus respuestas y su progreso (con el nombre y el
+// consentimiento). A diferencia de borrarPanelista, no reinicia el número: vale también con el estudio cerrado.
+export async function borrarDatosPanelista(eid, v) {
+  const q = await getDocs(query(collection(db, 'estudios', eid, 'respuestas'), where('Valuador', '==', v)));
+  const refs = [...q.docs.map(d => d.ref), ses(eid, 'progreso', v)];
+  for (let i = 0; i < refs.length; i += 400) {
+    const b = writeBatch(db);
+    refs.slice(i, i + 400).forEach(r => b.delete(r));
+    await b.commit();
+  }
+  return q.size;
+}
+// deja constancia del borrado en la ficha y la desvincula de los estudios (sus datos ya no están)
+export async function anotarBaja(id, baja) {
+  const d = (await getDoc(doc(db, 'fichero', id))).data() || {};
+  await updateDoc(doc(db, 'fichero', id), { bajas: [...(d.bajas || []), baja].slice(-20), estudios: {} });
+}
 export async function borrarPersona(id) { const b = writeBatch(db); b.delete(doc(db, 'fichero', id)); await b.commit(); }
 // asigna el número V del estudio a una persona (pid = null para dejarlo libre); "anterior" = quien lo tenía
 export async function asignarPersona(eid, V, pid, anterior = null) {

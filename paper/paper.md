@@ -98,7 +98,7 @@ validation suite (`validacion/`) that generates reproducible example data for ev
 used by the app and with R (`car::Anova`, `FactoMineR::PCA`, `CA` and `MFA`, `cmdscale`, `friedman.test`, `binom.test`,
 `fisher.test`, `prop.test`, `t.test`), and compares the results value by value. All 829 compared values agree, with
 differences below $10^{-11}$. The suite already found and fixed one approximation: the two-way ANOVA is now solved by least
-squares (type II sums of squares), so it is exact when some evaluations are missing. In addition, 32 end-to-end tests (`pruebas/`) drive the application in a headless browser
+squares (type II sums of squares), so it is exact when some evaluations are missing. In addition, 33 end-to-end tests (`pruebas/`) drive the application in a headless browser
 with Playwright, creating studies of every method, answering as panelists and checking the analyses, reports and English
 interface; they run with the validation on every change through GitHub Actions.
 

@@ -314,6 +314,16 @@ export async function guardarPersona(p) {
   const id = idNuevo(); s('fichero/' + id, { ...camposPersona(p), estudios: {}, dueno: st.usuario.email, alta: new Date().toISOString() }); notificar(); return id;
 }
 export async function guardarPersonas(lista) { const ids = []; for (const p of lista) ids.push(await guardarPersona(p)); return ids; }
+export async function borrarDatosPanelista(eid, v) {
+  if (!puede(eid)) denegar();
+  await dormir(50);
+  const pre = `estudios/${eid}/respuestas/`;
+  const ks = Object.keys(st.docs).filter(k => k.startsWith(pre) && st.docs[k].Valuador === v);
+  ks.forEach(k => del(k)); del(`estudios/${eid}/progreso/${v}`);
+  notificar();
+  return ks.length;
+}
+export async function anotarBaja(id, baja) { const p = miPersona(id); s('fichero/' + id, { ...p, bajas: [...(p.bajas || []), baja].slice(-20), estudios: {} }); notificar(); }
 export async function borrarPersona(id) { miPersona(id); del('fichero/' + id); notificar(); }
 export async function asignarPersona(eid, V, pid, anterior = null) {
   if (anterior && anterior !== pid) { const a = miPersona(anterior); const e = { ...(a.estudios || {}) }; delete e[eid]; s('fichero/' + anterior, { ...a, estudios: e }); }
