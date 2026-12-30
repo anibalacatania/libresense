@@ -153,8 +153,7 @@ Se cargan de a una (<b>+ Persona</b>) o pegando una lista (<code>Nombre ; email 
 el administrador total ve todas. Los panelistas no ven nada de esto.</p>
 <p>En cada estudio, en <b>Configuración → ¿Quién es quién?</b>, se elige qué persona fue cada número (V1, V2…). Si los panelistas escribieron su nombre (modo didáctico, RATA con nombre, concursos),
 el botón <b>Vincular por el nombre que escribieron</b> lo hace solo: busca el nombre en el fichero (sin importar tildes ni mayúsculas) y, si no está, lo agrega.</p>
-<p>Al tocar una persona se abre su ficha, con su <b>historial</b>: en qué estudios participó, con qué número, cuántas muestras evaluó y su desempeño en cada uno.</p>
-<figure><img src="img/fichero_persona.jpg"><figcaption>Ficha de un panelista: historial y desempeño en cada estudio.</figcaption></figure>
+<p>Al tocar una persona se abre su ficha, con su <b>historial</b>: en qué estudios participó, con qué número, cuántas muestras evaluó y su desempeño en cada uno (ver más abajo, “Historial entre estudios”).</p>
 <p><b>Para usar el fichero hay que publicar una vez las reglas nuevas de Firebase</b>: en la consola de Firebase, Firestore Database → Reglas, pegar el contenido del archivo
 <code>firestore.rules</code> del repositorio y tocar Publicar. Ese archivo ya incluye las reglas de la app panel; hay que copiarlo también al repositorio del panel para que los dos queden iguales.</p>
 <h2>Desempeño de los panelistas</h2>
@@ -167,6 +166,20 @@ el botón <b>Vincular por el nombre que escribieron</b> lo hace solo: busca el n
 <p>Discriminación y repetibilidad necesitan <b>repeticiones</b> (cada panelista prueba cada producto al menos dos veces); sin ellas solo se calcula el acuerdo. Debajo hay un mapa de acuerdo por atributo,
 para ver en qué atributo conviene reforzar el entrenamiento. En las pruebas de diferencia, la ficha de cada persona muestra sus aciertos.</p>
 <figure><img src="img/desempeno_panel.jpg"><figcaption>Desempeño: V4 responde distinto que el resto, no discrimina y no repite sus puntajes.</figcaption></figure>
+<h2>Historial entre estudios</h2>
+<p>Cuando una persona está vinculada en varios estudios (<b>¿Quién es quién?</b>), su ficha junta su desempeño a lo largo del tiempo. Sirve para seguir el entrenamiento y para elegir a quién convocar.</p>
+<ul>
+  <li><b>Arriba</b>, sus promedios: acuerdo con el panel, discriminación, repetibilidad y aciertos en pruebas de diferencia. Con 4 estudios o más indica la <b>tendencia</b> (si mejora o baja en sus últimos estudios).</li>
+  <li><b>Gráficos de evolución</b>: cada punto es un estudio, en orden de fecha; la línea violeta es la persona y la gris punteada, la mediana del panel en ese estudio. Los puntos naranja son valores que avisan.</li>
+  <li><b>Tabla</b>: en cada estudio, cada medida con la mediana del panel y su puesto (por ejemplo “panel 0,91 · 4º de 12”), y las alertas. Se descarga en CSV.</li>
+</ul>
+<p>El acuerdo se calcula en QDA, RATA y JAR (medias por producto y atributo), CATA (proporción de citación de cada término), Ranking (Spearman con el rango medio del resto) y TDS y TCATA
+(curvas de cada producto, con tiempo estandarizado). Discriminación y repetibilidad, en QDA, RATA y JAR con repeticiones. Aciertos, en las pruebas de diferencia.
+En Perfil Flash, Napping y Sorting el historial muestra la participación, sin medidas.</p>
+<figure><img src="img/fichero_persona.jpg"><figcaption>Ficha de un panelista: evolución del acuerdo, la discriminación y la repetibilidad, y la tabla con el panel y el puesto en cada estudio.</figcaption></figure>
+<p>En el fichero, la pestaña <b>📈 Desempeño del panel</b> muestra una fila por persona con el resumen de su historial. Se ordena tocando cada encabezado (por ejemplo, por acuerdo o por repetibilidad),
+se puede ver solo a los activos, y se descarga todo en CSV, con una fila por persona y estudio.</p>
+<figure><img src="img/historial_panel.jpg"><figcaption>Desempeño del panel: una fila por persona, ordenada por acuerdo.</figcaption></figure>
 <h2>Buenas prácticas</h2>
 <ol>
   <li><b>Probá el estudio antes</b>: entrá como panelista desde un celular, hacé una sesión completa y mirá el análisis en vivo y los resultados. Después, <b>Borrar los datos</b> y queda listo para la evaluación real.</li>
