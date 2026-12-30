@@ -7,7 +7,7 @@ import { GUSTO } from '../cata.js';
 import { codigoCorrecto, normalizarCodigo } from '../acceso.js';
 import { fichaDe, TECNICAS, nombreTecnica, palabraLista, etiquetasRata, bloquesDe } from '../tecnicas.js';
 import { tx, txSiHay, getIdioma } from '../i18n.js';
-import { Cargando, Check, EstadoNube, LS, Lock, MANUAL, Tarjeta, Wine, usePendientes } from './comun.jsx';
+import { Cargando, Check, EstadoNube, LS, Lock, manualUrl, Tarjeta, Wine, usePendientes } from './comun.jsx';
 import { ConsentimientoRechazado, ContenidoConsentimiento, versionConsentimiento } from './consentimiento.jsx';
 import { EvaluacionTriangular } from './triangular.jsx';
 import { FichaConcurso } from './concurso.jsx';
@@ -317,7 +317,7 @@ export function PanelApp() {
                 <p className="text-sm text-purple-100">{txSiHay((TECNICAS[e.tecnica] || TECNICAS.descriptiva).corto)}{e.tecnica === 'formulario' ? '' : tx(' · {0} sesiones · {1} panelistas', e.sesiones.length, e.panelistas.length)}{e.accesoHash ? tx(' · 🔒 con código') : ''}</p>
               </button>))}
             </div>}
-        <p className="text-center mt-5"><a href={MANUAL} target="_blank" rel="noopener" className="text-xs text-gray-400 hover:text-purple-600 hover:underline">{tx('Manual de uso (PDF, en español)')}</a></p>
+        <p className="text-center mt-5"><a href={manualUrl()} target="_blank" rel="noopener" className="text-xs text-gray-400 hover:text-purple-600 hover:underline">{tx('Manual de uso (PDF, en español)')}</a></p>
       </Tarjeta>
     );
   }

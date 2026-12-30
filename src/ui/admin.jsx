@@ -4,7 +4,7 @@ import * as datos from 'datos';
 import { fichaDe, esPregunta, TECNICAS, nombreTecnica, palabraLista } from '../tecnicas.js';
 import { LIMITE_GRATIS, LIMITE_ESCRITURAS } from '../tamanio.js';
 import { tx, txSiHay, loc } from '../i18n.js';
-import { Cargando, LS, Lock, MANUAL, Mensaje, Tarjeta, btn, decSep, inp, textoError } from './comun.jsx';
+import { Cargando, LS, Lock, manualUrl, Mensaje, Tarjeta, btn, decSep, inp, textoError } from './comun.jsx';
 import { IconoTecnica, NuevoEstudio, tecnicaPermitida } from './armado.jsx';
 import { EstudioAdmin } from './estudio.jsx';
 import { ConfigGithub, DescargarTodo, GuardarGithubDialogo } from './respaldo.jsx';
@@ -131,7 +131,7 @@ export function AdminApp() {
             <button onClick={() => setVista({ tipo: 'fichero' })} className={vista.tipo === 'fichero' || vista.tipo === 'persona' ? 'font-bold text-purple-700' : 'text-purple-700 hover:underline'} data-nav-fichero>{tx('Panelistas')}</button>
             {rol === 'super' && <button onClick={() => setVista({ tipo: 'admins' })} className={vista.tipo === 'admins' ? 'font-bold text-purple-700' : 'text-purple-700 hover:underline'}>{tx('Administradores')}</button>}
             <a href="#" className="text-purple-700 hover:underline">{tx('App de panelistas')}</a>
-            <a href={MANUAL} target="_blank" rel="noopener" className="text-purple-700 hover:underline">{tx('Manual (PDF)')}</a>
+            <a href={manualUrl()} target="_blank" rel="noopener" className="text-purple-700 hover:underline">{tx('Manual (PDF)')}</a>
             {rol === 'super' && <button onClick={() => setVista({ tipo: 'uso' })} className={vista.tipo === 'uso' ? 'font-bold text-purple-700' : 'text-purple-700 hover:underline'}>{tx('Uso')}</button>}
             <span className="text-gray-400">{usuario.email}{rol === 'admin' && <span className="ml-1 text-[11px] bg-gray-100 text-gray-600 rounded px-1.5 py-0.5">{tx('ve solo sus estudios')}</span>}</span>
             <button onClick={datos.salir} className="text-gray-500 hover:underline">{tx('Salir')}</button>

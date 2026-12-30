@@ -83,7 +83,7 @@ T = {
   nav=[('#como', 'How it works'), ('#tecnicas', 'Methods'), ('#empezar', 'Get started')], abrir='Open LibreSense',
   h1='Free sensory analysis software, on every panelist\'s phone.',
   bajada='LibreSense is a web app for evaluating food and beverages with trained panels and consumers. You set up the study, panelists join with a QR code, and you see the results while they answer.',
-  cta1='Open LibreSense', cta2='Read the manual (PDF, Spanish)', codigosAlt='Three samples with three-digit codes and temporal dominance curves',
+  cta1='Open LibreSense', cta2='Read the manual (PDF)', codigosAlt='Three samples with three-digit codes and temporal dominance curves',
   queTit='Everything a sensory panel does, in one web page',
   queTxt='No paper ballots and no typing data in by hand: the test design, the answers, the statistics and the report live in one place. It runs on any phone, tablet or computer, with nothing to install.',
   hechos=[('Free, nothing to install', 'Panelists need no account: they scan a QR code and start. If the signal drops, answers are kept on the phone and upload on their own.'),
@@ -122,12 +122,12 @@ T = {
         ('Trained panels', 'A panelist file with each person\'s history and performance, so you know who needs more training.'),
         ('Research', 'University and institute groups: balanced designs, data ready for R and an automatic report.')],
   empTit='Get started', demoBtn='Try it without an account',
-  demoTit='Try it without an account', demoTxt='Open the demo: it comes with example studies and their answers (descriptive, triangle, CATA, JAR and TDS). Everything stays in your browser; nothing is saved to the cloud. The app itself is in Spanish.',
+  demoTit='Try it without an account', demoTxt='Open the demo: it comes with example studies and their answers (descriptive, triangle, CATA, JAR and TDS). Everything stays in your browser; nothing is saved to the cloud. The app is in English and Spanish (ES/EN at the top).',
   usarTit='Use LibreSense', usarTxt='Panelists need no account. To create studies you need an administrator account: ask for one by email.',
   usarBtn='Ask for an account', usarAsunto='LibreSense administrator account',
   propiaTit='Run your own copy', propiaTxt='LibreSense is free software (GPL-3.0 license) and the code is on GitHub. With a Firebase project on the free plan you get your own copy, with the data in your own account.',
   propiaBtn='See the code on GitHub',
-  manualTxt='The manual (in Spanish) covers each method, how to set up a study and how to read the results.', manualBtn='Read the manual (PDF)',
+  manualTxt='The manual covers each method, how to set up a study and how to read the results.', manualBtn='Read the manual (PDF)',
   preguntasTit='Questions',
   preguntas=[('Does it cost anything?', 'No. LibreSense is free and open source (GPL-3.0 license), and runs on Firebase\'s free plan.'),
              ('What products is it for?', 'Anything people taste, smell or look at: dairy, bakery, beverages, fruit, olive oil, coffee, wine or cosmetics. For wine competitions it also includes the OIV score sheets.'),
@@ -276,7 +276,7 @@ def pagina(L):
     base = t['base']; img = base + 'img/'
     url = WEB + ('' if L == 'es' else 'en/')
     app = '../' + base  # la app está en /libresense/
-    manual = app + 'manual/LibreSense-manual.pdf'
+    manual = app + ('manual/LibreSense-manual.pdf' if L == 'es' else 'manual/LibreSense-manual-en.pdf')
     hechos = ''.join(f'<li><b>{e(a)}</b><span>{e(b)}</span></li>' for a, b in t['hechos'])
     pasos = ''.join(f'''<li class="paso"><div class="texto"><h3>{e(a)}</h3><p>{e(b)}</p></div>
       <div class="captura{' movil' if f == 'movil.jpg' else ''}"><img src="{img}{f}" alt="{e(alt)}" loading="lazy"></div></li>''' for a, b, f, alt in t['pasos'])

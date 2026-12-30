@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LibreSense · User manual</title>
+<style>
+@page { size: A4; margin: 20mm 18mm 20mm 18mm; }
+@page :first { margin: 0; }
+* { box-sizing: border-box; }
+body { font-family: 'Inter', 'DejaVu Sans', sans-serif; font-size: 10.2pt; line-height: 1.5; color: #1f2937; margin: 0; }
+h1, h2, h3, h4 { font-family: 'Inter Display', 'Inter', sans-serif; color: #1e1b4b; line-height: 1.2; }
+h1 { font-size: 24pt; margin: 0 0 4mm; page-break-before: always; padding-top: 2mm; border-bottom: 3px solid #7c3aed; padding-bottom: 3mm; }
+h1 .num { color: #7c3aed; margin-right: 3mm; }
+h2 { font-size: 14.5pt; margin: 7mm 0 2mm; color: #4c1d95; break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 5mm 0 1.5mm; color: #6d28d9; break-after: avoid; }
+h4 { font-size: 10.5pt; margin: 3.5mm 0 1mm; color: #374151; break-after: avoid; }
+p { margin: 0 0 2.4mm; text-align: justify; hyphens: auto; }
+ul, ol { margin: 0 0 2.5mm; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+code { font-family: 'DejaVu Sans Mono', monospace; font-size: 8.6pt; background: #f3f4f6; padding: 0 1mm; border-radius: 2px; }
+pre { font-family: 'DejaVu Sans Mono', monospace; font-size: 8pt; background: #111827; color: #e5e7eb; padding: 3mm; border-radius: 2mm; white-space: pre-wrap; break-inside: avoid; }
+a { color: #6d28d9; text-decoration: none; }
+b, strong { color: #111827; }
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm; font-size: 8.8pt; break-inside: avoid; }
+th { background: #ede9fe; color: #4c1d95; text-align: left; font-weight: 600; }
+th, td { border: 1px solid #ddd6fe; padding: 1.4mm 2mm; vertical-align: top; }
+tr:nth-child(even) td { background: #faf9ff; }
+.caja { border-radius: 2.5mm; padding: 3mm 4mm; margin: 3mm 0 4mm; break-inside: avoid; }
+.caja p:last-child, .caja ul:last-child { margin-bottom: 0; }
+.idea { background: #ecfdf5; border-left: 4px solid #059669; }
+.ojo { background: #fff7ed; border-left: 4px solid #ea580c; }
+.nota { background: #eff6ff; border-left: 4px solid #2563eb; }
+.caja .tit { font-weight: 700; display: block; margin-bottom: 1mm; }
+.idea .tit { color: #047857; } .ojo .tit { color: #c2410c; } .nota .tit { color: #1d4ed8; }
+figure { margin: 3mm 0 5mm; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 2mm; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+figure.movil img { max-height: 120mm; }
+figure.medio img { max-height: 105mm; }
+figure.alto img { max-height: 150mm; }
+figcaption { font-size: 8.4pt; color: #6b7280; margin-top: 1.5mm; font-style: italic; }
+.dos { display: flex; gap: 5mm; align-items: flex-start; justify-content: center; break-inside: avoid; }
+.dos figure { flex: 1; margin-top: 0; }
+.ficha { display: grid; grid-template-columns: 34mm 1fr; gap: 1mm 4mm; background: #f5f3ff; border-radius: 2.5mm; padding: 3mm 4mm; margin: 2mm 0 4mm; font-size: 9.2pt; break-inside: avoid; }
+.ficha b { color: #5b21b6; }
+.paso { counter-increment: paso; }
+.portada { height: 297mm; padding: 38mm 24mm 20mm; background: linear-gradient(160deg, #312e81 0%, #6d28d9 55%, #db2777 100%); color: white; position: relative; }
+.portada h1 { color: white; border: none; font-size: 46pt; page-break-before: avoid; margin: 0; padding: 0; letter-spacing: -1px; }
+.portada .sub { font-size: 18pt; margin-top: 4mm; color: #e9d5ff; font-weight: 300; }
+.portada .lema { font-size: 12pt; margin-top: 18mm; max-width: 140mm; line-height: 1.6; color: #f5f3ff; }
+.portada .tecs { margin-top: 14mm; display: flex; flex-wrap: wrap; gap: 3mm; max-width: 150mm; }
+.portada .tecs span { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35); border-radius: 20mm; padding: 2mm 5mm; font-size: 10.5pt; }
+.portada .pie { position: absolute; bottom: 22mm; left: 24mm; right: 24mm; font-size: 9.5pt; color: #e9d5ff; border-top: 1px solid rgba(255,255,255,.3); padding-top: 4mm; }
+.portada .copa { position: absolute; right: 22mm; top: 34mm; width: 46mm; opacity: .9; }
+.indice { columns: 2; column-gap: 10mm; font-size: 9.6pt; }
+.indice div { break-inside: avoid; margin-bottom: 2.5mm; }
+.indice b { display: block; color: #4c1d95; }
+.indice a { color: #374151; display: block; padding-left: 4mm; font-size: 9pt; }
+.pequeno { font-size: 8.6pt; color: #6b7280; }
+.tecnica-cab { background: linear-gradient(90deg, #ede9fe, #fdf2f8); border-radius: 3mm; padding: 4mm 5mm; margin: 0 0 4mm; }
+.tecnica-cab p { margin: 0; font-size: 10.5pt; color: #4c1d95; text-align: left; }
+.glosario dt { font-weight: 700; color: #4c1d95; margin-top: 2mm; }
+.glosario dd { margin: 0 0 1mm 0; }
+.bib li { margin-bottom: 1.6mm; font-size: 9.2pt; }
+</style>
+</head>
+<body>
+

@@ -9,7 +9,8 @@ export const decSep = () => (getIdioma() === 'en' ? '.' : ',');
 
 // ---- almacenamiento local seguro (copias para mostrar la app al instante)
 // manual de uso (PDF), publicado junto con la app
-export const MANUAL = 'manual/LibreSense-manual.pdf';
+// manual en PDF en el idioma de la interfaz
+export const manualUrl = () => (getIdioma() === 'en' ? 'manual/LibreSense-manual-en.pdf' : 'manual/LibreSense-manual.pdf');
 
 export const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },

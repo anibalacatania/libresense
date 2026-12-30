@@ -169,7 +169,7 @@ el administrador total ve todas. Los panelistas no ven nada de esto.</p>
 el botón <b>Vincular por el nombre que escribieron</b> lo hace solo: busca el nombre en el fichero (sin importar tildes ni mayúsculas) y, si no está, lo agrega.</p>
 <p>Al tocar una persona se abre su ficha, con su <b>historial</b>: en qué estudios participó, con qué número, cuántas muestras evaluó y su desempeño en cada uno (ver más abajo, “Historial entre estudios”).</p>
 <p><b>Para usar el fichero hay que publicar una vez las reglas nuevas de Firebase</b>: en la consola de Firebase, Firestore Database → Reglas, pegar el contenido del archivo
-<code>firestore.rules</code> del repositorio y tocar Publicar. Ese archivo ya incluye las reglas de la app panel; hay que copiarlo también al repositorio del panel para que los dos queden iguales.</p>
+<code>firestore.rules</code> del repositorio y tocar Publicar. </p>
 <h2>Desempeño de los panelistas</h2>
 <p>En QDA y RATA, <b>Análisis en vivo → Desempeño de los panelistas</b> muestra, para cada panelista, tres indicadores (el mismo enfoque que PanelCheck y SensoMineR::panelperf):</p>
 <ul>
@@ -219,16 +219,16 @@ de sobra para un laboratorio (cada muestra evaluada es una escritura). El límit
 <p>Si todavía no envió nada, que toque “Cambiar” y elija el correcto. Si ya envió muestras con otro número, esas respuestas quedan con ese número: anotalo y corregilo en el CSV antes del análisis
 (o, si fue en una prueba, usá “Borrar los datos”).</p>
 <h4>Me equivoqué en el diseño (productos, cantidad de panelistas, atributos).</h4>
-<p>El diseño no se edita una vez creado, porque los códigos ya pueden estar impresos o servidos. Creá un estudio nuevo con los datos corregidos y borrá el anterior.</p>
+<p>Usá <b>Editar</b> (menú ⋮ de la tarjeta o Configuración → Editar el estudio). Si el estudio ya tiene respuestas, hay que borrarlas para guardar el diseño nuevo: si las necesitás, descargalas antes. Para cambiar solo el nombre, usá Configuración.</p>
 <h4>¿Puedo agregar panelistas a un estudio en curso?</h4>
-<p>No a un estudio creado. Conviene crear el estudio con algunos puestos de más (por ejemplo 16 si esperás 13); los que no se usen simplemente no tienen respuestas.</p>
+<p>Sí: <b>➕ Agregar panelistas</b> en Progreso crea los números siguientes con su orden de muestras, sin tocar las respuestas (capítulo 5).</p>
 <h4>El análisis en vivo y el de R dan mapas espejados.</h4>
 <p>Es normal: el signo de los ejes es arbitrario. Usá “Invertir Dim 1/Dim 2”.</p>
 <h4>La app de R dice que no tiene permiso.</h4>
 <p>La sesión del administrador vence a la hora (la administración la renueva sola mientras está abierta). Volvé a abrir el análisis con el botón desde la administración.
 Si sos administrador “solo sus estudios”, solo podés abrir los estudios que creaste.</p>
 <h4>Quiero que otra persona vea los resultados sin poder tocar nada.</h4>
-<p>Descargale el CSV o el Excel / informe de la app de R. Darle acceso de administrador le permite modificar sus propios estudios, pero no los tuyos si es administrador “solo sus estudios”.</p>
+<p>El administrador total puede <b>compartir el estudio en solo lectura</b> con otro administrador (Configuración → Compartir con administradores). Si no, mandale el CSV, el informe o el Excel de la app de R.</p>
 <h4>¿Para qué productos sirve?</h4>
 <p>Para cualquier producto que se pruebe, se huela o se mire: lácteos, panificados, bebidas, frutas, aceite de oliva, café, vino o cosmética. Los nombres de las muestras son libres. Para concursos de vinos hay además una técnica propia, con las fichas de la OIV (capítulo 12).</p>
 

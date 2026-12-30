@@ -14,7 +14,7 @@ The user interface and the user manual are in **Spanish** (rioplatense); this RE
 - **Panelists:** https://anibalacatania.github.io/libresense/
 - **Administration:** https://anibalacatania.github.io/libresense/#admin (sign in with a Google account)
 - **Demo (no account needed):** https://anibalacatania.github.io/libresense/demo/ — comes with example studies and answers (descriptive, triangle, CATA, JAR, TDS); everything stays in the visitor's browser, nothing is written to Firebase.
-- **User manual (PDF, Spanish):** [manual/LibreSense-manual.pdf](manual/LibreSense-manual.pdf) — also linked from the app.
+- **User manual (PDF):** [English](manual/LibreSense-manual-en.pdf) · [Spanish](manual/LibreSense-manual.pdf) — also linked from the app, in the language of the interface.
 
 **Author:** Aníbal Catania (anibalacatania@gmail.com).
 

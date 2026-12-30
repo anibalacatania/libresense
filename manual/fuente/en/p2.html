@@ -1,0 +1,169 @@
+
+<!-- ===================================================================== 4 -->
+<h1 id="c4"><span class="num">4</span>Creating a study</h1>
+<p>In the list of studies tap <b>+ New study</b>. First you see only the techniques, each one with the panel it suits, how samples are presented and what result it gives; choosing one opens the study form (“Change” goes back to the choice). The form changes with the technique, but the logic is always the same:
+fill in the data, tap <b>Generate preview</b>, check the design on the review screen and only then <b>Create and publish this study</b>. Nothing is published until that last step,
+and the form remembers what you typed if you close the page. Less frequent options (seed, fixed order, names, repeated codes, consumer questionnaire, access code, informed consent) are grouped under <b>Advanced options</b>.</p>
+<figure class="alto"><img src="img/nuevo.jpg"><figcaption>New study: technique, products, replicates, panelists, attributes and the preview of the design by session.</figcaption></figure>
+
+<h2>Common fields</h2>
+<table>
+  <tr><th style="width:26%">Field</th><th>What it is and how to choose it</th></tr>
+  <tr><td><b>Study name</b></td><td>What panelists see when choosing the study. It can be changed later in Settings.</td></tr>
+  <tr><td><b>Products</b></td><td>One per line (you can paste a column from Excel). These are the real names: <b>panelists never see them</b>, they only see codes. They cannot be repeated or contain the character “|”.</td></tr>
+  <tr><td><b>Replicates</b></td><td>How many times each panelist evaluates each product. With a trained panel (QDA, RATA) 2–3 are used to measure repeatability; with consumers, 1.</td></tr>
+  <tr><td><b>Products per session</b></td><td>How many samples a panelist tastes in one session (QDA, RATA, CATA). The usual number is 4–8 to avoid fatigue (fewer with intense products such as hot sauces, dark chocolate or wines). The app distributes products × replicates into sessions and shows the result (for example “24 samples → 3 sessions (8 + 8 + 8)”). A product is not repeated within a session.</td></tr>
+  <tr><td><b>Split evenly</b></td><td>If the division is not exact, the samples are spread evenly (6+6+6+6 instead of 7+7+7+3).</td></tr>
+  <tr><td><b>Panelists</b></td><td>Number of places. They are numbered V1, V2… It should be a multiple of the number suggested by the app so that the design is balanced (see Williams, below).</td></tr>
+  <tr><td><b>Seed</b></td><td>Number that fixes the randomisation. With the same seed and the same data you get exactly the same design and codes (useful to document or redo a study).</td></tr>
+</table>
+<p>A live summary at the bottom of the form (“5 products · 1 session · 60 panelists → each panelist evaluates 5 samples”) warns before generating if the number of panelists does not balance the Williams order.</p>
+
+<h2>The Williams design</h2>
+<p>In techniques where samples are tasted one at a time (QDA, RATA, CATA, Napping, Sorting), the presentation order matters: the first sample
+tends to be rated differently (position effect) and each sample influences the next one (carry-over effect). The <b>Williams design</b> (a balanced Latin
+square) controls this: each sample appears the same number of times in each position and <b>follows each of the others the same number of times</b>.</p>
+<ul>
+  <li>With an <b>even</b> number of samples per session, the full design has as many sequences as samples (for example, 6 samples → 6 sequences).</li>
+  <li>With an <b>odd</b> number, twice as many are needed (5 samples → 10 sequences).</li>
+  <li>Each panelist receives one sequence. That is why the app warns: <i>“for the design to be fully balanced, the number of panelists should be a multiple of …”</i>.
+  If it is not, it can still be used: it is almost balanced.</li>
+</ul>
+<p>Each sample in a session has a random <b>3-digit code</b>, the same for all panelists in that session and different in each replicate. In the Flash profile
+samples are identified with <b>letters</b> (A, B, C…) and Williams is not used because all samples are presented together (chapter 9).</p>
+
+<h2>Fixed order, no codes (teaching use)</h2>
+<p>In QDA, RATA and CATA you can tick <b>“Same order for everyone, no codes”</b>. It is useful in classes and practicals, when everyone tastes together and each product is discussed:</p>
+<ul>
+  <li>Williams is not used: <b>all panelists taste the products in the order of the list</b>.</li>
+  <li>Instead of 3-digit codes, each product appears as <b>“Sample 1”, “Sample 2”…</b> according to its place in the list (the word “Sample” can be changed, for example to “Yoghurt”).
+  Panelists still do not see the real name.</li>
+  <li>The app moves from “Sample 1” to “Sample 2” when submitting, and so on. With replicates, the second round repeats the same order.</li>
+  <li>The study shows the label <b>Fixed order (teaching)</b> and the serving sheet lists the order, the same for everyone.</li>
+</ul>
+<p>In <b>Napping</b> the option is <b>“Same order for everyone, with letters”</b>: everyone tastes the samples in the order of the list, identified with letters as in the Flash profile
+(A = the first product in the list, B = the second…; duplicates go at the end).</p>
+<h3>Panelists type their name</h3>
+<p>In fixed-order studies, the panelist does not choose a number: when entering they type <b>their name</b> and the app assigns a free place (V1, V2…) automatically.
+The name appears on all their screens, in the <b>Progress</b> tab and in a <b>Name</b> column of the downloaded results.
+That is why “Panelists” must be set to the <b>maximum number of people</b> who can sign up (for example, the students in the course).</p>
+<ul>
+  <li>On the same phone, next time the app offers to <b>continue as</b> that person, or “I am not …” to sign up someone else.</li>
+  <li>If someone types a name that is already taken (ignoring capitals and accents), the app asks whether it is the same person —for example, because they changed phones— and continues where they were, or someone else; in that case it asks them to add their surname.</li>
+  <li>Signing up needs internet; afterwards, as always, answers are saved even if the connection drops.</li>
+  <li>If the study data are deleted, the names are deleted too and everyone signs up again.</li>
+</ul>
+<div class="caja ojo"><span class="tit">Only for teaching or practice</span><p>Without a balanced order or random codes, results can have order effects
+(the first product is rated differently) and expectation effects (“Sample 5 must be the best”). To draw conclusions about the products, use the Williams design.</p></div>
+
+<h2>Attributes, descriptors and terms</h2>
+<p>In QDA, RATA and CATA the list is written one per line. They can be grouped under headings:</p>
+<pre># Aroma
+## Fruity
+Red berries
+Plum
+## Spicy
+Pepper
+# Mouth
+Acidity
+Astringency</pre>
+<ul>
+  <li><code># Heading</code> is a modality (Aroma, Mouth…); <code>## Subheading</code> is a category within it. They appear as headings on the panelist's screen.</li>
+  <li>If the same descriptor appears in two groups (Lemon in Aroma and in Flavour), the result columns are called “Aroma: Lemon” and “Flavour: Lemon”.</li>
+  <li><b>Random order</b>: descriptors are shuffled within each group, differently for each panelist but always the same for the same panelist. It reduces bias due to list position; in CATA it is switched on automatically.</li>
+</ul>
+
+<h3>Panelists type their name (RATA)</h3>
+<p>In RATA, even outside the teaching mode, you can tick <b>Panelists type their name</b>. The design is still Williams: each name takes a free place (V1, V2…)
+with its own product order, and the name appears on their screens, in Progress and in a Name column of the results. For the design to be balanced, set “Panelists”
+to the number of people who will take part. It works as in the teaching mode (continue with the same name on the same phone, warning if the name is already taken).</p>
+<h3>Repeat the codes in all sessions (RATA only)</h3>
+<p>When the sessions take place on the same day with the same samples (for example, 14 products in two sessions of 7), in RATA you can tick <b>Repeat the codes in all sessions</b>.
+A single set of codes (7 in the example) is drawn for all sessions. <b>A repeated product keeps its code</b> (with 7 products × 2 replicates in two sessions,
+the second session has the same codes for the same products); new products take the free codes (with 14 different products, sample 482 is one product in session 1 and another in session 2).
+With replicates, the panelist knows that the same sample is the same product and may tend to repeat the score: it is useful for practical or teaching purposes, but the repeatability of the panel is overestimated.
+The option appears when the study has more than one session. The Williams order and the analyses do not change (each answer is joined to its product by panelist, session and order),
+but in the results the product is identified by the session and the code, or by the NombreProducto column. The serving sheet of each session reminds you to empty and wash the containers before the next one.</p>
+<h3>Sessions in order</h3>
+<p>When a study has more than one session, you can tick <b>Sessions in order</b> when creating it or later, in <b>Settings</b>: each panelist sees the following sessions with a padlock
+(“🔒 First finish session 1”) until the previous ones are complete. It can be switched on or off at any time without deleting answers; if someone had already started a later session, they can finish it.
+In competitions it works the same way with the flights.</p>
+<h2>Consumer questionnaire (optional)</h2>
+<p>When creating the study you can tick <b>Consumer questionnaire</b> to ask each panelist, only once, for some data: <b>age, gender, consumption frequency,
+where they buy it and how much they know about this type of product</b> (ticked by default), and their <b>place of residence</b> (optional). You can also add <b>your own questions</b>,
+one per line, with the options separated by semicolons (for example <code>Do you buy yoghurt at the supermarket? ; Yes ; No</code>); without options, the answer is free text.
+You choose whether it appears <b>before the first sample</b> or <b>at the end of the session</b> (recommended, so that the questions do not condition the evaluation).
+Questions with options are mandatory; free-text ones are not. It can be added, changed or removed at any time from <b>Settings</b>, without deleting answers.</p>
+<figure class="medio"><img src="img/cuestionario_movil.jpg"><figcaption>The questionnaire on the panelist's phone.</figcaption></figure>
+<p>In <b>Results</b> there is a summary with the count and percentage of each answer, and it can be downloaded as CSV (one row per panelist). In the <b>CATA analysis</b>,
+the <b>Analyse</b> selector shows the results of a single group (for example, only women, or only those who consume it every week). With small groups the results are less reliable:
+the app warns when fewer than 30 consumers remain.</p>
+<h2>Access code (optional)</h2>
+<p>When several studies are open at the same time, you can tick <b>“Ask for a code to enter”</b>, like the password of a Zoom meeting. It is off by default.
+The app suggests a 6-character code that is easy to dictate (it can be changed). Panelists type it once, before choosing their number, and the device remembers it;
+capitals and spaces do not matter. The code is shown, changed or removed in <b>Settings</b>, and it is printed on the serving sheet and on the QR sheet.</p>
+<div class="caja nota"><span class="tit">Firebase enforces it</span><p>It is not just a screen: the database rejects answers that do not carry the correct code.
+If the code is changed while the evaluation is running, panelists who had already entered must type the new one.</p></div>
+
+<h2>Hidden duplicates</h2>
+<p>In Flash profile, Napping and Sorting a sample can be served twice in the same session, with another code, without the panelist knowing. It is used to measure
+how consistent each panelist is: ideally they treat it the same as its original. They are written in “Duplicates”, with the same name as in the product list,
+and appear in the results as “Product (dup)”. One or two are enough.</p>
+
+<!-- ===================================================================== 5 -->
+<h1 id="c5"><span class="num">5</span>Evaluation day</h1>
+<h2>1. Prepare the serving: the sheet</h2>
+<p>In the study, the <b>Serving sheet</b> tab has, for each session, the table <b>product → code</b> (to label the samples) and the <b>tray of each panelist</b>,
+with the order in which they must receive the samples. Print it with the <b>Print</b> button. Next to the title of each table are the <b>⬇ Excel</b> and <b>⬇ R</b> buttons, which download that table as shown, for the chosen session (for the tray, with each panelist's name if they typed it). In the Flash profile it also has cut-out labels with the letters.</p>
+<figure class="medio"><img src="img/servicio.jpg"><figcaption>Serving sheet of a Flash profile: letter of each product and labels for the samples.</figcaption></figure>
+
+<h2>2. Give the link to the panelists</h2>
+<p>Panelists go to <a href="https://anibalacatania.github.io/libresense/">anibalacatania.github.io/libresense</a>. If there is only one active study, it opens directly.
+If there are several, they choose theirs. In <b>Settings</b> there is the <b>direct link</b> of each study (with a Copy button), which opens that study without going through the list:
+ideal for sending by WhatsApp. Below it is the same link as a <b>QR code</b>: it can be <b>downloaded as an image</b> (to project or send it)
+or you can <b>print a sheet</b> with the study name and a large QR code to leave in the room. Panelists scan it with the phone camera and go straight in.
+The printed serving sheet also has a small QR code in the header.</p>
+
+<h2>3. What the panelist sees</h2>
+<div class="dos">
+  <figure class="movil"><img src="img/numero.jpg"><figcaption>They choose their panelist number…</figcaption></figure>
+  <figure class="movil"><img src="img/sesiones.jpg"><figcaption>…and the session. Completed ones are grey; started ones, yellow.</figcaption></figure>
+</div>
+<ul>
+  <li>If the study asks for <b>informed consent</b>, they read it and accept it before the first session (chapter 19).</li>
+  <li>Each screen shows the <b>code of the sample</b> they have to taste and the progress of the session.</li>
+  <li><b>Submit and continue</b> saves the sample and moves to the next one. They can <b>go back to the previous sample</b> and correct it: the correction replaces the previous answer, it is not duplicated.</li>
+  <li>If they leave in the middle of the session, when they return the app resumes at the first unanswered sample. In Flash profile, Napping and Sorting the work done is kept on the device (“Pause / exit”).</li>
+  <li>The <b>“everything saved in the cloud”</b> indicator confirms that the answers arrived. If it says there are pending answers, nothing needs to be done: they upload automatically when the connection returns.
+  Do not clear the browser data until it turns green again.</li>
+</ul>
+<div class="caja ojo"><span class="tit">One number, one person</span>
+<p>The app does not ask for identification: it trusts each panelist to choose their number. Write down on the sheet which person has each number
+(the results only show V1, V2…) or use <b>Who is who?</b> in Settings, and have everyone use the same number in all sessions.</p></div>
+
+<h2>4. Follow progress: Progress</h2>
+<p>The <b>Progress</b> tab shows, live, one card per panelist, arranged in rows so you can see them all together. Each card has one box per session:
+grey = not started, yellow = in progress (for example 3/6), green with ✓ = complete; the card turns green when the panelist has finished all their sessions.
+It tells you who still has work to do and when to close the session.</p>
+<figure class="medio"><img src="img/progreso.png"><figcaption>Live progress of a study with 3 panelists and 2 sessions.</figcaption></figure>
+<h3>Letting a panelist start again</h3>
+<p>If a panelist made a mistake and has to start again, tap their card in Progress. You can delete <b>all their sessions</b> or <b>only one</b>,
+with the study open and running: the other panelists are not affected. If the panelist has the app open, it goes back to the list of
+sessions at that moment with the notice “Your answers were deleted…” and they can start from the first sample. In the teaching mode their name is kept.
+It cannot be undone, and it is not allowed with the study closed (reopen it first).</p>
+<p>The same applies if someone <b>dropped out</b>: delete their data and another person takes that number, with the same sample order (the balance of the design does not change).</p>
+<h3>Adding panelists while the study is running</h3>
+<p>If someone unexpected arrives, tap <b>➕ Add panelists</b> in Progress and choose how many. LibreSense creates the next numbers (V17, V18…) with their sample order,
+<b>without touching the answers</b> or the other panelists, and the new ones enter with the same link or QR code. The order follows the design of each technique, as if the study had been created
+with more panelists: the Williams row corresponding to each number; in the triangle and other difference tests, the least used presentation order of each pair (with new codes);
+in Flash profile and fixed order, the same order as everyone. The dialog warns if the new number makes the design uneven (for example, 9 panelists when the orders come in groups of 4).
+To record who is who, use <b>Who is who?</b> in Settings.</p>
+
+<h2>5. Look at the results as they arrive</h2>
+<p>The <b>Live analysis</b> tab updates itself with each answer that arrives. It is useful to detect problems on the spot (a panelist who does not discriminate,
+a faulty product, an attribute nobody understands), but with few data the results change a lot: the app warns when there are still few evaluations.
+The formal analysis is done at the end, with all the answers (chapter 18).</p>
+
+<h2>6. Closing</h2>
+<p>When the evaluation is over, in <b>Settings</b> tap <b>Close study</b>: it disappears from the panelists' list and accepts no new answers
+(if someone had it open, they see the notice that the study was closed). It can be reopened whenever needed.</p>

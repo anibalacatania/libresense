@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LibreSense · User manual</title>
+<style>
+@page { size: A4; margin: 20mm 18mm 20mm 18mm; }
+@page :first { margin: 0; }
+* { box-sizing: border-box; }
+body { font-family: 'Inter', 'DejaVu Sans', sans-serif; font-size: 10.2pt; line-height: 1.5; color: #1f2937; margin: 0; }
+h1, h2, h3, h4 { font-family: 'Inter Display', 'Inter', sans-serif; color: #1e1b4b; line-height: 1.2; }
+h1 { font-size: 24pt; margin: 0 0 4mm; page-break-before: always; padding-top: 2mm; border-bottom: 3px solid #7c3aed; padding-bottom: 3mm; }
+h1 .num { color: #7c3aed; margin-right: 3mm; }
+h2 { font-size: 14.5pt; margin: 7mm 0 2mm; color: #4c1d95; break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 5mm 0 1.5mm; color: #6d28d9; break-after: avoid; }
+h4 { font-size: 10.5pt; margin: 3.5mm 0 1mm; color: #374151; break-after: avoid; }
+p { margin: 0 0 2.4mm; text-align: justify; hyphens: auto; }
+ul, ol { margin: 0 0 2.5mm; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+code { font-family: 'DejaVu Sans Mono', monospace; font-size: 8.6pt; background: #f3f4f6; padding: 0 1mm; border-radius: 2px; }
+pre { font-family: 'DejaVu Sans Mono', monospace; font-size: 8pt; background: #111827; color: #e5e7eb; padding: 3mm; border-radius: 2mm; white-space: pre-wrap; break-inside: avoid; }
+a { color: #6d28d9; text-decoration: none; }
+b, strong { color: #111827; }
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm; font-size: 8.8pt; break-inside: avoid; }
+th { background: #ede9fe; color: #4c1d95; text-align: left; font-weight: 600; }
+th, td { border: 1px solid #ddd6fe; padding: 1.4mm 2mm; vertical-align: top; }
+tr:nth-child(even) td { background: #faf9ff; }
+.caja { border-radius: 2.5mm; padding: 3mm 4mm; margin: 3mm 0 4mm; break-inside: avoid; }
+.caja p:last-child, .caja ul:last-child { margin-bottom: 0; }
+.idea { background: #ecfdf5; border-left: 4px solid #059669; }
+.ojo { background: #fff7ed; border-left: 4px solid #ea580c; }
+.nota { background: #eff6ff; border-left: 4px solid #2563eb; }
+.caja .tit { font-weight: 700; display: block; margin-bottom: 1mm; }
+.idea .tit { color: #047857; } .ojo .tit { color: #c2410c; } .nota .tit { color: #1d4ed8; }
+figure { margin: 3mm 0 5mm; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; border: 1px solid #e5e7eb; border-radius: 2mm; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+figure.movil img { max-height: 120mm; }
+figure.medio img { max-height: 105mm; }
+figure.alto img { max-height: 150mm; }
+figcaption { font-size: 8.4pt; color: #6b7280; margin-top: 1.5mm; font-style: italic; }
+.dos { display: flex; gap: 5mm; align-items: flex-start; justify-content: center; break-inside: avoid; }
+.dos figure { flex: 1; margin-top: 0; }
+.ficha { display: grid; grid-template-columns: 34mm 1fr; gap: 1mm 4mm; background: #f5f3ff; border-radius: 2.5mm; padding: 3mm 4mm; margin: 2mm 0 4mm; font-size: 9.2pt; break-inside: avoid; }
+.ficha b { color: #5b21b6; }
+.paso { counter-increment: paso; }
+.portada { height: 297mm; padding: 38mm 24mm 20mm; background: linear-gradient(160deg, #312e81 0%, #6d28d9 55%, #db2777 100%); color: white; position: relative; }
+.portada h1 { color: white; border: none; font-size: 46pt; page-break-before: avoid; margin: 0; padding: 0; letter-spacing: -1px; }
+.portada .sub { font-size: 18pt; margin-top: 4mm; color: #e9d5ff; font-weight: 300; }
+.portada .lema { font-size: 12pt; margin-top: 18mm; max-width: 140mm; line-height: 1.6; color: #f5f3ff; }
+.portada .tecs { margin-top: 14mm; display: flex; flex-wrap: wrap; gap: 3mm; max-width: 150mm; }
+.portada .tecs span { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35); border-radius: 20mm; padding: 2mm 5mm; font-size: 10.5pt; }
+.portada .pie { position: absolute; bottom: 22mm; left: 24mm; right: 24mm; font-size: 9.5pt; color: #e9d5ff; border-top: 1px solid rgba(255,255,255,.3); padding-top: 4mm; }
+.portada .copa { position: absolute; right: 22mm; top: 34mm; width: 46mm; opacity: .9; }
+.indice { columns: 2; column-gap: 10mm; font-size: 9.6pt; }
+.indice div { break-inside: avoid; margin-bottom: 2.5mm; }
+.indice b { display: block; color: #4c1d95; }
+.indice a { color: #374151; display: block; padding-left: 4mm; font-size: 9pt; }
+.pequeno { font-size: 8.6pt; color: #6b7280; }
+.tecnica-cab { background: linear-gradient(90deg, #ede9fe, #fdf2f8); border-radius: 3mm; padding: 4mm 5mm; margin: 0 0 4mm; }
+.tecnica-cab p { margin: 0; font-size: 10.5pt; color: #4c1d95; text-align: left; }
+.glosario dt { font-weight: 700; color: #4c1d95; margin-top: 2mm; }
+.glosario dd { margin: 0 0 1mm 0; }
+.bib li { margin-bottom: 1.6mm; font-size: 9.2pt; }
+</style>
+</head>
+<body>
+
+<section class="portada">
+  <svg class="copa" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9h5.5l-.8 7h-3.9zM9.25 9h5.5l-.8 7h-3.9zM16 9h5.5l-.8 7h-3.9z"/><path d="M3.5 19.5h3.5M10.25 19.5h3.5M17 19.5h3.5" stroke-width=".9"/></svg>
+  <h1>LibreSense</h1>
+  <div class="sub">User manual</div>
+  <div class="lema">A free, open-source application for sensory analysis with trained panelists or consumers:
+    study design, evaluation on a phone or computer, live results and full analysis in R.</div>
+  <div class="tecs">
+    <span>QDA</span><span>RATA</span><span>CATA with liking</span>
+    <span>Flash profile</span><span>Napping</span><span>Sorting</span><span>Wine competition</span><span>Triangle</span>
+  </div>
+  <div class="pie">
+    App: anibalacatania.github.io/libresense · Administration: anibalacatania.github.io/libresense/#admin<br>
+    Developed by Aníbal Catania · anibalacatania@gmail.com · DOI 10.5281/zenodo.25796193<br>
+    Manual version: December 2026
+  </div>
+</section>
+
+<h1 style="border:none">Contents</h1>
+<div class="indice">
+  <div><b>1. What LibreSense is</b><a href="#c1">What it is for · How it is built · What you need</a></div>
+  <div><b>2. Getting started</b><a href="#c2">Signing in to the administration · Administrators and permissions</a></div>
+  <div><b>3. Choosing the technique</b><a href="#c3">Comparison of the techniques · Quick guide</a></div>
+  <div><b>4. Creating a study</b><a href="#c4">Products, sessions, replicates · Williams design · Codes · Descriptors</a></div>
+  <div><b>5. Evaluation day</b><a href="#c5">Link for the panelists · Serving sheet · The panelist app · Progress</a></div>
+  <div><b>6. QDA (Quantitative Descriptive Analysis)</b><a href="#t-adc">0–10 scales with a trained panel</a></div>
+  <div><b>7. RATA</b><a href="#t-rata">Check and rate the intensity</a></div>
+  <div><b>8. CATA with liking</b><a href="#t-cata">Consumers, liking, ideal and penalties · JAR</a></div>
+  <div><b>9. Flash profile</b><a href="#t-flash">Own descriptors and ranking</a></div>
+  <div><b>10. Napping</b><a href="#t-nap">Projective mapping on a sheet</a></div>
+  <div><b>11. Sorting</b><a href="#t-sort">Free sorting</a></div>
+  <div><b>12. Wine competition</b><a href="#t-concurso">OIV-UIOE sheet, medals and the 30% limit</a></div>
+  <div><b>13. Difference tests</b><a href="#t-triangular">Triangle, duo-trio, tetrad and same-different</a></div>
+  <div><b>14. TDS, TCATA and TI</b><a href="#t-temporal">Temporal techniques: dominance, CATA and intensity over time</a></div>
+  <div><b>15. Ranking</b><a href="#t-ranking">Ranking by preference or intensity · Friedman</a></div>
+  <div><b>16. Questionnaire</b><a href="#t-formulario">Like Google Forms: questions, link and summary</a></div>
+  <div><b>17. How to read the results</b><a href="#c14">Significance · Maps · Ellipses · Panelists</a></div>
+  <div><b>18. Results, downloads and R</b><a href="#c15">Word or PDF report · CSV for R and Excel · Shiny</a></div>
+  <div><b>19. Settings, panelist records and good practice</b><a href="#c16">Panelist records, performance, consent, closing, deleting data</a></div>
+  <div><b>20. Frequently asked questions</b><a href="#c17">Common problems and how to solve them</a></div>
+  <div><b>21. Glossary and references</b><a href="#c18">Terms and references</a></div>
+</div>
+
+<div class="caja nota"><span class="tit">About the screenshots</span>
+<p>The screenshots in this manual show the interface in Spanish. The English interface has the same layout: switch the language with the
+<b>ES / EN</b> buttons at the top of any screen. Button and menu names are given here in English, as they appear in the English interface.</p></div>
+
+<!-- ===================================================================== 1 -->
+<h1 id="c1"><span class="num">1</span>What LibreSense is</h1>
+<p>LibreSense is a web application for sensory evaluation. It replaces paper forms and commercial programs in the most common tasks of a laboratory
+or a food and beverage company: building the study design, coding the samples, letting each panelist evaluate from their phone, tablet or computer,
+following progress in real time and getting the results ready for analysis.</p>
+<p>It has two parts that share the same address:</p>
+<ul>
+  <li><b>The panelist app</b> (<a href="https://anibalacatania.github.io/libresense/">anibalacatania.github.io/libresense</a>): it asks for no user name or password. The panelist chooses the study, their number and the session, and evaluates.</li>
+  <li><b>The administration</b> (<a href="https://anibalacatania.github.io/libresense/#admin">…/libresense/#admin</a>): you sign in with an authorised Google account. From there you create studies, print the serving sheet, follow progress, see live results and download the data.</li>
+</ul>
+<p>For the most complete analysis, the techniques that need it also have an <b>analysis in R (Shiny)</b>, in a single application that opens with a button from the administration,
+reads the study data directly and applies the statistical methods of the literature (FactoMineR, SensoMineR, tempR). It is available in Spanish and English.</p>
+
+<h2>How it is built</h2>
+<table>
+  <tr><th style="width:28%">Part</th><th>Where it lives</th><th style="width:36%">What it stores</th></tr>
+  <tr><td>App (panelists and administration)</td><td>GitHub Pages, free</td><td>Nothing: it is only the web page</td></tr>
+  <tr><td>Database</td><td>Google Firebase (Firestore), free plan, servers in São Paulo</td><td>Studies, designs, answers and progress</td></tr>
+  <tr><td>Administrator sign-in</td><td>Firebase Authentication with Google</td><td>Who can administer</td></tr>
+  <tr><td>Full analysis</td><td>shinyapps.io (own account)</td><td>Nothing: it reads the data when opened</td></tr>
+</table>
+<p>The database security rules run on the server: a panelist can only <i>add</i> answers to active studies, in the correct format,
+and cannot read the product names or other people's answers. Only administrators see the real names of the samples.</p>
+
+<div class="caja idea"><span class="tit">Works without internet</span>
+<p>The panelist app saves each answer on the device first and uploads it as soon as there is a connection. If the wifi drops in the tasting room, evaluation can continue:
+the “saved in the cloud” indicator switches to “pending” and turns green again when it synchronises. The only requirement is to have opened the study once with a connection.</p></div>
+
+<h2>What you need</h2>
+<ul>
+  <li>Panelists: any modern browser (Chrome, Safari, Firefox, Edge) on a phone, tablet or computer. Nothing is installed.</li>
+  <li>To administer: a Google account authorised as administrator (see chapter 2).</li>
+  <li>For the analysis in R: nothing on your computer. The Shiny app is published on shinyapps.io; to update or republish it you need RStudio (chapter 18).</li>
+</ul>
+
+<!-- ===================================================================== 2 -->
+<h1 id="c2"><span class="num">2</span>Getting started</h1>
+<h2>Signing in to the administration</h2>
+<ol>
+  <li>Open <a href="https://anibalacatania.github.io/libresense/#admin">anibalacatania.github.io/libresense/#admin</a>.</li>
+  <li>Tap <b>Sign in with Google</b> and choose your account.</li>
+  <li>The first person to sign in to a new installation can register as <b>full administrator</b>. That happens only once; afterwards, only a full administrator can add others.</li>
+</ol>
+<div class="caja nota"><span class="tit">Try it without an account</span><a href="https://anibalacatania.github.io/libresense/demo/">anibalacatania.github.io/libresense/demo</a> is the <b>demonstration mode</b>: it signs you in automatically as a guest administrator and already has five example studies with answers (descriptive, triangle, CATA, JAR and TDS) and a panelist register. You can create studies, answer as a panelist in another tab and look at analyses and reports. Everything stays in that browser: nothing is saved in the cloud, and <b>Start over</b> (in the yellow notice at the top) erases what you did and goes back to the examples. The GitHub backup and the Shiny apps are not available in the demonstration.</div>
+<figure><img src="img/lista.jpg"><figcaption>The list of studies. Each card shows the technique, the sessions, the panelists and whether the study is active.</figcaption></figure>
+
+<h2>Administrators and permissions</h2>
+<p>There are two kinds of administrator. They are chosen in <b>Administrators</b> (top menu) when adding the person's Google e-mail:</p>
+<table>
+  <tr><th style="width:30%">Role</th><th>What they can do</th></tr>
+  <tr><td><b>Full administrator</b></td><td>Sees and edits <i>all</i> studies (with the name of whoever created each one), adds and removes administrators and changes their roles.</td></tr>
+  <tr><td><b>Administrator (own studies only)</b></td><td>Creates studies and only sees, edits, analyses and deletes the ones they created. Does not see other people's studies or the Administrators section.</td></tr>
+</table>
+<figure class="medio"><img src="img/admins.jpg"><figcaption>Administrators: Google e-mail and role of each one.</figcaption></figure>
+<h3>Permissions of each administrator</h3>
+<p>In <b>Administrators</b>, next to each “own studies only” administrator, the <b>Permissions</b> button opens two options:</p>
+<ul>
+  <li><b>Can create studies of:</b> the techniques that person can choose in <b>+ New study</b> (and when duplicating). <b>All</b> also includes techniques added in the future.</li>
+  <li><b>Full R analysis (Shiny):</b> if unchecked, they do not see the R analysis button and the R app does not open the Firebase data for them. They can still download the results and analyse them anywhere.</li>
+</ul>
+<p>Below each e-mail there is a summary, for example “Techniques: RATA, CATA · without R analysis”. Permissions only affect <b>new</b> studies:
+the person keeps seeing, analysing and editing the studies already created. A new administrator starts with everything allowed, and the full administrator has no limits.</p>
+<h3>Sharing a study with an administrator</h3>
+<p>The full administrator can make a study visible to specific administrators: in the study, <b>Settings → Share with administrators</b>,
+tick the people and tap <b>Save</b>. They see it in their list labelled <b>“Shared with you · read only”</b> and can look at the progress,
+the serving sheet, the live analysis and the results (and download them), and open the analysis in R. <b>They cannot edit, close or delete it</b>: they do not have the Settings tab.
+To stop sharing, untick and save.</p>
+<div class="caja nota"><span class="tit">The restriction is real, not just on screen</span>
+<p>The database enforces it. An “own studies only” administrator cannot read data from other studies even by another route, not even from the R apps,
+which read the data with the permissions of whoever opens them. Studies created before roles existed have no owner and only the full administrator sees them.</p></div>
+<h3>Study description</h3>
+<p>When creating a study you can write an optional <b>description</b>: what it is about, the objective, the treatments, who evaluates. It appears on the card in the list
+(the first two lines) and at the top of the study screen. Only administrators see it, not panelists, so as not to bias their answers.
+It can be changed in <b>Settings → Name and description</b> without touching the answers.</p>
+<h3>The ⋮ menu of each study</h3>
+<p>Each card in the list of studies has a <b>⋮</b> button at the bottom right (as in Google Drive) with: <b>Edit</b>, <b>Duplicate</b>, <b>Archive</b> (or move / unarchive),
+<b>Close</b> or <b>Reopen</b> the study and <b>Delete data</b>. The owner of the study and the full administrator see it.</p>
+<p><b>Edit</b> opens the same “New study” form with everything filled in: products, descriptors or terms, replicates, panelists,
+products per session and the other options can be changed. Tap “Generate preview” and “Save the changes”. The link, QR code, access code, folder and
+sharing are kept; if the design changes, the serving sheet and the codes change too, so it has to be printed again. It can also be reached from
+<b>Settings → Edit the study</b>.</p>
+<div class="caja nota"><span class="tit">If the study already has answers</span>
+<p>The saved answers belong to the old design and descriptors, so they have to be deleted to save the changes: the form warns about it and asks you to
+tick “Delete the N answers when saving”. If you need them, download them first in Results. Changing only the name does not delete anything:
+it is done in Settings.</p></div>
+<p><b>Duplicate</b> opens the “New study” form with everything copied from the original (products, descriptors, options) and the name “… (copy)”: change
+the name and whatever else is needed and it is created as a separate study, without answers and with its own link and QR code. Useful to repeat a study with another group or the following year.</p>
+<p><b>Delete data</b> deletes the answers and progress but keeps the study as it is, ready to be used again (for example, after testing it). It asks you to type
+the confirmation word and cannot be undone.</p>
+<h3>Archiving studies in folders</h3>
+<p>Like archived chats in WhatsApp: a finished study can be removed from the main list without deleting it. In the ⋮ menu of its card, <b>🗄 Archive</b>, and choose an existing
+folder or create a new one (for example “Classes 2026” or “Quality control”). If the study is still active, the window offers to <b>close it as well</b> (recommended), so that it no longer
+appears in the panelist app. <b>🗄 Archived</b> appears above the list, with the folders and how many studies each one has; inside a folder you can
+<b>rename</b> it, <b>move</b> a study to another folder or <b>unarchive</b> it (it goes back to the main list). Archiving does not touch the data: the study opens,
+is analysed and downloaded as before, and shows the label “Archived in …”. Its owner and the full administrator can archive it; whoever has it shared
+read-only sees it wherever the owner left it.</p>
+
+<!-- ===================================================================== 3 -->
+<h1 id="c3"><span class="num">3</span>Choosing the technique</h1>
+<p>LibreSense has seventeen techniques (sixteen sensory methods and the questionnaire). They differ in <b>who evaluates</b> (trained panel or consumers), <b>how samples are presented</b> (one at a time or all together)
+and <b>what information they give</b> (intensities of defined attributes, frequencies of terms, or a map of similarities).</p>
+<table>
+  <tr><th>Technique</th><th>Panel</th><th>Samples</th><th>The panelist…</th><th>Main result</th></tr>
+  <tr><td><b>QDA</b></td><td>Trained, 8–12</td><td>One at a time, Williams</td><td>Rates each attribute on a 0–10 scale</td><td>Means, ANOVA, PCA</td></tr>
+  <tr><td><b>RATA</b></td><td>Trained or semi-trained; also consumers</td><td>One at a time, Williams</td><td>Checks the descriptors present and rates them low/medium/high</td><td>Frequencies and intensities, PCA</td></tr>
+  <tr><td><b>CATA with liking</b></td><td>Consumers, 50–100+</td><td>One at a time, Williams</td><td>Says how much they like it and checks the terms that describe it</td><td>Liking, frequencies, map, penalties</td></tr>
+  <tr><td><b>Flash profile</b></td><td>Semi-trained or experts, 5–10</td><td>All together, letters</td><td>Creates their own descriptors and ranks the samples on each one</td><td>Consensus map (MFA)</td></tr>
+  <tr><td><b>Napping</b></td><td>Anyone, 10–30</td><td>One at a time, then together on the sheet</td><td>Places the samples on a sheet: close = similar</td><td>Consensus map (MFA)</td></tr>
+  <tr><td><b>Sorting</b></td><td>Anyone, 15–30+</td><td>All together</td><td>Makes groups of similar samples</td><td>Map (MCA, DISTATIS), groups</td></tr>
+  <tr><td><b>Wine competition</b></td><td>Juries of 5–7</td><td>One at a time, same order, service number</td><td>Fills in the OIV-UIOE sheet (out of 100)</td><td>Final score, medals, 30% limit</td></tr>
+  <tr><td><b>Triangle test</b></td><td>24–30+ (multiple of 6)</td><td>Triads: 2 equal and 1 different</td><td>Finds the odd sample</td><td>Binomial, minimum correct answers, similarity</td></tr>
+  <tr><td><b>Liking with JAR</b></td><td>Consumers, 60–100+</td><td>One at a time, Williams order</td><td>Liking (1–9) and, for each attribute, whether it is too little, just about right or too much</td><td>Liking means, JAR distribution, penalties</td></tr>
+  <tr><td><b>Duo-trio</b></td><td>32–40+</td><td>Reference + 2 samples</td><td>Picks the one that matches the reference</td><td>Binomial (p₀ = 1/2), similarity</td></tr>
+  <tr><td><b>Tetrad</b></td><td>18–30 (multiple of 6)</td><td>4 samples, 2 of each product</td><td>Forms the two matching pairs</td><td>Binomial (p₀ = 1/3), similarity</td></tr>
+  <tr><td><b>Same-different</b></td><td>30+ (multiple of 4)</td><td>One matched and one unmatched pair</td><td>Says whether the two samples are the same</td><td>Fisher (different vs same)</td></tr>
+  <tr><td><b>TDS</b></td><td>Trained, 10–20</td><td>One at a time, Williams order</td><td>Taps the dominant sensation at each moment, with a timer</td><td>Dominance curves, chance and significance</td></tr>
+  <tr><td><b>TCATA</b></td><td>Consumers or panel, 30+</td><td>One at a time, Williams order</td><td>Checks and unchecks everything they perceive over time</td><td>Citation curves, comparison (Fisher)</td></tr>
+  <tr><td><b>Time-intensity (TI)</b></td><td>Trained, 8–15</td><td>One at a time, Williams order</td><td>Follows the intensity of one attribute over time with a slider</td><td>Mean curves; Imax, Timax, duration and area with ANOVA</td></tr>
+  <tr><td><b>Ranking</b></td><td>Consumers (preference) or panel (intensity)</td><td>All together, 3 to 6</td><td>Ranks the samples from most to least liked, or from least to most intense</td><td>Rank sums, Friedman, comparisons (ISO 8587)</td></tr>
+  <tr><td><b>Questionnaire</b></td><td>Anyone, no limit</td><td>No samples</td><td>Answers questions (multiple choice, checkboxes, scales, text…)</td><td>Summary with charts and spreadsheet</td></tr>
+</table>
+
+<h2>Quick guide</h2>
+<ul>
+  <li><b>Do you need numbers per attribute to compare products, monitor a process or for quality control?</b> QDA (trained panel) or RATA (faster, less training).</li>
+  <li><b>Do you want to know what consumers like and why?</b> CATA with liking, ideally with the ideal-product question.</li>
+  <li><b>Short on time and want a first map of a group of products?</b> Flash profile (with people who can describe) or Napping.</li>
+  <li><b>Many samples, or untrained panelists, and you care about which products are similar?</b> Sorting.</li>
+</ul>
+<div class="caja idea"><span class="tit">Rapid methods vs. classical profiling</span>
+<p>The “rapid” methods (Flash, Napping, Sorting, CATA) do not replace QDA when precise intensities, comparable over time, are needed, but in one or two
+sessions they give an overview that QDA gives after weeks of training. In the literature (Varela and Ares, 2014) the maps they produce are usually similar to those of classical profiling
+when the differences between samples are clear.</p></div>
+
+<!-- ===================================================================== 4 -->
+<h1 id="c4"><span class="num">4</span>Creating a study</h1>
+<p>In the list of studies tap <b>+ New study</b>. First you see only the techniques, each one with the panel it suits, how samples are presented and what result it gives; choosing one opens the study form (“Change” goes back to the choice). The form changes with the technique, but the logic is always the same:
+fill in the data, tap <b>Generate preview</b>, check the design on the review screen and only then <b>Create and publish this study</b>. Nothing is published until that last step,
+and the form remembers what you typed if you close the page. Less frequent options (seed, fixed order, names, repeated codes, consumer questionnaire, access code, informed consent) are grouped under <b>Advanced options</b>.</p>
+<figure class="alto"><img src="img/nuevo.jpg"><figcaption>New study: technique, products, replicates, panelists, attributes and the preview of the design by session.</figcaption></figure>
+
+<h2>Common fields</h2>
+<table>
+  <tr><th style="width:26%">Field</th><th>What it is and how to choose it</th></tr>
+  <tr><td><b>Study name</b></td><td>What panelists see when choosing the study. It can be changed later in Settings.</td></tr>
+  <tr><td><b>Products</b></td><td>One per line (you can paste a column from Excel). These are the real names: <b>panelists never see them</b>, they only see codes. They cannot be repeated or contain the character “|”.</td></tr>
+  <tr><td><b>Replicates</b></td><td>How many times each panelist evaluates each product. With a trained panel (QDA, RATA) 2–3 are used to measure repeatability; with consumers, 1.</td></tr>
+  <tr><td><b>Products per session</b></td><td>How many samples a panelist tastes in one session (QDA, RATA, CATA). The usual number is 4–8 to avoid fatigue (fewer with intense products such as hot sauces, dark chocolate or wines). The app distributes products × replicates into sessions and shows the result (for example “24 samples → 3 sessions (8 + 8 + 8)”). A product is not repeated within a session.</td></tr>
+  <tr><td><b>Split evenly</b></td><td>If the division is not exact, the samples are spread evenly (6+6+6+6 instead of 7+7+7+3).</td></tr>
+  <tr><td><b>Panelists</b></td><td>Number of places. They are numbered V1, V2… It should be a multiple of the number suggested by the app so that the design is balanced (see Williams, below).</td></tr>
+  <tr><td><b>Seed</b></td><td>Number that fixes the randomisation. With the same seed and the same data you get exactly the same design and codes (useful to document or redo a study).</td></tr>
+</table>
+<p>A live summary at the bottom of the form (“5 products · 1 session · 60 panelists → each panelist evaluates 5 samples”) warns before generating if the number of panelists does not balance the Williams order.</p>
+
+<h2>The Williams design</h2>
+<p>In techniques where samples are tasted one at a time (QDA, RATA, CATA, Napping, Sorting), the presentation order matters: the first sample
+tends to be rated differently (position effect) and each sample influences the next one (carry-over effect). The <b>Williams design</b> (a balanced Latin
+square) controls this: each sample appears the same number of times in each position and <b>follows each of the others the same number of times</b>.</p>
+<ul>
+  <li>With an <b>even</b> number of samples per session, the full design has as many sequences as samples (for example, 6 samples → 6 sequences).</li>
+  <li>With an <b>odd</b> number, twice as many are needed (5 samples → 10 sequences).</li>
+  <li>Each panelist receives one sequence. That is why the app warns: <i>“for the design to be fully balanced, the number of panelists should be a multiple of …”</i>.
+  If it is not, it can still be used: it is almost balanced.</li>
+</ul>
+<p>Each sample in a session has a random <b>3-digit code</b>, the same for all panelists in that session and different in each replicate. In the Flash profile
+samples are identified with <b>letters</b> (A, B, C…) and Williams is not used because all samples are presented together (chapter 9).</p>
+
+<h2>Fixed order, no codes (teaching use)</h2>
+<p>In QDA, RATA and CATA you can tick <b>“Same order for everyone, no codes”</b>. It is useful in classes and practicals, when everyone tastes together and each product is discussed:</p>
+<ul>
+  <li>Williams is not used: <b>all panelists taste the products in the order of the list</b>.</li>
+  <li>Instead of 3-digit codes, each product appears as <b>“Sample 1”, “Sample 2”…</b> according to its place in the list (the word “Sample” can be changed, for example to “Yoghurt”).
+  Panelists still do not see the real name.</li>
+  <li>The app moves from “Sample 1” to “Sample 2” when submitting, and so on. With replicates, the second round repeats the same order.</li>
+  <li>The study shows the label <b>Fixed order (teaching)</b> and the serving sheet lists the order, the same for everyone.</li>
+</ul>
+<p>In <b>Napping</b> the option is <b>“Same order for everyone, with letters”</b>: everyone tastes the samples in the order of the list, identified with letters as in the Flash profile
+(A = the first product in the list, B = the second…; duplicates go at the end).</p>
+<h3>Panelists type their name</h3>
+<p>In fixed-order studies, the panelist does not choose a number: when entering they type <b>their name</b> and the app assigns a free place (V1, V2…) automatically.
+The name appears on all their screens, in the <b>Progress</b> tab and in a <b>Name</b> column of the downloaded results.
+That is why “Panelists” must be set to the <b>maximum number of people</b> who can sign up (for example, the students in the course).</p>
+<ul>
+  <li>On the same phone, next time the app offers to <b>continue as</b> that person, or “I am not …” to sign up someone else.</li>
+  <li>If someone types a name that is already taken (ignoring capitals and accents), the app asks whether it is the same person —for example, because they changed phones— and continues where they were, or someone else; in that case it asks them to add their surname.</li>
+  <li>Signing up needs internet; afterwards, as always, answers are saved even if the connection drops.</li>
+  <li>If the study data are deleted, the names are deleted too and everyone signs up again.</li>
+</ul>
+<div class="caja ojo"><span class="tit">Only for teaching or practice</span><p>Without a balanced order or random codes, results can have order effects
+(the first product is rated differently) and expectation effects (“Sample 5 must be the best”). To draw conclusions about the products, use the Williams design.</p></div>
+
+<h2>Attributes, descriptors and terms</h2>
+<p>In QDA, RATA and CATA the list is written one per line. They can be grouped under headings:</p>
+<pre># Aroma
+## Fruity
+Red berries
+Plum
+## Spicy
+Pepper
+# Mouth
+Acidity
+Astringency</pre>
+<ul>
+  <li><code># Heading</code> is a modality (Aroma, Mouth…); <code>## Subheading</code> is a category within it. They appear as headings on the panelist's screen.</li>
+  <li>If the same descriptor appears in two groups (Lemon in Aroma and in Flavour), the result columns are called “Aroma: Lemon” and “Flavour: Lemon”.</li>
+  <li><b>Random order</b>: descriptors are shuffled within each group, differently for each panelist but always the same for the same panelist. It reduces bias due to list position; in CATA it is switched on automatically.</li>
+</ul>
+
+<h3>Panelists type their name (RATA)</h3>
+<p>In RATA, even outside the teaching mode, you can tick <b>Panelists type their name</b>. The design is still Williams: each name takes a free place (V1, V2…)
+with its own product order, and the name appears on their screens, in Progress and in a Name column of the results. For the design to be balanced, set “Panelists”
+to the number of people who will take part. It works as in the teaching mode (continue with the same name on the same phone, warning if the name is already taken).</p>
+<h3>Repeat the codes in all sessions (RATA only)</h3>
+<p>When the sessions take place on the same day with the same samples (for example, 14 products in two sessions of 7), in RATA you can tick <b>Repeat the codes in all sessions</b>.
+A single set of codes (7 in the example) is drawn for all sessions. <b>A repeated product keeps its code</b> (with 7 products × 2 replicates in two sessions,
+the second session has the same codes for the same products); new products take the free codes (with 14 different products, sample 482 is one product in session 1 and another in session 2).
+With replicates, the panelist knows that the same sample is the same product and may tend to repeat the score: it is useful for practical or teaching purposes, but the repeatability of the panel is overestimated.
+The option appears when the study has more than one session. The Williams order and the analyses do not change (each answer is joined to its product by panelist, session and order),
+but in the results the product is identified by the session and the code, or by the NombreProducto column. The serving sheet of each session reminds you to empty and wash the containers before the next one.</p>
+<h3>Sessions in order</h3>
+<p>When a study has more than one session, you can tick <b>Sessions in order</b> when creating it or later, in <b>Settings</b>: each panelist sees the following sessions with a padlock
+(“🔒 First finish session 1”) until the previous ones are complete. It can be switched on or off at any time without deleting answers; if someone had already started a later session, they can finish it.
+In competitions it works the same way with the flights.</p>
+<h2>Consumer questionnaire (optional)</h2>
+<p>When creating the study you can tick <b>Consumer questionnaire</b> to ask each panelist, only once, for some data: <b>age, gender, consumption frequency,
+where they buy it and how much they know about this type of product</b> (ticked by default), and their <b>place of residence</b> (optional). You can also add <b>your own questions</b>,
+one per line, with the options separated by semicolons (for example <code>Do you buy yoghurt at the supermarket? ; Yes ; No</code>); without options, the answer is free text.
+You choose whether it appears <b>before the first sample</b> or <b>at the end of the session</b> (recommended, so that the questions do not condition the evaluation).
+Questions with options are mandatory; free-text ones are not. It can be added, changed or removed at any time from <b>Settings</b>, without deleting answers.</p>
+<figure class="medio"><img src="img/cuestionario_movil.jpg"><figcaption>The questionnaire on the panelist's phone.</figcaption></figure>
+<p>In <b>Results</b> there is a summary with the count and percentage of each answer, and it can be downloaded as CSV (one row per panelist). In the <b>CATA analysis</b>,
+the <b>Analyse</b> selector shows the results of a single group (for example, only women, or only those who consume it every week). With small groups the results are less reliable:
+the app warns when fewer than 30 consumers remain.</p>
+<h2>Access code (optional)</h2>
+<p>When several studies are open at the same time, you can tick <b>“Ask for a code to enter”</b>, like the password of a Zoom meeting. It is off by default.
+The app suggests a 6-character code that is easy to dictate (it can be changed). Panelists type it once, before choosing their number, and the device remembers it;
+capitals and spaces do not matter. The code is shown, changed or removed in <b>Settings</b>, and it is printed on the serving sheet and on the QR sheet.</p>
+<div class="caja nota"><span class="tit">Firebase enforces it</span><p>It is not just a screen: the database rejects answers that do not carry the correct code.
+If the code is changed while the evaluation is running, panelists who had already entered must type the new one.</p></div>
+
+<h2>Hidden duplicates</h2>
+<p>In Flash profile, Napping and Sorting a sample can be served twice in the same session, with another code, without the panelist knowing. It is used to measure
+how consistent each panelist is: ideally they treat it the same as its original. They are written in “Duplicates”, with the same name as in the product list,
+and appear in the results as “Product (dup)”. One or two are enough.</p>
+
+<!-- ===================================================================== 5 -->
+<h1 id="c5"><span class="num">5</span>Evaluation day</h1>
+<h2>1. Prepare the serving: the sheet</h2>
+<p>In the study, the <b>Serving sheet</b> tab has, for each session, the table <b>product → code</b> (to label the samples) and the <b>tray of each panelist</b>,
+with the order in which they must receive the samples. Print it with the <b>Print</b> button. Next to the title of each table are the <b>⬇ Excel</b> and <b>⬇ R</b> buttons, which download that table as shown, for the chosen session (for the tray, with each panelist's name if they typed it). In the Flash profile it also has cut-out labels with the letters.</p>
+<figure class="medio"><img src="img/servicio.jpg"><figcaption>Serving sheet of a Flash profile: letter of each product and labels for the samples.</figcaption></figure>
+
+<h2>2. Give the link to the panelists</h2>
+<p>Panelists go to <a href="https://anibalacatania.github.io/libresense/">anibalacatania.github.io/libresense</a>. If there is only one active study, it opens directly.
+If there are several, they choose theirs. In <b>Settings</b> there is the <b>direct link</b> of each study (with a Copy button), which opens that study without going through the list:
+ideal for sending by WhatsApp. Below it is the same link as a <b>QR code</b>: it can be <b>downloaded as an image</b> (to project or send it)
+or you can <b>print a sheet</b> with the study name and a large QR code to leave in the room. Panelists scan it with the phone camera and go straight in.
+The printed serving sheet also has a small QR code in the header.</p>
+
+<h2>3. What the panelist sees</h2>
+<div class="dos">
+  <figure class="movil"><img src="img/numero.jpg"><figcaption>They choose their panelist number…</figcaption></figure>
+  <figure class="movil"><img src="img/sesiones.jpg"><figcaption>…and the session. Completed ones are grey; started ones, yellow.</figcaption></figure>
+</div>
+<ul>
+  <li>If the study asks for <b>informed consent</b>, they read it and accept it before the first session (chapter 19).</li>
+  <li>Each screen shows the <b>code of the sample</b> they have to taste and the progress of the session.</li>
+  <li><b>Submit and continue</b> saves the sample and moves to the next one. They can <b>go back to the previous sample</b> and correct it: the correction replaces the previous answer, it is not duplicated.</li>
+  <li>If they leave in the middle of the session, when they return the app resumes at the first unanswered sample. In Flash profile, Napping and Sorting the work done is kept on the device (“Pause / exit”).</li>
+  <li>The <b>“everything saved in the cloud”</b> indicator confirms that the answers arrived. If it says there are pending answers, nothing needs to be done: they upload automatically when the connection returns.
+  Do not clear the browser data until it turns green again.</li>
+</ul>
+<div class="caja ojo"><span class="tit">One number, one person</span>
+<p>The app does not ask for identification: it trusts each panelist to choose their number. Write down on the sheet which person has each number
+(the results only show V1, V2…) or use <b>Who is who?</b> in Settings, and have everyone use the same number in all sessions.</p></div>
+
+<h2>4. Follow progress: Progress</h2>
+<p>The <b>Progress</b> tab shows, live, one card per panelist, arranged in rows so you can see them all together. Each card has one box per session:
+grey = not started, yellow = in progress (for example 3/6), green with ✓ = complete; the card turns green when the panelist has finished all their sessions.
+It tells you who still has work to do and when to close the session.</p>
+<figure class="medio"><img src="img/progreso.png"><figcaption>Live progress of a study with 3 panelists and 2 sessions.</figcaption></figure>
+<h3>Letting a panelist start again</h3>
+<p>If a panelist made a mistake and has to start again, tap their card in Progress. You can delete <b>all their sessions</b> or <b>only one</b>,
+with the study open and running: the other panelists are not affected. If the panelist has the app open, it goes back to the list of
+sessions at that moment with the notice “Your answers were deleted…” and they can start from the first sample. In the teaching mode their name is kept.
+It cannot be undone, and it is not allowed with the study closed (reopen it first).</p>
+<p>The same applies if someone <b>dropped out</b>: delete their data and another person takes that number, with the same sample order (the balance of the design does not change).</p>
+<h3>Adding panelists while the study is running</h3>
+<p>If someone unexpected arrives, tap <b>➕ Add panelists</b> in Progress and choose how many. LibreSense creates the next numbers (V17, V18…) with their sample order,
+<b>without touching the answers</b> or the other panelists, and the new ones enter with the same link or QR code. The order follows the design of each technique, as if the study had been created
+with more panelists: the Williams row corresponding to each number; in the triangle and other difference tests, the least used presentation order of each pair (with new codes);
+in Flash profile and fixed order, the same order as everyone. The dialog warns if the new number makes the design uneven (for example, 9 panelists when the orders come in groups of 4).
+To record who is who, use <b>Who is who?</b> in Settings.</p>
+
+<h2>5. Look at the results as they arrive</h2>
+<p>The <b>Live analysis</b> tab updates itself with each answer that arrives. It is useful to detect problems on the spot (a panelist who does not discriminate,
+a faulty product, an attribute nobody understands), but with few data the results change a lot: the app warns when there are still few evaluations.
+The formal analysis is done at the end, with all the answers (chapter 18).</p>
+
+<h2>6. Closing</h2>
+<p>When the evaluation is over, in <b>Settings</b> tap <b>Close study</b>: it disappears from the panelists' list and accepts no new answers
+(if someone had it open, they see the notice that the study was closed). It can be reopened whenever needed.</p>
+
+<!-- ===================================================================== 6 QDA -->
+<h1 id="t-adc"><span class="num">6</span>QDA (Quantitative Descriptive Analysis)</h1>
+<div class="tecnica-cab"><p>Classical profiling: a trained panel rates the intensity of a fixed list of attributes on a 0 to 10 scale.</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Trained (8–12 people), with attributes and references agreed in previous sessions.</span>
+  <b>Samples</b><span>One at a time, in Williams order, with a 3-digit code. 4–8 products per session.</span>
+  <b>Replicates</b><span>2–3, to assess the repeatability of the panel.</span>
+  <b>Data</b><span>One value from 0 to 10 (one decimal) per attribute, sample and panelist.</span>
+</div>
+<h2>What the panelist does</h2>
+<div class="dos">
+  <figure class="movil"><img src="img/adc.jpg"><figcaption>QDA on a phone: one slider per attribute, grouped by modality.</figcaption></figure>
+  <div style="flex:1.4">
+    <p>For each sample they see the code and a 0 to 10 slider per attribute. They move each one to the perceived intensity; the value appears next to it with one decimal.
+    Attributes they do not touch stay at 0 (absent).</p>
+    <p>When finished they tap <b>Submit and continue</b>. They can go back to the previous sample and correct it.</p>
+    <div class="caja ojo"><span class="tit">Zero counts</span><p>An attribute left untouched is saved as 0. If a panelist forgets an attribute, that 0 lowers the mean.
+    During training, insist on checking all the sliders before submitting.</p></div>
+  </div>
+</div>
+<h2>Live analysis</h2>
+<ul>
+  <li><b>Means by product</b> for each attribute, with a heat map, and the <b>F test</b> of a two-way ANOVA (product + panelist), with its p-value.
+  Attributes are sorted from most to least discriminating.</li>
+  <li><b>PCA</b> (principal component analysis) on the means, standardised (the same as <code>FactoMineR::PCA</code> with <code>scale.unit = TRUE</code>).
+  It can be limited to the discriminating attributes (p &lt; 0.05 or p &lt; 0.10) and filtered by session. The chart can be downloaded as SVG.</li>
+</ul>
+<h2>How to interpret it</h2>
+<ul>
+  <li>An attribute with p &lt; 0.05 significantly differentiates the products. One with a high p does not differentiate them (or the panel does not use it consistently).</li>
+  <li>In the PCA, products close to each other have similar profiles; arrows show where each attribute increases. A product located in the direction of an arrow
+  has that attribute above average. Arrows in the same direction = correlated attributes; opposite = inversely related.</li>
+  <li>The live ANOVA is indicative. For the formal analysis (panelist effect, product × panelist interaction, repeatability, pairwise comparisons) use the CSV in R
+  (chapter 18), for example with <code>SensoMineR::panelperf</code> and <code>decat</code>.</li>
+</ul>
+
+<!-- ===================================================================== 7 RATA -->
+<h1 id="t-rata"><span class="num">7</span>RATA (Rate-All-That-Apply)</h1>
+<div class="tecnica-cab"><p>A variant of CATA with intensity: the panelist checks only the descriptors present and gives them an intensity (low, medium, high).</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Semi-trained or trained; it also works with consumers (in larger numbers).</span>
+  <b>Samples</b><span>One at a time, Williams, 3-digit code.</span>
+  <b>Scale</b><span>3 points (low · medium · high) or 5 points.</span>
+  <b>Data</b><span>0 if the descriptor was not checked; 1, 2, 3 (or 1–5) according to the chosen intensity.</span>
+</div>
+<p>RATA allows long lists (20–40 descriptors) without the panelist having to rate everything: they only work with what they perceive. It is faster to train than QDA
+and discriminates better than CATA because it adds intensity.</p>
+<div class="dos">
+  <figure class="medio"><img src="img/rata.jpg"><figcaption>RATA: tapping a descriptor opens the intensity scale.</figcaption></figure>
+</div>
+<h2>What the panelist does</h2>
+<p>They tap each descriptor present; the scale opens and they choose the intensity. If they tap a descriptor and do not choose an intensity, the app does not let them submit the sample and highlights the missing one.
+To uncheck, they tap the descriptor again.</p>
+<h2>Live analysis</h2>
+<ul>
+  <li><b>Means by product</b> (including the 0 for “not checked”) and, in brackets, the <b>% citation</b> (how often it was checked).</li>
+  <li><b>ANOVA</b> per descriptor and <b>PCA</b>, as in QDA. The PCA can also be run only with descriptors cited at least 10% of the time in some product.</li>
+</ul>
+<div class="caja nota"><span class="tit">Why zero is included</span><p>Meyners, Jaeger and Ares (2016) showed that RATA should be analysed treating “not checked” as 0 on the same scale
+(0 = absent, 1–3 = intensity). Analysing only the intensities of those who checked the descriptor loses information and biases the comparisons.</p></div>
+<figure><img src="img/rata_analisis.jpg"><figcaption>Live analysis of a RATA study: PCA and table of means with the % citation.</figcaption></figure>
+<h2>Full analysis in R</h2>
+<p>The <b>Full analysis in R (Shiny)</b> button (in Live analysis and in Results) opens <a href="https://acatania.shinyapps.io/libresense/?t=rata">acatania.shinyapps.io/libresense</a> with the study data:</p>
+<ul>
+  <li><b>Descriptors</b>: means with <b>Tukey letters</b>, the % of panelists who checked each descriptor and the mean intensity when checked. With replicates, the ANOVA treats the panelist
+  as a random effect (the product F is tested against the product × panelist interaction, which is correct to generalise beyond this panel).
+  For each descriptor, a bar chart and a <b>product × panelist</b> chart showing who ranks the products differently.</li>
+  <li><b>Citation</b>: the CATA analysis of the same data (Cochran's Q and McNemar). Compared with the means, it tells whether the difference lies in how many perceive the descriptor or in how intense it is.</li>
+  <li><b>Map</b>: PCA with <b>confidence ellipses</b> by resampling panelists and clustering of the products. <b>Profiles</b>: spider chart of the chosen products.</li>
+  <li><b>Panel</b>: for each panelist, the <b>agreement</b> with the panel (correlation of their means with the panel's), the <b>discrimination</b> (in how many descriptors they separate the products)
+  and the <b>repeatability</b> between replicates. Useful to find who needs retraining.</li>
+  <li>Filters by session and by modality (# Aroma, # Mouth…), Word or HTML report, Excel and R code. It also accepts QDA studies.</li>
+</ul>
+<div class="dos">
+  <figure><img src="img/sh_rata_medias.jpg"><figcaption>Shiny RATA: means with Tukey letters.</figcaption></figure>
+  <figure><img src="img/sh_rata_panel.jpg"><figcaption>Shiny RATA: performance of each panelist.</figcaption></figure>
+</div>
+
+<!-- ===================================================================== 8 CATA -->
+<h1 id="t-cata"><span class="num">8</span>CATA with liking</h1>
+<div class="tecnica-cab"><p>For consumers: how much they like each product and which terms describe it. With the ideal-product question, it also tells what each product lacks and what it has too much of.</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Untrained consumers: at least 50–100 (Ares and Jaeger, 2015).</span>
+  <b>Samples</b><span>One at a time, Williams. Usually a single session with all the samples, 1 replicate.</span>
+  <b>Terms</b><span>10–40, simple and understandable by consumers (from a previous study, the literature or open questions). Random order per consumer.</span>
+  <b>Data</b><span>Liking from 1 to 9; each term 1 (checked) or 0. Optional: each consumer's ideal (same terms, once).</span>
+</div>
+<h2>Settings</h2>
+<ul>
+  <li><b>Ask how much they like it</b> (9-point hedonic scale): needed for the penalties. It is asked <i>before</i> the list, so that the terms do not influence liking.</li>
+  <li><b>Ideal product</b>: after their samples, each consumer checks the terms that the product of this type they would like most would have. It is asked only once.</li>
+  <li>The name “Aceptabilidad” is reserved for the scale: it cannot be used as a term.</li>
+</ul>
+<h2>What the consumer does</h2>
+<div class="dos">
+  <figure class="alto"><img src="img/cata_movil.jpg"><figcaption>First liking (1 to 9), then the terms.</figcaption></figure>
+  <figure class="movil"><img src="img/cata_ideal.jpg"><figcaption>At the end, the ideal product.</figcaption></figure>
+</div>
+<p>They choose an option on the scale (“I like it very much”, “I neither like nor dislike it”…; they cannot continue without it) and check all the terms that apply, several or none.
+If they closed the app before answering the ideal, their list of sessions shows “One question left: your ideal product”.</p>
+
+<h2>Live analysis</h2>
+<figure><img src="img/cata_analisis1.jpg"><figcaption>Liking and citation frequency, with Cochran's Q for each term.</figcaption></figure>
+<h3>Liking</h3>
+<p>Mean, standard deviation, % of consumers who like it (6–9) and dislike it (1–4), and the F test of a product + consumer ANOVA.
+Look at both: two products with the same mean may be one that divides opinions (many “like” and many “dislike”) and one that excites nobody.</p>
+<h3>Citation frequency and Cochran's Q</h3>
+<p>How many consumers checked each term for each product (and for the ideal). <b>Cochran's Q</b> tests whether a term is checked more for some products than others;
+it is the appropriate test for 0/1 data from the same consumers (Meyners, Castura and Carr, 2013). Terms are sorted from most to least discriminating.</p>
+<h3>Correspondence map</h3>
+<p>Places products and terms on the same map: each product is close to the terms most used to describe it. The <b>ideal</b> (★) is projected onto the map without changing it:
+the products closest to the star are the most similar to what consumers are looking for. The χ² test indicates whether the differences between products in the table are significant.</p>
+<h3>Penalties: what raises and lowers liking</h3>
+<p>For each term, the mean liking of the evaluations in which it was checked is compared with that of the evaluations in which it was not (Welch's t). In the chart, the horizontal axis is how often it was checked
+and the vertical axis is the difference in liking:</p>
+<ul>
+  <li><b>Top (green)</b>: liking drivers. If they are also on the right (checked often), they are key attributes.</li>
+  <li><b>Bottom (red)</b>: defects or attributes that detract.</li>
+  <li><b>Near zero (grey)</b>: not associated with liking.</li>
+</ul>
+<figure><img src="img/cata_analisis2.jpg"><figcaption>Impact of each term on liking and penalties relative to the ideal.</figcaption></figure>
+<h3>Penalties relative to the ideal</h3>
+<p>Following Ares and colleagues (2014), two situations are separated for each term:</p>
+<ul>
+  <li><b>Missing</b>: the consumer wants it (it is in their ideal) and the product does not have it. If liking drops in those cases, the term is a <b>“must have”</b>.</li>
+  <li><b>Excess</b>: the product has it and the consumer does not want it. If liking drops, the term is a <b>“must not have”</b>.</li>
+</ul>
+<p>Those occurring in at least 20% of the evaluations and with a significant drop (p &lt; 0.05) are highlighted: they are the first clues for reformulating a product.</p>
+<div class="caja ojo"><span class="tit">Association is not causation</span><p>That “astringent” lowers liking does not mean that removing astringency will raise it: terms appear together
+(an astringent product may also be bitter and not very fruity). Penalties show where to look; the decision is confirmed with a new trial.</p></div>
+
+<h2>Full analysis in R</h2>
+<p>The <b>Full analysis in R (Shiny)</b> button opens <a href="https://acatania.shinyapps.io/libresense/?t=cata">acatania.shinyapps.io/libresense</a> with the study data. It adds:</p>
+<ul>
+  <li><b>Liking</b>: means with Tukey letters (products with the same letter do not differ), ANOVA table and distribution of answers on the scale.</li>
+  <li><b>Terms</b>: heat map with pairwise McNemar letters for each significant term (with optional Holm or Bonferroni adjustment).</li>
+  <li><b>Map</b>: correspondence analysis with the ideal and the <b>direction of liking</b> as an arrow (supplementary variable).</li>
+  <li><b>Penalties</b> for all products or for one in particular, with an adjustable threshold, and the <b>difference of each product from the ideal</b>, term by term.</li>
+  <li><b>Consumers</b>: internal preference map (each consumer is an arrow pointing to the products they liked most) and <b>segments</b> of consumers with different tastes,
+  with the terms valued by each segment.</li>
+  <li>Word or HTML report, Excel with all the tables and the equivalent R code.</li>
+</ul>
+<div class="dos">
+  <figure><img src="img/sh_cata_ac.jpg"><figcaption>Shiny CATA: liking with Tukey letters.</figcaption></figure>
+  <figure><img src="img/sh_cata_term.jpg"><figcaption>Shiny CATA: frequencies with McNemar letters.</figcaption></figure>
+</div>
+<div class="caja idea"><span class="tit">Segments matter</span><p>If a product has an intermediate mean liking, look at the Consumers tab: one group may love it and another may not.
+A product that is “average” for everyone and a product that delights 40% of consumers are very different business decisions.</p></div>
+<h2>Liking with JAR (“just about right”)</h2>
+<p>This is a separate technique, also for consumers. For each sample, the consumer says how much they like it (9-point hedonic scale) and, for each attribute you enter
+(sweetness, acidity, body, oak…), whether it is <b>too little</b>, <b>just about right</b> or <b>too much</b>, on a 5-point (or 3-point) scale. It is set up like a QDA: samples with codes,
+Williams order and the list of attributes (preferably few, from 3 to 8).</p>
+<p><b>Live analysis</b> shows the liking of each product (mean, standard deviation and percentage who like it, with a product + consumer ANOVA), the <b>JAR distribution</b> of each attribute
+(as a reference, “just about right” should exceed 70%) and the <b>penalties</b>: how much lower the liking is among those who say it is too little or too much, compared with those who say it is just right.
+What should be corrected appears at the top right of the chart: a group of 20% or more of consumers with a drop of 1 point or more. It can be seen for all products together or product by product.</p>
+<figure><img src="img/jar_penalidades.jpg"><figcaption>Penalties: 33% find it too sweet and those consumers give it 3 points less.</figcaption></figure>
+<p>Penalties show associations, not causes: confirm the change (for example, less sweetness) with a new test.</p>
+
+<!-- ===================================================================== 9 FLASH -->
+<h1 id="t-flash"><span class="num">9</span>Flash profile</h1>
+<div class="tecnica-cab"><p>Each panelist creates their own descriptors and, for each one, ranks all the samples from least to most. Following Delarue (ch. 7 in Varela and Ares, 2014).</p></div>
+<div class="ficha">
+  <b>Panel</b><span>People with experience in describing (winemakers, semi-trained panel); 5–10 are enough. No training on common attributes is needed.</span>
+  <b>Samples</b><span>All together, identified with <b>letters</b> (A, B, C…) randomly assigned to the products and the same for everyone. No Williams. Up to 26 samples, duplicates included.</span>
+  <b>Sessions</b><span>Usually one; each replicate is a session with a new random assignment of letters.</span>
+  <b>Data</b><span>For each panelist and descriptor, the rank of each sample (1 = least intense). Ties are allowed: they receive the average rank.</span>
+</div>
+<h2>What the panelist does</h2>
+<ol>
+  <li><b>Writes their descriptors.</b> They taste all the samples, comparing them, and write down the attributes that let them <i>differentiate</i> them (not hedonic: no “tasty” or “nasty”).
+  They can add a definition and how they assess the extremes. If the study has a help list, they can open it and tap the terms that are useful.</li>
+  <li><b>Ranks the samples on each descriptor.</b> They drag the letters with a finger onto a line that goes from “less” to “more”. If two samples seem equal, they <b>stack</b> them (a tie).
+  They can also tap a sample and then the place. They move on to the next descriptor and can go back, edit their descriptors or add a new one if they discover another difference.</li>
+  <li><b>Reviews and submits</b> the whole session.</li>
+</ol>
+<div class="dos">
+  <figure><img src="img/flash_desc.jpg"><figcaption>Step 1: own descriptors.</figcaption></figure>
+  <figure><img src="img/flash_rank.jpg"><figcaption>Step 2: ranking the samples. The stacked ones (B and E) are tied.</figcaption></figure>
+</div>
+<h2>Live analysis</h2>
+<ul>
+  <li><b>Consensus map</b> by Multiple Factor Analysis (MFA): each panelist is a group of variables (their descriptors), and the map summarises what they agree on.
+  Each panelist's descriptors are drawn as arrows.</li>
+  <li><b>Most used terms</b> across the panel.</li>
+  <li><b>Descriptors of each panelist</b> and their <b>agreement with the consensus</b> (RV coefficient): a panelist with a low RV ranked the samples very differently from the rest.</li>
+</ul>
+<figure class="alto"><img src="img/flash_analisis.jpg"><figcaption>Live analysis of a Flash profile: consensus map (MFA) with each panelist's descriptors.</figcaption></figure>
+<h2>How to interpret it</h2>
+<ul>
+  <li>Products close to each other were ranked similarly on the descriptors of all panelists.</li>
+  <li>Arrows from different panelists pointing the same way, even with different names (“red berries” and “fruity”), describe the same dimension:
+  this is how the panel's common vocabulary is built.</li>
+  <li>Descriptors with short arrows are not related to the first two dimensions (or the panelist did not use them consistently).</li>
+</ul>
+<h2>Full analysis in R</h2>
+<p>The R app (<a href="https://acatania.shinyapps.io/libresense/?t=perfilflash">acatania.shinyapps.io/libresense</a>) adds: map by <b>GPA</b> (generalised Procrustes) or MFA, on dimensions 1-2, 1-3 or 2-3;
+<b>confidence ellipses</b> by virtual panels (<code>SensoMineR::boot</code>); filterable correlation circle; RV and Procrustes residual of each panelist; individual map;
+clustering of the products (HCPC) with the descriptors that characterise each group; duplicates and sessions; report, Excel and R code.</p>
+<figure class="medio"><img src="img/sh_flash.jpg"><figcaption>Shiny Flash profile: consensus map.</figcaption></figure>
+<div class="caja idea"><span class="tit">Tips from chapter 7</span><ul>
+  <li>The descriptors belong to the panelist: they are not corrected or merged before the analysis; MFA finds what is common.</li>
+  <li>With few panelists (fewer than 4) the map is unstable.</li>
+  <li>More than the number of descriptors, what matters is that each one differentiates the samples: a descriptor where all samples are tied adds nothing.</li>
+</ul></div>
+
+<!-- ===================================================================== 10 NAPPING -->
+<h1 id="t-nap"><span class="num">10</span>Napping (projective mapping)</h1>
+<div class="tecnica-cab"><p>Each panelist places the samples on a sheet: those perceived as similar, close together; different ones, far apart. They decide the criterion. Following Dehlholm (ch. 9 in Varela and Ares, 2014).</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Trained or consumers; in the literature, from 8 to 80 people. With consumers, more.</span>
+  <b>Samples</b><span>At least 4. They are tasted one at a time in Williams order (3-digit codes) and placed on the same sheet.</span>
+  <b>Sheet</b><span>Rectangular 60 × 40 cm (Napping), square 60 × 60 cm or round 40 cm.</span>
+  <b>Data</b><span>X, Y coordinates of each sample, in cm from the bottom left corner. Optional: words for each sample.</span>
+</div>
+<h2>Variants</h2>
+<ul>
+  <li><b>Global</b>: one sheet, free criterion. The classical form.</li>
+  <li><b>Partial</b>: one sheet per focus (for example appearance, aroma, mouth), one after the other, looking only at that aspect. Up to 6 foci.</li>
+  <li><b>Words (Ultra Flash Profile)</b>: after placing, the panelist writes a few words for each sample. Optional, mandatory or none.</li>
+  <li><b>Same order for everyone, with letters</b> (teaching use): no Williams; everyone tastes in the order of the list and samples are identified with A, B, C… as in the Flash profile.</li>
+  <li><b>Shape of the sheet</b>: it matters. On the rectangular one people tend to give more weight to the horizontal direction; square and round ones are more neutral.</li>
+</ul>
+<h2>What the panelist does</h2>
+<div class="dos">
+  <figure><img src="img/nap_hoja.jpg"><figcaption>The sheet: samples are dragged from the tray.</figcaption></figure>
+  <figure><img src="img/nap_palabras.jpg"><figcaption>Words for each sample.</figcaption></figure>
+</div>
+<p>They taste the samples in the indicated order and drag them onto the sheet (or tap a sample and then the place). They can move them and taste them again as often as they like.
+The instruction is to use the whole sheet. Then they write the words, review and submit.</p>
+<h2>Live analysis</h2>
+<ul>
+  <li><b>Consensus map</b> by MFA with unstandardised coordinates (<code>type = "c"</code>), as proposed in the chapter, and the words as a supplementary group (they do not change the map).</li>
+  <li><b>Most used words</b> per sample.</li>
+  <li><b>Panelists</b>: agreement of each one with the consensus (RV) and <b>performance index</b> with the duplicates.</li>
+  <li><b>Individual maps</b>: how each panelist placed the samples.</li>
+</ul>
+<figure class="alto"><img src="img/nap_analisis.jpg"><figcaption>Live analysis of a partial Napping (Aroma focus): consensus map with the words.</figcaption></figure>
+<h2>How to interpret it</h2>
+<ul>
+  <li>Distances on the map reflect how different the panel perceived the samples to be, but not <i>in what</i>: that is what the words are for.</li>
+  <li>Napping is fast but not very precise (“quick and dirty”): interpret the first two dimensions and the groups of samples, not small distances.</li>
+  <li>Individual maps show different strategies: in a line, in an L, scattered, bunched or in groups (Dehlholm, fig. 9.1). A panelist who bunched everything
+  in one corner used little of the sheet and provides little information.</li>
+</ul>
+<h2>Full analysis in R</h2>
+<p>The R app (<a href="https://acatania.shinyapps.io/libresense/?t=napping">acatania.shinyapps.io/libresense</a>): consensus map with each panelist's points, <b>confidence ellipses</b> (Dehlholm et al., 2012, or virtual panels of
+Cadoret and Husson, 2013), words (map, <code>descfreq</code>, frequencies, cloud), RV and use of the sheet by each panelist, individual sheets and sheets superimposed on the consensus (Procrustes),
+clustering (HCPC), repeatability (duplicates, Hopfer and Heymann index, sessions), report and R code.</p>
+<figure class="medio"><img src="img/sh_nap.jpg"><figcaption>Shiny Napping: consensus map.</figcaption></figure>
+
+<!-- ===================================================================== 11 SORTING -->
+<h1 id="t-sort"><span class="num">11</span>Sorting (free sorting)</h1>
+<div class="tecnica-cab"><p>Each panelist makes groups of the samples that seem similar to them, with whatever criterion they like, and can describe each group.
+Following Chollet, Valentin and Abdi (ch. 8 in Varela and Ares, 2014).</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Trained or consumers; at least 15–20 people for a stable map.</span>
+  <b>Samples</b><span>All together, with 3-digit codes and a suggested tasting order (Williams). Usually 6–20. Minimum 4. They can also be <b>images</b> (see below).</span>
+  <b>Rules</b><span>As many groups as they like and of any size, but not all in one group nor each one alone.</span>
+  <b>Data</b><span>The group number of each sample for each panelist and, if requested, the words for each group.</span>
+</div>
+<h2>What the panelist does</h2>
+<div class="dos">
+  <figure class="movil"><img src="img/sort_grupos.jpg"><figcaption>Making the groups by dragging the samples.</figcaption></figure>
+  <figure class="movil"><img src="img/sort_palabras.jpg"><figcaption>Describing each group with words.</figcaption></figure>
+</div>
+<p>They taste the samples (first in the suggested order, then any they like) and drag each sample into a group or onto “+ New group”. On a phone they can also tap the sample and then the group.
+They can rearrange the groups as often as they like; the work is saved if they leave. If they try to continue with all samples together or each one alone, the app tells them.
+Then they describe each group (what the samples have in common), review and submit.</p>
+<h2>Sorting with images</h2>
+<p>Instead of products, panelists can group <b>images</b>: package designs, labels, photos of dishes, advertisements. When creating the Sorting, above the product list
+choose <b>🖼 Images</b> and tap <b>+ Add images</b> (or drag them). Each image takes the file name as its name; you can change it, because it is the product name in the results.
+Panelists do not see it: they only see the images, without codes. LibreSense shrinks them in the browser (1000 px per side, JPEG) and stores them in the same Firebase database,
+so nothing else needs to be enabled; up to 60 images per study.</p>
+<div class="dos">
+  <figure class="movil"><img src="img/sort_imagenes_pan.jpg"><figcaption>The panelist groups images; 🔍 shows them full size.</figcaption></figure>
+  <div><p>The panelist drags the images into groups just like samples, and the 🔍 button on each one shows it full screen. If words were requested,
+  they describe what the images in each group have in common.</p>
+  <p>The analysis is the same. In <b>Live analysis</b>, the map and the list of groups show the images (they can be hidden with <b>Show the images</b>);
+  those falling almost in the same place are placed side by side, linked to their point. The GitHub backup also stores the images, in the <code>imagenes/</code> folder.</p>
+  <p>The demo has an example: “Biscuit packages: which ones are similar?”.</p></div>
+</div>
+<figure><img src="img/sort_imagenes_mapa.jpg"><figcaption>Map of a Sorting with images: the packages group by colour (warm and cold) and by style (plain or striped).</figcaption></figure>
+<h2>Live analysis</h2>
+<ul>
+  <li><b>Map of the samples</b>: classical MDS (like <code>cmdscale</code>) on the dissimilarity “1 − proportion of panelists who put each pair together”. Words are placed at the average of the samples where they were used.</li>
+  <li><b>Groups of samples</b> (hierarchical clustering), with the number of groups you choose.</li>
+  <li><b>Co-occurrences</b>: % of panelists who put each pair of samples in the same group.</li>
+  <li><b>Most used words</b> per sample, <b>duplicates</b> (% of panelists who grouped it with its original) and <b>each panelist's groups</b> with their words.</li>
+</ul>
+<figure class="alto"><img src="img/sort_analisis.jpg"><figcaption>Live analysis of a Sorting: map, groups of samples, duplicates and co-occurrences.</figcaption></figure>
+<h2>How to interpret it</h2>
+<ul>
+  <li>Two samples close on the map were put together by many panelists. The co-occurrence table gives the exact number.</li>
+  <li>Panelists usually group by different criteria (colour, aroma, body, quality): the map shows what they agree on. The words explain why the groups were formed.</li>
+  <li>Panelists who made only 2 groups with many samples have usually split by a single criterion and provide little information.</li>
+</ul>
+<h2>Results and full analysis in R</h2>
+<p>Results has the <b>group matrix</b> (one row per sample, one column per panelist; the format of <code>FactoMineR::MCA</code>), the <b>matrix with words</b>
+(for <code>SensoMineR::fast</code>), the co-occurrences, the long format and the R code.</p>
+<p>The R app (<a href="https://acatania.shinyapps.io/libresense/?t=sorting">acatania.shinyapps.io/libresense</a>) offers the map with three methods —<b>multiple correspondence analysis</b> (Cadoret, Lê and Pagès, 2009),
+<b>DISTATIS</b> (Abdi and colleagues, 2007) and MDS—, <b>confidence ellipses</b> by bootstrapping panelists, clustering of the samples, words that characterise each sample and each group,
+the <b>weight of each panelist</b> in DISTATIS (those who agree more with the rest weigh more), the similarity between panelists, duplicates, sessions, report and R code.</p>
+<div class="dos">
+  <figure><img src="img/sh_sort.jpg"><figcaption>Shiny Sorting: DISTATIS with confidence ellipses.</figcaption></figure>
+  <figure><img src="img/sh_sort_pan.jpg"><figcaption>Weight of each panelist and map of panelists.</figcaption></figure>
+</div>
+
+<h1 id="t-concurso"><span class="num">12</span>Wine competition (OIV-UIOE sheet)</h1>
+<div class="tecnica-cab"><p>To evaluate and award wines with a jury, following the <b>OIV Standard for international wine and spirituous beverages of vitivinicultural origin competitions</b>
+(2022 edition) and its OIV-UIOE tasting sheets.</p></div>
+<div class="ficha">
+  <b>Jury</b><span>In principle 7 members, never fewer than 5 (the app accepts fewer, for example for practice). Each judge types their name when entering.</span>
+  <b>Samples</b><span>One at a time and not comparatively, all in the same order for all judges, identified with a 3-digit service number. In flights of 15; the standard sets a maximum of 45 per day.</span>
+  <b>Sheets</b><span>Three, chosen when setting up the competition: still wines (annex 3.1), sparkling and semi-sparkling wines (3.2) and spirituous beverages of vitivinicultural origin (3.3). All add up to 100 points.</span>
+  <b>Data</b><span>The points for each criterion, whether the judge eliminated it for a major defect, and their comments.</span>
+</div>
+<h2>Setting up the competition</h2>
+<p>In <b>+ New study</b> choose <b>Wine competition</b> and then what is evaluated (it defines the sheet). Enter the registered samples <b>one per line, in the order they will be tasted</b>:
+the standard asks for them to be ordered by category (sparkling whites, still whites, rosés…, reds…), vintage, sugar content and oak ageing.
+Optionally, after a semicolon comes the category from annex I (for example <code>Winery A – Malbec 2022 ; III-A-21</code>): judges see it next to the service number.
+Indicate how many judges and how many samples per flight, tap <b>Generate preview</b> and <b>Create and publish the competition</b>.</p>
+<p>The <b>Serving sheet</b> lists each flight with the order, the service number, the sample and its category. The service number, different from the registration number, is the one on the covered bottle;
+glasses are filled in front of each judge. Temperatures in the standard: whites and rosés 10–12 °C, reds 15–18 °C, sparkling 8–10 °C, spirits 12–16 °C.</p>
+<h2>What the judge does</h2>
+<p>For each sample they fill in the sheet: for each criterion they tap one of the 5 boxes, from <b>Excellent</b> to <b>Insufficient</b>, which already show the points of the sheet (for example, Quality of taste
+for a still wine: 22, 19, 16, 13 or 10). The total is shown at the top. If the sample has a serious defect they can tick <b>Eliminated for a major defect</b> (score 0) without completing the rest, and they can always
+leave <b>comments</b>. The app does not allow an incomplete sheet to be submitted.</p>
+<p>Below the sheet is the list of <b>samples in the flight</b>, with the score the judge gave each one. Tapping one opens its sheet to correct it:
+tapping <b>Save changes</b> replaces the previous score with the new one. A finished flight can also be reopened for review (“Completed · review”).
+The scores in the list are kept on the judge's device: if they change phones, the samples already submitted appear as “Submitted” and, if they open one, the sheet appears empty to be filled in again.</p>
+<figure class="medio"><img src="img/concurso_ficha.jpg"><figcaption>Sheet for sparkling and semi-sparkling wines on a judge's phone.</figcaption></figure>
+<h2>Results</h2>
+<p>In <b>Live analysis</b> the app applies articles 13 and 14 of the standard:</p>
+<ul>
+  <li><b>Each judge's score:</b> the sum of their sheet (0 if they eliminated it).</li>
+  <li><b>Final score:</b> the average of the judges, <b>discarding scores that deviate by 7 points or more</b> from the average (recommended by the standard; it can be switched off). The furthest one is discarded at a time and the average is recalculated, so that a 0 does not drag the others along.</li>
+  <li><b>Eliminated:</b> if 2 or more judges eliminated it for a major defect, the sample cannot receive an award.</li>
+  <li><b>Medals:</b> Grand Gold from 92 points, Gold from 85, Silver from 82 and Bronze from 80.</li>
+  <li><b>30% limit:</b> at most 30% of the samples entered are awarded; if there are more candidates, those with the lowest scores are left out (the table shows it, and warns if there is a tie right at the limit). With categories entered, the limit can be applied within each category.</li>
+</ul>
+<p>The table shows, for each sample, the final score, the medal and each judge's score (discarded ones struck through, “E” for eliminations); tapping a row shows the average without discarding and the comments.
+Below, the <b>judges</b> table shows how many of each judge's scores were discarded: a judge with many deviates from the rest and should be reviewed with the jury president.
+The ranking is downloaded as CSV, and Results has all the sheets (points per criterion, total, eliminated and comments).</p>
+<figure><img src="img/concurso_analisis.jpg"><figcaption>Results of a sparkling wine competition: final score, medals, 30% limit and judges.</figcaption></figure>
+<div class="caja nota"><span class="tit">The app does not replace the regulations</span><p>The standard leaves decisions to the organiser (grouping categories with few samples, tie-breaks, complementary awards, a second tasting by another jury).
+The app calculates the scores and medals according to articles 13 and 14; final decisions and the use of the OIV name (only with its patronage) are the organiser's responsibility.</p></div>
+
+<h1 id="t-triangular"><span class="num">13</span>Difference tests</h1>
+<h2>Triangle test (ISO 4120)</h2>
+<div class="tecnica-cab"><p>To find out whether two samples can be told apart: a change of recipe, ingredient, packaging or supplier. Each panelist receives three samples, two equal and one different,
+and has to find the odd one. It follows <b>ISO 4120:2021</b> (triangle test).</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Trained or not. To detect differences, 24 to 30 people; to claim similarity, many more (see the calculator). A multiple of 6 is best.</span>
+  <b>Samples</b><span>One or several pairs (A, B). For each pair, a triad with one of the 6 possible orders (AAB, ABA, BAA, ABB, BAB, BBA), distributed equally.</span>
+  <b>Answer</b><span>Forced choice: even if unsure, the panelist chooses a sample. Optionally, they comment on how it differs.</span>
+  <b>Data</b><span>For each triad, the chosen sample and whether it is the odd one.</span>
+</div>
+<h2>Setting up the test</h2>
+<p>In <b>+ New study</b> choose <b>Triangle test</b>. Enter the pairs, one per line, with the two samples separated by a semicolon
+(<code>Control yoghurt ; Reduced-sugar yoghurt</code>), and the number of panelists. Each sample receives a different 3-digit code. The <b>calculator</b> shows how many panelists are
+needed according to α, β and the proportion of discriminators to be detected. The <b>Serving sheet</b> shows, for each panelist and triad, what each sample contains and which is the odd one (only for the server).</p>
+<figure class="medio"><img src="img/triangular_movil.jpg"><figcaption>The triad on the phone: the panelist taps the odd sample.</figcaption></figure>
+<h2>How to interpret it</h2>
+<p>If the samples were equal, each panelist would be right by chance 1 time in 3. <b>Live analysis</b> shows, for each pair, the correct answers, the <b>minimum number of correct answers</b> needed to
+conclude that there is a difference at the chosen α (the table in the standard, computed with the exact binomial), the <b>p-value</b> and the <b>proportion of discriminators</b> (pd), that is, what share of
+people perceive the difference, with its upper confidence limit.</p>
+<ul>
+  <li><b>There is a difference</b> if the correct answers reach the minimum (p ≤ α).</li>
+  <li>If they do not, <b>no difference was shown</b>, but that does not prove they are the same. To speak of <b>similarity</b> look at the upper limit of pd: if it is below the maximum set as acceptable (for example 20 or 30%), you can claim that, at most, that proportion of people notices the difference.</li>
+</ul>
+<figure><img src="img/triangular_analisis.jpg"><figcaption>Two pairs: one with a perceptible difference (p = 0.01) and another with no difference shown.</figcaption></figure>
+<p>In <b>Results</b> you can download one row per triad (presentation order, codes, chosen sample and whether it was correct). In R: <code>binom.test(correct, n, p = 1/3, alternative = "greater")</code>.</p>
+
+<h2>Duo-trio, tetrad and same-different</h2>
+<p>They are set up like the triangle test: pairs of samples (<code>Control ; Other culture</code>) and number of panelists. The serving sheet shows what each sample contains and the correct answer,
+and the live analysis uses the same logic: correct answers, minimum for the chosen α, p-value and, if there is no difference, how far similarity can be claimed.</p>
+<ul>
+  <li><b>Duo-trio (ISO 10399)</b>: a reference sample (marked <b>R</b>) and two coded ones; the panelist picks the one that matches the reference. By chance they are right 1 time in 2, so more panelists
+  are needed than in the triangle test (about 32 to 40), but it is easier to understand. The reference can be <b>balanced</b> (half receive A and half B) or <b>constant</b> (always the known product).</li>
+  <li><b>Tetrad</b>: four samples, two of each product; the panelist forms the two matching pairs. By chance they are right 1 time in 3, as in the triangle test, but the task is more sensitive:
+  for the same sensory difference it needs considerably fewer panelists (Ennis, 2012).</li>
+  <li><b>Same-different</b>: two samples, “are they the same or different?”. For each pair, each panelist receives a matched pair and an unmatched pair. The number of “different” answers in each case is compared
+  (Fisher's exact test). It suits intense or fatiguing samples, because only two samples are tasted at a time.</li>
+</ul>
+<figure class="medio"><img src="img/duotrio_panelista.jpg"><figcaption>Duo-trio on the phone: reference R and the two coded samples.</figcaption></figure>
+
+<h1 id="t-temporal"><span class="num">14</span>TDS, TCATA and time-intensity (temporal techniques)</h1>
+<div class="tecnica-cab"><p>The other techniques describe the sample as a whole. Temporal techniques record <b>how the sensation changes while it is in the mouth</b>: what appears first,
+what dominates later and what remains at the end. They are used, for example, to compare the evolution of acidity, bitterness and astringency, or the effect of oak.
+Live analysis is done in LibreSense; TDS and TCATA also have a full analysis in R (Shiny).</p></div>
+<div class="ficha">
+  <b>TDS</b><span>Temporal dominance of sensations (Pineau et al., 2009). At each moment the panelist taps <b>a single</b> sensation: the dominant one, the one that catches their attention most. Trained or semi-trained panel, 10 to 20 people, up to 10 attributes.</span>
+  <b>TCATA</b><span>Temporal CATA (Castura et al., 2016). The panelist checks <b>all</b> the sensations they perceive and unchecks them when they stop. Consumers or panel, 30 or more.</span>
+  <b>TI</b><span>Time-intensity (Cadena, Vidal, Ares and Varela, 2014). The panelist follows the intensity of <b>one</b> attribute with a 0 to 10 slider while it lasts. Trained panel, 8 to 15 people, 1 to 3 attributes.</span>
+  <b>Samples</b><span>One at a time, with 3-digit codes and Williams order, as in QDA and RATA.</span>
+  <b>Data</b><span>For each evaluation, every tap with its second. Intervals and curves are derived from them.</span>
+</div>
+<h2>Setting up the study</h2>
+<p>In <b>+ New study</b> choose <b>TDS</b> or <b>TCATA</b> and enter the products, sessions and attributes as in QDA. In <b>Time for each sample</b> you choose the duration and how it ends:
+the panelist ends it with <b>Finish</b> when they no longer perceive anything (usual in TDS; it still stops automatically at the maximum duration) or it lasts a <b>fixed</b> time (usual in TCATA).
+For TDS a short list of 6 to 10 attributes known to the panel is best. Randomising the order of the attributes for each panelist reduces position bias.</p>
+<h2>What the panelist does</h2>
+<p>For each sample they see the list of attributes as large buttons. When they put the sample in their mouth they tap <b>Start</b> and the timer runs. In TDS they tap the dominant sensation
+(it stays highlighted) and change it each time another dominates; in TCATA they check and uncheck. At the end they see how many taps they recorded and can <b>repeat the sample</b> before submitting it.
+It cannot be submitted without having been recorded.</p>
+<figure><img src="img/tds_panelista.jpg"><figcaption>TDS running: the timer, the Finish button and the highlighted dominant sensation.</figcaption></figure>
+<h2>The curves</h2>
+<p>In <b>Live analysis</b>, the <b>Curves</b> view shows one chart per product. Each line is an attribute: in TDS, the percentage of evaluations in which it was dominant at each instant
+(<b>dominance rate</b>); in TCATA, the percentage in which it was checked (<b>citation proportion</b>). Hovering shows the values; tapping an attribute at the top hides or shows it.</p>
+<ul>
+  <li><b>Standardised time</b>: each evaluation is scaled from 0 to 100%, from the first tap to the end, so that people who take more or less time are comparable. It is usual in TDS. Unticked, the axis is in seconds from <b>Start</b>.</li>
+  <li><b>Smooth</b>: a short moving average, to read the shape of the curves better.</li>
+  <li>In TDS there are two reference lines: <b>chance</b> (1 divided by the number of attributes) and <b>significance</b>. An attribute whose curve crosses the significance line is dominant at that moment more than would be expected by chance.</li>
+</ul>
+<figure><img src="img/tds_curvas.jpg"><figcaption>TDS curves of one product: fruity dominates at the start, then oak and bitterness.</figcaption></figure>
+<p><b>Compare two products</b> shows the difference A − B of each attribute over time. The thick stretches are the instants at which the difference is significant
+(TDS: two-proportion z test; TCATA: Fisher's exact test, as proposed by Castura et al.). The attributes with some difference are listed below. The <b>Table</b> view summarises,
+by product and attribute, the mean percentage of time it was dominant (or checked) and in what percentage of evaluations it appeared.</p>
+<figure><img src="img/tds_comparar.jpg"><figcaption>Comparison of two products: above 0, more in the first one; thick stretches are significant.</figcaption></figure>
+<p>In <b>Results</b> you can download the <b>intervals</b> (one row per period: panelist, product, replicate, attribute, start and end in seconds and standardised) and the <b>curves</b>
+at 101 points, for Excel or R.</p>
+<h2>Full analysis in R (TDS and TCATA)</h2>
+<p>The <b>Full analysis in R (Shiny)</b> button, in Live analysis and in Results, opens the R app (<a href="https://acatania.shinyapps.io/libresense/?t=temporal">acatania.shinyapps.io/libresense</a>)
+with the study data. It uses the <code>tempR</code> package (Castura) and adds to what LibreSense shows:</p>
+<ul>
+  <li><b>Confidence bands</b> for the curves, resampling the evaluations (bootstrap).</li>
+  <li>TDS <b>band plot</b> (Galmarini et al., 2017): one band per product with the significantly dominant sensation at each instant. It summarises the sequence of sensations at a glance.</li>
+  <li>In TCATA, each product against the <b>average of the others</b> (or of all, as in Castura et al., 2016): the curve thickens where it differs, and a chart shows when each attribute is cited more or less.</li>
+  <li><b>Comparisons of all pairs</b>: the % of time with a significant difference for each attribute, and the difference curves of each pair.</li>
+  <li><b>Parameters</b> per attribute (in what % of evaluations it appears, what % of the time it lasts and when it appears) with ANOVA and Tukey letters; product <b>trajectories</b> (PCA of the curves); <b>panelists</b>.</li>
+  <li>Excel with all the tables, Word or HTML report and the equivalent R code with <code>tempR</code>.</li>
+</ul>
+<p>The curves are the same as those computed by LibreSense. It can also be used without opening it from the app, by uploading the <b>intervals</b> CSV.</p>
+
+<h2>Time-intensity (TI)</h2>
+<p>This is the classical temporal technique: instead of choosing between several sensations, the panelist follows <b>the intensity of a single attribute</b> (bitterness, sweetness, astringency)
+from the moment they put the sample in their mouth until they stop perceiving it. It is used to compare how intense an attribute gets, when, and how long it persists: for example,
+a sweetener that is slow to appear or a bitterness that lingers at the end.</p>
+<p>It is set up like TDS: choose <b>Time-intensity (TI)</b>, enter the products and write the attributes, one per line. Each attribute is recorded in a <b>separate trial</b>
+of the sample (another sip or bite), so 1 to 3 (at most 6) is best. The maximum duration must be long enough for the sensation to fade; usually
+the panelist ends with <b>Finish</b>. The book by Varela and Ares recommends training the panel beforehand with basic taste solutions and fixing the amount of sample and the protocol
+(when to swallow or spit).</p>
+<figure class="medio"><img src="img/ti_panelista.jpg"><figcaption>TI on the phone: the panelist moves the slider up and down while the timer runs.</figcaption></figure>
+<p>The panelist sees the name of the attribute, taps <b>Start</b> and drags the slider (with a finger or the mouse) according to what they feel: up when the sensation increases and down when
+it decreases; if they let go, it stays at that value. When they no longer feel anything they bring it down to 0 and tap <b>Finish</b>. With several attributes, the screen asks them to taste the sample again for the next one.
+They can repeat any of them before submitting.</p>
+<p>In <b>Live analysis</b> there are three views, for the attribute chosen at the top:</p>
+<ul>
+  <li><b>Curves</b>: the mean curve of each product (the average of the individual curves second by second), with the option to show ± 1 standard deviation.</li>
+  <li><b>Parameters</b>: for each individual curve, the <b>maximum intensity</b> (Imax), the <b>time to maximum</b> (Timax), the <b>onset</b>, the <b>total time</b>
+  (when it fades), the <b>duration</b>, the <b>area under the curve</b>, the <b>plateau</b> (time at 90% of the maximum or more) and <b>Td</b> (when it starts to decline).
+  The table shows their means by product with an ANOVA (product and panelist) and Fisher's LSD letters when there are differences.</li>
+  <li><b>Curves by panelist</b>: all the curves of one product. Each person has their own “signature”; it helps to see who did not follow the instructions before drawing conclusions.</li>
+</ul>
+<figure><img src="img/ti_curvas.jpg"><figcaption>Mean bitterness curves of three coffees: the dark roast reaches higher and takes much longer to fade.</figcaption></figure>
+<p>In <b>Results</b> you can download the <b>parameters</b> (one row per curve, ready for ANOVA in R or Excel), the <b>mean curves</b> and the <b>full records</b>
+(each movement of the slider with its second). The <b>📄 Report</b> includes the curves and the table of parameters for each attribute.</p>
+
+<h1 id="t-ranking"><span class="num">15</span>Ranking</h1>
+<div class="tecnica-cab"><p>Each panelist tastes all the samples and <b>ranks</b> them: by preference (hedonic ranking) or by the intensity of an attribute.
+It is the ranking test of ISO 8587 (Lawless and Heymann, 2010).</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Preference: consumers, 60 or more. Intensity: trained or semi-trained panel.</span>
+  <b>Samples</b><span>All together, with 3-digit codes and a suggested tasting order (Williams). Usually 3 to 6; at most 12.</span>
+  <b>Rules</b><span>No ties: each sample takes a different place.</span>
+  <b>Data</b><span>The place (rank) of each sample for each panelist and session.</span>
+</div>
+<p>When creating the study choose <b>Ranking</b> and, in <b>What is ranked</b>, <b>Preference</b> (from most to least liked) or <b>Intensity of an attribute</b>
+(from least to most), writing the attribute: “sweetness”, “bitterness”. Each replicate is a session. It is simpler for consumers than a scale, but it only gives the order,
+not how much more they like one than another: if the distance is needed, use the hedonic scale (CATA or JAR).</p>
+<div class="dos">
+  <figure class="movil"><img src="img/ranking_panelista.jpg"><figcaption>The panelist taps the samples in order and adjusts them with the arrows.</figcaption></figure>
+  <div><h2>What the panelist does</h2>
+  <p>They taste the samples in the suggested order and tap them in the order of their ranking: the first one tapped goes in 1st place. Then they can move them up or down with the arrows
+  or remove them with ✕. They cannot submit until all are placed.</p>
+  <h2>Live analysis</h2>
+  <ul>
+    <li><b>Friedman test</b> (like R's <code>friedman.test</code>, with the same results): are there differences between the samples?</li>
+    <li><b>Rank sum and mean rank</b> of each sample and, if there are differences, <b>letters</b>: samples with different letters differ (comparison of rank sums from ISO 8587, α = 0.05).</li>
+    <li><b>How many times each sample was in each place</b>, as bars.</li>
+  </ul></div>
+</div>
+<figure><img src="img/ranking_analisis.jpg"><figcaption>Hedonic ranking of four biscuits with 40 consumers (the demo example).</figcaption></figure>
+<p>For preference, rank 1 is the most liked: a <b>lower</b> mean rank is a more preferred sample. For intensity, 1 is the least intense: a <b>higher</b> mean rank
+is more intense. In <b>Results</b> you can download the ranks (one row per sample) and the matrix for R (one row per panelist and session), with the <code>friedman.test</code> code.</p>
+
+<h1 id="t-formulario"><span class="num">16</span>Questionnaire</h1>
+<div class="tecnica-cab"><p>A questionnaire like Google Forms, without samples or codes: surveys at a fair or a stand, questions for consumers, registrations,
+course evaluations. It is answered through a link or a QR code and the answers are shown live, with charts.</p></div>
+<div class="ficha">
+  <b>Who answers</b><span>Anyone with the link, with no limit on answers. They are anonymous: to know who answered, add a “Name” question.</span>
+  <b>Questions</b><span>Short answer, paragraph, multiple choice, checkboxes, drop-down, linear scale, grid, number and date. Each one can be mandatory.</span>
+  <b>Pages</b><span>With <b>Add section</b> the questionnaire is split into pages, with a progress bar.</span>
+  <b>Data</b><span>One row per answer and one column per question (one per row for grids).</span>
+</div>
+<h2>Building the questionnaire</h2>
+<p>In <b>+ New study</b> choose <b>Questionnaire</b>. Write the title and the description, which respondents see. Each card is a question: write the text, choose the type and enter the options
+(Enter moves to the next option; if you paste a list, each line becomes an option). Multiple choice and checkboxes can include <b>“Other”</b>, with space to write.
+The arrows change the order; ⧉ duplicates, 🗑 deletes and <b>＋ below</b> inserts a new question. <b>Preview</b> shows the questionnaire exactly as it will look, to test it.</p>
+<p>In <b>Options</b> you choose the message shown at the end and whether <b>another answer can be sent</b> from the same device (useful with a tablet at a stand).
+If not, each device answers once. The link, the QR code, the optional access code and the informed consent are in <b>Settings</b> and the options of the questionnaire.</p>
+<figure class="medio"><img src="img/formulario_responder.jpg"><figcaption>What respondents see: mandatory questions have an asterisk and they cannot continue without answering them.</figcaption></figure>
+<h2>Viewing the answers</h2>
+<p>The study has three tabs: <b>Answers</b>, <b>Questions</b> and <b>Settings</b>. In <b>Answers</b>:</p>
+<ul>
+  <li><b>Summary</b>: one chart per question, with counts and percentages; for scales, the mean; for grids, a frequency table; for text, the list of answers (repeated ones are grouped).</li>
+  <li><b>Individual</b>: each complete answer, one by one; a single answer can be deleted from there.</li>
+  <li><b>Spreadsheet</b>: all together, like a spreadsheet. The <b>⬇ Excel</b> and <b>⬇ R</b> buttons download it.</li>
+  <li>The <b>Accepting answers</b> box closes or reopens the questionnaire. When closed, whoever opens the link sees that it no longer accepts answers.</li>
+</ul>
+<figure><img src="img/formulario_resumen.jpg"><figcaption>The summary updates live as answers arrive.</figcaption></figure>
+<p>Questions can be changed at any time from the <b>Questions</b> tab, without deleting the answers. If you delete a question, its answers no longer appear in the summary or the downloads
+(they remain in the full backup); if you change the text of an option, earlier answers keep the old text.</p>
+
+<!-- ===================================================================== 12 INTERPRETING -->
+<h1 id="c14"><span class="num">17</span>How to read the results</h1>
+<p>This chapter summarises the ideas that recur across all techniques. It does not replace a statistics course, but it is enough to read what the app shows with good judgement.</p>
+
+<h2>Significance: the p-value</h2>
+<p>The <b>p</b>-value answers the question: <i>if the products were in fact the same, how likely would it be to see differences like the ones observed, just by chance?</i>
+When p is small (by convention, below 0.05) the difference is said to be <b>significant</b>. The app uses the usual notation:</p>
+<table>
+  <tr><th>Symbol</th><td><b>***</b> p &lt; 0.001</td><td><b>**</b> p &lt; 0.01</td><td><b>*</b> p &lt; 0.05</td><td><b>·</b> p &lt; 0.10</td><td><b>ns</b> not significant</td></tr>
+</table>
+<ul>
+  <li><b>Significant is not the same as important.</b> With many consumers, a difference of 0.2 points on the liking scale can be significant and have no practical importance at all.</li>
+  <li><b>Not significant does not prove they are the same</b>: there may be too few panelists or the panel may not be consistent.</li>
+  <li>When many pairs are compared at once, “significant” differences appear by chance. That is why adjustments exist (Tukey, Holm, Bonferroni).</li>
+</ul>
+
+<h2>Letters from pairwise comparisons</h2>
+<p>Letters (a, b, c…) summarise which products differ from each other: <b>two products that share no letter differ significantly</b>; if they share one, they do not.
+For example, with A = “a”, B = “ab” and C = “b”: A and C differ, but B does not differ from either. The “a” goes to the product with the highest value.</p>
+
+<h2>Maps: PCA, MFA, correspondence analysis, MCA, DISTATIS</h2>
+<p>All techniques end in a two-dimensional map that summarises a larger table. The rules for reading them are the same:</p>
+<ul>
+  <li><b>Products close to each other are similar</b> (in their attributes, in how panelists ranked or grouped them).</li>
+  <li><b>The % on each axis</b> (“Dim 1 (47.5%)”) indicates how much of the total information it summarises. If the first two dimensions together explain little (less than 50–60%),
+  also look at dimension 3 (the R apps let you choose 1-3 or 2-3).</li>
+  <li><b>The sign of the axes is arbitrary</b>: a mirrored map is the same map. That is why the charts have the option “Flip Dim 1 / Dim 2”, to match the one from R or a previous one.</li>
+  <li><b>Arrows</b> (PCA, MFA): point to where an attribute increases. Their length shows how well it is represented in that plane; a short arrow has little to do with those dimensions.</li>
+  <li><b>Terms and words</b> (correspondence analysis, Napping, Sorting): they are placed close to the products they describe most.</li>
+  <li>Interpret the big patterns (groups of products, oppositions along axis 1), not small distances.</li>
+</ul>
+<table>
+  <tr><th style="width:24%">Method</th><th style="width:22%">Where it appears</th><th>What it does</th></tr>
+  <tr><td>PCA</td><td>QDA, RATA</td><td>Summarises the products × attributes table (means), standardised.</td></tr>
+  <tr><td>MFA</td><td>Flash profile, Napping</td><td>Combines the tables of all panelists, giving each one the same maximum weight even if they use different numbers of descriptors.</td></tr>
+  <tr><td>GPA</td><td>Flash profile (Shiny)</td><td>Rotates and scales each panelist's map to make it as similar as possible to the consensus.</td></tr>
+  <tr><td>Correspondence analysis (CA)</td><td>CATA</td><td>Summarises the products × terms frequency table.</td></tr>
+  <tr><td>MCA</td><td>Sorting (Shiny)</td><td>Treats each panelist as a categorical variable whose categories are their groups.</td></tr>
+  <tr><td>DISTATIS</td><td>Sorting (Shiny)</td><td>Combines one distance matrix per panelist, giving more weight to those who agree with the rest.</td></tr>
+  <tr><td>MDS</td><td>Sorting</td><td>Places the products so that their distances reflect how often they were not grouped together.</td></tr>
+</table>
+
+<h2>Confidence ellipses</h2>
+<p>The ellipses (in the R apps) show how much each product would move on the map if the study were repeated with other similar panelists. They are computed by building hundreds of
+“virtual panels” by random draws. <b>Two products whose ellipses do not overlap were differentiated by the panel</b>; if they overlap a lot, the panel did not clearly tell them apart.
+Large ellipses in general indicate an inconsistent panel or few people.</p>
+
+<h2>The panelists</h2>
+<ul>
+  <li><b>RV</b> (from 0 to 1): similarity between two configurations. A panelist's RV with the consensus tells how much they agree with the panel; a very low one may use another criterion, may not have understood the task or may have a problem (for example, anosmia to some compound).</li>
+  <li><b>Duplicates</b>: a consistent panelist treats the duplicate the same as its original (close on the map, in the same group, with similar ranks).</li>
+  <li>Before discarding someone, look at their individual map: sometimes they perceive something real that the others do not.</li>
+</ul>
+
+<h2>How much data is needed?</h2>
+<table>
+  <tr><th>Technique</th><th>Reasonable minimum</th><th>Recommended</th></tr>
+  <tr><td>QDA</td><td>8 trained panelists, 2 replicates</td><td>10–12, 3 replicates</td></tr>
+  <tr><td>RATA</td><td>12–15 (trained) or 50 (consumers)</td><td>20+ or 100</td></tr>
+  <tr><td>CATA with liking</td><td>50 consumers</td><td>100 or more (even more for segmentation)</td></tr>
+  <tr><td>Flash profile</td><td>4–5 panelists</td><td>8–10</td></tr>
+  <tr><td>Napping</td><td>10 panelists</td><td>15–30</td></tr>
+  <tr><td>Sorting</td><td>15 panelists</td><td>20–30 or more</td></tr>
+</table>
+
+<!-- ===================================================================== 13 RESULTS AND R -->
+<h1 id="c15"><span class="num">18</span>Results, downloads and R</h1>
+<div class="caja nota"><span class="tit">Are LibreSense's numbers the same as R's?</span> Yes. The <code>validacion/</code> folder of the repository
+analyses example data of every technique with LibreSense and with R (<code>car::Anova</code>, <code>FactoMineR::PCA</code>, <code>CA</code> and <code>MFA</code>,
+<code>cmdscale</code>, <code>friedman.test</code>, <code>binom.test</code>, <code>fisher.test</code>…) and compares them value by value: all 829 compared values agree,
+with differences below 10<sup>−11</sup>.</div>
+<h2>The Results tab</h2>
+<p>It has all the answers, with the real product name and the replicate (which the panelist does not see), ready to download:</p>
+<ul>
+  <li><b>CSV for R</b>: comma separator and decimal point (read with <code>read.csv</code>).</li>
+  <li><b>CSV for Excel in Spanish</b>: semicolon separator and decimal comma (opens with a double click in an Excel set to Spanish).</li>
+  <li>Depending on the technique, also: long format, matrices ready for FactoMineR/SensoMineR (MFA, MCA, FAST), co-occurrence table, words for text analysis
+  and a block of <b>R code</b> to run the analysis with those files.</li>
+</ul>
+<figure class="medio"><img src="img/sort_resultados.jpg"><figcaption>Results of a Sorting: downloads, R code and the group matrix.</figcaption></figure>
+<p>The common columns are: Estudio (study), Sesion (session), Valuador (panelist: V1, V2…), Orden (position in which it was served), NombreProducto (the real product), Rep, CodigoProducto (code) and timestamp.
+Column names are kept in Spanish in both languages, so that scripts work with any download. In QDA and RATA one column per attribute follows; in CATA, Aceptabilidad (liking) and one column per term (rows with NombreProducto = IDEAL are each consumer's ideal).</p>
+
+<h2>Automatic report (Word or PDF)</h2>
+<p>At the top of each study, the <b>📄 Report</b> button builds a report ready to send: what was done (technique, samples, panelists, sessions, attributes), participation
+and the main results of the technique. For example, in QDA and RATA, the means with the ANOVA and the performance of the panelists; in CATA and JAR, liking, frequencies or penalties;
+in difference tests, the correct answers and the conclusion; in TDS and TCATA, the curves of each sample; in TI, the mean curves and the parameters; in competitions, the scores and medals.</p>
+<p>It is downloaded as <b>Word (.docx)</b>, to edit it and add conclusions, or printed and saved as <b>PDF</b> from the browser's print window. If panelists are linked
+to the panelist register, they appear with their names. The report follows the language of the interface.</p>
+<figure class="medio"><img src="img/informe_word.jpg"><figcaption>The report of a QDA opened in Word.</figcaption></figure>
+<h2>Backing up important studies on GitHub</h2>
+<p>The full administrator can save important studies in a <b>private GitHub repository</b>, with one folder per study. Each folder has a <b>README</b>
+(name, description, technique, creator, dates, samples, attributes, number of answers), the answers and the design as CSV and a complete copy as JSON; a general README lists all the
+saved studies. It is used from the <b>⋮ → Save to GitHub</b> menu of the card, or from inside the study: the <b>📦 Save to GitHub</b> button above the <b>Results</b> tab or in <b>Settings</b>, which also show the date of the last backup; saving again updates it and GitHub keeps the previous versions. The study card shows
+📦 with the date of the last backup and the link.</p>
+<p>It is configured once per computer in the <b>Usage → GitHub backup</b> tab: create the private repository <code>libresense-respaldos</code> and a “fine-grained” token with access
+<b>only to that repository</b> and the permission <b>Contents: Read and write</b>, and paste it into the app. The token is stored only in that browser: it does not go to Firebase.</p>
+<h2>Downloading all studies together</h2>
+<p>In the list of studies, the <b>⬇ Download all data</b> button downloads a ZIP file with the data of all the studies you can see (including archived ones):
+<b>estudios.csv</b> (the list, with technique, creator, dates and number of answers), a <b>por_estudio</b> folder with one CSV per study (for QDA, RATA, CATA and competitions,
+the same one as in the Results tab), <b>todas_las_respuestas.csv</b> with everything together in long format (one row per data point) and <b>respaldo_completo.json</b>, a complete copy to keep.
+It works as a periodic backup. It reads all the answers, so with many studies it uses up reads from the daily Firebase quota: avoid doing it in the middle of a large panel.</p>
+<h2>Full analysis in R (Shiny)</h2>
+<p>RATA, Flash profile, Napping, CATA, Sorting, TDS and TCATA have a full analysis in R, gathered in a single app published on shinyapps.io:
+<a href="https://acatania.shinyapps.io/libresense/">acatania.shinyapps.io/libresense</a>. It opens with the <b>Full analysis in R (Shiny) ↗</b> button in Live analysis or Results,
+which goes straight to the technique of the study and opens in English when the administration is in English. The technique is chosen with the end of the address:</p>
+<table>
+  <tr><th>Technique</th><th>Address</th></tr>
+  <tr><td>RATA (and QDA)</td><td><a href="https://acatania.shinyapps.io/libresense/?t=rata">…/libresense/?t=rata</a></td></tr>
+  <tr><td>Flash profile</td><td><a href="https://acatania.shinyapps.io/libresense/?t=perfilflash">…/libresense/?t=perfilflash</a></td></tr>
+  <tr><td>Napping</td><td><a href="https://acatania.shinyapps.io/libresense/?t=napping">…/libresense/?t=napping</a></td></tr>
+  <tr><td>CATA with liking</td><td><a href="https://acatania.shinyapps.io/libresense/?t=cata">…/libresense/?t=cata</a></td></tr>
+  <tr><td>Sorting</td><td><a href="https://acatania.shinyapps.io/libresense/?t=sorting">…/libresense/?t=sorting</a></td></tr>
+  <tr><td>TDS and TCATA</td><td><a href="https://acatania.shinyapps.io/libresense/?t=temporal">…/libresense/?t=temporal</a></td></tr>
+</table>
+<p>Opened without the ending (<a href="https://acatania.shinyapps.io/libresense/?lang=en">acatania.shinyapps.io/libresense</a>), it shows a front page to choose the technique and work by uploading the CSV. Add <code>&amp;lang=en</code> (or use the ES/EN switch) for English.</p>
+<ul>
+  <li><b>How the data arrive</b>: the administration passes the administrator's session to the R app, and only to that window. The R app reads the study directly from the database, with the same permissions.
+  That is why it must be opened with the button (not by copying the address) and with the study open in the administration. The “Update data” button reads the new answers again.</li>
+  <li><b>Without a connection to the app</b>: all techniques of the R app also accept the CSV downloaded from Results (“…or upload a file”).</li>
+  <li><b>Each technique has</b> a Data tab with controls, the analyses of the technique, Downloads (charts in PNG, Excel with all the tables, Word or HTML report, equivalent R code) and Help.</li>
+</ul>
+<div class="caja ojo"><span class="tit">The first time is slow</span><p>On the free shinyapps.io plan the app “sleeps” when nobody uses it. The first opening can take 20–40 seconds.
+If “Disconnected from the server” appears, reload the page or tap the button in the administration again. The free plan also has a limit of usage hours per month.</p></div>
+
+<h2>Publishing or updating the R app</h2>
+<p>When there is a new version of the R app (or to publish it for the first time), it is done from RStudio, with the shinyapps.io account already set up
+(<code>rsconnect::setAccountInfo</code>, only once; the token and secret are copied from shinyapps.io → Account → Tokens and are not shared with anyone).
+The whole <code>shiny</code> folder, which contains all the techniques, is published:</p>
+<pre>d &lt;- path.expand("~/libresense_app"); z &lt;- tempfile(fileext = ".zip")
+download.file("https://github.com/anibalacatania/libresense/archive/refs/heads/main.zip", z, mode = "wb")
+unzip(z, exdir = d, overwrite = TRUE)
+rsconnect::deployApp(file.path(d, "libresense-main/shiny"), appPrimaryDoc = "app.R",
+                     appName = "libresense", account = "acatania", launch.browser = TRUE)</pre>
+<p>If R asks to update packages, accept. If a package does not compile, update it first with <code>install.packages()</code> and publish again.
+If RStudio reports a “Timeout” while the packages are being installed, the publication usually continues on the server: wait a few minutes and open the app.</p>
+
+<!-- ===================================================================== 14 SETTINGS -->
+<h1 id="c16"><span class="num">19</span>Settings, panelist records and good practice</h1>
+<figure class="medio"><img src="img/config.jpg"><figcaption>Settings of a study.</figcaption></figure>
+<table>
+  <tr><th style="width:30%">Option</th><th>What it does</th></tr>
+  <tr><td><b>Direct link and QR code</b></td><td>Address that opens that study without going through the list, and its QR code (downloadable as an image or on a sheet to print).</td></tr>
+  <tr><td><b>Access code</b></td><td>Ask (or stop asking) for a code to enter the study, see it and change it.</td></tr>
+  <tr><td><b>Close / reopen study</b></td><td>Closed: it does not appear to panelists and accepts no answers. The data are kept.</td></tr>
+  <tr><td><b>Name</b></td><td>Changes the name panelists see.</td></tr>
+  <tr><td><b>Delete the data (start from scratch)</b></td><td>Deletes all answers and progress, but keeps the study with its design and codes. A confirmation word must be typed. Panelists' devices are reset too.</td></tr>
+  <tr><td><b>Delete study</b></td><td>Deletes the study and all its answers, with no way back. The name of the study must be typed to confirm.</td></tr>
+</table>
+<h2 id="consentimiento">Informed consent</h2>
+<p>Many universities and ethics committees require each participant to agree in writing before a sensory evaluation. When creating a study, <b>Advanced options → Ask for informed consent</b>
+(in questionnaires, below the questionnaire options) enables a screen that the panelist reads and accepts before starting.</p>
+<ul>
+  <li><b>The text</b> comes with a template to complete: institution, product, what the data are used for and who is responsible. Whatever remains in brackets must be filled in; otherwise the app does not let you publish the study.
+    The last text used is kept as a template for the next studies.</li>
+  <li><b>Allergens</b> (optional): shown highlighted above the text, for example “Contains sulphites”.</li>
+  <li><b>The panelist</b> ticks “I have read the information and agree to take part” and taps <b>I accept, start</b>. If they tap <b>I do not accept</b>, they do not reach the sessions and nothing is recorded. They are asked only once per study,
+    even if they change device. If the organiser changes the text, they are asked again.</li>
+  <li><b>The record</b>: in Progress (or Answers, for questionnaires) you see how many people accepted, and each panelist card has the 🖊 mark. <b>Download the record (CSV)</b> gives the panelist number,
+    their name if they typed it, the date and time of acceptance and whether they accepted the current text.</li>
+</ul>
+<p>Consent does not replace ethics committee approval when the institution requires it: it is the record that each participant was informed and agreed. If the design of a study with answers is edited, the answers and the progress are deleted, and with them the consent records: download the record first.</p>
+<figure class="movil"><img src="img/consentimiento_panelista.jpg"><figcaption>What the panelist sees before starting.</figcaption></figure>
+<h2 id="fichero">Panelist register</h2>
+<p>In the top bar, <b>Panelists</b> opens the register: the list of people in your panel with their group (trained, consumer…), optional contact details and notes.
+They are added one at a time (<b>+ Person</b>) or by pasting a list (<code>Name ; email ; phone ; group</code>, also from Excel). These are personal data: each administrator only sees the people they added;
+the full administrator sees everyone. Panelists see none of this.</p>
+<p>In each study, in <b>Settings → Who is who?</b>, you choose which person each number was (V1, V2…). If panelists typed their name (teaching mode, RATA with names, competitions),
+the <b>Link by the name they typed</b> button does it automatically: it looks the name up in the register (ignoring accents and capitals) and, if it is not there, adds it.</p>
+<p>Tapping a person opens their record, with their <b>history</b>: which studies they took part in, with which number, how many samples they evaluated and their performance in each one (see “History across studies” below).</p>
+<h2>Panelist performance</h2>
+<p>In QDA and RATA, <b>Live analysis → Panelist performance</b> shows three indicators for each panelist (the same approach as PanelCheck and SensoMineR::panelperf):</p>
+<ul>
+  <li><b>Agreement</b>: correlation between their means by product and those of the rest of the panel, averaged over attributes. Close to 1, they rank the products like the others; below 0.5 is a warning.</li>
+  <li><b>Discrimination</b>: in what share of the attributes their scores separate the products (one-way ANOVA with their replicates, p ≤ 0.05).</li>
+  <li><b>Repeatability</b>: their error between replicates, compared with the panel median (1 = like the panel; above 1.75 = poorly repeatable).</li>
+</ul>
+<p>Discrimination and repeatability need <b>replicates</b> (each panelist tastes each product at least twice); without them only agreement is computed. Below there is a map of agreement by attribute,
+to see which attribute needs more training. In difference tests, each person's record shows their correct answers.</p>
+<figure><img src="img/desempeno_panel.jpg"><figcaption>Performance: V4 answers differently from the rest, does not discriminate and does not repeat their scores.</figcaption></figure>
+<h2>History across studies</h2>
+<p>When a person is linked in several studies (<b>Who is who?</b>), their record brings together their performance over time. It helps to follow training and to choose whom to invite.</p>
+<ul>
+  <li><b>At the top</b>, their averages: agreement with the panel, discrimination, repeatability and correct answers in difference tests. With 4 or more studies it shows the <b>trend</b> (whether they are improving or declining in their latest studies).</li>
+  <li><b>Evolution charts</b>: each point is a study, in date order; the violet line is the person and the dashed grey line, the panel median in that study. Orange points are values that raise a warning.</li>
+  <li><b>Table</b>: in each study, each measure with the panel median and their position (for example “panel 0.91 · #4 of 12”), and the warnings. It can be downloaded as CSV.</li>
+</ul>
+<p>Agreement is computed in QDA, RATA and JAR (means by product and attribute), CATA (citation proportion of each term), Ranking (Spearman with the mean rank of the rest) and TDS and TCATA
+(curves of each product, with standardised time). Discrimination and repeatability, in QDA, RATA and JAR with replicates. Correct answers, in difference tests.
+In Flash profile, Napping and Sorting the history shows participation, without measures.</p>
+<figure><img src="img/fichero_persona.jpg"><figcaption>A panelist's record: evolution of agreement, discrimination and repeatability, and the table with the panel and the position in each study.</figcaption></figure>
+<p>In the register, the <b>📈 Panel performance</b> tab shows one row per person with the summary of their history. It is sorted by tapping each header (for example, by agreement or by repeatability),
+can show only active people, and everything can be downloaded as CSV, with one row per person and study.</p>
+<figure><img src="img/historial_panel.jpg"><figcaption>Panel performance: one row per person, sorted by agreement.</figcaption></figure>
+<h2>Good practice</h2>
+<ol>
+  <li><b>Test the study first</b>: enter as a panelist from a phone, complete a whole session and look at the live analysis and the results. Then <b>Delete the data</b> and it is ready for the real evaluation.</li>
+  <li><b>Print the serving sheet</b> and write down which person has each panelist number (or use Who is who?).</li>
+  <li><b>Before serving, check the code</b> of each sample against the sheet: a serving mistake cannot be corrected afterwards.</li>
+  <li><b>Check the progress</b> before letting the panelists go: every session should be green.</li>
+  <li><b>Download the CSV</b> at the end of each study and keep it with the sheet. It is the backup of the data.</li>
+  <li><b>Close the study</b> when it is over, so that nobody adds answers by mistake.</li>
+  <li>For a new study with the same design, create another study (with the same seed if you want the same design, or with <b>Duplicate</b>) instead of deleting the data of one already used.</li>
+</ol>
+<div class="caja nota"><span class="tit">Free plan limits</span><p>The database uses the free Firebase plan, which allows tens of thousands of reads and writes per day:
+more than enough for a laboratory (each evaluated sample is one write). The limit resets every day; the <b>Usage</b> tab shows how much is being used.</p></div>
+
+<!-- ===================================================================== 15 FAQ -->
+<h1 id="c17"><span class="num">20</span>Frequently asked questions</h1>
+<h4>A panelist cannot see the study.</h4>
+<p>Check that it is <b>active</b> (Settings). If they had it open from before, they should reload the page. If there are several active studies, they should choose the right one, or send them the direct link.</p>
+<h4>A panelist says the code does not work.</h4>
+<p>Check the current code in Settings (if you changed it, the old one no longer works). Capitals and spaces do not matter; easily confused characters (0/O, 1/I/L) are not used in the codes suggested by the app.</p>
+<h4>A panelist says their internet connection dropped.</h4>
+<p>They can continue: answers stay on the device and upload automatically. They should not clear the browser data or change browser until the indicator says everything is saved in the cloud.</p>
+<h4>A panelist chose the wrong number.</h4>
+<p>If they have not submitted anything yet, they tap “Change” and choose the right one. If they already submitted samples with another number, tap that number's card in Progress and delete its sessions, or
+note it and correct it in the CSV before the analysis.</p>
+<h4>I made a mistake in the design (products, number of panelists, attributes).</h4>
+<p>Use <b>Edit</b> (⋮ menu of the card or Settings → Edit the study). If the study already has answers, they have to be deleted to save the new design: download them first if you need them. To change only the name, use Settings.</p>
+<h4>Can I add panelists to a running study?</h4>
+<p>Yes: <b>➕ Add panelists</b> in Progress creates the next numbers with their sample order, without touching the answers (chapter 5).</p>
+<h4>The live analysis and the R analysis give mirrored maps.</h4>
+<p>That is normal: the sign of the axes is arbitrary. Use “Flip Dim 1/Dim 2”.</p>
+<h4>The R app says it does not have permission.</h4>
+<p>The administrator's session expires after an hour (the administration renews it automatically while it is open). Open the analysis again with the button from the administration.
+If you are an “own studies only” administrator, you can only open the studies you created, and the full administrator may have removed your permission for the R analysis.</p>
+<h4>I want another person to see the results without being able to change anything.</h4>
+<p>The full administrator can <b>share the study read-only</b> with another administrator (Settings → Share with administrators). Otherwise, send them the CSV, the report or the Excel file from the R app.</p>
+<h4>What products is it for?</h4>
+<p>Any product that is tasted, smelled or looked at: dairy, bakery, beverages, fruit, olive oil, coffee, wine or cosmetics. Sample names are free. For wine competitions there is also a dedicated technique, with the OIV sheets (chapter 12).</p>
+
+<!-- ===================================================================== 16 GLOSSARY -->
+<h1 id="c18"><span class="num">21</span>Glossary and references</h1>
+<dl class="glosario">
+  <dt>MFA</dt><dd>Multiple Factor Analysis: combines several tables of the same samples (one per panelist) into a consensus map.</dd>
+  <dt>ANOVA</dt><dd>Analysis of variance: tests whether product means differ more than expected by chance, discounting differences between panelists.</dd>
+  <dt>Bootstrap</dt><dd>Repeating a calculation many times drawing panelists with replacement, to see how stable a result is.</dd>
+  <dt>CATA / RATA</dt><dd>Check-All-That-Apply / Rate-All-That-Apply: checking all the terms that apply (and, in RATA, their intensity).</dd>
+  <dt>Co-occurrence</dt><dd>In Sorting, number of panelists who put two samples in the same group.</dd>
+  <dt>Consensus</dt><dd>Configuration of the samples that summarises the whole panel.</dd>
+  <dt>Duplicate</dt><dd>Sample served twice in the same session, with another code, to measure the panelist's consistency.</dd>
+  <dt>Hedonic scale</dt><dd>9-point liking scale, from “Dislike extremely” (1) to “Like extremely” (9).</dd>
+  <dt>Inertia (%)</dt><dd>Share of the total information summarised by each dimension of a map.</dd>
+  <dt>McNemar / Cochran's Q</dt><dd>Tests for 0/1 data from the same consumers: McNemar compares two products, Cochran compares all of them at once.</dd>
+  <dt>Penalty</dt><dd>How much liking drops when a term is missing or in excess relative to the ideal (or when it is checked vs. not checked).</dd>
+  <dt>Rank</dt><dd>In Flash profile and Ranking, the position of a sample in the ordering (1 = least intense, or most liked). Ties: average rank.</dd>
+  <dt>RV</dt><dd>Coefficient from 0 to 1 that measures the similarity between two configurations of the same samples.</dd>
+  <dt>Seed</dt><dd>Number that fixes the random draw of the design and codes, so that it can be reproduced.</dd>
+  <dt>Tukey</dt><dd>Pairwise comparison test between means that controls the error when many comparisons are made.</dd>
+  <dt>Williams (design)</dt><dd>Balanced presentation order: each sample appears in each position and follows each other sample the same number of times.</dd>
+</dl>
+
+<h2>References</h2>
+<ul class="bib">
+  <li>Varela, P. and Ares, G. (eds.) (2014). <i>Novel Techniques in Sensory Characterization and Consumer Profiling</i>. Boca Raton: CRC Press. In particular: ch. 7, Flash profile (J. Delarue);
+  ch. 8, Free sorting task (S. Chollet, D. Valentin and H. Abdi); ch. 9, Projective mapping and Napping (C. Dehlholm); ch. 11, Check-all-that-apply questions (M. Meyners and J. C. Castura).</li>
+  <li>Ares, G. and Jaeger, S. R. (2015). Check-all-that-apply (CATA) questions with consumers in practice: experimental considerations and impact on outcome. In Delarue, J., Lawlor, J. B. and Rogeaux, M. (eds.), <i>Rapid Sensory Profiling Techniques</i>, ch. 11. Woodhead Publishing.</li>
+  <li>Ares, G., Dauber, C., Fernández, E., Giménez, A. and Varela, P. (2014). Penalty analysis based on CATA questions to identify drivers of liking and directions for product reformulation. <i>Food Quality and Preference</i>, 32, 65–76.</li>
+  <li>Rothman, L. and Parker, M. J. (eds.) (2009). <i>Just-About-Right (JAR) Scales: Design, Usage, Benefits, and Risks</i>. ASTM Manual MNL63. West Conshohocken: ASTM International.</li>
+  <li>Ennis, J. M. (2012). Guiding the switch from triangle testing to tetrad testing. <i>Journal of Sensory Studies</i>, 27, 223–231.</li>
+  <li>ISO 10399:2017. Sensory analysis — Methodology — Duo-trio test. Geneva: ISO.</li>
+  <li>ISO 8587:2006. Sensory analysis — Methodology — Ranking. Geneva: ISO.</li>
+  <li>Lawless, H. T. and Heymann, H. (2010). <i>Sensory Evaluation of Food: Principles and Practices</i> (2nd ed.). New York: Springer.</li>
+  <li>Friedman, M. (1937). The use of ranks to avoid the assumption of normality implicit in the analysis of variance. <i>Journal of the American Statistical Association</i>, 32(200), 675–701.</li>
+  <li>Pineau, N., Schlich, P., Cordelle, S., Mathonnière, C., Issanchou, S., Imbert, A., Rogeaux, M., Etiévant, P. and Köster, E. (2009). Temporal Dominance of Sensations: construction of the TDS curves and comparison with time–intensity. <i>Food Quality and Preference</i>, 20, 450–455.</li>
+  <li>Cadena, R. S., Vidal, L., Ares, G. and Varela, P. (2014). Dynamic sensory descriptive methodologies: time–intensity and temporal dominance of sensations. In P. Varela and G. Ares (eds.), <i>Novel techniques in sensory characterization and consumer profiling</i> (pp. 333–364). CRC Press.</li>
+  <li>Castura, J. C., Antúnez, L., Giménez, A. and Ares, G. (2016). Temporal Check-All-That-Apply (TCATA): a novel dynamic method for characterizing products. <i>Food Quality and Preference</i>, 47, 79–90.</li>
+  <li>Meyners, M., Castura, J. C. and Carr, B. T. (2013). Existing and new approaches for the analysis of CATA data. <i>Food Quality and Preference</i>, 30, 309–319.</li>
+  <li>Meyners, M., Jaeger, S. R. and Ares, G. (2016). On the analysis of Rate-All-That-Apply (RATA) data. <i>Food Quality and Preference</i>, 49, 1–10.</li>
+  <li>Abdi, H., Valentin, D., Chollet, S. and Chrea, C. (2007). Analyzing assessors and products in sorting tasks: DISTATIS, theory and applications. <i>Food Quality and Preference</i>, 18, 627–640.</li>
+  <li>Cadoret, M., Lê, S. and Pagès, J. (2009). A factorial approach for sorting task data (FAST). <i>Food Quality and Preference</i>, 20, 410–417.</li>
+  <li>Cadoret, M. and Husson, F. (2013). Construction and evaluation of confidence ellipses applied at sensory data. <i>Food Quality and Preference</i>, 28, 106–115.</li>
+  <li>Dehlholm, C., Brockhoff, P. B., Meinert, L., Aaslyng, M. D. and Bredie, W. L. P. (2012). Rapid descriptive sensory methods: Comparison of Free Multiple Sorting, Partial Napping, Napping, Flash Profiling and conventional profiling. <i>Food Quality and Preference</i>, 26, 267–277.</li>
+  <li>Hopfer, H. and Heymann, H. (2013). A summary of projective mapping observations: the effect of replicates and shape, and individual performance measurements. <i>Food Quality and Preference</i>, 28, 164–181.</li>
+  <li>Williams, E. J. (1949). Experimental designs balanced for the estimation of residual effects of treatments. <i>Australian Journal of Scientific Research</i>, A2, 149–168.</li>
+  <li>Lê, S., Josse, J. and Husson, F. (2008). FactoMineR: an R package for multivariate analysis. <i>Journal of Statistical Software</i>, 25(1), 1–18. · Lê, S. and Husson, F. (2008). SensoMineR: a package for sensory data analysis. <i>Journal of Sensory Studies</i>, 23, 14–25.</li>
+</ul>
+<p class="pequeno" style="margin-top:8mm">LibreSense was developed by Aníbal Catania (anibalacatania@gmail.com). It is free software (GPL-3.0). The code of the app and the R apps is at github.com/anibalacatania/libresense · DOI 10.5281/zenodo.25796193.</p>
+</body>
+</html>

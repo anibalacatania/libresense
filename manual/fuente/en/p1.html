@@ -1,0 +1,179 @@
+<section class="portada">
+  <svg class="copa" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9h5.5l-.8 7h-3.9zM9.25 9h5.5l-.8 7h-3.9zM16 9h5.5l-.8 7h-3.9z"/><path d="M3.5 19.5h3.5M10.25 19.5h3.5M17 19.5h3.5" stroke-width=".9"/></svg>
+  <h1>LibreSense</h1>
+  <div class="sub">User manual</div>
+  <div class="lema">A free, open-source application for sensory analysis with trained panelists or consumers:
+    study design, evaluation on a phone or computer, live results and full analysis in R.</div>
+  <div class="tecs">
+    <span>QDA</span><span>RATA</span><span>CATA with liking</span>
+    <span>Flash profile</span><span>Napping</span><span>Sorting</span><span>Wine competition</span><span>Triangle</span>
+  </div>
+  <div class="pie">
+    App: anibalacatania.github.io/libresense · Administration: anibalacatania.github.io/libresense/#admin<br>
+    Developed by Aníbal Catania · anibalacatania@gmail.com · DOI 10.5281/zenodo.25796193<br>
+    Manual version: December 2026
+  </div>
+</section>
+
+<h1 style="border:none">Contents</h1>
+<div class="indice">
+  <div><b>1. What LibreSense is</b><a href="#c1">What it is for · How it is built · What you need</a></div>
+  <div><b>2. Getting started</b><a href="#c2">Signing in to the administration · Administrators and permissions</a></div>
+  <div><b>3. Choosing the technique</b><a href="#c3">Comparison of the techniques · Quick guide</a></div>
+  <div><b>4. Creating a study</b><a href="#c4">Products, sessions, replicates · Williams design · Codes · Descriptors</a></div>
+  <div><b>5. Evaluation day</b><a href="#c5">Link for the panelists · Serving sheet · The panelist app · Progress</a></div>
+  <div><b>6. QDA (Quantitative Descriptive Analysis)</b><a href="#t-adc">0–10 scales with a trained panel</a></div>
+  <div><b>7. RATA</b><a href="#t-rata">Check and rate the intensity</a></div>
+  <div><b>8. CATA with liking</b><a href="#t-cata">Consumers, liking, ideal and penalties · JAR</a></div>
+  <div><b>9. Flash profile</b><a href="#t-flash">Own descriptors and ranking</a></div>
+  <div><b>10. Napping</b><a href="#t-nap">Projective mapping on a sheet</a></div>
+  <div><b>11. Sorting</b><a href="#t-sort">Free sorting</a></div>
+  <div><b>12. Wine competition</b><a href="#t-concurso">OIV-UIOE sheet, medals and the 30% limit</a></div>
+  <div><b>13. Difference tests</b><a href="#t-triangular">Triangle, duo-trio, tetrad and same-different</a></div>
+  <div><b>14. TDS, TCATA and TI</b><a href="#t-temporal">Temporal techniques: dominance, CATA and intensity over time</a></div>
+  <div><b>15. Ranking</b><a href="#t-ranking">Ranking by preference or intensity · Friedman</a></div>
+  <div><b>16. Questionnaire</b><a href="#t-formulario">Like Google Forms: questions, link and summary</a></div>
+  <div><b>17. How to read the results</b><a href="#c14">Significance · Maps · Ellipses · Panelists</a></div>
+  <div><b>18. Results, downloads and R</b><a href="#c15">Word or PDF report · CSV for R and Excel · Shiny</a></div>
+  <div><b>19. Settings, panelist records and good practice</b><a href="#c16">Panelist records, performance, consent, closing, deleting data</a></div>
+  <div><b>20. Frequently asked questions</b><a href="#c17">Common problems and how to solve them</a></div>
+  <div><b>21. Glossary and references</b><a href="#c18">Terms and references</a></div>
+</div>
+
+<div class="caja nota"><span class="tit">About the screenshots</span>
+<p>The screenshots in this manual show the interface in Spanish. The English interface has the same layout: switch the language with the
+<b>ES / EN</b> buttons at the top of any screen. Button and menu names are given here in English, as they appear in the English interface.</p></div>
+
+<!-- ===================================================================== 1 -->
+<h1 id="c1"><span class="num">1</span>What LibreSense is</h1>
+<p>LibreSense is a web application for sensory evaluation. It replaces paper forms and commercial programs in the most common tasks of a laboratory
+or a food and beverage company: building the study design, coding the samples, letting each panelist evaluate from their phone, tablet or computer,
+following progress in real time and getting the results ready for analysis.</p>
+<p>It has two parts that share the same address:</p>
+<ul>
+  <li><b>The panelist app</b> (<a href="https://anibalacatania.github.io/libresense/">anibalacatania.github.io/libresense</a>): it asks for no user name or password. The panelist chooses the study, their number and the session, and evaluates.</li>
+  <li><b>The administration</b> (<a href="https://anibalacatania.github.io/libresense/#admin">…/libresense/#admin</a>): you sign in with an authorised Google account. From there you create studies, print the serving sheet, follow progress, see live results and download the data.</li>
+</ul>
+<p>For the most complete analysis, the techniques that need it also have an <b>analysis in R (Shiny)</b>, in a single application that opens with a button from the administration,
+reads the study data directly and applies the statistical methods of the literature (FactoMineR, SensoMineR, tempR). It is available in Spanish and English.</p>
+
+<h2>How it is built</h2>
+<table>
+  <tr><th style="width:28%">Part</th><th>Where it lives</th><th style="width:36%">What it stores</th></tr>
+  <tr><td>App (panelists and administration)</td><td>GitHub Pages, free</td><td>Nothing: it is only the web page</td></tr>
+  <tr><td>Database</td><td>Google Firebase (Firestore), free plan, servers in São Paulo</td><td>Studies, designs, answers and progress</td></tr>
+  <tr><td>Administrator sign-in</td><td>Firebase Authentication with Google</td><td>Who can administer</td></tr>
+  <tr><td>Full analysis</td><td>shinyapps.io (own account)</td><td>Nothing: it reads the data when opened</td></tr>
+</table>
+<p>The database security rules run on the server: a panelist can only <i>add</i> answers to active studies, in the correct format,
+and cannot read the product names or other people's answers. Only administrators see the real names of the samples.</p>
+
+<div class="caja idea"><span class="tit">Works without internet</span>
+<p>The panelist app saves each answer on the device first and uploads it as soon as there is a connection. If the wifi drops in the tasting room, evaluation can continue:
+the “saved in the cloud” indicator switches to “pending” and turns green again when it synchronises. The only requirement is to have opened the study once with a connection.</p></div>
+
+<h2>What you need</h2>
+<ul>
+  <li>Panelists: any modern browser (Chrome, Safari, Firefox, Edge) on a phone, tablet or computer. Nothing is installed.</li>
+  <li>To administer: a Google account authorised as administrator (see chapter 2).</li>
+  <li>For the analysis in R: nothing on your computer. The Shiny app is published on shinyapps.io; to update or republish it you need RStudio (chapter 18).</li>
+</ul>
+
+<!-- ===================================================================== 2 -->
+<h1 id="c2"><span class="num">2</span>Getting started</h1>
+<h2>Signing in to the administration</h2>
+<ol>
+  <li>Open <a href="https://anibalacatania.github.io/libresense/#admin">anibalacatania.github.io/libresense/#admin</a>.</li>
+  <li>Tap <b>Sign in with Google</b> and choose your account.</li>
+  <li>The first person to sign in to a new installation can register as <b>full administrator</b>. That happens only once; afterwards, only a full administrator can add others.</li>
+</ol>
+<div class="caja nota"><span class="tit">Try it without an account</span><a href="https://anibalacatania.github.io/libresense/demo/">anibalacatania.github.io/libresense/demo</a> is the <b>demonstration mode</b>: it signs you in automatically as a guest administrator and already has five example studies with answers (descriptive, triangle, CATA, JAR and TDS) and a panelist register. You can create studies, answer as a panelist in another tab and look at analyses and reports. Everything stays in that browser: nothing is saved in the cloud, and <b>Start over</b> (in the yellow notice at the top) erases what you did and goes back to the examples. The GitHub backup and the Shiny apps are not available in the demonstration.</div>
+<figure><img src="img/lista.jpg"><figcaption>The list of studies. Each card shows the technique, the sessions, the panelists and whether the study is active.</figcaption></figure>
+
+<h2>Administrators and permissions</h2>
+<p>There are two kinds of administrator. They are chosen in <b>Administrators</b> (top menu) when adding the person's Google e-mail:</p>
+<table>
+  <tr><th style="width:30%">Role</th><th>What they can do</th></tr>
+  <tr><td><b>Full administrator</b></td><td>Sees and edits <i>all</i> studies (with the name of whoever created each one), adds and removes administrators and changes their roles.</td></tr>
+  <tr><td><b>Administrator (own studies only)</b></td><td>Creates studies and only sees, edits, analyses and deletes the ones they created. Does not see other people's studies or the Administrators section.</td></tr>
+</table>
+<figure class="medio"><img src="img/admins.jpg"><figcaption>Administrators: Google e-mail and role of each one.</figcaption></figure>
+<h3>Permissions of each administrator</h3>
+<p>In <b>Administrators</b>, next to each “own studies only” administrator, the <b>Permissions</b> button opens two options:</p>
+<ul>
+  <li><b>Can create studies of:</b> the techniques that person can choose in <b>+ New study</b> (and when duplicating). <b>All</b> also includes techniques added in the future.</li>
+  <li><b>Full R analysis (Shiny):</b> if unchecked, they do not see the R analysis button and the R app does not open the Firebase data for them. They can still download the results and analyse them anywhere.</li>
+</ul>
+<p>Below each e-mail there is a summary, for example “Techniques: RATA, CATA · without R analysis”. Permissions only affect <b>new</b> studies:
+the person keeps seeing, analysing and editing the studies already created. A new administrator starts with everything allowed, and the full administrator has no limits.</p>
+<h3>Sharing a study with an administrator</h3>
+<p>The full administrator can make a study visible to specific administrators: in the study, <b>Settings → Share with administrators</b>,
+tick the people and tap <b>Save</b>. They see it in their list labelled <b>“Shared with you · read only”</b> and can look at the progress,
+the serving sheet, the live analysis and the results (and download them), and open the analysis in R. <b>They cannot edit, close or delete it</b>: they do not have the Settings tab.
+To stop sharing, untick and save.</p>
+<div class="caja nota"><span class="tit">The restriction is real, not just on screen</span>
+<p>The database enforces it. An “own studies only” administrator cannot read data from other studies even by another route, not even from the R apps,
+which read the data with the permissions of whoever opens them. Studies created before roles existed have no owner and only the full administrator sees them.</p></div>
+<h3>Study description</h3>
+<p>When creating a study you can write an optional <b>description</b>: what it is about, the objective, the treatments, who evaluates. It appears on the card in the list
+(the first two lines) and at the top of the study screen. Only administrators see it, not panelists, so as not to bias their answers.
+It can be changed in <b>Settings → Name and description</b> without touching the answers.</p>
+<h3>The ⋮ menu of each study</h3>
+<p>Each card in the list of studies has a <b>⋮</b> button at the bottom right (as in Google Drive) with: <b>Edit</b>, <b>Duplicate</b>, <b>Archive</b> (or move / unarchive),
+<b>Close</b> or <b>Reopen</b> the study and <b>Delete data</b>. The owner of the study and the full administrator see it.</p>
+<p><b>Edit</b> opens the same “New study” form with everything filled in: products, descriptors or terms, replicates, panelists,
+products per session and the other options can be changed. Tap “Generate preview” and “Save the changes”. The link, QR code, access code, folder and
+sharing are kept; if the design changes, the serving sheet and the codes change too, so it has to be printed again. It can also be reached from
+<b>Settings → Edit the study</b>.</p>
+<div class="caja nota"><span class="tit">If the study already has answers</span>
+<p>The saved answers belong to the old design and descriptors, so they have to be deleted to save the changes: the form warns about it and asks you to
+tick “Delete the N answers when saving”. If you need them, download them first in Results. Changing only the name does not delete anything:
+it is done in Settings.</p></div>
+<p><b>Duplicate</b> opens the “New study” form with everything copied from the original (products, descriptors, options) and the name “… (copy)”: change
+the name and whatever else is needed and it is created as a separate study, without answers and with its own link and QR code. Useful to repeat a study with another group or the following year.</p>
+<p><b>Delete data</b> deletes the answers and progress but keeps the study as it is, ready to be used again (for example, after testing it). It asks you to type
+the confirmation word and cannot be undone.</p>
+<h3>Archiving studies in folders</h3>
+<p>Like archived chats in WhatsApp: a finished study can be removed from the main list without deleting it. In the ⋮ menu of its card, <b>🗄 Archive</b>, and choose an existing
+folder or create a new one (for example “Classes 2026” or “Quality control”). If the study is still active, the window offers to <b>close it as well</b> (recommended), so that it no longer
+appears in the panelist app. <b>🗄 Archived</b> appears above the list, with the folders and how many studies each one has; inside a folder you can
+<b>rename</b> it, <b>move</b> a study to another folder or <b>unarchive</b> it (it goes back to the main list). Archiving does not touch the data: the study opens,
+is analysed and downloaded as before, and shows the label “Archived in …”. Its owner and the full administrator can archive it; whoever has it shared
+read-only sees it wherever the owner left it.</p>
+
+<!-- ===================================================================== 3 -->
+<h1 id="c3"><span class="num">3</span>Choosing the technique</h1>
+<p>LibreSense has seventeen techniques (sixteen sensory methods and the questionnaire). They differ in <b>who evaluates</b> (trained panel or consumers), <b>how samples are presented</b> (one at a time or all together)
+and <b>what information they give</b> (intensities of defined attributes, frequencies of terms, or a map of similarities).</p>
+<table>
+  <tr><th>Technique</th><th>Panel</th><th>Samples</th><th>The panelist…</th><th>Main result</th></tr>
+  <tr><td><b>QDA</b></td><td>Trained, 8–12</td><td>One at a time, Williams</td><td>Rates each attribute on a 0–10 scale</td><td>Means, ANOVA, PCA</td></tr>
+  <tr><td><b>RATA</b></td><td>Trained or semi-trained; also consumers</td><td>One at a time, Williams</td><td>Checks the descriptors present and rates them low/medium/high</td><td>Frequencies and intensities, PCA</td></tr>
+  <tr><td><b>CATA with liking</b></td><td>Consumers, 50–100+</td><td>One at a time, Williams</td><td>Says how much they like it and checks the terms that describe it</td><td>Liking, frequencies, map, penalties</td></tr>
+  <tr><td><b>Flash profile</b></td><td>Semi-trained or experts, 5–10</td><td>All together, letters</td><td>Creates their own descriptors and ranks the samples on each one</td><td>Consensus map (MFA)</td></tr>
+  <tr><td><b>Napping</b></td><td>Anyone, 10–30</td><td>One at a time, then together on the sheet</td><td>Places the samples on a sheet: close = similar</td><td>Consensus map (MFA)</td></tr>
+  <tr><td><b>Sorting</b></td><td>Anyone, 15–30+</td><td>All together</td><td>Makes groups of similar samples</td><td>Map (MCA, DISTATIS), groups</td></tr>
+  <tr><td><b>Wine competition</b></td><td>Juries of 5–7</td><td>One at a time, same order, service number</td><td>Fills in the OIV-UIOE sheet (out of 100)</td><td>Final score, medals, 30% limit</td></tr>
+  <tr><td><b>Triangle test</b></td><td>24–30+ (multiple of 6)</td><td>Triads: 2 equal and 1 different</td><td>Finds the odd sample</td><td>Binomial, minimum correct answers, similarity</td></tr>
+  <tr><td><b>Liking with JAR</b></td><td>Consumers, 60–100+</td><td>One at a time, Williams order</td><td>Liking (1–9) and, for each attribute, whether it is too little, just about right or too much</td><td>Liking means, JAR distribution, penalties</td></tr>
+  <tr><td><b>Duo-trio</b></td><td>32–40+</td><td>Reference + 2 samples</td><td>Picks the one that matches the reference</td><td>Binomial (p₀ = 1/2), similarity</td></tr>
+  <tr><td><b>Tetrad</b></td><td>18–30 (multiple of 6)</td><td>4 samples, 2 of each product</td><td>Forms the two matching pairs</td><td>Binomial (p₀ = 1/3), similarity</td></tr>
+  <tr><td><b>Same-different</b></td><td>30+ (multiple of 4)</td><td>One matched and one unmatched pair</td><td>Says whether the two samples are the same</td><td>Fisher (different vs same)</td></tr>
+  <tr><td><b>TDS</b></td><td>Trained, 10–20</td><td>One at a time, Williams order</td><td>Taps the dominant sensation at each moment, with a timer</td><td>Dominance curves, chance and significance</td></tr>
+  <tr><td><b>TCATA</b></td><td>Consumers or panel, 30+</td><td>One at a time, Williams order</td><td>Checks and unchecks everything they perceive over time</td><td>Citation curves, comparison (Fisher)</td></tr>
+  <tr><td><b>Time-intensity (TI)</b></td><td>Trained, 8–15</td><td>One at a time, Williams order</td><td>Follows the intensity of one attribute over time with a slider</td><td>Mean curves; Imax, Timax, duration and area with ANOVA</td></tr>
+  <tr><td><b>Ranking</b></td><td>Consumers (preference) or panel (intensity)</td><td>All together, 3 to 6</td><td>Ranks the samples from most to least liked, or from least to most intense</td><td>Rank sums, Friedman, comparisons (ISO 8587)</td></tr>
+  <tr><td><b>Questionnaire</b></td><td>Anyone, no limit</td><td>No samples</td><td>Answers questions (multiple choice, checkboxes, scales, text…)</td><td>Summary with charts and spreadsheet</td></tr>
+</table>
+
+<h2>Quick guide</h2>
+<ul>
+  <li><b>Do you need numbers per attribute to compare products, monitor a process or for quality control?</b> QDA (trained panel) or RATA (faster, less training).</li>
+  <li><b>Do you want to know what consumers like and why?</b> CATA with liking, ideally with the ideal-product question.</li>
+  <li><b>Short on time and want a first map of a group of products?</b> Flash profile (with people who can describe) or Napping.</li>
+  <li><b>Many samples, or untrained panelists, and you care about which products are similar?</b> Sorting.</li>
+</ul>
+<div class="caja idea"><span class="tit">Rapid methods vs. classical profiling</span>
+<p>The “rapid” methods (Flash, Napping, Sorting, CATA) do not replace QDA when precise intensities, comparable over time, are needed, but in one or two
+sessions they give an overview that QDA gives after weeks of training. In the literature (Varela and Ares, 2014) the maps they produce are usually similar to those of classical profiling
+when the differences between samples are clear.</p></div>

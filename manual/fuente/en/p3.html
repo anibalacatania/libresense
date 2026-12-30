@@ -1,0 +1,158 @@
+
+<!-- ===================================================================== 6 QDA -->
+<h1 id="t-adc"><span class="num">6</span>QDA (Quantitative Descriptive Analysis)</h1>
+<div class="tecnica-cab"><p>Classical profiling: a trained panel rates the intensity of a fixed list of attributes on a 0 to 10 scale.</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Trained (8–12 people), with attributes and references agreed in previous sessions.</span>
+  <b>Samples</b><span>One at a time, in Williams order, with a 3-digit code. 4–8 products per session.</span>
+  <b>Replicates</b><span>2–3, to assess the repeatability of the panel.</span>
+  <b>Data</b><span>One value from 0 to 10 (one decimal) per attribute, sample and panelist.</span>
+</div>
+<h2>What the panelist does</h2>
+<div class="dos">
+  <figure class="movil"><img src="img/adc.jpg"><figcaption>QDA on a phone: one slider per attribute, grouped by modality.</figcaption></figure>
+  <div style="flex:1.4">
+    <p>For each sample they see the code and a 0 to 10 slider per attribute. They move each one to the perceived intensity; the value appears next to it with one decimal.
+    Attributes they do not touch stay at 0 (absent).</p>
+    <p>When finished they tap <b>Submit and continue</b>. They can go back to the previous sample and correct it.</p>
+    <div class="caja ojo"><span class="tit">Zero counts</span><p>An attribute left untouched is saved as 0. If a panelist forgets an attribute, that 0 lowers the mean.
+    During training, insist on checking all the sliders before submitting.</p></div>
+  </div>
+</div>
+<h2>Live analysis</h2>
+<ul>
+  <li><b>Means by product</b> for each attribute, with a heat map, and the <b>F test</b> of a two-way ANOVA (product + panelist), with its p-value.
+  Attributes are sorted from most to least discriminating.</li>
+  <li><b>PCA</b> (principal component analysis) on the means, standardised (the same as <code>FactoMineR::PCA</code> with <code>scale.unit = TRUE</code>).
+  It can be limited to the discriminating attributes (p &lt; 0.05 or p &lt; 0.10) and filtered by session. The chart can be downloaded as SVG.</li>
+</ul>
+<h2>How to interpret it</h2>
+<ul>
+  <li>An attribute with p &lt; 0.05 significantly differentiates the products. One with a high p does not differentiate them (or the panel does not use it consistently).</li>
+  <li>In the PCA, products close to each other have similar profiles; arrows show where each attribute increases. A product located in the direction of an arrow
+  has that attribute above average. Arrows in the same direction = correlated attributes; opposite = inversely related.</li>
+  <li>The live ANOVA is indicative. For the formal analysis (panelist effect, product × panelist interaction, repeatability, pairwise comparisons) use the CSV in R
+  (chapter 18), for example with <code>SensoMineR::panelperf</code> and <code>decat</code>.</li>
+</ul>
+
+<!-- ===================================================================== 7 RATA -->
+<h1 id="t-rata"><span class="num">7</span>RATA (Rate-All-That-Apply)</h1>
+<div class="tecnica-cab"><p>A variant of CATA with intensity: the panelist checks only the descriptors present and gives them an intensity (low, medium, high).</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Semi-trained or trained; it also works with consumers (in larger numbers).</span>
+  <b>Samples</b><span>One at a time, Williams, 3-digit code.</span>
+  <b>Scale</b><span>3 points (low · medium · high) or 5 points.</span>
+  <b>Data</b><span>0 if the descriptor was not checked; 1, 2, 3 (or 1–5) according to the chosen intensity.</span>
+</div>
+<p>RATA allows long lists (20–40 descriptors) without the panelist having to rate everything: they only work with what they perceive. It is faster to train than QDA
+and discriminates better than CATA because it adds intensity.</p>
+<div class="dos">
+  <figure class="medio"><img src="img/rata.jpg"><figcaption>RATA: tapping a descriptor opens the intensity scale.</figcaption></figure>
+</div>
+<h2>What the panelist does</h2>
+<p>They tap each descriptor present; the scale opens and they choose the intensity. If they tap a descriptor and do not choose an intensity, the app does not let them submit the sample and highlights the missing one.
+To uncheck, they tap the descriptor again.</p>
+<h2>Live analysis</h2>
+<ul>
+  <li><b>Means by product</b> (including the 0 for “not checked”) and, in brackets, the <b>% citation</b> (how often it was checked).</li>
+  <li><b>ANOVA</b> per descriptor and <b>PCA</b>, as in QDA. The PCA can also be run only with descriptors cited at least 10% of the time in some product.</li>
+</ul>
+<div class="caja nota"><span class="tit">Why zero is included</span><p>Meyners, Jaeger and Ares (2016) showed that RATA should be analysed treating “not checked” as 0 on the same scale
+(0 = absent, 1–3 = intensity). Analysing only the intensities of those who checked the descriptor loses information and biases the comparisons.</p></div>
+<figure><img src="img/rata_analisis.jpg"><figcaption>Live analysis of a RATA study: PCA and table of means with the % citation.</figcaption></figure>
+<h2>Full analysis in R</h2>
+<p>The <b>Full analysis in R (Shiny)</b> button (in Live analysis and in Results) opens <a href="https://acatania.shinyapps.io/libresense/?t=rata">acatania.shinyapps.io/libresense</a> with the study data:</p>
+<ul>
+  <li><b>Descriptors</b>: means with <b>Tukey letters</b>, the % of panelists who checked each descriptor and the mean intensity when checked. With replicates, the ANOVA treats the panelist
+  as a random effect (the product F is tested against the product × panelist interaction, which is correct to generalise beyond this panel).
+  For each descriptor, a bar chart and a <b>product × panelist</b> chart showing who ranks the products differently.</li>
+  <li><b>Citation</b>: the CATA analysis of the same data (Cochran's Q and McNemar). Compared with the means, it tells whether the difference lies in how many perceive the descriptor or in how intense it is.</li>
+  <li><b>Map</b>: PCA with <b>confidence ellipses</b> by resampling panelists and clustering of the products. <b>Profiles</b>: spider chart of the chosen products.</li>
+  <li><b>Panel</b>: for each panelist, the <b>agreement</b> with the panel (correlation of their means with the panel's), the <b>discrimination</b> (in how many descriptors they separate the products)
+  and the <b>repeatability</b> between replicates. Useful to find who needs retraining.</li>
+  <li>Filters by session and by modality (# Aroma, # Mouth…), Word or HTML report, Excel and R code. It also accepts QDA studies.</li>
+</ul>
+<div class="dos">
+  <figure><img src="img/sh_rata_medias.jpg"><figcaption>Shiny RATA: means with Tukey letters.</figcaption></figure>
+  <figure><img src="img/sh_rata_panel.jpg"><figcaption>Shiny RATA: performance of each panelist.</figcaption></figure>
+</div>
+
+<!-- ===================================================================== 8 CATA -->
+<h1 id="t-cata"><span class="num">8</span>CATA with liking</h1>
+<div class="tecnica-cab"><p>For consumers: how much they like each product and which terms describe it. With the ideal-product question, it also tells what each product lacks and what it has too much of.</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Untrained consumers: at least 50–100 (Ares and Jaeger, 2015).</span>
+  <b>Samples</b><span>One at a time, Williams. Usually a single session with all the samples, 1 replicate.</span>
+  <b>Terms</b><span>10–40, simple and understandable by consumers (from a previous study, the literature or open questions). Random order per consumer.</span>
+  <b>Data</b><span>Liking from 1 to 9; each term 1 (checked) or 0. Optional: each consumer's ideal (same terms, once).</span>
+</div>
+<h2>Settings</h2>
+<ul>
+  <li><b>Ask how much they like it</b> (9-point hedonic scale): needed for the penalties. It is asked <i>before</i> the list, so that the terms do not influence liking.</li>
+  <li><b>Ideal product</b>: after their samples, each consumer checks the terms that the product of this type they would like most would have. It is asked only once.</li>
+  <li>The name “Aceptabilidad” is reserved for the scale: it cannot be used as a term.</li>
+</ul>
+<h2>What the consumer does</h2>
+<div class="dos">
+  <figure class="alto"><img src="img/cata_movil.jpg"><figcaption>First liking (1 to 9), then the terms.</figcaption></figure>
+  <figure class="movil"><img src="img/cata_ideal.jpg"><figcaption>At the end, the ideal product.</figcaption></figure>
+</div>
+<p>They choose an option on the scale (“I like it very much”, “I neither like nor dislike it”…; they cannot continue without it) and check all the terms that apply, several or none.
+If they closed the app before answering the ideal, their list of sessions shows “One question left: your ideal product”.</p>
+
+<h2>Live analysis</h2>
+<figure><img src="img/cata_analisis1.jpg"><figcaption>Liking and citation frequency, with Cochran's Q for each term.</figcaption></figure>
+<h3>Liking</h3>
+<p>Mean, standard deviation, % of consumers who like it (6–9) and dislike it (1–4), and the F test of a product + consumer ANOVA.
+Look at both: two products with the same mean may be one that divides opinions (many “like” and many “dislike”) and one that excites nobody.</p>
+<h3>Citation frequency and Cochran's Q</h3>
+<p>How many consumers checked each term for each product (and for the ideal). <b>Cochran's Q</b> tests whether a term is checked more for some products than others;
+it is the appropriate test for 0/1 data from the same consumers (Meyners, Castura and Carr, 2013). Terms are sorted from most to least discriminating.</p>
+<h3>Correspondence map</h3>
+<p>Places products and terms on the same map: each product is close to the terms most used to describe it. The <b>ideal</b> (★) is projected onto the map without changing it:
+the products closest to the star are the most similar to what consumers are looking for. The χ² test indicates whether the differences between products in the table are significant.</p>
+<h3>Penalties: what raises and lowers liking</h3>
+<p>For each term, the mean liking of the evaluations in which it was checked is compared with that of the evaluations in which it was not (Welch's t). In the chart, the horizontal axis is how often it was checked
+and the vertical axis is the difference in liking:</p>
+<ul>
+  <li><b>Top (green)</b>: liking drivers. If they are also on the right (checked often), they are key attributes.</li>
+  <li><b>Bottom (red)</b>: defects or attributes that detract.</li>
+  <li><b>Near zero (grey)</b>: not associated with liking.</li>
+</ul>
+<figure><img src="img/cata_analisis2.jpg"><figcaption>Impact of each term on liking and penalties relative to the ideal.</figcaption></figure>
+<h3>Penalties relative to the ideal</h3>
+<p>Following Ares and colleagues (2014), two situations are separated for each term:</p>
+<ul>
+  <li><b>Missing</b>: the consumer wants it (it is in their ideal) and the product does not have it. If liking drops in those cases, the term is a <b>“must have”</b>.</li>
+  <li><b>Excess</b>: the product has it and the consumer does not want it. If liking drops, the term is a <b>“must not have”</b>.</li>
+</ul>
+<p>Those occurring in at least 20% of the evaluations and with a significant drop (p &lt; 0.05) are highlighted: they are the first clues for reformulating a product.</p>
+<div class="caja ojo"><span class="tit">Association is not causation</span><p>That “astringent” lowers liking does not mean that removing astringency will raise it: terms appear together
+(an astringent product may also be bitter and not very fruity). Penalties show where to look; the decision is confirmed with a new trial.</p></div>
+
+<h2>Full analysis in R</h2>
+<p>The <b>Full analysis in R (Shiny)</b> button opens <a href="https://acatania.shinyapps.io/libresense/?t=cata">acatania.shinyapps.io/libresense</a> with the study data. It adds:</p>
+<ul>
+  <li><b>Liking</b>: means with Tukey letters (products with the same letter do not differ), ANOVA table and distribution of answers on the scale.</li>
+  <li><b>Terms</b>: heat map with pairwise McNemar letters for each significant term (with optional Holm or Bonferroni adjustment).</li>
+  <li><b>Map</b>: correspondence analysis with the ideal and the <b>direction of liking</b> as an arrow (supplementary variable).</li>
+  <li><b>Penalties</b> for all products or for one in particular, with an adjustable threshold, and the <b>difference of each product from the ideal</b>, term by term.</li>
+  <li><b>Consumers</b>: internal preference map (each consumer is an arrow pointing to the products they liked most) and <b>segments</b> of consumers with different tastes,
+  with the terms valued by each segment.</li>
+  <li>Word or HTML report, Excel with all the tables and the equivalent R code.</li>
+</ul>
+<div class="dos">
+  <figure><img src="img/sh_cata_ac.jpg"><figcaption>Shiny CATA: liking with Tukey letters.</figcaption></figure>
+  <figure><img src="img/sh_cata_term.jpg"><figcaption>Shiny CATA: frequencies with McNemar letters.</figcaption></figure>
+</div>
+<div class="caja idea"><span class="tit">Segments matter</span><p>If a product has an intermediate mean liking, look at the Consumers tab: one group may love it and another may not.
+A product that is “average” for everyone and a product that delights 40% of consumers are very different business decisions.</p></div>
+<h2>Liking with JAR (“just about right”)</h2>
+<p>This is a separate technique, also for consumers. For each sample, the consumer says how much they like it (9-point hedonic scale) and, for each attribute you enter
+(sweetness, acidity, body, oak…), whether it is <b>too little</b>, <b>just about right</b> or <b>too much</b>, on a 5-point (or 3-point) scale. It is set up like a QDA: samples with codes,
+Williams order and the list of attributes (preferably few, from 3 to 8).</p>
+<p><b>Live analysis</b> shows the liking of each product (mean, standard deviation and percentage who like it, with a product + consumer ANOVA), the <b>JAR distribution</b> of each attribute
+(as a reference, “just about right” should exceed 70%) and the <b>penalties</b>: how much lower the liking is among those who say it is too little or too much, compared with those who say it is just right.
+What should be corrected appears at the top right of the chart: a group of 20% or more of consumers with a drop of 1 point or more. It can be seen for all products together or product by product.</p>
+<figure><img src="img/jar_penalidades.jpg"><figcaption>Penalties: 33% find it too sweet and those consumers give it 3 points less.</figcaption></figure>
+<p>Penalties show associations, not causes: confirm the change (for example, less sweetness) with a new test.</p>

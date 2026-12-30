@@ -471,7 +471,7 @@ export default {
   'Panelistas': 'Panelists',
   'Administradores': 'Administrators',
   'App de panelistas': 'Panelist app',
-  'Manual (PDF)': 'Manual (PDF, Spanish)',
+  'Manual (PDF)': 'Manual (PDF)',
   'Uso': 'Usage',
   've solo sus estudios': 'sees only their own studies',
   'Uso de Firebase': 'Firebase usage',
