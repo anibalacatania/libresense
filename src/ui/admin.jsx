@@ -438,7 +438,7 @@ export function formDesde(est, priv) {
   const fila1 = priv.filas[0];
   const prefijo = P.prefijo || (est.ordenFijo && est.tecnica !== 'napping' && fila1 ? String(fila1.CodigoProducto).replace(/\s*\d+$/, '') : tx('Muestra'));
   return {
-    nombre: est.nombre, descripcion: est.descripcion || '', cuestionario: est.cuestionario || null, consentimiento: est.consentimiento || null, vinosTxt: vinos.join('\n'), porSesion: P.porSesion ?? 8, reps: P.reps ?? (est.sesiones || []).length ?? 1,
+    nombre: est.nombre, descripcion: est.descripcion || '', cuestionario: est.cuestionario || null, consentimiento: est.consentimiento || null, descanso: est.descanso || null, vinosTxt: vinos.join('\n'), porSesion: P.porSesion ?? 8, reps: P.reps ?? (est.sesiones || []).length ?? 1,
     nPan: P.nPanelistas ?? (est.panelistas || []).length, parejo: !!P.parejo, repetirCodigos: !!P.repetirCodigos, conNombre: !!est.conNombre, sesionesEnOrden: !!est.sesionesEnOrden, semilla: P.semilla ?? 1, atrTxt, tecnica: est.tecnica || 'descriptiva',
     escala: est.escala || 3, ordenAzar: !!est.ordenAzar, sugTxt: (est.sugerencias || []).join('\n'), dupTxt: (P.duplicados || []).join('\n'),
     hoja: (est.napping && est.napping.hoja) || 'rect', parcial, focosTxt: parcial ? tareas.join('\n') : 'Aspecto\nAroma\nBoca',

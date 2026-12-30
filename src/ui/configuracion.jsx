@@ -7,6 +7,7 @@ import { Mensaje, btn, inp, textoError, urlBase } from './comun.jsx';
 import { EditorCuestionario } from './armado.jsx';
 import { BarraGithub } from './respaldo.jsx';
 import { QuienEsQuien } from './fichero.jsx';
+import { EditorDescanso, admiteDescanso, errorDescanso, limpiarDescanso } from './descanso.jsx';
 
 // Código de acceso del estudio (opcional; por defecto no se pide)
 export function SesionesEnOrdenConfig({ eid, est, recargar }) {
@@ -149,6 +150,31 @@ export function CodigoQR({ link, nombre, eid, conCodigo }) {
   );
 }
 
+// Descanso obligatorio entre muestras: se puede cambiar en cualquier momento, sin borrar respuestas
+export function DescansoConfig({ eid, est, recargar }) {
+  const [d, setD] = useState(est.descanso || null);
+  const [msg, setMsg] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+  const cambiado = JSON.stringify(limpiarDescanso(d)) !== JSON.stringify(est.descanso || null);
+  const guardar = async () => {
+    if (errorDescanso(d)) return setMsg({ t: 'error', m: errorDescanso(d) });
+    setOcupado(true); setMsg(null);
+    try { await datos.actualizarEstudio(eid, { descanso: limpiarDescanso(d) }); await recargar();
+      setMsg({ t: 'ok', m: d ? tx('Descanso guardado. Rige desde la próxima muestra que envíe cada panelista.') : tx('Listo: ya no hay descanso obligatorio entre muestras.') }); }
+    catch (e) { setMsg({ t: 'error', m: textoError(e) }); }
+    finally { setOcupado(false); }
+  };
+  return (
+    <section data-descanso-config>
+      <h3 className="font-bold text-gray-800 mb-2">{tx('Descanso entre muestras')}</h3>
+      <p className="text-sm text-gray-600 mb-2">{tx('Se puede agregar, cambiar o sacar en cualquier momento, sin borrar respuestas.')}</p>
+      <EditorDescanso valor={d} cambiar={setD} />
+      <button onClick={guardar} disabled={!cambiado || ocupado} className={btn + ' bg-purple-600 hover:bg-purple-700 text-white mt-2'} data-guardar-descanso>{ocupado ? tx('Guardando…') : tx('Guardar el descanso')}</button>
+      <Mensaje msg={msg}/>
+    </section>
+  );
+}
+
 export function CuestionarioConfig({ eid, est, recargar }) {
   const [c, setC] = useState(est.cuestionario || null);
   const [msg, setMsg] = useState(null);
@@ -209,6 +235,7 @@ export function Configuracion({ eid, est, rol, recargar, borrado, editar }) {
         <BarraGithub est={est} recargar={recargar} simple />
       </section>}
       {est.sesiones.length > 1 && <SesionesEnOrdenConfig eid={eid} est={est} recargar={recargar} />}
+      {admiteDescanso(est.tecnica) && <DescansoConfig eid={eid} est={est} recargar={recargar} />}
       {!['concurso', 'formulario'].includes(est.tecnica) && <CuestionarioConfig eid={eid} est={est} recargar={recargar} />}
       {est.tecnica !== 'formulario' && <QuienEsQuien eid={eid} est={est} rol={rol} />}
       <AccesoConfig eid={eid} est={est} recargar={recargar} />

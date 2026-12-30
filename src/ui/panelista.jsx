@@ -22,6 +22,7 @@ import { EvaluacionTemporal, esTemporal } from './temporal.jsx';
 import { EvaluacionTI } from './ti.jsx';
 import { EvaluacionDiferencia, esDiferencia, faltaDif } from './diferencia.jsx';
 import { EvaluacionJar } from './jar.jsx';
+import { PantallaDescanso, admiteDescanso, segundosDescanso } from './descanso.jsx';
 
 export function PanelApp() {
   const [estudios, setEstudios] = useState(LS.get('pf_estudios', null));
@@ -46,6 +47,7 @@ export function PanelApp() {
   const [sesionTrasPerfil, setSesionTrasPerfil] = useState(null);
   const [, setConsTick] = useState(0);             // aceptó el consentimiento en este dispositivo
   const [consRechazado, setConsRechazado] = useState(false);
+  const [descanso, setDescanso] = useState(null);       // { hasta, largo, ses }: cuenta regresiva entre muestras
   const reinVisto = useRef(undefined);
   const pendN = usePendientes();
   const pendientes = Math.max(pendN, progPend ? 1 : 0);
@@ -169,6 +171,15 @@ export function PanelApp() {
     if (i <= 0 || respondidas(s.Sesion).size > 0) return null;
     return misSesiones.slice(0, i).find(x => respondidas(x.Sesion).size < x.filas.length) || null;
   };
+  // descanso obligatorio entre muestras: se guarda en el dispositivo para que siga si recarga la página
+  const claveDescanso = () => `pf_desc_${eid}_${valuador}`;
+  const empezarDescanso = nHechas => {
+    const seg = estudio && admiteDescanso(estudio.tecnica) ? segundosDescanso(estudio.descanso, nHechas) : 0;
+    if (!seg) return;
+    const d = { hasta: Date.now() + seg * 1000, largo: seg !== estudio.descanso.seg, ses: sesion.Sesion };
+    LS.set(claveDescanso(), d); setDescanso(d);
+  };
+  const terminarDescanso = () => { LS.set(claveDescanso(), null); setDescanso(null); };
   const abrirSesion = (s, saltarPerfil = false) => {
     setAviso('');
     if (sesionPendienteAntes(s)) return;
@@ -177,6 +188,8 @@ export function PanelApp() {
     const primera = s.filas.findIndex(f => !hechas.has(f.Orden));
     const guardadas = esConcurso ? LS.get(claveFichas(s.Sesion), {}) || {} : {};
     setSesion(s); setFilas(s.filas); setBuffer(guardadas);
+    const dd = LS.get(claveDescanso(), null);
+    setDescanso(dd && dd.ses === s.Sesion && dd.hasta > Date.now() && estudio.descanso ? dd : null);
     const i0 = primera === -1 ? 0 : primera;
     setIdx(i0);
     setValores(guardadas[s.filas[i0].Orden] ? { ...guardadas[s.filas[i0].Orden] } : ceros());
@@ -199,7 +212,7 @@ export function PanelApp() {
       let sig = filas.findIndex((x, i) => i > idx && !todas.has(x.Orden));
       if (sig === -1) sig = filas.findIndex(x => !todas.has(x.Orden));
       if (sig === -1) { setVista('finSesion'); window.scrollTo(0, 0); return; }
-      setIdx(sig); setValores(nb[filas[sig].Orden] || {}); window.scrollTo(0, 0); return;
+      empezarDescanso(todas.size); setIdx(sig); setValores(nb[filas[sig].Orden] || {}); window.scrollTo(0, 0); return;
     }
     if (esJuego) {
       if (esDif ? faltaDif(estudio.tecnica, valores) : !valores.elegida) { setFaltan(['elegida']); return; }
@@ -217,7 +230,7 @@ export function PanelApp() {
       let sig = filas.findIndex((x, i) => i > idx && !todas.has(x.Orden));
       if (sig === -1) sig = filas.findIndex(x => !todas.has(x.Orden));
       if (sig === -1) { setVista('finSesion'); window.scrollTo(0, 0); return; }
-      setIdx(sig); setValores(nb[filas[sig].Orden] || {}); window.scrollTo(0, 0); return;
+      empezarDescanso(todas.size); setIdx(sig); setValores(nb[filas[sig].Orden] || {}); window.scrollTo(0, 0); return;
     }
     if (esRata) {
       const sinNivel = atributos.filter(a => valores[a] === -1);
@@ -266,7 +279,7 @@ export function PanelApp() {
       else setVista('finSesion');
       window.scrollTo(0, 0); return;
     }
-    setIdx(sig); setValores(nb[filas[sig].Orden] || ceros()); window.scrollTo(0, 0);
+    empezarDescanso(todas.size); setIdx(sig); setValores(nb[filas[sig].Orden] || ceros()); window.scrollTo(0, 0);
   };
   const cambiar = (a, v) => { setValores(prev => ({ ...prev, [a]: v })); if (v !== -1) setFaltan(x => x.filter(y => y !== a)); };
 
@@ -507,6 +520,10 @@ export function PanelApp() {
         setHechasLocal(prev => ({ ...prev, [sesion.Sesion]: [...new Set([...(prev[sesion.Sesion] || []), ...ordenes])] }));
         setVista('finSesion'); window.scrollTo(0, 0);
       }} />;
+  }
+  if (descanso && descanso.ses === sesion.Sesion) {
+    return <PantallaDescanso hasta={descanso.hasta} largo={descanso.largo} quien={quien} proxima={esJuego ? null : (filas[idx] || {}).CodigoProducto}
+      salir={seguir => { if (seguir) terminarDescanso(); else { setDescanso(null); setVista('sesiones'); } window.scrollTo(0, 0); }} />;
   }
   const f = filas[idx] || {};
   const hechasSesion = respondidas(sesion.Sesion);

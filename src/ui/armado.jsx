@@ -8,6 +8,7 @@ import { PREGUNTAS_PERFIL, PERFIL_POR_DEFECTO, parsearPreguntasPropias, TECNICAS
 import { tx, txSiHay } from '../i18n.js';
 import { Bloque, Campo, LS, Mensaje, inp, textoError } from './comun.jsx';
 import { EditorConsentimiento, errorConsentimiento, limpiarConsentimiento } from './consentimiento.jsx';
+import { EditorDescanso, admiteDescanso, errorDescanso, limpiarDescanso } from './descanso.jsx';
 import { EditorImagenes } from './sorting.jsx';
 import { formDesde } from './admin.jsx';
 import { FormConcurso } from './concurso.jsx';
@@ -167,6 +168,7 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
   const [descripcion, setDescripcion] = useState(F.descripcion ?? '');
   const [cuestionario, setCuestionario] = useState(F.cuestionario ?? null);
   const [consentimiento, setConsentimiento] = useState(F.consentimiento ?? null);
+  const [descanso, setDescanso] = useState(F.descanso ?? null);
   const [vinosTxt, setVinosTxt] = useState(F.vinosTxt ?? '');
   const [porSesion, setPorSesion] = useState(F.porSesion ?? 8);
   const [reps, setReps] = useState(F.reps ?? 3);
@@ -251,6 +253,7 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
     setMsg(null);
     if (!nombre.trim()) return setMsg({ t: 'error', m: tx('Poné un nombre al estudio.') });
     if (errorConsentimiento(consentimiento)) return setMsg({ t: 'error', m: errorConsentimiento(consentimiento) });
+    if (admiteDescanso(tecnica) && errorDescanso(descanso)) return setMsg({ t: 'error', m: errorDescanso(descanso) });
     if (vinos.length < 1) return setMsg({ t: 'error', m: tx('Pegá al menos un producto.') });
     if (dup.length) return setMsg({ t: 'error', m: tx('Hay productos repetidos: ') + [...new Set(dup)].join(', ') });
     if (vinos.some(v => v.includes('|'))) return setMsg({ t: 'error', m: tx('Los nombres de productos no pueden tener el carácter |') });
@@ -300,6 +303,7 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
       const campos = {
         nombre: nombre.trim(), descripcion: descripcion.trim().slice(0, 2000), tecnica,
         cuestionario: cuestionario && cuestionario.preguntas.length ? cuestionario : null, consentimiento: limpiarConsentimiento(consentimiento),
+        descanso: admiteDescanso(tecnica) ? limpiarDescanso(descanso) : null,
         conNombre: esRata && !conFijo && pideNombre,
         sesionesEnOrden: (juntas ? Number(reps) : nSesionesPrev) > 1 && enOrden,
         atributos: juntas ? [] : atributos, estructura: juntas ? null : desc.estructura,
@@ -338,7 +342,7 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
   const balanceado = prev ? prev.sesiones.every(s => Number(nPan) % s.filasWilliams === 0) : true;
   // armado: título del bloque de lo que se evalúa, opciones avanzadas (abiertas si ya hay alguna en uso) y resumen vivo
   const tituloEvalua = esRank ? tx('Qué se ordena') : esFlash ? tx('Descriptores') : (esNap || esSort) ? tx('Palabras') : esRata ? tx('Descriptores') : esCata ? tx('Términos') : tecnica === 'jar' ? tx('Características JAR') : tx('Atributos');
-  const [avanzadasAbiertas] = useState(() => !!(F.repetirCodigos || F.conNombre || F.fijo || F.cuestionario || F.consentimiento));
+  const [avanzadasAbiertas] = useState(() => !!(F.repetirCodigos || F.conNombre || F.fijo || F.cuestionario || F.consentimiento || F.descanso));
   const resumenAvanzadas = [
     !conFijo && tx('semilla {0}', semilla),
     conFijo && tx('mismo orden para todos'),
@@ -346,6 +350,7 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
     puedeRepetir && repetirCodigos && tx('códigos repetidos'),
     cuestionario && tx('con cuestionario'),
     consentimiento && tx('con consentimiento'),
+    admiteDescanso(tecnica) && descanso && tx('descanso de {0} s', descanso.seg),
     !editar && pideCodigo && tx('con código de acceso'),
   ].filter(Boolean).join(' · ');
   const resumenVivo = (() => {
@@ -712,6 +717,7 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
             <div className="md:col-span-2">
           <EditorCuestionario valor={cuestionario} cambiar={setCuestionario} />
           <EditorConsentimiento valor={consentimiento} cambiar={setConsentimiento} />
+          {admiteDescanso(tecnica) && <div className="mt-3"><EditorDescanso valor={descanso} cambiar={setDescanso} /></div>}
             </div>
           {!editar && <div className={`rounded-lg ${pideCodigo ? 'p-3 bg-purple-50 border border-purple-200' : ''}`}>
             <label className="flex items-start gap-2 text-sm text-gray-700">

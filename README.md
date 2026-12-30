@@ -91,7 +91,7 @@ Any laboratory or university can run its own LibreSense, with its data in its ow
 
 ## Automated tests
 
-[`pruebas/`](pruebas/) has 33 end-to-end tests that drive the app in a headless browser (Playwright + Chromium) the way a
+[`pruebas/`](pruebas/) has 34 end-to-end tests that drive the app in a headless browser (Playwright + Chromium) the way a
 person would: they create studies of every technique, answer as panelists on a phone-sized screen, and check the live analysis,
 results, report, GitHub backup (with a mocked API) and the English interface. Key results are asserted (for example the binomial
 p-values of the triangle test and Friedman's χ² for ranking), and any JavaScript error on the page fails the test.
