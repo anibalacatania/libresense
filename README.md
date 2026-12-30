@@ -1,6 +1,7 @@
 # LibreSense
 
 [![Pruebas](https://github.com/anibalacatania/libresense/actions/workflows/pruebas.yml/badge.svg)](https://github.com/anibalacatania/libresense/actions/workflows/pruebas.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25796193.svg)](https://doi.org/10.5281/zenodo.25796193)
 
 **Website:** [anibalacatania.github.io/libresense/web](https://anibalacatania.github.io/libresense/web/) (English: [/web/en](https://anibalacatania.github.io/libresense/web/en/)) · **App:** [anibalacatania.github.io/libresense](https://anibalacatania.github.io/libresense/)
 
@@ -153,6 +154,9 @@ The manual is generated from `manual/fuente/` with `node manual/fuente/generar_p
 
 If you use LibreSense in published work, please cite it. GitHub shows a **"Cite this repository"** button built from
 [`CITATION.cff`](CITATION.cff); each release is archived in Zenodo with its own DOI.
+
+> Catania, A. A. (2026). *LibreSense: a free, serverless web application for collecting and analysing sensory evaluation data*
+> (version 1.0.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.25796193
 
 ## Contributing
 

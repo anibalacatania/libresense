@@ -14,6 +14,11 @@ authors:
     email: anibalacatania@gmail.com
     affiliation: "Instituto Nacional de Tecnología Agropecuaria (INTA), Estación Experimental Agropecuaria Mendoza, Argentina"
 version: 1.0.0
+doi: 10.5281/zenodo.25796193
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25796193
+    description: "Archivo en Zenodo / Zenodo archive"
 date-released: 2026-12-30
 license: GPL-3.0-or-later
 repository-code: "https://github.com/anibalacatania/libresense"
