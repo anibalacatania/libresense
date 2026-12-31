@@ -150,6 +150,13 @@ ac <- PCA(gp$consensus, scale.unit = FALSE, graph = FALSE)   # el consenso, en s
 nl <- sqrt(sum(sapply(L$libre$ind, function(i) i$x^2 + i$y^2))); nr <- sqrt(sum(ac$ind$coord[, 1:2]^2))   # misma forma; la escala del consenso es arbitraria
 for (i in L$libre$ind) { cmp(sec, paste0("coord. dim 1 (relativa) · ", i$v), i$x / nl, ac$ind$coord[i$v, 1] / nr, abs_ = TRUE); cmp(sec, paste0("coord. dim 2 (relativa) · ", i$v), i$y / nl, ac$ind$coord[i$v, 2] / nr, abs_ = TRUE) }
 
+# ---------------------------------------------------------------- 12. Preguntas abiertas: χ² global y por celda (2 × 2, sin corrección)
+d <- dat("abiertas.csv"); rownames(d) <- d$Termino; M <- as.matrix(d[, -1]); sec <- "Preguntas abiertas (χ² por celda)"
+g <- suppressWarnings(chisq.test(M, correct = FALSE)); cmp(sec, "χ² global", L$abiertas$chi2, g$statistic); cmp(sec, "p global", L$abiertas$p, g$p.value, tol = 1e-8)
+for (x in L$abiertas$celdas) { a <- M[x$t, x$p]; f <- sum(M[x$t, ]); co <- sum(M[, x$p]); N <- sum(M)
+  t2 <- suppressWarnings(chisq.test(matrix(c(a, f - a, co - a, N - f - co + a), 2), correct = FALSE))
+  cmp(sec, paste0("χ² celda · ", x$t, " · ", x$p), x$chi2, t2$statistic); cmp(sec, paste0("p celda · ", x$t, " · ", x$p), x$pv, t2$p.value, tol = 1e-8) }
+
 # ---------------------------------------------------------------- resumen
 R <- do.call(rbind, res)
 write.csv(R, file.path(dir, "resultados.csv"), row.names = FALSE)

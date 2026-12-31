@@ -24,6 +24,8 @@ import { NOMBRES_PARAM_TI, fmtTI, productosTI, tMaxTI, tablaParametrosTI } from 
 import { esDiferencia } from './diferencia.jsx';
 import { datosLibre } from './libre.jsx';
 import { datosPSP, analisisEscala, analisisTriadico } from './psp.jsx';
+import { datosAbiertas, analisisAbiertas } from './abiertas.jsx';
+import { estrellasP } from '../abiertas.js';
 import { gpa } from '../gpa.js';
 
 // =====================================================================
@@ -197,6 +199,17 @@ export function bloquesInforme(est, priv, resp, nombres = {}) {
       if (E.afm) B.push({ t: 'p', x: tx('Mapa de consenso por AFM ({0} panelistas): la dimensión 1 explica el {1} % y la 2, el {2} %.', E.afm.grupos.length, fx(E.afm.pct[0], 1), fx(E.afm.pct[1], 1)) });
       B.push({ t: 'p', chico: true, x: tx('Distancia media a cada polo: 0 = igual, 10 = totalmente distinta. ANOVA con muestra y panelista (Teillet, 2014).') });
     }
+  } else if (t === 'abierta') {
+    const D = datosAbiertas(est, priv, resp), c = D.cfg;
+    const A = analisisAbiertas(D, { dicc: c.dicc, excluir: c.excluir, minimo: c.minimo, vista: c.modo === 'gusta' ? 'ambas' : 'descripcion' });
+    B.push({ t: 'p', x: tx('Se recibieron {0} comentarios ({1} menciones), agrupados en términos; se analizan los citados al menos {2} veces.', D.comentarios.length, D.menciones.length, c.minimo) + (c.modo === 'gusta' ? ' ' + tx('+ = lo que gustó; − = lo que no gustó.') : '') });
+    if (A.chi) {
+      B.push({ t: 'tabla', cols: [tx('Término'), ...D.productos], filas: A.terminos.map(tm => [tm, ...D.productos.map(p => { const x = A.chi.celdas[tm][p], st = estrellasP(x.p); return `${x.n}${st ? ' (' + x.signo + st + ')' : ''}`; })]) });
+      B.push({ t: 'p', x: tx('χ² global = {0}, {1} gl, {2}.', fx(A.chi.chi2, 1), A.chi.gl, pIgual(A.chi.p)) });
+      D.productos.forEach(p => { const car = A.terminos.filter(tm => A.chi.celdas[tm][p].signo === '+' && A.chi.celdas[tm][p].p <= 0.05);
+        if (car.length) B.push({ t: 'p', x: tx('{0}: se describió más que los demás como {1}.', p, car.join(', ')) }); });
+      B.push({ t: 'p', chico: true, x: tx('Entre paréntesis, χ² por celda (Symoneaux et al., 2012): + más citado de lo esperado, − menos; * p ≤ 0,05, ** p ≤ 0,01, *** p ≤ 0,001.') });
+    } else B.push({ t: 'p', x: tx('Hacen falta al menos 2 términos que lleguen a ese mínimo.') });
   } else if (t === 'formulario') {
     const fr = resp.filter(r => r.CodigoProducto === 'FORM');
     ((est.formulario && est.formulario.preguntas) || []).filter(q => ['multiple', 'casillas', 'desplegable'].includes(q.tipo)).forEach(q => {

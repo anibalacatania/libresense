@@ -157,3 +157,28 @@ Lo que conviene corregir aparece arriba a la derecha del gráfico: un grupo de 2
 <figure><img src="img/jar_penalidades.jpg"><figcaption>Penalidades: al 33 % le sobra dulzor y esos consumidores le ponen 3 puntos menos.</figcaption></figure>
 <p>Las penalidades muestran asociaciones, no causas: conviene confirmar el cambio (por ejemplo, menos dulzor) con una prueba nueva.</p>
 
+<h2 id="t-abiertas">Preguntas abiertas (comentarios libres)</h2>
+<div class="tecnica-cab"><p>Cada panelista describe cada muestra <b>con sus palabras</b>, sin lista de términos. Según Symoneaux y Galmarini (cap. 12 de Varela y Ares, 2014).</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Consumidores, idealmente 50 o más; también sirve con panel entrenado.</span>
+  <b>Muestras</b><span>De a una, con códigos de 3 cifras y orden de Williams.</span>
+  <b>Qué se pregunta</b><span>Tres formatos, los del capítulo: <b>descripción libre</b> (un texto; ten Kleij y Musters, 2003), <b>hasta 4 palabras</b> (una por casillero; Ares y otros, 2010) o <b>qué le gustó y qué no</b>, por separado (Symoneaux y otros, 2012).
+  Opcional: la escala de agrado de 9 puntos antes del comentario, y si la respuesta es obligatoria.</span>
+</div>
+<h3>Análisis en vivo, en tres pasos</h3>
+<ol>
+  <li><b>Revisar los términos.</b> La app separa cada comentario en frases (por comas, puntos, “y”, “con”, “pero”…), descarta palabras de relleno (“tiene”, “sabor a”, “notas de”) e intensidades (“muy”, “algo”, “un poco”),
+  pero conserva los extremos como categorías aparte: “demasiado ácido” y “poco o nada: ácido”, como propone el capítulo. Después junta las palabras con la misma raíz: frutado, fruta y frutal; ácido y acidez; dulce y dulzor.
+  Esa propuesta hay que revisarla: se pueden <b>unir</b> sinónimos (marcar varios términos y tocar <b>Unir</b>), <b>separar</b> una palabra que no corresponde (la ✕ al lado de cada variante), <b>renombrar</b> o <b>excluir</b> un término.
+  Con <b>Guardar los cambios</b> quedan en el estudio y los usan los resultados y el informe. Ante la duda, el capítulo recomienda dejar el término como está.</li>
+  <li><b>Términos por producto.</b> La tabla de cuántas veces se usó cada término para cada producto (solo los citados un mínimo de veces, elegible), con el <b>χ² global</b> y el <b>χ² por celda</b>: verde (+) si el término se usó para ese producto más de lo esperado, rojo (−) si menos, con asteriscos según la significación.
+  Así se ve qué caracteriza a cada producto. En el formato “qué le gustó y qué no” se pueden mirar por separado o juntos (+ gustó, − no gustó).</li>
+  <li><b>Mapa de correspondencias</b> de esa tabla: cuanto más cerca un término de un producto, más se usó para describirlo.</li>
+</ol>
+<p>Además: la aceptabilidad media por producto (si se pidió) y todos los comentarios originales, por producto. En <b>Resultados</b> se descargan los comentarios tal como se escribieron, cada frase con el término asignado, y la tabla términos × productos con el código de R (<code>chisq.test</code> y <code>FactoMineR::CA</code>).
+El χ² por celda está validado contra R.</p>
+<div class="caja idea"><span class="tit">Consejos del capítulo 12</span><ul>
+  <li>Las instrucciones tienen que ser mínimas, para no sugerir palabras.</li>
+  <li>La preparación del texto es el paso más importante: dedicale tiempo a revisar los grupos.</li>
+  <li>Con frecuencias muy chicas el χ² es aproximado: conviene subir el mínimo de citas.</li>
+</ul></div>

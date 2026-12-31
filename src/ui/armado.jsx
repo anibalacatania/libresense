@@ -10,6 +10,7 @@ import { Bloque, Campo, LS, Mensaje, inp, textoError } from './comun.jsx';
 import { EditorConsentimiento, errorConsentimiento, limpiarConsentimiento } from './consentimiento.jsx';
 import { EditorDescanso, admiteDescanso, errorDescanso, limpiarDescanso } from './descanso.jsx';
 import { LETRAS_POLOS, nombreCiego } from './psp.jsx';
+import { N_PALABRAS } from './abiertas.jsx';
 import { EditorImagenes } from './sorting.jsx';
 import { formDesde } from './admin.jsx';
 import { FormConcurso } from './concurso.jsx';
@@ -78,6 +79,8 @@ export const todasLasTecnicas = () => [
     panel: tx('Semientrenados (8 a 24) o consumidores (25 a 35)'), muestras: tx('De a una, orden de Williams'), sale: tx('Mapa de consenso (GPA)') },
   { k: 'psp', t: tx('Posicionamiento sensorial polarizado (PSP)'), d: tx('Cada muestra se compara con unas referencias fijas (“polos” A, B, C…): qué tan distinta es de cada una, o a cuál se parece más y a cuál menos.'),
     panel: tx('Cualquiera; 40 o más consumidores'), muestras: tx('De a una, orden de Williams, con los polos a mano'), sale: tx('Mapa (AFM o correspondencias), distancia a cada polo') },
+  { k: 'abierta', t: tx('Preguntas abiertas (comentarios libres)'), d: tx('Cada panelista describe cada muestra con sus palabras, o dice qué le gustó y qué no. La app agrupa los términos y muestra cuáles caracterizan a cada producto.'),
+    panel: tx('Consumidores, 50 o más'), muestras: tx('De a una, orden de Williams'), sale: tx('Términos por producto (χ² por celda), mapa de correspondencias') },
   { k: 'sorting', t: tx('Sorting (agrupamiento libre)'), d: tx('Cada panelista arma grupos con las muestras que le parecen parecidas. Con palabras por grupo opcionales.'),
     panel: tx('Cualquiera, 15 a 30 o más'), muestras: tx('Todas juntas'), sale: tx('Mapa (MDS, DISTATIS), co-ocurrencias') },
   { k: 'napping', t: tx('Napping (mapeo proyectivo)'), d: tx('Cada panelista ubica las muestras en una hoja: parecidas cerca, distintas lejos. Con palabras opcionales.'),
@@ -112,6 +115,7 @@ export const TRAZOS_TECNICA = {
   rata: <><rect x="3" y="3.5" width="7" height="7" rx="1.5"/><path d="M4.8 7l1.6 1.6L9 5.6"/><path d="M13 20v-4M17 20v-8M21 20V8" strokeWidth="2.6"/><path d="M3 14.5h7M3 18.5h5"/></>,
   cata: <><rect x="3" y="4" width="5" height="5" rx="1"/><path d="M4.2 6.6l1 1 1.8-2"/><rect x="3" y="13" width="5" height="5" rx="1"/><path d="M11 6.5h3M11 15.5h2"/><path d="M18 20.5s-4.5-2.8-4.5-5.7a2.3 2.3 0 014.5-.7 2.3 2.3 0 014.5.7c0 2.9-4.5 5.7-4.5 5.7z" fill="currentColor" fillOpacity=".25"/></>,
   flash: <path d="M13.5 2.5L5 13.5h6l-1.5 8 8.5-11h-6z" fill="currentColor" fillOpacity=".25"/>,
+  abierta: <><path d="M4 5.5h16v10H10l-4.5 3.5v-3.5H4z" fill="currentColor" fillOpacity=".2"/><path d="M7.5 9h9M7.5 12h6"/></>,
   psp: <><circle cx="5" cy="5" r="2.2" fill="currentColor" fillOpacity=".3"/><circle cx="19" cy="5" r="2.2" fill="currentColor" fillOpacity=".3"/><circle cx="12" cy="19.5" r="2.2" fill="currentColor" fillOpacity=".3"/><path d="M12 11.5L6.6 6.4M12 11.5l5.4-5.1M12 11.5v6" opacity=".5"/><circle cx="12" cy="11.5" r="2.4"/></>,
   libre: <><path d="M4 20l1-4L15.5 5.5a2.1 2.1 0 013 3L8 19z" fill="currentColor" fillOpacity=".25"/><path d="M13.5 7.5l3 3"/><path d="M14 20h6" strokeWidth="2.4"/></>,
   sorting: <><ellipse cx="7" cy="8" rx="4.5" ry="4"/><ellipse cx="17" cy="7" rx="4" ry="3.5"/><ellipse cx="12" cy="17.5" rx="5" ry="3.8"/><g fill="currentColor" stroke="none"><circle cx="5.6" cy="7.2" r="1.2"/><circle cx="8.4" cy="9" r="1.2"/><circle cx="16" cy="6.4" r="1.2"/><circle cx="18.2" cy="7.8" r="1.2"/><circle cx="9.8" cy="17.2" r="1.2"/><circle cx="12.6" cy="18.6" r="1.2"/><circle cx="14.6" cy="16.6" r="1.2"/></g></>,
@@ -177,6 +181,9 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
   const [consentimiento, setConsentimiento] = useState(F.consentimiento ?? null);
   const [descanso, setDescanso] = useState(F.descanso ?? null);
   const [polosTxt, setPolosTxt] = useState(F.polosTxt ?? '');
+  const [abModo, setAbModo] = useState((F.abierta && F.abierta.modo) || 'libre');
+  const [abAgrado, setAbAgrado] = useState(!!(F.abierta && F.abierta.agrado));
+  const [abOblig, setAbOblig] = useState(F.abierta ? F.abierta.obligatorio !== false : true);
   const [pspModo, setPspModo] = useState(F.pspModo ?? 'escala');
   const [pspCiegos, setPspCiegos] = useState(F.pspCiegos ?? false);
   const [vinosTxt, setVinosTxt] = useState(F.vinosTxt ?? '');
@@ -236,7 +243,7 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
 
   const lineas = t => t.split(/\r?\n|\t|;/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
   const usaImagenes = tecnica === 'sorting' && conImagenes;
-  const esPsp = tecnica === 'psp';
+  const esPsp = tecnica === 'psp', esAb = tecnica === 'abierta';
   const polos = esPsp ? lineas(polosTxt).slice(0, 9) : [];
   const vinosBase = usaImagenes ? imgs.map(i => i.nombre.replace(/\s+/g, ' ').trim()).filter(Boolean) : lineas(vinosTxt);
   // PSP: los polos también pueden ir como muestras ciegas (para ver si cada uno cae cerca de su polo)
@@ -272,7 +279,8 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
     if (vinos.length < 1) return setMsg({ t: 'error', m: tx('Pegá al menos un producto.') });
     if (dup.length) return setMsg({ t: 'error', m: tx('Hay productos repetidos: ') + [...new Set(dup)].join(', ') });
     if (vinos.some(v => v.includes('|'))) return setMsg({ t: 'error', m: tx('Los nombres de productos no pueden tener el carácter |') });
-    if (!juntas && !esLibre && !esPsp && !atributos.length) return setMsg({ t: 'error', m: tx('Agregá al menos un descriptor.') });
+    if (esAb && vinos.length < 2) return setMsg({ t: 'error', m: tx('Pegá al menos 2 productos para comparar sus descripciones.') });
+    if (!juntas && !esLibre && !esPsp && !esAb && !atributos.length) return setMsg({ t: 'error', m: tx('Agregá al menos un descriptor.') });
     if (esPsp && (polos.length < 3 || polos.length > LETRAS_POLOS.length)) return setMsg({ t: 'error', m: tx('El PSP necesita de 3 a {0} polos (referencias), uno por línea.', LETRAS_POLOS.length) });
     if (esPsp && new Set(polos).size !== polos.length) return setMsg({ t: 'error', m: tx('Hay polos repetidos.') });
     if (esPsp && polos.some(x => x.includes('|'))) return setMsg({ t: 'error', m: tx('Los nombres de productos no pueden tener el carácter |') });
@@ -291,8 +299,8 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
     if (esFlash && vinos.length < 3) return setMsg({ t: 'error', m: tx('El Perfil Flash necesita al menos 3 muestras para ordenar.') });
     if (esFlash && vinos.length + duplicados.length > 26) return setMsg({ t: 'error', m: tx('En Perfil Flash las muestras se codifican con letras: máximo 26 (A–Z), duplicados incluidos.') });
     if (esFlash && dupMalos.length) return setMsg({ t: 'error', m: tx('Estos duplicados no están en la lista de productos: ') + dupMalos.join(', ') });
-    if (!juntas && !esLibre && !esPsp && desc.dup.length) return setMsg({ t: 'error', m: tx('Hay descriptores repetidos en el mismo grupo: ') + desc.dup.join(', ') });
-    if (!juntas && !esLibre && !esPsp && desc.malos.length) return setMsg({ t: 'error', m: tx('Descriptores con el carácter | o demasiado largos: ') + desc.malos.join(', ') });
+    if (!juntas && !esLibre && !esPsp && !esAb && desc.dup.length) return setMsg({ t: 'error', m: tx('Hay descriptores repetidos en el mismo grupo: ') + desc.dup.join(', ') });
+    if (!juntas && !esLibre && !esPsp && !esAb && desc.malos.length) return setMsg({ t: 'error', m: tx('Descriptores con el carácter | o demasiado largos: ') + desc.malos.join(', ') });
     if (esCata && atributos.some(a => a.toLowerCase() === GUSTO.toLowerCase())) return setMsg({ t: 'error', m: tx('“{0}” está reservado para la escala de agrado: usá otro nombre de término.', GUSTO) });
     if (pideCodigo && normalizarCodigo(codigoNuevo).length < 4) return setMsg({ t: 'error', m: tx('El código de acceso tiene que tener al menos 4 letras o números.') });
     if (tecnica === 'ti' && atributos.length > 6) return setMsg({ t: 'error', m: tx('En tiempo-intensidad el máximo es de 6 atributos: cada uno es otra prueba de la muestra.') });
@@ -326,8 +334,8 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
         descanso: admiteDescanso(tecnica) ? limpiarDescanso(descanso) : null,
         conNombre: esRata && !conFijo && pideNombre,
         sesionesEnOrden: (juntas ? Number(reps) : nSesionesPrev) > 1 && enOrden,
-        atributos: juntas || esLibre || esPsp ? [] : atributos, estructura: juntas || esLibre || esPsp ? null : desc.estructura,
-        escala: esRata || tecnica === 'jar' ? Number(escala) : 3, ordenAzar: juntas || esLibre || esPsp ? false : ordenAzar,
+        atributos: juntas || esLibre || esPsp || esAb ? [] : atributos, estructura: juntas || esLibre || esPsp || esAb ? null : desc.estructura,
+        escala: esRata || tecnica === 'jar' ? Number(escala) : 3, ordenAzar: juntas || esLibre || esPsp || esAb ? false : ordenAzar,
         sugerencias: esFlash || esLibre || ((esNap || esSort) && palabras !== 'no') ? sugerencias : [],
         napping: esNap ? { hoja, tareas, palabras } : null,
         sorting: esSort ? { palabras, ...(usaImagenes ? { imagenes: true } : {}) } : null,
@@ -335,6 +343,7 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
         ordenFijo: conFijo,
         codigoAcceso: pideCodigo ? normalizarCodigo(codigoNuevo) : '',
         cata: esCata ? { gusto, ideal: conIdeal } : null,
+        abierta: esAb ? { ...((F.abierta) || {}), modo: abModo, agrado: abAgrado, obligatorio: abOblig } : null,
         psp: esPsp ? { polos: polos.map((_, i) => LETRAS_POLOS[i]), modo: pspModo, ciegos: !!pspCiegos } : null,
         temporal: esTemp ? { duracion: Number(durTemp), fin: finT } : null,
         sesiones: prev.sesiones.map(s => ({ Sesion: s.Sesion, NMuestras: s.NMuestras, Vinos: s.Vinos })),
@@ -362,7 +371,7 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
 
   const balanceado = prev ? prev.sesiones.every(s => Number(nPan) % s.filasWilliams === 0) : true;
   // armado: título del bloque de lo que se evalúa, opciones avanzadas (abiertas si ya hay alguna en uso) y resumen vivo
-  const tituloEvalua = esRank ? tx('Qué se ordena') : esPsp ? tx('Polos (referencias)') : esFlash || esLibre ? tx('Descriptores') : (esNap || esSort) ? tx('Palabras') : esRata ? tx('Descriptores') : esCata ? tx('Términos') : tecnica === 'jar' ? tx('Características JAR') : tx('Atributos');
+  const tituloEvalua = esRank ? tx('Qué se ordena') : esAb ? tx('Qué se pregunta') : esPsp ? tx('Polos (referencias)') : esFlash || esLibre ? tx('Descriptores') : (esNap || esSort) ? tx('Palabras') : esRata ? tx('Descriptores') : esCata ? tx('Términos') : tecnica === 'jar' ? tx('Características JAR') : tx('Atributos');
   const [avanzadasAbiertas] = useState(() => !!(F.repetirCodigos || F.conNombre || F.fijo || F.cuestionario || F.consentimiento || F.descanso));
   const resumenAvanzadas = [
     !conFijo && tx('semilla {0}', semilla),
@@ -550,6 +559,16 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
                 {rkTipo === 'intensidad' && <Campo label={tx('Atributo')} ayuda={tx('Por ejemplo: dulzor, amargor, acidez. El panelista lee “Ordená las muestras según su dulzor”.')}>
                   <input className={inp} value={rkAtributo} maxLength={40} onChange={e => setRkAtributo(e.target.value)} placeholder={tx('dulzor')} data-rk-atributo /></Campo>}
               </div>
+            : esAb
+            ? <div className="space-y-2" data-opciones-abiertas>
+                {[['libre', tx('Descripción libre'), tx('“Describí esta muestra con tus palabras.” Un texto, sin límite de palabras (ten Kleij y Musters, 2003).')],
+                  ['palabras', tx('Hasta {0} palabras', N_PALABRAS), tx('Una palabra o frase corta por casillero: respuestas más fáciles de analizar (Ares et al., 2010).')],
+                  ['gusta', tx('Qué le gustó y qué no'), tx('Dos preguntas separadas: lo que le gustó y lo que no le gustó (Symoneaux et al., 2012).')]].map(([v, t, d]) => (
+                  <button key={v} type="button" onClick={() => setAbModo(v)} data-ab-modo={v}
+                    className={`w-full text-left rounded-xl border-2 p-2 ${abModo === v ? 'border-teal-600 bg-teal-50' : 'border-gray-200'}`}>
+                    <p className="font-bold text-sm">{t}</p><p className="text-xs text-gray-500">{d}</p>
+                  </button>))}
+              </div>
             : esPsp
             ? <Campo label={tx('Polos ({0})', polos.length)} ayuda={tx('De 3 a 8 productos de referencia, uno por línea, conocidos y estables en el tiempo, que representen los tipos principales de la categoría. Se identifican ante los panelistas con letras: el primero es A, el segundo B…')}>
                 <textarea className={inp + ' h-32 text-sm font-mono'} value={polosTxt} onChange={e => setPolosTxt(e.target.value)} placeholder={tx('Malbec joven sin madera\nMalbec con crianza\nCabernet Sauvignon')} data-polos-txt />
@@ -596,6 +615,22 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
                 {' '}{tx('que los números de 3 cifras. Las letras se sortean entre los productos y son')} <b>{tx('las mismas para todos')}</b>{tx('. No se usa Williams.')}</p>
               <p>{tx('Cada repetición es una sesión con otro sorteo de letras (lo habitual es 1). Se recomiendan al menos 4–5 panelistas.')}</p>
               {Number(nPan) < 4 && <p className="font-semibold text-red-700">{tx('Con menos de 4 panelistas el mapa de consenso es poco estable.')}</p>}
+            </div>
+          )}
+          {esAb && (
+            <div className="space-y-3">
+              <div className="text-sm bg-teal-50 text-teal-900 rounded-lg p-3 space-y-1" data-info-abiertas>
+                <p>{tx('Cada panelista prueba las muestras')} <b>{tx('de a una')}</b> {tx('(códigos de 3 cifras, orden de Williams) y las describe con sus palabras, sin lista de términos.')}</p>
+                <p>{tx('Después, en el Análisis, la app separa las frases y propone grupos de palabras parecidas; vos los revisás y sale la tabla de términos por producto con el χ² por celda y el mapa de correspondencias. Conviene tener al menos 50 consumidores.')}</p>
+              </div>
+              <label className="flex items-start gap-2 text-sm text-gray-700">
+                <input type="checkbox" checked={abAgrado} onChange={e => setAbAgrado(e.target.checked)} className="w-4 h-4 mt-0.5" data-ab-agrado />
+                <span>{tx('Preguntar también cuánto le gusta cada muestra (escala hedónica de 9 puntos), antes del comentario.')}</span>
+              </label>
+              <label className="flex items-start gap-2 text-sm text-gray-700">
+                <input type="checkbox" checked={abOblig} onChange={e => setAbOblig(e.target.checked)} className="w-4 h-4 mt-0.5" data-ab-oblig />
+                <span>{tx('Respuesta obligatoria: no puede seguir sin escribir algo. Si la sacás, el comentario es voluntario.')}</span>
+              </label>
             </div>
           )}
           {esPsp && (
@@ -679,7 +714,7 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
               </Campo>
             </div>
           )}
-          {!(esNap || esSort || esRank || esFlash || esLibre || esPsp) && <>
+          {!(esNap || esSort || esRank || esFlash || esLibre || esPsp || esAb) && <>
           {esTemp && (
             <div className="rounded-lg border border-gray-200 p-3 space-y-2 text-sm" data-opciones-temporal>
               <p className="font-semibold text-gray-700">{tx('Tiempo de cada muestra')}</p>

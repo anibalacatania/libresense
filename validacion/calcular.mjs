@@ -19,6 +19,7 @@ import { parametros, anovaLSD } from '../src/ti.js';
 import { analizarRanking } from '../src/ranking.js';
 import { desempenoPanel } from '../src/desempeno.js';
 import { gpa } from '../src/gpa.js';
+import { chi2Celdas } from '../src/abiertas.js';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const DATOS = join(AQUI, 'datos');
@@ -199,6 +200,16 @@ for (let k = 0; k < 6; k++) {
   csv('libre.csv', prods.map((p, i) => ({ Producto: p, ...Object.fromEntries(Object.entries(cols).map(([a, x]) => [a, x[i]])) })), ['Producto', ...Object.keys(cols)]);
   L.libre = { grupos: bloques.map(b => b.cols.length), consensoPct: G.consensoPct, pct: G.pct, escala: G.panelistas.map(x => x.escala),
     resPan: G.panelistas.map(x => x.residuoPct), resProd: G.productos.map(x => x.residuoPct), ind: G.ind };
+}
+
+// ---------------------------------------------------------------- 11. Preguntas abiertas: χ² global y χ² por celda
+{
+  const r3 = rng(20261231);
+  const prods = ['A1', 'A2', 'A3', 'A4'], terms = ['Frutado', 'Acido', 'Madera', 'Dulce', 'Amargo', 'Floral'];
+  const tabla = Object.fromEntries(prods.map((p, i) => [p, Object.fromEntries(terms.map((t, j) => [t, Math.floor(r3() * 12) + (i === j ? 10 : 0)]))]));
+  const C = chi2Celdas(prods, terms, tabla);
+  csv('abiertas.csv', terms.map(t => ({ Termino: t, ...Object.fromEntries(prods.map(p => [p, tabla[p][t]])) })), ['Termino', ...prods]);
+  L.abiertas = { chi2: C.chi2, p: C.p, celdas: terms.flatMap(t => prods.map(p => ({ t, p, chi2: C.celdas[t][p].chi2, pv: C.celdas[t][p].p }))) };
 }
 
 writeFileSync(join(AQUI, 'libresense.json'), JSON.stringify(L, null, 1));

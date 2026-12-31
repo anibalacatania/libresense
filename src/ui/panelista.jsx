@@ -25,6 +25,7 @@ import { EvaluacionJar } from './jar.jsx';
 import { PantallaDescanso, admiteDescanso, segundosDescanso } from './descanso.jsx';
 import { DescriptoresLibre } from './libre.jsx';
 import { EvaluacionPSP, faltaPSP, valoresPSP } from './psp.jsx';
+import { EvaluacionAbierta, configAbierta, faltaAbierta, valoresAbierta } from './abiertas.jsx';
 
 export function PanelApp() {
   const [estudios, setEstudios] = useState(LS.get('pf_estudios', null));
@@ -83,6 +84,7 @@ export function PanelApp() {
   const esDif = !!(estudio && esDiferencia(estudio.tecnica));
   const esJuego = esTriangular || esDif;
   const esPsp = !!(estudio && estudio.tecnica === 'psp');
+  const esAb = !!(estudio && estudio.tecnica === 'abierta'), cfgAb = esAb ? configAbierta(estudio) : null;
   const polosP = (esPsp && estudio.psp && estudio.psp.polos) || [], modoP = (esPsp && estudio.psp && estudio.psp.modo) || 'escala';   // cada "muestra" de la sesión es un juego de varias copas
   const conNombre = !!(estudio && (estudio.ordenFijo || esConcurso || estudio.conNombre));   // opción didáctica y concursos: el panelista (jurado) pone su nombre
   const claveNombre = estudio ? `pf_nom_${eid}_${estudio.reinicio || 0}` : '';
@@ -243,11 +245,11 @@ export function PanelApp() {
       if (sig === -1) { setVista('finSesion'); window.scrollTo(0, 0); return; }
       empezarDescanso(todas.size); setIdx(sig); setValores(nb[filas[sig].Orden] || {}); window.scrollTo(0, 0); return;
     }
-    if (esPsp) {
-      const fal = faltaPSP(polosP, modoP, valores);
+    if (esPsp || esAb) {
+      const fal = esAb ? faltaAbierta(cfgAb, valores) : faltaPSP(polosP, modoP, valores);
       if (fal.length) { setFaltan(fal); return; }
       setFaltan([]);
-      datos.guardarRespuesta(eid, { Sesion: sesion.Sesion, Valuador: valuador, Orden: f.Orden, CodigoProducto: f.CodigoProducto, valores: valoresPSP(polosP, modoP, valores) })
+      datos.guardarRespuesta(eid, { Sesion: sesion.Sesion, Valuador: valuador, Orden: f.Orden, CodigoProducto: f.CodigoProducto, valores: esAb ? valoresAbierta(cfgAb, valores) : valoresPSP(polosP, modoP, valores) })
         .catch(e => { if (e && e.code === 'permission-denied') setCerrado(true); });
       const nb = { ...buffer, [f.Orden]: { ...valores } }; setBuffer(nb);
       const hechas = new Set([...(hechasLocal[sesion.Sesion] || []), f.Orden]);
@@ -630,6 +632,8 @@ export function PanelApp() {
             ? <EvaluacionTemporal key={sesion.Sesion + '_' + f.Orden} modo={estudio.tecnica} atributos={bloques.flatMap(b => b.attrs.map(x => x.k))}
                 duracion={(estudio.temporal && estudio.temporal.duracion) || 60} fin={(estudio.temporal && estudio.temporal.fin) || (estudio.tecnica === 'tcata' ? 'fijo' : 'libre')}
                 valores={valores} cambiar={(k, v) => { setValores(prev => { const n = { ...prev }; if (v === undefined) delete n[k]; else n[k] = v; return n; }); setFaltan([]); }} />
+            : esAb
+            ? <EvaluacionAbierta cfg={cfgAb} valores={valores} cambiar={cambiar} faltan={faltan} />
             : esPsp
             ? <EvaluacionPSP polos={polosP} modo={modoP} valores={valores} cambiar={cambiar} faltan={faltan} />
             : esDif
@@ -648,7 +652,7 @@ export function PanelApp() {
         </div>
         {faltan.length > 0 && (
           <p className="mb-3 bg-red-500/90 text-white font-semibold p-3 rounded-xl text-center">
-            {esPsp ? (modoP === 'triadica' ? tx('Elegí a qué referencia se parece más y a cuál menos') : tx('Falta marcar la referencia: {0}', faltan.join(', '))) : esJar ? (faltan.includes(GUSTO) ? tx('Falta indicar cuánto te gusta la muestra') : tx('Falta responder: {0}', faltan.map(txSiHay).join(', '))) : esDif ? (estudio.tecnica === 'duotrio' ? tx('Elegí cuál muestra es igual a la referencia (aunque no estés seguro)') : estudio.tecnica === 'tetrada' ? tx('Elegí las dos muestras que van juntas (aunque no estés seguro)') : tx('Indicá si las muestras son iguales o distintas')) : esTempo ? (faltan[0] === '_vacio' ? tx('No elegiste ninguna sensación dominante: tocá “Repetir esta muestra” y volvé a probarla') : (estudio.tecnica === 'ti' ? tx('Falta registrar: {0}', bloques.flatMap(b => b.attrs.map(x => x.k)).filter(a => !(valores._ti || {})[a]).join(', ')) : tx('Primero tocá Empezar y registrá la muestra hasta el final'))) : esTriangular ? tx('Elegí cuál es la muestra distinta (aunque no estés seguro)') : esCata ? tx('Falta indicar cuánto te gustó la muestra') : esConcurso ? (faltan.length > 3 ? tx('Faltan puntuar {0} criterios (marcados en rojo)', faltan.length) : tx('Falta puntuar: {0}', faltan.map(txSiHay).join(', '))) : tx('Falta indicar la intensidad de: {0}', faltan.join(', '))}
+            {esAb ? (faltan.includes(GUSTO) ? tx('Falta indicar cuánto te gusta la muestra') : tx('Escribí algo sobre la muestra antes de seguir')) : esPsp ? (modoP === 'triadica' ? tx('Elegí a qué referencia se parece más y a cuál menos') : tx('Falta marcar la referencia: {0}', faltan.join(', '))) : esJar ? (faltan.includes(GUSTO) ? tx('Falta indicar cuánto te gusta la muestra') : tx('Falta responder: {0}', faltan.map(txSiHay).join(', '))) : esDif ? (estudio.tecnica === 'duotrio' ? tx('Elegí cuál muestra es igual a la referencia (aunque no estés seguro)') : estudio.tecnica === 'tetrada' ? tx('Elegí las dos muestras que van juntas (aunque no estés seguro)') : tx('Indicá si las muestras son iguales o distintas')) : esTempo ? (faltan[0] === '_vacio' ? tx('No elegiste ninguna sensación dominante: tocá “Repetir esta muestra” y volvé a probarla') : (estudio.tecnica === 'ti' ? tx('Falta registrar: {0}', bloques.flatMap(b => b.attrs.map(x => x.k)).filter(a => !(valores._ti || {})[a]).join(', ')) : tx('Primero tocá Empezar y registrá la muestra hasta el final'))) : esTriangular ? tx('Elegí cuál es la muestra distinta (aunque no estés seguro)') : esCata ? tx('Falta indicar cuánto te gustó la muestra') : esConcurso ? (faltan.length > 3 ? tx('Faltan puntuar {0} criterios (marcados en rojo)', faltan.length) : tx('Falta puntuar: {0}', faltan.map(txSiHay).join(', '))) : tx('Falta indicar la intensidad de: {0}', faltan.join(', '))}
           </p>
         )}
 

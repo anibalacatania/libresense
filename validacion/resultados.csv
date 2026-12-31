@@ -829,41 +829,91 @@
 "Distribuciones","t de Welch p · caso 5",0.3813236012,0.3813236012,3.3e-13,TRUE
 "Distribuciones","t de Welch p · caso 6",0.1781867495,0.1781867495,3.39e-13,TRUE
 "Perfil de libre elección (GPA)","% consenso",91.9292332,91.92923316,3.64e-08,TRUE
-"Perfil de libre elección (GPA)","% del consenso · dim 1",63.29972241,63.29972188,5.29e-07,TRUE
-"Perfil de libre elección (GPA)","% del consenso · dim 2",32.19800341,32.19800398,5.68e-07,TRUE
-"Perfil de libre elección (GPA)","factor de escala · V1",1.109513439,1.109513442,2.37e-09,TRUE
-"Perfil de libre elección (GPA)","% del residuo · V1",7.286648756,7.286648305,4.51e-07,TRUE
-"Perfil de libre elección (GPA)","factor de escala · V2",0.6729845854,0.6729845848,5.7e-10,TRUE
-"Perfil de libre elección (GPA)","% del residuo · V2",6.264417739,6.264418007,2.69e-07,TRUE
-"Perfil de libre elección (GPA)","factor de escala · V3",1.503080047,1.503080048,4.46e-10,TRUE
-"Perfil de libre elección (GPA)","% del residuo · V3",12.10323126,12.10323122,3.65e-08,TRUE
-"Perfil de libre elección (GPA)","factor de escala · V4",1.199553767,1.199553767,1.37e-13,TRUE
-"Perfil de libre elección (GPA)","% del residuo · V4",8.048928567,8.048928622,5.46e-08,TRUE
-"Perfil de libre elección (GPA)","factor de escala · V5",1.155155043,1.155155044,3.53e-10,TRUE
-"Perfil de libre elección (GPA)","% del residuo · V5",10.03841424,10.03841421,2.8e-08,TRUE
-"Perfil de libre elección (GPA)","factor de escala · V6",1.050938256,1.050938257,1.75e-09,TRUE
-"Perfil de libre elección (GPA)","% del residuo · V6",8.185954379,8.185954039,3.4e-07,TRUE
-"Perfil de libre elección (GPA)","factor de escala · V7",0.7804374521,0.7804374487,3.46e-09,TRUE
-"Perfil de libre elección (GPA)","% del residuo · V7",19.78642415,19.78642475,6e-07,TRUE
-"Perfil de libre elección (GPA)","factor de escala · V8",1.432461846,1.432461846,5.61e-10,TRUE
-"Perfil de libre elección (GPA)","% del residuo · V8",23.1254723,23.12547235,4.97e-08,TRUE
-"Perfil de libre elección (GPA)","factor de escala · V9",0.9922175567,0.9922175574,7.69e-10,TRUE
-"Perfil de libre elección (GPA)","% del residuo · V9",5.160508607,5.16050849,1.17e-07,TRUE
-"Perfil de libre elección (GPA)","% del residuo · L1",12.85542311,12.85542437,1.26e-06,TRUE
-"Perfil de libre elección (GPA)","% del residuo · L2",14.5788608,14.57886231,1.51e-06,TRUE
-"Perfil de libre elección (GPA)","% del residuo · L3",14.93330672,14.93330825,1.53e-06,TRUE
-"Perfil de libre elección (GPA)","% del residuo · L4",18.4141066,18.41410226,4.34e-06,TRUE
-"Perfil de libre elección (GPA)","% del residuo · L5",15.85511839,15.85512106,2.67e-06,TRUE
-"Perfil de libre elección (GPA)","% del residuo · L6",23.36318439,23.36318175,2.64e-06,TRUE
-"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L1",0.1474161102,0.1474161078,2.37e-09,TRUE
-"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L1",0.1228344731,0.1228344744,1.37e-09,TRUE
-"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L2",0.665155912,0.6651559112,8.61e-10,TRUE
-"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L2",0.07986289822,0.0798628965,1.73e-09,TRUE
-"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L3",0.04162609018,0.04162609732,7.14e-09,TRUE
-"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L3",0.3804406477,0.3804406453,2.33e-09,TRUE
-"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L4",0.1025729812,0.1025729781,3.12e-09,TRUE
-"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L4",0.1171043494,0.117104363,1.35e-08,TRUE
-"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L5",0.3867679684,0.3867679669,1.44e-09,TRUE
-"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L5",0.09108974073,0.09108973592,4.81e-09,TRUE
-"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L6",0.1919187245,0.1919187172,7.31e-09,TRUE
-"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L6",0.3859373665,0.3859373733,6.77e-09,TRUE
+"Perfil de libre elección (GPA)","% del consenso · dim 1",63.29972241,63.29972197,4.35e-07,TRUE
+"Perfil de libre elección (GPA)","% del consenso · dim 2",32.19800341,32.19800386,4.5e-07,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V1",1.109513439,1.109513439,3.36e-11,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V1",7.286648756,7.286648808,5.17e-08,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V2",0.6729845854,0.6729845854,1.58e-12,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V2",6.264417739,6.264417804,6.53e-08,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V3",1.503080047,1.503080049,1.36e-09,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V3",12.10323126,12.10323108,1.75e-07,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V4",1.199553767,1.199553767,4.27e-10,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V4",8.048928567,8.048928706,1.39e-07,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V5",1.155155043,1.155155045,1.85e-09,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V5",10.03841424,10.03841391,3.3e-07,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V6",1.050938256,1.050938257,1.54e-09,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V6",8.185954379,8.185954087,2.92e-07,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V7",0.7804374521,0.7804374484,3.76e-09,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V7",19.78642415,19.78642483,6.82e-07,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V8",1.432461846,1.432461848,1.58e-09,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V8",23.1254723,23.12547204,2.6e-07,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V9",0.9922175567,0.9922175565,2e-10,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V9",5.160508607,5.160508727,1.2e-07,TRUE
+"Perfil de libre elección (GPA)","% del residuo · L1",12.85542311,12.8554239,7.94e-07,TRUE
+"Perfil de libre elección (GPA)","% del residuo · L2",14.5788608,14.57886332,2.52e-06,TRUE
+"Perfil de libre elección (GPA)","% del residuo · L3",14.93330672,14.93330219,4.53e-06,TRUE
+"Perfil de libre elección (GPA)","% del residuo · L4",18.4141066,18.41410657,2.65e-08,TRUE
+"Perfil de libre elección (GPA)","% del residuo · L5",15.85511839,15.85511817,2.12e-07,TRUE
+"Perfil de libre elección (GPA)","% del residuo · L6",23.36318439,23.36318584,1.45e-06,TRUE
+"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L1",0.1474161102,0.1474161073,2.96e-09,TRUE
+"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L1",0.1228344731,0.122834475,1.94e-09,TRUE
+"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L2",0.665155912,0.6651559114,6.39e-10,TRUE
+"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L2",0.07986289822,0.07986288963,8.59e-09,TRUE
+"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L3",0.04162609018,0.04162610136,1.12e-08,TRUE
+"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L3",0.3804406477,0.3804406522,4.49e-09,TRUE
+"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L4",0.1025729812,0.1025729793,1.95e-09,TRUE
+"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L4",0.1171043494,0.1171043505,1.03e-09,TRUE
+"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L5",0.3867679684,0.3867679701,1.74e-09,TRUE
+"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L5",0.09108974073,0.09108973287,7.86e-09,TRUE
+"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L6",0.1919187245,0.191918712,1.25e-08,TRUE
+"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L6",0.3859373665,0.3859373709,4.32e-09,TRUE
+"Preguntas abiertas (χ² por celda)","χ² global",62.94055616,62.94055616,7.11e-15,TRUE
+"Preguntas abiertas (χ² por celda)","p global",7.820153356e-08,7.820153356e-08,3.3e-21,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Frutado · A1",11.97688979,11.97688979,0,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Frutado · A1",0.0005386441235,0.0005386441235,2.47e-17,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Frutado · A2",4.189078598,4.189078598,8.88e-16,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Frutado · A2",0.04068520423,0.04068520423,2.21e-15,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Frutado · A3",0.2365422789,0.2365422789,2.22e-16,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Frutado · A3",0.6267146936,0.6267146936,1.59e-14,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Frutado · A4",0.2131154823,0.2131154823,0,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Frutado · A4",0.6443364031,0.6443364031,1.52e-14,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Acido · A1",0.4655827703,0.4655827703,5.55e-17,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Acido · A1",0.4950263506,0.4950263506,2.16e-14,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Acido · A2",13.31067029,13.31067029,1.78e-15,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Acido · A2",0.0002639000052,0.0002639000052,1.26e-17,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Acido · A3",14.65234596,14.65234596,0,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Acido · A3",0.0001292736417,0.0001292736417,5.91e-18,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Acido · A4",1.099983025,1.099983025,0,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Acido · A4",0.2942698296,0.2942698296,3.05e-14,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Madera · A1",3.253740448,3.253740448,8.88e-16,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Madera · A1",0.07126066593,0.07126066593,3.93e-15,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Madera · A2",9.318519228,9.318519228,0,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Madera · A2",0.002268492489,0.002268492489,1.03e-16,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Madera · A3",30.65390454,30.65390454,0,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Madera · A3",3.084053535e-08,3.084053535e-08,1.36e-21,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Madera · A4",1.70588078,1.70588078,2.22e-16,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Madera · A4",0.1915206917,0.1915206917,3.51e-14,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Dulce · A1",0.2265092449,0.2265092449,2.78e-17,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Dulce · A1",0.6341243383,0.6341243383,1.55e-14,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Dulce · A2",0.2366976642,0.2366976642,1.67e-16,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Dulce · A2",0.6266014762,0.6266014762,1.6e-14,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Dulce · A3",2.597842966,2.597842966,0,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Dulce · A3",0.1070092683,0.1070092683,3.81e-14,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Dulce · A4",0.7032101167,0.7032101167,3.33e-16,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Dulce · A4",0.4017071462,0.4017071462,2.57e-14,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Amargo · A1",1.898866609,1.898866609,8.88e-16,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Amargo · A1",0.1682052365,0.1682052365,3.57e-14,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Amargo · A2",2.902761365,2.902761365,0,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Amargo · A2",0.08842795065,0.08842795065,3.98e-14,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Amargo · A3",0.0006564671128,0.0006564671128,1.29e-17,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Amargo · A3",0.9795591461,0.9795591461,1.11e-15,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Amargo · A4",0.2414837286,0.2414837286,0,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Amargo · A4",0.6231365357,0.6231365357,1.62e-14,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Floral · A1",0.5277091996,0.5277091996,0,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Floral · A1",0.4675715549,0.4675715549,2.29e-14,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Floral · A2",1.280287462,1.280287462,4.44e-16,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Floral · A2",0.2578455935,0.2578455935,3.2e-14,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Floral · A3",2.349110754,2.349110754,4.44e-16,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Floral · A3",0.1253544965,0.1253544965,3.87e-14,TRUE
+"Preguntas abiertas (χ² por celda)","χ² celda · Floral · A4",0.01880312863,0.01880312863,5.2e-17,TRUE
+"Preguntas abiertas (χ² por celda)","p celda · Floral · A4",0.8909323868,0.8909323868,4.44e-15,TRUE

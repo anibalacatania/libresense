@@ -156,3 +156,29 @@ Williams order and the list of attributes (preferably few, from 3 to 8).</p>
 What should be corrected appears at the top right of the chart: a group of 20% or more of consumers with a drop of 1 point or more. It can be seen for all products together or product by product.</p>
 <figure><img src="img/jar_penalidades.jpg"><figcaption>Penalties: 33% find it too sweet and those consumers give it 3 points less.</figcaption></figure>
 <p>Penalties show associations, not causes: confirm the change (for example, less sweetness) with a new test.</p>
+
+<h2 id="t-abiertas">Open-ended questions (free comments)</h2>
+<div class="tecnica-cab"><p>Each panelist describes each sample <b>in their own words</b>, without a list of terms. After Symoneaux and Galmarini (ch. 12 of Varela and Ares, 2014).</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Consumers, ideally 50 or more; it also works with a trained panel.</span>
+  <b>Samples</b><span>One at a time, with 3-digit codes and a Williams order.</span>
+  <b>What is asked</b><span>The chapter's three formats: <b>free description</b> (one text; ten Kleij and Musters, 2003), <b>up to 4 words</b> (one per box; Ares et al., 2010) or <b>what they liked and disliked</b>, separately (Symoneaux et al., 2012).
+  Optional: the 9-point liking scale before the comment, and whether the answer is mandatory.</span>
+</div>
+<h3>Live analysis, in three steps</h3>
+<ol>
+  <li><b>Review the terms.</b> The app splits each comment into phrases (at commas, full stops, “y”, “con”, “pero”…), drops filler words (“tiene”, “sabor a”, “notas de”) and intensities (“muy”, “algo”, “un poco”),
+  but keeps the extremes as separate categories: “demasiado ácido” (too acidic) and “poco o nada: ácido” (little or no acidity), as the chapter proposes. Then it groups words sharing a root: frutado, fruta and frutal; ácido and acidez; dulce and dulzor.
+  This proposal must be reviewed: you can <b>merge</b> synonyms (tick several terms and tap <b>Merge</b>), <b>split</b> a word that does not belong (the ✕ next to each variant), <b>rename</b> or <b>exclude</b> a term.
+  <b>Save the changes</b> stores them in the study, and the results and report use them. When in doubt, the chapter recommends leaving the term as it is. (The grouping rules are written for Spanish.)</li>
+  <li><b>Terms by product.</b> The table of how many times each term was used for each product (only those mentioned a selectable minimum number of times), with the <b>overall χ²</b> and the <b>chi-square per cell</b>: green (+) if the term was used for that product more than expected, red (−) if less, with asterisks for significance.
+  This shows what characterises each product. In the “liked / disliked” format they can be viewed separately or together (+ liked, − disliked).</li>
+  <li><b>Correspondence map</b> of that table: the closer a term is to a product, the more it was used to describe it.</li>
+</ol>
+<p>Also: mean liking per product (if asked) and all the original comments, by product. In <b>Results</b> you can download the comments as written, each phrase with its assigned term, and the terms × products table with the R code (<code>chisq.test</code> and <code>FactoMineR::CA</code>).
+The chi-square per cell is validated against R.</p>
+<div class="caja idea"><span class="tit">Tips from chapter 12</span><ul>
+  <li>Instructions should be minimal, so as not to suggest words.</li>
+  <li>Text preparation is the most important step: take time to review the groups.</li>
+  <li>With very small counts the χ² is approximate: raise the minimum number of mentions.</li>
+</ul></div>

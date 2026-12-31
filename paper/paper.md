@@ -31,9 +31,9 @@ answer on their own phones, tablets or computers, without installing anything or
 while the session is running, and the panel leader gets the statistical analysis, a report (Word or PDF) and data files ready
 for R or Excel.
 
-LibreSense implements eighteen methods (\autoref{tab:methods}): quantitative descriptive analysis (QDA), rate-all-that-apply
+LibreSense implements nineteen methods (\autoref{tab:methods}): quantitative descriptive analysis (QDA), rate-all-that-apply
 (RATA), check-all-that-apply (CATA) with liking and an ideal product, just-about-right (JAR) scales with penalty analysis,
-flash profile, free-choice profile, projective mapping (napping), free sorting (also with images instead of products), polarized sensory positioning (PSP), temporal dominance of
+flash profile, free-choice profile, projective mapping (napping), free sorting (also with images instead of products), polarized sensory positioning (PSP), open-ended questions, temporal dominance of
 sensations (TDS), temporal CATA (TCATA), time-intensity, ranking, the triangle, duo-trio, tetrad and same-different tests, and
 wine competitions with the OIV score sheet, plus a consumer questionnaire. The interface is available in Spanish and English.
 
@@ -46,6 +46,7 @@ Table: Methods available in LibreSense and the main analyses computed in the bro
 | JAR | liking ANOVA; JAR distributions; mean-drop penalty analysis with Welch's t-test |
 | Flash profile, napping | multiple factor analysis (consensus map, RV of each assessor) |
 | Free-choice profile | generalised Procrustes analysis (consensus, scaling factors, residuals per assessor and product, permutation test) |
+| Open-ended questions | semi-automatic grouping of Spanish free comments into terms (reviewed by the panel leader); chi-square per cell; correspondence analysis |
 | Polarized sensory positioning | scale: mean distance to each pole with ANOVA and MFA consensus map; triadic: correspondence analysis of the sample × pole table |
 | Free sorting | co-occurrence matrix; classical multidimensional scaling; hierarchical clustering; word frequencies |
 | TDS, TCATA | dominance/citation curves with significance levels; pairwise product comparison at each instant |
@@ -100,7 +101,7 @@ validation suite (`validacion/`) that generates reproducible example data for ev
 used by the app and with R (`car::Anova`, `FactoMineR::PCA`, `CA` and `MFA`, `cmdscale`, `friedman.test`, `binom.test`,
 `fisher.test`, `prop.test`, `t.test`), and compares the results value by value. All 829 compared values agree, with
 differences below $10^{-11}$. The suite already found and fixed one approximation: the two-way ANOVA is now solved by least
-squares (type II sums of squares), so it is exact when some evaluations are missing. In addition, 36 end-to-end tests (`pruebas/`) drive the application in a headless browser
+squares (type II sums of squares), so it is exact when some evaluations are missing. In addition, 37 end-to-end tests (`pruebas/`) drive the application in a headless browser
 with Playwright, creating studies of every method, answering as panelists and checking the analyses, reports and English
 interface; they run with the validation on every change through GitHub Actions.
 
