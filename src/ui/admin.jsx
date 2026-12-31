@@ -445,7 +445,7 @@ export function formDesde(est, priv) {
     palabras: (est.napping && est.napping.palabras) || (est.sorting && est.sorting.palabras) || 'opcional',
     gusto: est.cata ? est.cata.gusto !== false : true, conIdeal: !!(est.cata && est.cata.ideal), fijo: !!est.ordenFijo, prefijo: prefijo || tx('Muestra'),
     durTemp: (est.temporal && est.temporal.duracion) || 60, finTemp: (est.temporal && est.temporal.fin) || (est.tecnica === 'tcata' ? 'fijo' : 'libre'),
-    conImagenes: !!(est.sorting && est.sorting.imagenes), imagenes: P.imagenes || null,
+    conImagenes: !!((est.sorting && est.sorting.imagenes) || (est.napping && est.napping.imagenes)), imagenes: P.imagenes || null,
     rkTipo: (est.ranking && est.ranking.tipo) || 'preferencia', rkAtributo: (est.ranking && est.ranking.atributo) || '',
   };
 }

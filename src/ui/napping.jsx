@@ -8,10 +8,11 @@ import { tx } from '../i18n.js';
 import { EstadoNube, LS, Mensaje, aCSV, btn, descargar, fmt, textoError } from './comun.jsx';
 import { Biplot } from './analisis.jsx';
 import { BotonShiny } from './flash.jsx';
+import { useImagenesSorting, useFotosEstudio, VisorImagen } from './sorting.jsx';
 
 // ---- Napping / mapeo proyectivo (Dehlholm, cap. 9): ubicar las muestras en una hoja; cerca = parecidas.
 // Posiciones normalizadas 0..1 (x hacia la derecha, y hacia arriba); al guardar se pasan a cm desde la esquina inferior izquierda.
-export function HojaNapping({ muestras, pos, setPos, hoja, soloVer = false, chica = false, etiquetas }) {
+export function HojaNapping({ muestras, pos, setPos, hoja, soloVer = false, chica = false, etiquetas, fotos = null }) {
   const H = HOJAS[hoja] || HOJAS.rect;
   const hojaRef = React.useRef(null), bandeja = React.useRef(null);
   const [drag, setDrag] = useState(null);
@@ -24,7 +25,8 @@ export function HojaNapping({ muestras, pos, setPos, hoja, soloVer = false, chic
     const medir = () => { if (hojaRef.current) setAnchoHoja(hojaRef.current.getBoundingClientRect().width); };
     medir(); window.addEventListener('resize', medir); return () => window.removeEventListener('resize', medir);
   }, []);
-  const tam = chica ? 26 : Math.round(Math.max(30, Math.min(46, anchoHoja / 11)));
+  const tam = Math.round((chica ? 26 : Math.max(30, Math.min(46, anchoHoja / 11))) * (fotos ? 1.45 : 1));   // con imágenes, fichas más grandes
+  const foto = m => (fotos && fotos[m.CodigoProducto]) || null;
 
   // punto de pantalla -> posición normalizada dentro de la hoja (o null si cae afuera)
   const aHoja = (x, y) => {
@@ -58,10 +60,10 @@ export function HojaNapping({ muestras, pos, setPos, hoja, soloVer = false, chic
     <div key={m.Orden} data-muestra={m.CodigoProducto} onClick={e => e.stopPropagation()}
       onPointerDown={e => abajo(e, m.Orden)} onPointerMove={mueve} onPointerUp={arriba} onPointerCancel={() => { ini.current = null; setDrag(null); }}
       style={{ width: tam, height: tam, touchAction: 'none', ...estilo }}
-      className={`select-none ${soloVer ? '' : 'cursor-grab'} rounded-full flex items-center justify-center font-black shadow-lg border-2
-        bg-gradient-to-br from-yellow-300 to-orange-500 text-gray-900 ${chica || tam < 40 ? 'text-[10px]' : 'text-sm'}
-        ${drag && drag.orden === m.Orden ? 'opacity-30' : ''} ${sel === m.Orden ? 'ring-4 ring-pink-400 border-white' : 'border-orange-600/40'}`}>
-      {m.CodigoProducto}
+      className={`select-none ${soloVer ? '' : 'cursor-grab'} ${foto(m) ? 'rounded-lg overflow-hidden bg-white' : 'rounded-full bg-gradient-to-br from-yellow-300 to-orange-500'} flex items-center justify-center font-black shadow-lg border-2
+        text-gray-900 ${chica || tam < 40 ? 'text-[10px]' : 'text-sm'}
+        ${drag && drag.orden === m.Orden ? 'opacity-30' : ''} ${sel === m.Orden ? 'ring-4 ring-pink-400 border-white' : foto(m) ? 'border-white' : 'border-orange-600/40'}`}>
+      {foto(m) ? <img src={foto(m)} alt="" draggable={false} className="w-full h-full object-cover pointer-events-none" data-foto-hoja /> : m.CodigoProducto}
     </div>
   );
   return (
@@ -86,8 +88,9 @@ export function HojaNapping({ muestras, pos, setPos, hoja, soloVer = false, chic
       </div>
       {sel != null && <p className="text-xs text-pink-200 mt-2">{tx('Muestra elegida: tocá el lugar de la hoja donde va, o la bandeja para sacarla.')}</p>}
       {drag && (
-        <div className="fixed z-50 pointer-events-none rounded-full flex items-center justify-center font-black text-sm shadow-2xl bg-gradient-to-br from-yellow-300 to-orange-500 text-gray-900 border-2 border-white"
-          style={{ width: 52, height: 52, left: drag.x - 26, top: drag.y - 26 }}>{(muestras.find(m => m.Orden === drag.orden) || {}).CodigoProducto}</div>
+        (() => { const md = muestras.find(m => m.Orden === drag.orden) || {}, f = foto(md), t = f ? 70 : 52; return (
+        <div className={`fixed z-50 pointer-events-none ${f ? 'rounded-lg overflow-hidden bg-white' : 'rounded-full bg-gradient-to-br from-yellow-300 to-orange-500'} flex items-center justify-center font-black text-sm shadow-2xl text-gray-900 border-2 border-white`}
+          style={{ width: t, height: t, left: drag.x - t / 2, top: drag.y - t / 2 }}>{f ? <img src={f} alt="" className="w-full h-full object-cover" /> : md.CodigoProducto}</div>); })()
       )}
     </div>
   );
@@ -98,6 +101,9 @@ export function SesionNapping({ eid, estudio, valuador, rein = 0, quien = tx('Pa
   const H = HOJAS[cfg.hoja] || HOJAS.rect;
   const tareas = cfg.tareas && cfg.tareas.length ? cfg.tareas : ['Global'];
   const conPalabras = cfg.palabras !== 'no';
+  const conImg = !!cfg.imagenes;
+  const { imgs: fotos, error: errorFotos } = useImagenesSorting(eid, conImg, muestras.map(m => m.CodigoProducto));
+  const [ver, setVer] = useState(null);
   const clave = `pf_nap_${eid}_${estudio.reinicio || 0}.${rein}_${valuador}_${sesion.Sesion}`;
   const [st, setSt] = useState(() => LS.get(clave, null) || { t: 0, paso: 'mapa', pos: {}, pal: {} });
   const [aviso, setAviso] = useState('');
@@ -155,11 +161,16 @@ export function SesionNapping({ eid, estudio, valuador, rein = 0, quien = tx('Pa
         <button onClick={salir} className="text-sm text-purple-200 hover:text-white underline">{tx('Pausa / salir (queda guardado)')}</button>
       </div>
       {cerrado && <p className="text-sm bg-red-50 text-red-700 p-3 rounded-lg mb-3">{tx('Este estudio fue cerrado por el administrador: las respuestas nuevas no se pueden guardar.')}</p>}
-      <p className="text-purple-100 text-sm mb-1">{tx('Probá las muestras')} <b>{tx('en este orden')}</b>:</p>
+      <p className="text-purple-100 text-sm mb-1">{conImg ? tx('Mirá las imágenes') : tx('Probá las muestras')} <b>{tx('en este orden')}</b>{conImg ? tx(' (tocá una para verla en grande)') : ''}:</p>
       <div className="flex flex-wrap items-center gap-1">
         {muestras.map((m, i) => <React.Fragment key={m.Orden}>{i > 0 && <span className="text-purple-300">→</span>}
-          <span className="bg-gradient-to-br from-yellow-300 to-orange-500 text-gray-900 font-black text-sm px-2 py-1 rounded-lg">{m.CodigoProducto}</span></React.Fragment>)}
+          {conImg
+            ? <button type="button" onClick={() => fotos && fotos[m.CodigoProducto] && setVer(fotos[m.CodigoProducto])} className="w-12 h-12 rounded-lg overflow-hidden bg-white/20 border-2 border-white/40" data-ver-imagen>
+                {fotos && fotos[m.CodigoProducto] && <img src={fotos[m.CodigoProducto]} alt="" className="w-full h-full object-cover" />}</button>
+            : <span className="bg-gradient-to-br from-yellow-300 to-orange-500 text-gray-900 font-black text-sm px-2 py-1 rounded-lg">{m.CodigoProducto}</span>}</React.Fragment>)}
       </div>
+      {conImg && errorFotos && <p className="text-sm text-red-200 mt-2">{tx('No se pudieron cargar las imágenes. Revisá la conexión y volvé a entrar.')}</p>}
+      {ver && <VisorImagen src={ver} cerrar={() => setVer(null)} />}
     </div>
   );
 
@@ -172,7 +183,7 @@ export function SesionNapping({ eid, estudio, valuador, rein = 0, quien = tx('Pa
           {tareas.map((t, i) => (
             <div key={t} className="mb-4">
               {tareas.length > 1 && <p className="text-white font-semibold mb-1">{t} <button onClick={() => upd({ t: i, paso: 'mapa' })} className="text-xs text-purple-300 underline ml-2">cambiar</button></p>}
-              <HojaNapping muestras={muestras} pos={st.pos[t] || {}} setPos={() => {}} hoja={cfg.hoja} soloVer
+              <HojaNapping muestras={muestras} pos={st.pos[t] || {}} setPos={() => {}} hoja={cfg.hoja} fotos={fotos} soloVer
                 etiquetas={Object.fromEntries(muestras.map(m => [m.Orden, ((st.pal[t] || {})[m.Orden] || []).join(', ')]))} />
             </div>))}
         </div>
@@ -198,13 +209,15 @@ export function SesionNapping({ eid, estudio, valuador, rein = 0, quien = tx('Pa
             {tx('Escribí algunas palabras que describan cada muestra (lo que te llevó a ubicarla ahí).')} {cfg.palabras === 'obligatorio' ? tx('Al menos una por muestra.') : tx('Son opcionales.')}
             {' '}Separalas con coma o apretá Enter.
           </p>
-          <HojaNapping muestras={muestras} pos={pos} setPos={() => {}} hoja={cfg.hoja} soloVer chica
+          <HojaNapping muestras={muestras} pos={pos} setPos={() => {}} hoja={cfg.hoja} fotos={fotos} soloVer chica
             etiquetas={Object.fromEntries(muestras.map(m => [m.Orden, (pal[m.Orden] || []).join(', ')]))} />
           <div className="grid sm:grid-cols-2 gap-3 mt-4">
             {muestras.map(m => (
               <div key={m.Orden} data-palabras={m.CodigoProducto} className={`rounded-xl p-3 bg-slate-800/70 border ${aviso && faltan.includes(m) ? 'border-red-400' : 'border-slate-600/60'}`}>
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="bg-gradient-to-br from-yellow-300 to-orange-500 text-gray-900 font-black text-sm px-2 py-1 rounded-lg">{m.CodigoProducto}</span>
+                  {conImg && fotos && fotos[m.CodigoProducto]
+                    ? <img src={fotos[m.CodigoProducto]} alt="" className="w-12 h-12 rounded-lg object-cover border-2 border-white/40 shrink-0" />
+                    : <span className="bg-gradient-to-br from-yellow-300 to-orange-500 text-gray-900 font-black text-sm px-2 py-1 rounded-lg">{m.CodigoProducto}</span>}
                   <div className="flex flex-wrap gap-1">{(pal[m.Orden] || []).map(w => (
                     <button key={w} onClick={() => quitarPalabra(m.Orden, w)} className="text-xs bg-pink-500 text-white rounded-full px-2 py-0.5" title={tx('Quitar')}>{w} ✕</button>))}</div>
                 </div>
@@ -235,12 +248,13 @@ export function SesionNapping({ eid, estudio, valuador, rein = 0, quien = tx('Pa
       <div className={caja}>
         <h3 className="text-2xl font-bold text-white mb-1">{tarea === 'Global' ? tx('Ubicá las muestras en la hoja') : tx('Napping parcial: {0}', tarea)}</h3>
         <p className="text-purple-100 text-sm mb-3">
-          {tx('Probá las muestras de a una, en el orden indicado, y ubicalas en la hoja: dos muestras que te parecen')} <b>{tx('parecidas, cerca')}</b>;
+          {conImg ? tx('Mirá las imágenes de a una, en el orden indicado, y ubicalas en la hoja: dos imágenes que te parecen') : tx('Probá las muestras de a una, en el orden indicado, y ubicalas en la hoja: dos muestras que te parecen')} <b>{tx('parecidas, cerca')}</b>;
           {' '}<b>{tx('distintas, lejos')}</b>. {tarea === 'Global' ? tx('El criterio lo decidís vos: no hay respuestas incorrectas.') : <>{tx('Fijate')} <b>{tx('solo en:')} {tarea.toLowerCase()}</b>.</>}
-          {' '}{tx('Podés mover las muestras y volver a probarlas todas las veces que quieras hasta terminar. Usá toda la hoja.')}
+          {' '}{conImg ? tx('Podés mover las imágenes todas las veces que quieras hasta terminar. Usá toda la hoja.') : tx('Podés mover las muestras y volver a probarlas todas las veces que quieras hasta terminar. Usá toda la hoja.')}
           {' '}<span className="text-purple-300">{tx('También podés tocar una muestra y después tocar el lugar.')}</span>
         </p>
-        <HojaNapping muestras={muestras} pos={pos} setPos={setPos} hoja={cfg.hoja} />
+        {conImg && !fotos ? <p className="text-purple-200 text-center py-8 animate-pulse">{tx('Cargando imágenes…')}</p>
+          : <HojaNapping muestras={muestras} pos={pos} setPos={setPos} hoja={cfg.hoja} fotos={fotos} />}
       </div>
       {aviso && <p className="mb-3 bg-red-500/90 text-white font-semibold p-3 rounded-xl text-center">{aviso}</p>}
       <div className="space-y-3">
@@ -317,6 +331,8 @@ export function AnalisisNapping({ eid, est, priv }) {
   const [tarea, setTarea] = useState('');
   const [verPal, setVerPal] = useState(true);
   const [inv1, setInv1] = useState(false), [inv2, setInv2] = useState(false);
+  const fotos = useFotosEstudio(eid, est, priv);
+  const [conFotos, setConFotos] = useState(true);
   const svgRef = React.useRef(null);
   useEffect(() => datos.observarRespuestas(eid, setResp, e => setMsg({ t: 'error', m: textoError(e) })), [eid]);
   const tareas = (est.napping && est.napping.tareas) || ['Global'];
@@ -370,10 +386,11 @@ export function AnalisisNapping({ eid, est, priv }) {
           <h3 className="font-bold text-gray-800 mb-2">{tx('Mapa de consenso (Análisis Factorial Múltiple)')}</h3>
           {vis
             ? <>
-                <Biplot pca={vis} inv1={inv1} inv2={inv2} svgRef={svgRef}/>
+                <Biplot pca={vis} inv1={inv1} inv2={inv2} svgRef={svgRef} fotos={fotos && conFotos ? fotos : null}/>
                 <div className="flex flex-wrap gap-4 items-center text-xs text-gray-600 mt-2">
                   <label className="flex items-center gap-1"><input type="checkbox" checked={inv1} onChange={e => setInv1(e.target.checked)}/> Invertir Dim 1</label>
                   <label className="flex items-center gap-1"><input type="checkbox" checked={inv2} onChange={e => setInv2(e.target.checked)}/> Invertir Dim 2</label>
+                  {fotos && <label className="flex items-center gap-1"><input type="checkbox" checked={conFotos} onChange={e => setConFotos(e.target.checked)} data-fotos-mapa/> {tx('Imágenes en el mapa')}</label>}
                   <button onClick={bajarSVG} className="underline text-purple-700">{tx('Descargar gráfico (SVG)')}</button>
                 </div>
                 <p className="text-xs text-gray-500 mt-2">

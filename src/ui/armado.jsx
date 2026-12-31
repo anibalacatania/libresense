@@ -245,7 +245,7 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
   const [ocupado, setOcupado] = useState(false);
 
   const lineas = t => t.split(/\r?\n|\t|;/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const usaImagenes = tecnica === 'sorting' && conImagenes;
+  const usaImagenes = (tecnica === 'sorting' || tecnica === 'napping') && conImagenes;
   const esPsp = tecnica === 'psp', esAb = tecnica === 'abierta', esIdeal = tecnica === 'ideal';
   const polos = esPsp ? lineas(polosTxt).slice(0, 9) : [];
   const vinosBase = usaImagenes ? imgs.map(i => i.nombre.replace(/\s+/g, ' ').trim()).filter(Boolean) : lineas(vinosTxt);
@@ -341,7 +341,7 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
         atributos: juntas || esLibre || esPsp || esAb ? [] : atributos, estructura: juntas || esLibre || esPsp || esAb ? null : desc.estructura,
         escala: esRata || tecnica === 'jar' ? Number(escala) : 3, ordenAzar: juntas || esLibre || esPsp || esAb ? false : ordenAzar,
         sugerencias: esFlash || esLibre || ((esNap || esSort) && palabras !== 'no') ? sugerencias : [],
-        napping: esNap ? { hoja, tareas, palabras } : null,
+        napping: esNap ? { hoja, tareas, palabras, ...(usaImagenes ? { imagenes: true } : {}) } : null,
         sorting: esSort ? { palabras, ...(usaImagenes ? { imagenes: true } : {}) } : null,
         ranking: esRank ? { tipo: rkTipo, ...(rkTipo === 'intensidad' ? { atributo: rkAtributo.trim().slice(0, 40) } : {}) } : null,
         ordenFijo: conFijo,
@@ -500,8 +500,8 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
         <Bloque titulo={usaImagenes ? tx('Imágenes y sesiones') : tx('Productos y sesiones')}>
           <div className="grid md:grid-cols-2 gap-x-6 gap-y-4">
             <div className="space-y-3">
-          {esSort && (
-            <div className="flex rounded-xl bg-gray-100 p-1 text-sm" role="radiogroup" aria-label={tx('Qué agrupan los panelistas')} data-estimulos>
+          {(esSort || esNap) && (
+            <div className="flex rounded-xl bg-gray-100 p-1 text-sm" role="radiogroup" aria-label={esNap ? tx('Qué ubican los panelistas') : tx('Qué agrupan los panelistas')} data-estimulos>
               {[[false, tx('Muestras (productos)')], [true, tx('🖼 Imágenes')]].map(([v, t]) => (
                 <button key={String(v)} type="button" role="radio" aria-checked={conImagenes === v} onClick={() => setConImagenes(v)} data-con-imagenes={String(v)}
                   className={`flex-1 py-2 rounded-lg font-semibold ${conImagenes === v ? 'bg-white shadow text-purple-700' : 'text-gray-600'}`}>{t}</button>))}

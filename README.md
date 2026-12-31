@@ -30,7 +30,7 @@ The user interface and the user manual are in **Spanish** (rioplatense); this RE
 | **Polarized Sensory Positioning (PSP)** | Anyone; 40+ consumers | One at a time, Williams order, with 3–8 reference poles at hand | Compares each sample with the poles: how different it is from each (scale), or which it resembles most and least (triadic) | Distance to each pole with ANOVA and MFA map (scale); correspondence analysis (triadic) |
 | **Ideal profile (IPM)** | Consumers, 60–100+ | One at a time, Williams order | Liking and, per attribute, the perceived and the ideal intensity | Deviation from the ideal (paired t), map with the ideals, consistency, penalties |
 | **Open-ended questions** | Consumers, 50+ | One at a time, Williams order | Describes each sample in their own words, up to 4 words, or what they liked and disliked | Semi-automatic grouping into terms (reviewed by you), chi-square per cell, correspondence map |
-| **Napping** (projective mapping) | Anyone, 10–30 | One at a time, then all on the sheet | Places the samples on a sheet: close = similar; optional words per sample (Ultra Flash Profile); global or partial napping | MFA consensus map, panelist performance |
+| **Napping** (projective mapping) | Anyone, 10–30 | One at a time, then all on the sheet | Places the samples on a sheet: close = similar; optional words per sample (Ultra Flash Profile); also with images instead of products; global or partial napping | MFA consensus map, panelist performance |
 | **Sorting** (free sorting) | Anyone, 15–30+ | All together — samples or **images** (packaging, labels, photos) | Drags samples or images into groups of similar ones; optional words per group | MDS/MCA/DISTATIS map, co-occurrence matrix |
 | **Wine competition** (OIV-UIOE sheet) | Juries of 5–7 | One at a time, same order for all, 3-digit service number | Scores each sample on the OIV-UIOE tasting sheet (still wines, sparkling and semi-sparkling wines, or wine-based spirits; 100 points) and can flag it as eliminated for a major defect | Final score (discarding scores 7+ points from the mean), medals (Grand Gold ≥ 92, Gold ≥ 85, Silver ≥ 82, Bronze ≥ 80) and the 30 % cap on awards, per the OIV Standard for international competitions |
 | **Triangle test** (ISO 4120) | Trained or untrained, 24–30+ | Triads (two alike, one odd), the 6 presentation orders balanced | Picks the odd sample (forced choice), optional comment | Exact binomial (p₀ = 1/3), minimum correct answers, proportion of discriminators with confidence limit (similarity), sample-size calculator |
@@ -95,7 +95,7 @@ Any laboratory or university can run its own LibreSense, with its data in its ow
 
 ## Automated tests
 
-[`pruebas/`](pruebas/) has 38 end-to-end tests that drive the app in a headless browser (Playwright + Chromium) the way a
+[`pruebas/`](pruebas/) has 39 end-to-end tests that drive the app in a headless browser (Playwright + Chromium) the way a
 person would: they create studies of every technique, answer as panelists on a phone-sized screen, and check the live analysis,
 results, report, GitHub backup (with a mocked API) and the English interface. Key results are asserted (for example the binomial
 p-values of the triangle test and Friedman's χ² for ranking), and any JavaScript error on the page fails the test.

@@ -33,7 +33,7 @@ for R or Excel.
 
 LibreSense implements twenty methods (\autoref{tab:methods}): quantitative descriptive analysis (QDA), rate-all-that-apply
 (RATA), check-all-that-apply (CATA) with liking and an ideal product, just-about-right (JAR) scales with penalty analysis, the ideal profile method,
-flash profile, free-choice profile, projective mapping (napping), free sorting (also with images instead of products), polarized sensory positioning (PSP), open-ended questions, temporal dominance of
+flash profile, free-choice profile, projective mapping (napping) and free sorting (both also with images instead of products), polarized sensory positioning (PSP), open-ended questions, temporal dominance of
 sensations (TDS), temporal CATA (TCATA), time-intensity, ranking, the triangle, duo-trio, tetrad and same-different tests, and
 wine competitions with the OIV score sheet, plus a consumer questionnaire. The interface is available in Spanish and English.
 
@@ -102,7 +102,7 @@ validation suite (`validacion/`) that generates reproducible example data for ev
 used by the app and with R (`car::Anova`, `FactoMineR::PCA`, `CA` and `MFA`, `cmdscale`, `friedman.test`, `binom.test`,
 `fisher.test`, `prop.test`, `t.test`), and compares the results value by value. All 829 compared values agree, with
 differences below $10^{-11}$. The suite already found and fixed one approximation: the two-way ANOVA is now solved by least
-squares (type II sums of squares), so it is exact when some evaluations are missing. In addition, 38 end-to-end tests (`pruebas/`) drive the application in a headless browser
+squares (type II sums of squares), so it is exact when some evaluations are missing. In addition, 39 end-to-end tests (`pruebas/`) drive the application in a headless browser
 with Playwright, creating studies of every method, answering as panelists and checking the analyses, reports and English
 interface; they run with the validation on every change through GitHub Actions.
 

@@ -32,7 +32,8 @@ export function acomodarEtiquetas(et, obst, W, H) {
   return et;
 }
 
-export function Biplot({ pca, inv1, inv2, svgRef, acomodar = false }) {
+export function Biplot({ pca, inv1, inv2, svgRef, acomodar = false, fotos = null }) {
+  const fotoDe = v => (fotos ? fotos[v] || fotos[String(v).replace(/ \(dup\)$/, '')] || null : null);
   const W = 640, H = 520, m = 40;
   const s1 = inv1 ? -1 : 1, s2 = inv2 ? -1 : 1;
   const ind = pca.ind.map(p => ({ ...p, x: p.x * s1, y: p.y * s2 }));
@@ -83,8 +84,11 @@ export function Biplot({ pca, inv1, inv2, svgRef, acomodar = false }) {
         </g>))}
       {ind.map(p => (
         <g key={p.v}>
-          <circle cx={X(p.x)} cy={Y(p.y)} r="5" fill="#4f46e5"/>
-          {!etq && <text x={X(p.x) > W * 0.62 ? X(p.x) - 7 : X(p.x) + 7} y={Y(p.y) - 7} textAnchor={X(p.x) > W * 0.62 ? 'end' : 'start'} fontSize="13" fontWeight="bold" fill="#1e1b4b">{p.v}</text>}
+          {fotoDe(p.v)
+            ? <g data-foto-mapa={p.v}><rect x={X(p.x) - 21} y={Y(p.y) - 21} width="42" height="42" rx="5" fill="#fff" stroke="#4f46e5" strokeWidth="2"/>
+                <image href={fotoDe(p.v)} x={X(p.x) - 19} y={Y(p.y) - 19} width="38" height="38" preserveAspectRatio="xMidYMid slice"/></g>
+            : <circle cx={X(p.x)} cy={Y(p.y)} r="5" fill="#4f46e5"/>}
+          {!etq && <text x={X(p.x) > W * 0.62 ? X(p.x) - (fotoDe(p.v) ? 24 : 7) : X(p.x) + (fotoDe(p.v) ? 24 : 7)} y={Y(p.y) - 7} textAnchor={X(p.x) > W * 0.62 ? 'end' : 'start'} fontSize="13" fontWeight="bold" fill="#1e1b4b">{p.v}</text>}
         </g>))}
       {etq && etq.map((e, i) => { const g = guia(e); return (
         <g key={'e' + i} data-etiqueta={e.tipo}>

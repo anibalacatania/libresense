@@ -2395,4 +2395,12 @@ export default {
   'le sobra {0}': 'too much {0}',
   'Diferencia media entre la intensidad percibida y la ideal de cada consumidor; prueba t pareada (* p ≤ 0,05, ** p ≤ 0,01, *** p ≤ 0,001). Perfil ideal según Worch y Punter (2014).': 'Mean difference between each consumer’s perceived and ideal intensity; paired t-test (* p ≤ 0.05, ** p ≤ 0.01, *** p ≤ 0.001). Ideal profile after Worch and Punter (2014).',
   'Consistencia: en {0} de {1} consumidores el agrado baja cuando el producto se aleja de su ideal.': 'Consistency: for {0} of {1} consumers, liking drops as the product moves away from their ideal.',
+  'Qué ubican los panelistas': 'What panelists place',
+  'Mirá las imágenes': 'Look at the images',
+  ' (tocá una para verla en grande)': ' (tap one to see it larger)',
+  'No se pudieron cargar las imágenes. Revisá la conexión y volvé a entrar.': 'The images could not be loaded. Check the connection and come back in.',
+  'Mirá las imágenes de a una, en el orden indicado, y ubicalas en la hoja: dos imágenes que te parecen': 'Look at the images one at a time, in the order shown, and place them on the sheet: two images that seem',
+  'Podés mover las imágenes todas las veces que quieras hasta terminar. Usá toda la hoja.': 'You can move the images as many times as you like until you finish. Use the whole sheet.',
+  'Imágenes en el mapa': 'Images on the map',
+  'Cargando imágenes…': 'Loading images…',
 };

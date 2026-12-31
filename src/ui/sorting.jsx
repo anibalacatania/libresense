@@ -109,7 +109,7 @@ export function useImagenesSorting(eid, activo, codigos) {
 // imágenes de un estudio para el administrador: { nombre del producto: dataURL } (null si no usa imágenes)
 export function useFotosEstudio(eid, est, priv) {
   const [fotos, setFotos] = useState(null);
-  const ids = (est.sorting && est.sorting.imagenes && priv.parametros && priv.parametros.imagenes) || null;
+  const ids = (((est.sorting && est.sorting.imagenes) || (est.napping && est.napping.imagenes)) && priv.parametros && priv.parametros.imagenes) || null;
   useEffect(() => {
     if (!ids) return;
     let vivo = true;
