@@ -20,6 +20,7 @@ import { analizarRanking } from '../src/ranking.js';
 import { desempenoPanel } from '../src/desempeno.js';
 import { gpa } from '../src/gpa.js';
 import { chi2Celdas } from '../src/abiertas.js';
+import { desviaciones, idealesCorregidos, acpConSuplementarios, consistencia } from '../src/ideal.js';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const DATOS = join(AQUI, 'datos');
@@ -210,6 +211,30 @@ for (let k = 0; k < 6; k++) {
   const C = chi2Celdas(prods, terms, tabla);
   csv('abiertas.csv', terms.map(t => ({ Termino: t, ...Object.fromEntries(prods.map(p => [p, tabla[p][t]])) })), ['Termino', ...prods]);
   L.abiertas = { chi2: C.chi2, p: C.p, celdas: terms.flatMap(t => prods.map(p => ({ t, p, chi2: C.celdas[t][p].chi2, pv: C.celdas[t][p].p }))) };
+}
+
+// ---------------------------------------------------------------- 12. Perfil ideal: t pareada, ACP con ideales suplementarios, consistencia
+{
+  const r4 = rng(20270101), nor = () => Math.sqrt(-2 * Math.log(r4() || 1e-12)) * Math.cos(2 * Math.PI * r4());
+  const prods = ['I1', 'I2', 'I3', 'I4', 'I5'], atr = ['Dulzor', 'Acidez', 'Frutado', 'Amargor'];
+  const base = prods.map(() => atr.map(() => 2 + r4() * 6)), ideal = atr.map(() => 3 + r4() * 4);
+  const C = [];
+  for (let v = 1; v <= 30; v++) {
+    const sesgo = nor() * 0.8, ideV = ideal.map(x => x + nor());
+    prods.forEach((p, i) => {
+      const y = {}, z = {}; atr.forEach((a, k) => { y[a] = r1(entre(base[i][k] + sesgo + nor(), 0, 10)); z[a] = r1(entre(ideV[k] + sesgo + nor() * 0.4, 0, 10)); });
+      const dist = Math.sqrt(atr.reduce((s, a) => s + (y[a] - z[a]) ** 2, 0));
+      C.push({ Valuador: 'V' + v, Producto: p, h: Math.round(entre(9 - dist * 0.8 + nor(), 1, 9)), y, z });
+    });
+  }
+  const D = desviaciones(C, prods, atr);
+  const med = Object.fromEntries(prods.map(p => [p, Object.fromEntries(atr.map(a => [a, D[p][a].y]))]));
+  const Z = idealesCorregidos(C, atr);
+  const A = acpConSuplementarios(prods, atr, med, Z.map(x => ({ v: x.v, x: x.z })));
+  const K = consistencia(C, atr);
+  csv('ideal.csv', C.map(c => ({ Valuador: c.Valuador, Producto: c.Producto, h: c.h, ...Object.fromEntries(atr.flatMap(a => [[a, c.y[a]], [a + '_ideal', c.z[a]]])) })), ['Valuador', 'Producto', 'h', ...atr.flatMap(a => [a, a + '_ideal'])]);
+  L.ideal = { atributos: atr, productos: prods, t: prods.flatMap(p => atr.map(a => ({ p, a, t: D[p][a].t, pv: D[p][a].p }))),
+    pct: A.pct, ind: A.ind, sup: A.sup, r: K.map(k => ({ v: k.v, r: k.r })) };
 }
 
 writeFileSync(join(AQUI, 'libresense.json'), JSON.stringify(L, null, 1));

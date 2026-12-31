@@ -829,44 +829,44 @@
 "Distribuciones","t de Welch p · caso 5",0.3813236012,0.3813236012,3.3e-13,TRUE
 "Distribuciones","t de Welch p · caso 6",0.1781867495,0.1781867495,3.39e-13,TRUE
 "Perfil de libre elección (GPA)","% consenso",91.9292332,91.92923316,3.64e-08,TRUE
-"Perfil de libre elección (GPA)","% del consenso · dim 1",63.29972241,63.29972197,4.35e-07,TRUE
-"Perfil de libre elección (GPA)","% del consenso · dim 2",32.19800341,32.19800386,4.5e-07,TRUE
-"Perfil de libre elección (GPA)","factor de escala · V1",1.109513439,1.109513439,3.36e-11,TRUE
-"Perfil de libre elección (GPA)","% del residuo · V1",7.286648756,7.286648808,5.17e-08,TRUE
-"Perfil de libre elección (GPA)","factor de escala · V2",0.6729845854,0.6729845854,1.58e-12,TRUE
-"Perfil de libre elección (GPA)","% del residuo · V2",6.264417739,6.264417804,6.53e-08,TRUE
-"Perfil de libre elección (GPA)","factor de escala · V3",1.503080047,1.503080049,1.36e-09,TRUE
-"Perfil de libre elección (GPA)","% del residuo · V3",12.10323126,12.10323108,1.75e-07,TRUE
-"Perfil de libre elección (GPA)","factor de escala · V4",1.199553767,1.199553767,4.27e-10,TRUE
-"Perfil de libre elección (GPA)","% del residuo · V4",8.048928567,8.048928706,1.39e-07,TRUE
-"Perfil de libre elección (GPA)","factor de escala · V5",1.155155043,1.155155045,1.85e-09,TRUE
-"Perfil de libre elección (GPA)","% del residuo · V5",10.03841424,10.03841391,3.3e-07,TRUE
-"Perfil de libre elección (GPA)","factor de escala · V6",1.050938256,1.050938257,1.54e-09,TRUE
-"Perfil de libre elección (GPA)","% del residuo · V6",8.185954379,8.185954087,2.92e-07,TRUE
-"Perfil de libre elección (GPA)","factor de escala · V7",0.7804374521,0.7804374484,3.76e-09,TRUE
-"Perfil de libre elección (GPA)","% del residuo · V7",19.78642415,19.78642483,6.82e-07,TRUE
-"Perfil de libre elección (GPA)","factor de escala · V8",1.432461846,1.432461848,1.58e-09,TRUE
-"Perfil de libre elección (GPA)","% del residuo · V8",23.1254723,23.12547204,2.6e-07,TRUE
-"Perfil de libre elección (GPA)","factor de escala · V9",0.9922175567,0.9922175565,2e-10,TRUE
-"Perfil de libre elección (GPA)","% del residuo · V9",5.160508607,5.160508727,1.2e-07,TRUE
-"Perfil de libre elección (GPA)","% del residuo · L1",12.85542311,12.8554239,7.94e-07,TRUE
-"Perfil de libre elección (GPA)","% del residuo · L2",14.5788608,14.57886332,2.52e-06,TRUE
-"Perfil de libre elección (GPA)","% del residuo · L3",14.93330672,14.93330219,4.53e-06,TRUE
-"Perfil de libre elección (GPA)","% del residuo · L4",18.4141066,18.41410657,2.65e-08,TRUE
-"Perfil de libre elección (GPA)","% del residuo · L5",15.85511839,15.85511817,2.12e-07,TRUE
-"Perfil de libre elección (GPA)","% del residuo · L6",23.36318439,23.36318584,1.45e-06,TRUE
-"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L1",0.1474161102,0.1474161073,2.96e-09,TRUE
-"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L1",0.1228344731,0.122834475,1.94e-09,TRUE
-"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L2",0.665155912,0.6651559114,6.39e-10,TRUE
-"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L2",0.07986289822,0.07986288963,8.59e-09,TRUE
-"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L3",0.04162609018,0.04162610136,1.12e-08,TRUE
-"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L3",0.3804406477,0.3804406522,4.49e-09,TRUE
-"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L4",0.1025729812,0.1025729793,1.95e-09,TRUE
-"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L4",0.1171043494,0.1171043505,1.03e-09,TRUE
-"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L5",0.3867679684,0.3867679701,1.74e-09,TRUE
-"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L5",0.09108974073,0.09108973287,7.86e-09,TRUE
-"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L6",0.1919187245,0.191918712,1.25e-08,TRUE
-"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L6",0.3859373665,0.3859373709,4.32e-09,TRUE
+"Perfil de libre elección (GPA)","% del consenso · dim 1",63.29972241,63.29972255,1.36e-07,TRUE
+"Perfil de libre elección (GPA)","% del consenso · dim 2",32.19800341,32.19800332,8.81e-08,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V1",1.109513439,1.10951344,4.14e-10,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V1",7.286648756,7.286648726,3.01e-08,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V2",0.6729845854,0.6729845858,3.83e-10,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V2",6.264417739,6.264417667,7.21e-08,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V3",1.503080047,1.503080047,1.25e-10,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V3",12.10323126,12.10323127,1.24e-08,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V4",1.199553767,1.199553768,5.86e-10,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V4",8.048928567,8.048928506,6.11e-08,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V5",1.155155043,1.155155043,8.22e-11,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V5",10.03841424,10.0384143,5.98e-08,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V6",1.050938256,1.050938256,2.42e-10,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V6",8.185954379,8.185954378,7.14e-10,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V7",0.7804374521,0.7804374501,2.05e-09,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V7",19.78642415,19.78642436,2.14e-07,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V8",1.432461846,1.432461847,5.48e-10,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V8",23.1254723,23.12547219,1.1e-07,TRUE
+"Perfil de libre elección (GPA)","factor de escala · V9",0.9922175567,0.992217557,3.38e-10,TRUE
+"Perfil de libre elección (GPA)","% del residuo · V9",5.160508607,5.160508595,1.18e-08,TRUE
+"Perfil de libre elección (GPA)","% del residuo · L1",12.85542311,12.85542331,1.98e-07,TRUE
+"Perfil de libre elección (GPA)","% del residuo · L2",14.5788608,14.57885972,1.08e-06,TRUE
+"Perfil de libre elección (GPA)","% del residuo · L3",14.93330672,14.93330718,4.63e-07,TRUE
+"Perfil de libre elección (GPA)","% del residuo · L4",18.4141066,18.41410672,1.23e-07,TRUE
+"Perfil de libre elección (GPA)","% del residuo · L5",15.85511839,15.855119,6.08e-07,TRUE
+"Perfil de libre elección (GPA)","% del residuo · L6",23.36318439,23.36318407,3.12e-07,TRUE
+"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L1",0.1474161102,0.1474161104,1.98e-10,TRUE
+"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L1",0.1228344731,0.1228344725,5.73e-10,TRUE
+"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L2",0.665155912,0.6651559128,7.52e-10,TRUE
+"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L2",0.07986289822,0.07986289885,6.26e-10,TRUE
+"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L3",0.04162609018,0.04162608978,3.98e-10,TRUE
+"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L3",0.3804406477,0.3804406471,6.17e-10,TRUE
+"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L4",0.1025729812,0.1025729813,7.67e-11,TRUE
+"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L4",0.1171043494,0.1171043487,7.06e-10,TRUE
+"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L5",0.3867679684,0.3867679675,8.85e-10,TRUE
+"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L5",0.09108974073,0.09108974141,6.78e-10,TRUE
+"Perfil de libre elección (GPA)","coord. dim 1 (relativa) · L6",0.1919187245,0.1919187264,1.91e-09,TRUE
+"Perfil de libre elección (GPA)","coord. dim 2 (relativa) · L6",0.3859373665,0.3859373658,6.99e-10,TRUE
 "Preguntas abiertas (χ² por celda)","χ² global",62.94055616,62.94055616,7.11e-15,TRUE
 "Preguntas abiertas (χ² por celda)","p global",7.820153356e-08,7.820153356e-08,3.3e-21,TRUE
 "Preguntas abiertas (χ² por celda)","χ² celda · Frutado · A1",11.97688979,11.97688979,0,TRUE
@@ -917,3 +917,145 @@
 "Preguntas abiertas (χ² por celda)","p celda · Floral · A3",0.1253544965,0.1253544965,3.87e-14,TRUE
 "Preguntas abiertas (χ² por celda)","χ² celda · Floral · A4",0.01880312863,0.01880312863,5.2e-17,TRUE
 "Preguntas abiertas (χ² por celda)","p celda · Floral · A4",0.8909323868,0.8909323868,4.44e-15,TRUE
+"Perfil ideal","t pareada · I1 · Dulzor",-6.801474439,-6.801474439,8.88e-16,TRUE
+"Perfil ideal","p · I1 · Dulzor",1.814928546e-07,1.814928546e-07,7.93e-20,TRUE
+"Perfil ideal","t pareada · I1 · Acidez",-4.615388382,-4.615388382,0,TRUE
+"Perfil ideal","p · I1 · Acidez",7.378446048e-05,7.378446048e-05,1.91e-17,TRUE
+"Perfil ideal","t pareada · I1 · Frutado",-0.387651243,-0.387651243,1.11e-16,TRUE
+"Perfil ideal","p · I1 · Frutado",0.7011048922,0.7011048922,1.33e-13,TRUE
+"Perfil ideal","t pareada · I1 · Amargor",-14.83510965,-14.83510965,1.78e-15,TRUE
+"Perfil ideal","p · I1 · Amargor",4.465748452e-15,4.465748452e-15,1.97e-27,TRUE
+"Perfil ideal","t pareada · I2 · Dulzor",-20.20372377,-20.20372377,3.55e-15,TRUE
+"Perfil ideal","p · I2 · Dulzor",1.247262802e-18,1.247262802e-18,5.5e-31,TRUE
+"Perfil ideal","t pareada · I2 · Acidez",-4.083243477,-4.083243477,1.78e-15,TRUE
+"Perfil ideal","p · I2 · Acidez",0.0003189812264,0.0003189812264,1.1e-16,TRUE
+"Perfil ideal","t pareada · I2 · Frutado",7.114706789,7.114706789,8.88e-16,TRUE
+"Perfil ideal","p · I2 · Frutado",7.900721163e-08,7.900721163e-08,3.43e-20,TRUE
+"Perfil ideal","t pareada · I2 · Amargor",-8.547955433,-8.547955433,1.78e-15,TRUE
+"Perfil ideal","p · I2 · Amargor",2.042093824e-09,2.042093824e-09,9.01e-22,TRUE
+"Perfil ideal","t pareada · I3 · Dulzor",6.348361481,6.348361481,2.66e-15,TRUE
+"Perfil ideal","p · I3 · Dulzor",6.153285427e-07,6.153285427e-07,2.59e-19,TRUE
+"Perfil ideal","t pareada · I3 · Acidez",-2.671394217,-2.671394217,8.88e-16,TRUE
+"Perfil ideal","p · I3 · Acidez",0.01225862682,0.01225862682,3.26e-15,TRUE
+"Perfil ideal","t pareada · I3 · Frutado",4.266993652,4.266993652,0,TRUE
+"Perfil ideal","p · I3 · Frutado",0.0001929363588,0.0001929363588,7.73e-17,TRUE
+"Perfil ideal","t pareada · I3 · Amargor",-10.39408057,-10.39408057,0,TRUE
+"Perfil ideal","p · I3 · Amargor",2.726272155e-11,2.726272155e-11,1.2e-23,TRUE
+"Perfil ideal","t pareada · I4 · Dulzor",-1.54990446,-1.54990446,4.44e-16,TRUE
+"Perfil ideal","p · I4 · Dulzor",0.1320100403,0.1320100403,3.87e-13,TRUE
+"Perfil ideal","t pareada · I4 · Acidez",-10.95531693,-10.95531693,3.55e-15,TRUE
+"Perfil ideal","p · I4 · Acidez",8.006380909e-12,8.006380909e-12,3.59e-24,TRUE
+"Perfil ideal","t pareada · I4 · Frutado",-7.947376825,-7.947376825,1.78e-15,TRUE
+"Perfil ideal","p · I4 · Frutado",9.15531569e-09,9.15531569e-09,3.82e-21,TRUE
+"Perfil ideal","t pareada · I4 · Amargor",0.1971525471,0.1971525471,0,TRUE
+"Perfil ideal","p · I4 · Amargor",0.8450834656,0.8450834656,6.78e-14,TRUE
+"Perfil ideal","t pareada · I5 · Dulzor",2.111256876,2.111256876,4.44e-16,TRUE
+"Perfil ideal","p · I5 · Dulzor",0.04348798273,0.04348798273,2.41e-15,TRUE
+"Perfil ideal","t pareada · I5 · Acidez",-3.628650139,-3.628650139,0,TRUE
+"Perfil ideal","p · I5 · Acidez",0.001085178487,0.001085178487,3.8e-16,TRUE
+"Perfil ideal","t pareada · I5 · Frutado",-1.564045383,-1.564045383,0,TRUE
+"Perfil ideal","p · I5 · Frutado",0.1286550424,0.1286550424,3.89e-13,TRUE
+"Perfil ideal","t pareada · I5 · Amargor",2.893098057,2.893098057,4.44e-16,TRUE
+"Perfil ideal","p · I5 · Amargor",0.007167074896,0.007167074896,1.77e-15,TRUE
+"Perfil ideal","ACP % dim 1",55.77540848,55.77540848,5.68e-14,TRUE
+"Perfil ideal","ACP % dim 2",28.38679785,28.38679785,3.2e-14,TRUE
+"Perfil ideal","ACP coord. dim 1 · I1",0.8397712075,0.8397712075,1.11e-16,TRUE
+"Perfil ideal","ACP coord. dim 2 · I1",0.5065820053,0.5065820053,2.11e-15,TRUE
+"Perfil ideal","ACP coord. dim 1 · I2",1.681178465,1.681178465,8.88e-16,TRUE
+"Perfil ideal","ACP coord. dim 2 · I2",1.150070687,1.150070687,8.88e-16,TRUE
+"Perfil ideal","ACP coord. dim 1 · I3",0.7746668691,0.7746668691,2.22e-16,TRUE
+"Perfil ideal","ACP coord. dim 2 · I3",1.304723702,1.304723702,6.66e-16,TRUE
+"Perfil ideal","ACP coord. dim 1 · I4",2.540235307,2.540235307,2.66e-15,TRUE
+"Perfil ideal","ACP coord. dim 2 · I4",0.9042763832,0.9042763832,1.33e-15,TRUE
+"Perfil ideal","ACP coord. dim 1 · I5",0.7553812348,0.7553812348,2.22e-16,TRUE
+"Perfil ideal","ACP coord. dim 2 · I5",1.256205374,1.256205374,2.89e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V1",0.2579943848,0.2579943848,1.89e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V1",0.2820416822,0.2820416822,1.05e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V2",0.1222350653,0.1222350653,1.67e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V2",0.05973362391,0.05973362391,4.19e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V3",0.553236336,0.553236336,3e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V3",1.404135474,1.404135474,3.11e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V4",0.09344218715,0.09344218715,1.17e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V4",0.8979533995,0.8979533995,1.89e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V5",0.2713988216,0.2713988216,1.39e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V5",0.5773818713,0.5773818713,2.22e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V6",0.5699350126,0.5699350126,1.33e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V6",1.753264663,1.753264663,3.55e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V7",0.7230392569,0.7230392569,3.44e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V7",2.483489267,2.483489267,1.78e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V8",0.7190537524,0.7190537524,3.66e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V8",2.089451272,2.089451272,1.33e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V9",0.02977316544,0.02977316544,2.89e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V9",2.066276839,2.066276839,1.33e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V10",0.9946429671,0.9946429671,2.11e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V10",1.394462515,1.394462515,3.11e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V11",1.460168388,1.460168388,3.11e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V11",1.82051556,1.82051556,2.89e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V12",0.521438479,0.521438479,2.66e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V12",1.814034517,1.814034517,4.44e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V13",1.158435203,1.158435203,0,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V13",0.4421726124,0.4421726124,2.22e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V14",2.31036389,2.31036389,4.44e-16,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V14",0.5288122041,0.5288122041,1.33e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V15",1.04718855,1.04718855,2.22e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V15",2.589892916,2.589892916,1.33e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V16",1.37218983,1.37218983,4e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V16",4.048746709,4.048746709,2.66e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V17",1.234621229,1.234621229,4.44e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V17",2.734883737,2.734883737,2.66e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V18",0.6051689211,0.6051689211,0,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V18",0.3510257683,0.3510257683,8.33e-16,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V19",0.7637109669,0.7637109669,2.22e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V19",1.542857575,1.542857575,1.11e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V20",1.072699671,1.072699671,1.33e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V20",1.756727551,1.756727551,4.44e-16,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V21",1.064935134,1.064935134,4.44e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V21",2.606777459,2.606777459,2.22e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V22",1.272767835,1.272767835,2.66e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V22",2.520392622,2.520392622,8.88e-16,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V23",0.1644999407,0.1644999407,1.44e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V23",2.22016705,2.22016705,1.33e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V24",1.077892896,1.077892896,3.55e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V24",3.494391489,3.494391489,2.66e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V25",1.259115742,1.259115742,2e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V25",1.334971574,1.334971574,1.11e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V26",0.5883247858,0.5883247858,3.22e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V26",2.728174413,2.728174413,1.78e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V27",0.4361404301,0.4361404301,1.28e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V27",1.915245914,1.915245914,2.22e-16,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V28",1.08282834,1.08282834,0,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V28",1.740087214,1.740087214,2e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V29",0.1002449984,0.1002449984,8.88e-16,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V29",1.882195924,1.882195924,1.11e-15,TRUE
+"Perfil ideal","ideal suplementario dim 1 · V30",0.3261895625,0.3261895625,2.33e-15,TRUE
+"Perfil ideal","ideal suplementario dim 2 · V30",0.8554118201,0.8554118201,2.33e-15,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V1",-0.6631152172,-0.6631152172,2.22e-16,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V2",-0.8507146367,-0.8507146367,2.22e-16,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V3",-0.9552441017,-0.9552441017,2.22e-16,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V4",-0.9053908685,-0.9053908685,2.22e-16,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V5",-0.7291784204,-0.7291784204,0,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V6",-0.9147158235,-0.9147158235,0,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V7",-0.90910785,-0.90910785,0,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V8",0.1230024191,0.1230024191,2.78e-17,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V9",-0.9499367265,-0.9499367265,0,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V10",-0.9942611312,-0.9942611312,0,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V11",-0.9256173029,-0.9256173029,0,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V12",-0.2484422624,-0.2484422624,0,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V13",-0.7625429034,-0.7625429034,2.22e-16,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V14",-0.6971093247,-0.6971093247,0,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V15",-0.9878913627,-0.9878913627,0,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V16",-0.7797265546,-0.7797265546,0,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V17",-0.9487261016,-0.9487261016,1.11e-16,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V18",-0.7866540747,-0.7866540747,0,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V19",-0.8939320309,-0.8939320309,1.11e-16,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V20",-0.9748372843,-0.9748372843,4.44e-16,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V21",-0.9067677731,-0.9067677731,0,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V22",-0.8523388937,-0.8523388937,0,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V23",-0.9178375811,-0.9178375811,0,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V24",-0.9996190354,-0.9996190354,0,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V25",-0.6778383327,-0.6778383327,1.11e-16,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V26",-0.9766114438,-0.9766114438,0,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V27",-0.9671367415,-0.9671367415,1.11e-16,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V28",-0.7011016234,-0.7011016234,1.11e-16,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V29",-0.9491676081,-0.9491676081,0,TRUE
+"Perfil ideal","r(agrado, distancia al ideal) · V30",-0.2549945465,-0.2549945465,0,TRUE

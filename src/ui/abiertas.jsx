@@ -216,7 +216,7 @@ export function AnalisisAbiertas({ eid, est, priv }) {
         <h3 className="font-bold text-gray-800 mb-1">{tx('Aceptabilidad (1 a 9)')}</h3>
         <table className="text-sm border"><thead className="bg-gray-100"><tr><th className="p-2 text-left">{tx('Producto')}</th><th className="p-2">n</th><th className="p-2">{tx('Media')}</th></tr></thead>
           <tbody>{R.vinos.map(v => <tr key={v} className="border-t"><td className="p-2">{v}</td><td className="p-2 text-center">{R.n[v]}</td><td className="p-2 text-center font-mono">{fmt(R.medias[v][GUSTO], 2)}</td></tr>)}</tbody></table>
-        <p className="text-xs text-gray-500 mt-1">{tx('ANOVA (producto + panelista): F = {0}, p = {1}.', fmt(R.anova[GUSTO].F, 2), fmtP(R.anova[GUSTO].p))}</p>
+        <p className="text-xs text-gray-500 mt-1">{tx('ANOVA (producto + panelista): F = {0}, p = {1}.', fmt(R.anova[GUSTO].F, 2), fmtP(R.anova[GUSTO].p)).replace('= <', '< ')}</p>
       </section>}
       <section>
         <h3 className="font-bold text-gray-800 mb-1">{tx('Comentarios originales')}</h3>

@@ -157,6 +157,19 @@ for (x in L$abiertas$celdas) { a <- M[x$t, x$p]; f <- sum(M[x$t, ]); co <- sum(M
   t2 <- suppressWarnings(chisq.test(matrix(c(a, f - a, co - a, N - f - co + a), 2), correct = FALSE))
   cmp(sec, paste0("χ² celda · ", x$t, " · ", x$p), x$chi2, t2$statistic); cmp(sec, paste0("p celda · ", x$t, " · ", x$p), x$pv, t2$p.value, tol = 1e-8) }
 
+# ---------------------------------------------------------------- 13. Perfil ideal
+d <- dat("ideal.csv"); A <- unlist(L$ideal$atributos); P <- unlist(L$ideal$productos); sec <- "Perfil ideal"
+for (x in L$ideal$t) { s <- d[d$Producto == x$p, ]; tt <- t.test(s[[x$a]], s[[paste0(x$a, "_ideal")]], paired = TRUE)
+  cmp(sec, paste0("t pareada · ", x$p, " · ", x$a), x$t, tt$statistic); cmp(sec, paste0("p · ", x$p, " · ", x$a), x$pv, tt$p.value, tol = 1e-8) }
+med <- aggregate(d[, A], list(P = d$Producto), mean); rownames(med) <- med$P; med <- med[P, A]
+ym <- aggregate(d[, A], list(V = d$Valuador), mean); zm <- aggregate(d[, paste0(A, "_ideal")], list(V = d$Valuador), mean)
+corr <- zm[, -1] - (ym[, -1] - matrix(colMeans(d[, A]), nrow(ym), length(A), byrow = TRUE)); colnames(corr) <- A; rownames(corr) <- zm$V
+pc <- PCA(rbind(med, corr), ind.sup = (nrow(med) + 1):(nrow(med) + nrow(corr)), scale.unit = TRUE, graph = FALSE)
+cmp(sec, "ACP % dim 1", L$ideal$pct[[1]], pc$eig[1, 2]); cmp(sec, "ACP % dim 2", L$ideal$pct[[2]], pc$eig[2, 2])
+for (i in L$ideal$ind) { cmp(sec, paste0("ACP coord. dim 1 · ", i$v), i$x, pc$ind$coord[i$v, 1], abs_ = TRUE); cmp(sec, paste0("ACP coord. dim 2 · ", i$v), i$y, pc$ind$coord[i$v, 2], abs_ = TRUE) }
+for (i in L$ideal$sup) { cmp(sec, paste0("ideal suplementario dim 1 · ", i$v), i$x, pc$ind.sup$coord[i$v, 1], abs_ = TRUE); cmp(sec, paste0("ideal suplementario dim 2 · ", i$v), i$y, pc$ind.sup$coord[i$v, 2], abs_ = TRUE) }
+for (k in L$ideal$r) { s <- d[d$Valuador == k$v, ]; dist <- sqrt(rowSums((as.matrix(s[, A]) - as.matrix(s[, paste0(A, "_ideal")]))^2)); cmp(sec, paste0("r(agrado, distancia al ideal) · ", k$v), k$r, cor(s$h, dist)) }
+
 # ---------------------------------------------------------------- resumen
 R <- do.call(rbind, res)
 write.csv(R, file.path(dir, "resultados.csv"), row.names = FALSE)

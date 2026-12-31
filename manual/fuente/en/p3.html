@@ -157,6 +157,30 @@ What should be corrected appears at the top right of the chart: a group of 20% o
 <figure><img src="img/jar_penalidades.jpg"><figcaption>Penalties: 33% find it too sweet and those consumers give it 3 points less.</figcaption></figure>
 <p>Penalties show associations, not causes: confirm the change (for example, less sweetness) with a new test.</p>
 
+<h2 id="t-ideal">Ideal Profile Method</h2>
+<div class="tecnica-cab"><p>For each sample, consumers say how much they like it and, on each attribute, mark <b>how much the sample has</b> and <b>how much they would like their ideal product to have</b>. After Worch and Punter (ch. 4 of Varela and Ares, 2014).
+Unlike JAR scales, the ideal is asked explicitly and on the same scale as the perceived intensity.</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Consumers, at least 60 to 100.</span>
+  <b>Samples</b><span>One at a time, with 3-digit codes and a Williams order. The ideal is asked with each sample, as the chapter recommends.</span>
+  <b>Attributes</b><span>Simple, understandable by a consumer (sweetness, acidity, fruitiness…); 10 to 30, although each has two scales per sample. Scales from 0 to 10; liking from 1 to 9.</span>
+</div>
+<p>Consumers must touch both bars of each attribute and choose their liking to continue.</p>
+<h3>Live analysis</h3>
+<ul>
+  <li><b>Liking</b> per product, with ANOVA.</li>
+  <li><b>How far each product is from the ideal</b> (the chapter's “quick solutions”): for each attribute, the mean difference between the perceived intensity and each consumer's ideal, with a paired t-test. Amber for <b>too little</b> and red for <b>too much</b>, plus a bar chart with the deviation profile of the product you choose.</li>
+  <li><b>Sensory space with the ideals</b>: the PCA of the perceived profiles with each consumer's ideal projected (corrected for their use of the scale) and the mean ideal as a star. If the ideals are consistent, they fall towards the most liked products (the chapter's quick check and the basis of the IdMap).</li>
+  <li><b>Consistency of the ideals</b>: for each consumer, whether liking drops as the product moves away from their own ideal. A simplified version of the chapter's hedonic check; it flags consumers with poorly consistent ideals.</li>
+  <li><b>Penalties</b>: as with JAR, how much liking drops when a product has more than 1 point too little or too much relative to the consumer's ideal.</li>
+</ul>
+<p>The computations (paired t-test, PCA with the supplementary ideals and correlations) are validated against R. In <b>Results</b> you can download the answers; the chapter's full analysis (IdMap with ellipses, multiple ideals) is in the R package SensoMineR (<code>IPM</code>, <code>IdMap</code>).</p>
+<div class="caja idea"><span class="tit">Tips from chapter 4</span><ul>
+  <li>Check consistency before drawing conclusions: if consumers describe an ideal that does not resemble what they like, the ideal is not a useful guide.</li>
+  <li>The mean ideal may hide groups with different ideals (some want it sweeter, others less sweet): look at the cloud of green dots on the map.</li>
+  <li>Deviations tell you what to change; penalties, which change matters most for liking.</li>
+</ul></div>
+
 <h2 id="t-abiertas">Open-ended questions (free comments)</h2>
 <div class="tecnica-cab"><p>Each panelist describes each sample <b>in their own words</b>, without a list of terms. After Symoneaux and Galmarini (ch. 12 of Varela and Ares, 2014).</p></div>
 <div class="ficha">

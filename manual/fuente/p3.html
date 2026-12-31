@@ -157,6 +157,30 @@ Lo que conviene corregir aparece arriba a la derecha del gráfico: un grupo de 2
 <figure><img src="img/jar_penalidades.jpg"><figcaption>Penalidades: al 33 % le sobra dulzor y esos consumidores le ponen 3 puntos menos.</figcaption></figure>
 <p>Las penalidades muestran asociaciones, no causas: conviene confirmar el cambio (por ejemplo, menos dulzor) con una prueba nueva.</p>
 
+<h2 id="t-ideal">Perfil ideal (Ideal Profile Method)</h2>
+<div class="tecnica-cab"><p>Para cada muestra, el consumidor dice cuánto le gusta y, en cada atributo, marca <b>cuánto tiene la muestra</b> y <b>cuánto querría que tuviera su producto ideal</b>. Según Worch y Punter (cap. 4 de Varela y Ares, 2014).
+A diferencia de las escalas JAR, el ideal se pide explícito y en la misma escala que la intensidad percibida.</p></div>
+<div class="ficha">
+  <b>Panel</b><span>Consumidores, al menos 60 a 100.</span>
+  <b>Muestras</b><span>De a una, con códigos de 3 cifras y orden de Williams. El ideal se pide con cada muestra, como recomienda el capítulo.</span>
+  <b>Atributos</b><span>Simples, que un consumidor entienda (dulzor, acidez, frutado…); de 10 a 30, aunque cada uno lleva dos escalas por muestra. Escalas de 0 a 10; el agrado, de 1 a 9.</span>
+</div>
+<p>El consumidor tiene que tocar las dos barras de cada atributo y elegir el agrado para poder seguir.</p>
+<h3>Análisis en vivo</h3>
+<ul>
+  <li><b>Aceptabilidad</b> por producto, con ANOVA.</li>
+  <li><b>Cuánto se aparta cada producto del ideal</b> (las “soluciones rápidas” del capítulo): para cada atributo, la diferencia media entre lo percibido y el ideal de cada consumidor, con una prueba t pareada. En ámbar lo que <b>le falta</b> y en rojo lo que <b>le sobra</b>, y un gráfico de barras con el perfil de desvíos del producto que elijas.</li>
+  <li><b>Espacio sensorial con los ideales</b>: el ACP de los perfiles percibidos con el ideal de cada consumidor proyectado (corregido por cómo usa la escala) y el ideal medio como una estrella. Si los ideales son consistentes, caen hacia los productos que más gustan (la verificación rápida del capítulo y la base del IdMap).</li>
+  <li><b>Consistencia de los ideales</b>: para cada consumidor, si su agrado baja cuando el producto se aleja de su propio ideal. Es una versión simplificada del control hedónico del capítulo; marca los consumidores con ideales poco consistentes.</li>
+  <li><b>Penalidades</b>: como en JAR, cuánto baja el agrado cuando a un producto le falta o le sobra más de 1 punto respecto del ideal del consumidor.</li>
+</ul>
+<p>Los cálculos (t pareada, ACP con los ideales suplementarios y correlaciones) están validados contra R. En <b>Resultados</b> se descargan las respuestas; el análisis completo del capítulo (IdMap con elipses, ideales múltiples) está en el paquete SensoMineR de R (<code>IPM</code>, <code>IdMap</code>).</p>
+<div class="caja idea"><span class="tit">Consejos del capítulo 4</span><ul>
+  <li>Revisá la consistencia antes de sacar conclusiones: si los consumidores describen un ideal que no se parece a lo que les gusta, el ideal no sirve como guía.</li>
+  <li>El ideal medio puede esconder grupos con ideales distintos (unos lo quieren más dulce y otros menos): mirá la nube de puntos verdes del mapa.</li>
+  <li>Las desviaciones dicen qué cambiar; las penalidades, qué cambio pesa más en el agrado.</li>
+</ul></div>
+
 <h2 id="t-abiertas">Preguntas abiertas (comentarios libres)</h2>
 <div class="tecnica-cab"><p>Cada panelista describe cada muestra <b>con sus palabras</b>, sin lista de términos. Según Symoneaux y Galmarini (cap. 12 de Varela y Ares, 2014).</p></div>
 <div class="ficha">

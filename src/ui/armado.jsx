@@ -79,6 +79,8 @@ export const todasLasTecnicas = () => [
     panel: tx('Semientrenados (8 a 24) o consumidores (25 a 35)'), muestras: tx('De a una, orden de Williams'), sale: tx('Mapa de consenso (GPA)') },
   { k: 'psp', t: tx('Posicionamiento sensorial polarizado (PSP)'), d: tx('Cada muestra se compara con unas referencias fijas (“polos” A, B, C…): qué tan distinta es de cada una, o a cuál se parece más y a cuál menos.'),
     panel: tx('Cualquiera; 40 o más consumidores'), muestras: tx('De a una, orden de Williams, con los polos a mano'), sale: tx('Mapa (AFM o correspondencias), distancia a cada polo') },
+  { k: 'ideal', t: tx('Perfil ideal (IPM)'), d: tx('Consumidores: cuánto les gusta cada muestra y, para cada atributo, cuánto tiene y cuánto querrían que tuviera su producto ideal.'),
+    panel: tx('Consumidores, 60 a 100 o más'), muestras: tx('De a una, orden de Williams'), sale: tx('Desvío del ideal por atributo, mapa con los ideales, consistencia, penalidades') },
   { k: 'abierta', t: tx('Preguntas abiertas (comentarios libres)'), d: tx('Cada panelista describe cada muestra con sus palabras, o dice qué le gustó y qué no. La app agrupa los términos y muestra cuáles caracterizan a cada producto.'),
     panel: tx('Consumidores, 50 o más'), muestras: tx('De a una, orden de Williams'), sale: tx('Términos por producto (χ² por celda), mapa de correspondencias') },
   { k: 'sorting', t: tx('Sorting (agrupamiento libre)'), d: tx('Cada panelista arma grupos con las muestras que le parecen parecidas. Con palabras por grupo opcionales.'),
@@ -115,6 +117,7 @@ export const TRAZOS_TECNICA = {
   rata: <><rect x="3" y="3.5" width="7" height="7" rx="1.5"/><path d="M4.8 7l1.6 1.6L9 5.6"/><path d="M13 20v-4M17 20v-8M21 20V8" strokeWidth="2.6"/><path d="M3 14.5h7M3 18.5h5"/></>,
   cata: <><rect x="3" y="4" width="5" height="5" rx="1"/><path d="M4.2 6.6l1 1 1.8-2"/><rect x="3" y="13" width="5" height="5" rx="1"/><path d="M11 6.5h3M11 15.5h2"/><path d="M18 20.5s-4.5-2.8-4.5-5.7a2.3 2.3 0 014.5-.7 2.3 2.3 0 014.5.7c0 2.9-4.5 5.7-4.5 5.7z" fill="currentColor" fillOpacity=".25"/></>,
   flash: <path d="M13.5 2.5L5 13.5h6l-1.5 8 8.5-11h-6z" fill="currentColor" fillOpacity=".25"/>,
+  ideal: <><path d="M3 20.5h18M3 20.5V3.5" opacity=".45"/><path d="M6 17l4-6 3 3 5-8" opacity=".5"/><path d="M16.5 4.2l.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.4 2.1-.3z" fill="currentColor" fillOpacity=".35"/></>,
   abierta: <><path d="M4 5.5h16v10H10l-4.5 3.5v-3.5H4z" fill="currentColor" fillOpacity=".2"/><path d="M7.5 9h9M7.5 12h6"/></>,
   psp: <><circle cx="5" cy="5" r="2.2" fill="currentColor" fillOpacity=".3"/><circle cx="19" cy="5" r="2.2" fill="currentColor" fillOpacity=".3"/><circle cx="12" cy="19.5" r="2.2" fill="currentColor" fillOpacity=".3"/><path d="M12 11.5L6.6 6.4M12 11.5l5.4-5.1M12 11.5v6" opacity=".5"/><circle cx="12" cy="11.5" r="2.4"/></>,
   libre: <><path d="M4 20l1-4L15.5 5.5a2.1 2.1 0 013 3L8 19z" fill="currentColor" fillOpacity=".25"/><path d="M13.5 7.5l3 3"/><path d="M14 20h6" strokeWidth="2.4"/></>,
@@ -243,7 +246,7 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
 
   const lineas = t => t.split(/\r?\n|\t|;/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
   const usaImagenes = tecnica === 'sorting' && conImagenes;
-  const esPsp = tecnica === 'psp', esAb = tecnica === 'abierta';
+  const esPsp = tecnica === 'psp', esAb = tecnica === 'abierta', esIdeal = tecnica === 'ideal';
   const polos = esPsp ? lineas(polosTxt).slice(0, 9) : [];
   const vinosBase = usaImagenes ? imgs.map(i => i.nombre.replace(/\s+/g, ' ').trim()).filter(Boolean) : lineas(vinosTxt);
   // PSP: los polos también pueden ir como muestras ciegas (para ver si cada uno cae cerca de su polo)
@@ -301,11 +304,12 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
     if (esFlash && dupMalos.length) return setMsg({ t: 'error', m: tx('Estos duplicados no están en la lista de productos: ') + dupMalos.join(', ') });
     if (!juntas && !esLibre && !esPsp && !esAb && desc.dup.length) return setMsg({ t: 'error', m: tx('Hay descriptores repetidos en el mismo grupo: ') + desc.dup.join(', ') });
     if (!juntas && !esLibre && !esPsp && !esAb && desc.malos.length) return setMsg({ t: 'error', m: tx('Descriptores con el carácter | o demasiado largos: ') + desc.malos.join(', ') });
-    if (esCata && atributos.some(a => a.toLowerCase() === GUSTO.toLowerCase())) return setMsg({ t: 'error', m: tx('“{0}” está reservado para la escala de agrado: usá otro nombre de término.', GUSTO) });
+    if ((esCata || esIdeal) && atributos.some(a => a.toLowerCase() === GUSTO.toLowerCase())) return setMsg({ t: 'error', m: tx('“{0}” está reservado para la escala de agrado: usá otro nombre de término.', GUSTO) });
     if (pideCodigo && normalizarCodigo(codigoNuevo).length < 4) return setMsg({ t: 'error', m: tx('El código de acceso tiene que tener al menos 4 letras o números.') });
     if (tecnica === 'ti' && atributos.length > 6) return setMsg({ t: 'error', m: tx('En tiempo-intensidad el máximo es de 6 atributos: cada uno es otra prueba de la muestra.') });
     if (esTemp && atributos.length > 20) return setMsg({ t: 'error', m: tx('En {0} los atributos tienen que entrar en una pantalla: máximo 20 (lo habitual es de 6 a 10).', txSiHay(TECNICAS[tecnica].corto)) });
     if (esTemp && !(Number(durTemp) >= 10 && Number(durTemp) <= 600)) return setMsg({ t: 'error', m: tx('La duración tiene que estar entre 10 y 600 segundos.') });
+    if (esIdeal && atributos.length > 30) return setMsg({ t: 'error', m: tx('En el perfil ideal el máximo es de 30 atributos: cada uno lleva dos escalas por muestra (lo habitual es de 10 a 20).') });
     if (atributos.length > 300) return setMsg({ t: 'error', m: tx('Máximo 300 descriptores por estudio.') });
     if (!juntas && Number(porSesion) > vinos.length) return setMsg({ t: 'error', m: tx('No puede haber más productos por sesión ({0}) que productos distintos ({1}): un producto no se repite dentro de una sesión.', porSesion, vinos.length) });
     if (conFijo && esNap && vinos.length + duplicados.length > 26) return setMsg({ t: 'error', m: tx('Con letras hay un máximo de 26 muestras (A–Z), duplicados incluidos.') });
@@ -615,6 +619,13 @@ export function NuevoEstudio({ creado, cancelar, editar = null, base = null, tec
                 {' '}{tx('que los números de 3 cifras. Las letras se sortean entre los productos y son')} <b>{tx('las mismas para todos')}</b>{tx('. No se usa Williams.')}</p>
               <p>{tx('Cada repetición es una sesión con otro sorteo de letras (lo habitual es 1). Se recomiendan al menos 4–5 panelistas.')}</p>
               {Number(nPan) < 4 && <p className="font-semibold text-red-700">{tx('Con menos de 4 panelistas el mapa de consenso es poco estable.')}</p>}
+            </div>
+          )}
+          {esIdeal && (
+            <div className="text-sm bg-emerald-50 text-emerald-900 rounded-lg p-3 space-y-1" data-info-ideal>
+              <p>{tx('Cada consumidor prueba las muestras')} <b>{tx('de a una')}</b> {tx('(códigos de 3 cifras, orden de Williams) y para cada una dice cuánto le gusta (escala de 9 puntos) y, en cada atributo, marca')} <b>{tx('cuánto tiene la muestra')}</b> {tx('y')} <b>{tx('cuánto querría que tuviera su producto ideal')}</b> {tx('(0 a 10).')}</p>
+              <p>{tx('Los atributos tienen que ser simples, que un consumidor entienda (dulzor, acidez, frutado…). El capítulo recomienda de 10 a 30 atributos y al menos 60 a 100 consumidores.')}</p>
+              {atributos.length > 20 && <p className="font-semibold text-amber-800">{tx('Con {0} atributos son {1} escalas por muestra: puede cansar a los consumidores.', atributos.length, atributos.length * 2)}</p>}
             </div>
           )}
           {esAb && (

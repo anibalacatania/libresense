@@ -25,6 +25,7 @@ import { esDiferencia } from './diferencia.jsx';
 import { datosLibre } from './libre.jsx';
 import { datosPSP, analisisEscala, analisisTriadico } from './psp.jsx';
 import { datosAbiertas, analisisAbiertas } from './abiertas.jsx';
+import { datosIdeal, analisisIdeal } from './ideal.jsx';
 import { estrellasP } from '../abiertas.js';
 import { gpa } from '../gpa.js';
 
@@ -198,6 +199,22 @@ export function bloquesInforme(est, priv, resp, nombres = {}) {
       B.push({ t: 'tabla', cols: [tx('Muestra'), ...D.polos.map(et)], filas: [...R.vinos.map(v => [v, ...D.L.map(l => fx(R.medias[v][l], 1))]), [tx('p (ANOVA)'), ...D.L.map(l => fP(R.anova[l].p))]] });
       if (E.afm) B.push({ t: 'p', x: tx('Mapa de consenso por AFM ({0} panelistas): la dimensión 1 explica el {1} % y la 2, el {2} %.', E.afm.grupos.length, fx(E.afm.pct[0], 1), fx(E.afm.pct[1], 1)) });
       B.push({ t: 'p', chico: true, x: tx('Distancia media a cada polo: 0 = igual, 10 = totalmente distinta. ANOVA con muestra y panelista (Teillet, 2014).') });
+    }
+  } else if (t === 'ideal') {
+    const D = datosIdeal(est, priv, resp);
+    if (!D.C.length) B.push({ t: 'p', x: tx('Todavía no hay respuestas.') });
+    else {
+      const R = analisisIdeal(D), orden = [...R.prodsCon].sort((a, b) => (R.agr.medias[b].media ?? 0) - (R.agr.medias[a].media ?? 0));
+      B.push({ t: 'h3', x: tx('Aceptabilidad (1 a 9)') });
+      B.push({ t: 'tabla', cols: [tx('Muestra'), 'n', tx('Media')], filas: orden.map(p => [p, String(R.agr.medias[p].n), fx(R.agr.medias[p].media)]) });
+      B.push({ t: 'p', chico: true, x: tx('ANOVA (muestra + consumidor): F = {0}, {1}.', fx(R.agr.F), pIgual(R.agr.p)) });
+      B.push({ t: 'h3', x: tx('Desviación del ideal (percibido − ideal)') });
+      const st = p => (p == null ? '' : p <= 0.001 ? '***' : p <= 0.01 ? '**' : p <= 0.05 ? '*' : '');
+      B.push({ t: 'tabla', cols: [tx('Atributo'), ...orden], filas: D.A.map(a => [a, ...orden.map(p => { const x = R.dev[p][a]; return x.d == null ? '—' : fx(x.d, 1) + st(x.p); })]) });
+      orden.forEach(p => { const f = D.A.filter(a => R.dev[p][a].p != null && R.dev[p][a].p <= 0.05 && R.dev[p][a].d < 0), s = D.A.filter(a => R.dev[p][a].p != null && R.dev[p][a].p <= 0.05 && R.dev[p][a].d > 0);
+        if (f.length || s.length) B.push({ t: 'p', x: [p + ':', f.length ? tx('le falta {0}', f.join(', ')) : '', s.length ? tx('le sobra {0}', s.join(', ')) : ''].filter(Boolean).join(' ') + '.' }); });
+      B.push({ t: 'p', chico: true, x: tx('Diferencia media entre la intensidad percibida y la ideal de cada consumidor; prueba t pareada (* p ≤ 0,05, ** p ≤ 0,01, *** p ≤ 0,001). Perfil ideal según Worch y Punter (2014).') });
+      if (R.cons.length) { const neg = R.cons.filter(c => c.r < 0).length; B.push({ t: 'p', x: tx('Consistencia: en {0} de {1} consumidores el agrado baja cuando el producto se aleja de su ideal.', neg, R.cons.length) }); }
     }
   } else if (t === 'abierta') {
     const D = datosAbiertas(est, priv, resp), c = D.cfg;
